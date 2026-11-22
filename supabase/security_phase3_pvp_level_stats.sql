@@ -18,7 +18,7 @@ lock table public.pvp_policy_v3 in access exclusive mode;
 do $pvp_level_engine_upgrade$
 declare
  old_hash constant text := '16b61abb1c42f29f063b9b84de938ef950363cdd2a23262cddf05c27c0c038a6';
- new_hash constant text := 'abe96a83071bc0113dd991a0c72a6dc839fc22249a542c9d983ee998becf9537'; -- GENERATED level-stat engine hash
+ new_hash constant text := '79508ef2b173e879a38e63b2e7f8257b4c871f158203c3e5f630b7e5f0c3868b'; -- GENERATED level-stat engine hash
  actual text;
 begin
  select engine_hash into actual from public.pvp_policy_v3 where singleton;

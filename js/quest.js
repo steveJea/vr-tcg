@@ -268,7 +268,7 @@
 
   // ----- 소탕: 다음 층부터 연속된 일반 층을 내 덱으로 자동 전투 (supabase/quest_sweep.sql). 보스 층(10의 배수)에서 멈춤. 행동력 없음 -----
   const SWEEP_SECS = 1.1;   // 서버 최소 1초/층 + 여유
-  const SWEEP_V6 = 'db895f9df849a6e72133d5a9e7af23c2a97ef2518243a28390ad7caaacb46ff4';
+  const SWEEP_V6 = '9543209e70e4dee0a159b56001b64abc4177e218ffbb5763a46ff8167902b287';
   const isBoss = k => k % 10 === 0;
   function sweepBtn() {
     const f = best() + 1; if (f > maxF()) return '';
