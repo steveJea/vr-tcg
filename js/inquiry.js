@@ -120,7 +120,9 @@
     $('main-inquiry').onclick = e => { e.stopPropagation(); open(); };
   }
 
+  // 게임설정 메뉴의 '문의하기' 타일 (메뉴는 main-menu.js 가 닫음 → 다음 틱에 문의 창)
+  function bindTile() { const b = $('main-inquiry-open'); if (b && !b.dataset.iqBound) { b.dataset.iqBound = '1'; b.addEventListener('click', () => setTimeout(() => open(), 0)); } }
   window.VRInquiry = { open, paint, validate, _close: close };
   window.addEventListener('vr:user', paint);
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', paint); else paint();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { paint(); bindTile(); }); else { paint(); bindTile(); }
 })();
