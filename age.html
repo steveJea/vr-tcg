@@ -28,15 +28,15 @@
     </section>
     <section id="idv-pending" class="idv-step" hidden aria-labelledby="idv-pending-title" tabindex="-1">
       <h2 id="idv-pending-title" class="idv-title">2. 다날 본인인증 창</h2>
-      <div class="idv-window" role="group" aria-label="다날 표준창 호출 예정 자리">
-        <p class="idv-window-label">다날 휴대폰 본인인증 표준창 호출 예정 자리</p>
-        <p>계약이 완료되면 이 단계에서 포트원(PortOne) SDK가 <strong>다날 휴대폰 본인인증 표준창</strong>(PC는 팝업, 모바일은 새 화면)을 엽니다. 아래 절차는 다날 창 안에서 진행됩니다.</p>
+      <div class="idv-window" role="group" aria-label="다날 휴대폰 본인인증 진행 안내">
+        <p class="idv-window-label">다날 휴대폰 본인인증 창(PC 팝업 · 모바일 새 화면)이 열립니다.</p>
+        <p>열린 창에서 아래 순서로 본인인증을 진행해 주세요.</p>
         <ol class="idv-flow">
           <li>통신사 선택 및 약관 동의</li>
-          <li>이름 · 생년월일 · 휴대폰 번호 입력</li>
+          <li>본인 정보 입력 (이름 · 생년월일 · 휴대폰 번호)</li>
           <li>문자(SMS) 인증번호 확인</li>
         </ol>
-        <p class="idv-small">인증이 끝나면 결과는 화면이 아니라 <strong>서버</strong>가 포트원 API로 직접 조회해 확인합니다.</p>
+        <p class="idv-small">인증을 마치면 이 화면으로 돌아오며, 결과는 <strong>서버</strong>가 포트원(PortOne) API로 직접 조회해 확인합니다. 창이 열리지 않으면 팝업 차단을 해제해 주세요.</p>
       </div>
       <p class="idv-demo-only idv-demo-links" hidden>결과 화면 미리보기: <a href="?demo=success">인증 완료</a> · <a href="?demo=minor">만 19세 미만</a> · <a href="?demo=fail">인증 실패</a> · <a href="?demo=cancel">인증 취소</a></p>
       <p class="age-actions"><button type="button" id="idv-cancel-btn" class="age-btn age-btn-sub">인증 취소</button></p>

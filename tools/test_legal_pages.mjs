@@ -59,7 +59,7 @@ if(process.argv.includes('--production-build')) {
  for(const p of ['payment-return.html','admin-payments.html','age-verify-return.html'])assert(!existsSync(new URL('.production-dist/'+p,root)),'no payment pages in production');
 }
 
-assert(['current','next'].includes(ACTIVE_ADDRESS));
+assert(Object.keys(ADDRESSES).includes(ACTIVE_ADDRESS));
 const footerJs=await read('js/footer.js');
 assert.match(footerJs,/mailOrderNo:\s*'2026-서울성북-1401'/);
 assert.match(footerJs,/https:\/\/www\.entincode\.co\.kr/);
@@ -90,7 +90,8 @@ assert.match(age,/다날/);
 assert.match(age,/포트원|PortOne/);
 assert.match(age,/id="age-verify-btn"/);
 for(const id of ['idv-start','idv-pending','idv-success','idv-fail','idv-cancel','idv-minor','idv-preview'])assert.match(age,new RegExp('id="'+id+'"'),'age.html '+id);
-assert.match(age,/표준창 호출 예정/);
+assert.match(age,/다날 휴대폰 본인인증 창\(PC 팝업 · 모바일 새 화면\)이 열립니다/);
+assert(!/호출 예정/.test(age));
 assert.match(age,/id="idv-preview"[^>]*hidden/,'preview banner hidden unless ?demo');
 assert(!/<script(?![^>]*src="\/js\/age-page\.js")/.test(age),'age.html only loads age-page.js');
 assert.match(age,/src="\/js\/age-page.js"/);

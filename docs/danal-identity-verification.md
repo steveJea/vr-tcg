@@ -9,7 +9,7 @@
 | 단계 | 화면 | 미리보기 주소 (테섭) |
 |---|---|---|
 | 1 | 휴대폰 본인인증 버튼 | `/age.html` |
-| 2 | 다날 표준창 호출 자리 | `/age.html?demo=pending` |
+| 2 | 다날 본인인증 창 열림 안내 | `/age.html?demo=pending` |
 | 3-1 | 인증 완료 (만 19세 이상) | `/age.html?demo=success` |
 | 3-2 | 이용 불가 (만 19세 미만) | `/age.html?demo=minor` |
 | 3-3 | 인증 실패 | `/age.html?demo=fail` |
@@ -80,11 +80,16 @@ complete가 요청을 claim한 뒤 네트워크·DB 장애가 나면 ID는 `clai
 
 형님이 사업자등록증 주소 갱신을 확인해 주시면:
 
-1. `tools/company_info.mjs` 에서 `export const ACTIVE_ADDRESS = 'current';` → `'next'` 로 한 줄 변경
+1. `tools/company_info.mjs` 에서 `export const ACTIVE_ADDRESS = 'current';` 한 줄을 `'next'` (또는 `'registered_old'`) 로 변경
 2. `npm run sync:company`
 3. `npm run test:legal` → 커밋 → 테섭 배포 → 확인 후 실섭(형님 OK)
 
 - 현재: `서울시 성북구 보국문로 95, 303호`
-- 새 주소: `서울특별시 성북구 보국문로 95, 303호 (정릉동, 스마트탑오피스)`
+- 새 주소 `next`: `서울특별시 성북구 보국문로 95, 303호 (정릉동, 스마트탑오피스)`
+- 갱신 전 등록 주소 `registered_old`: `서울특별시 성북구 솔샘로6길 36-3, 501 (정릉동)` (사업순이 확인, 형님 미확인)
+
+테섭 배포 뒤 제출용 캡처 다시 찍기: `npm run shoot:danal` → `/workspace/danal_caps_submit/`. 테섭 화면 주소가 활성 주소와 다르면 찍지 않고 멈춥니다.
+
+제출용 깨끗한 화면: `/age?clean=1`, `/age?demo=pending&clean=1` 등. `clean=1` 은 미리보기 띠와 결과 미리보기 링크만 숨깁니다(TEST 배지는 캡처 스크립트에서만 숨김).
 
 `npm run test:legal` 이 `sync_company_info.mjs --check` 로 어긋난 파일(옛 주소가 남은 곳)을 잡습니다. 되돌릴 때는 `'current'` 로 바꾸고 같은 순서를 밟으면 됩니다.

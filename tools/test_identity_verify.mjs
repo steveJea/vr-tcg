@@ -51,6 +51,12 @@ for(const state of ['pending','success','fail','minor','cancel']){
  assert.equal(document.getElementById('idv-preview').hidden,false);
  assert.equal(document.getElementById('idv-start').hidden,true);
 }
+for(const search of ['?demo=pending&clean=1','?clean=1']){
+ const {document}=parseHTML(html);
+ vm.runInNewContext(script,{document,location:{search},URLSearchParams});
+ assert.equal(document.getElementById('idv-preview').hidden,true,'clean hides banner '+search);
+ document.querySelectorAll('.idv-demo-only').forEach(el=>assert.equal(el.hidden,true,'clean hides preview links'));
+}
 // SQL parses / is idempotent / guards environment / RLS + single use + duplicate identity.
 const sql=await read('supabase/identity_verify_staging.sql');
 assert.doesNotMatch(sql,/\b(?:truncate|delete from|drop table)\b/i);
