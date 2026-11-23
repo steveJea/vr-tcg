@@ -21,11 +21,12 @@ try {
     if (vp.isMobile) await p.setUserAgent(MOBILE_UA);
     await p.setCacheEnabled(false);
     await p.goto(U + path, { waitUntil: 'networkidle2', timeout: 90000 });
-    await p.addStyleTag({ content: '#vr-test-badge{display:none!important}' }); // 캡처 전용
     if (name.includes('main')) {
       await p.waitForFunction(() => !document.getElementById('intro')?.classList.contains('hidden'), { timeout: 60000 });
       await new Promise(r => setTimeout(r, 2500));
     } else await new Promise(r => setTimeout(r, 600));
+    // 캡처 전용: TEST 배지 숨김 (페이지 CSP 때문에 style 태그 대신 요소 style 사용)
+    await p.evaluate(() => { const t = document.getElementById('vr-test-badge'); if (t) t.style.setProperty('display', 'none', 'important'); });
     const page = await p.evaluate(() => ({ text: document.body.innerText, banner: !document.getElementById('idv-preview')?.hidden && !!document.getElementById('idv-preview'), links: [...document.querySelectorAll('.idv-demo-only')].some(e => !e.hidden), badge: !!document.getElementById('vr-test-badge') && getComputedStyle(document.getElementById('vr-test-badge')).display !== 'none' }));
     if (!page.text.includes(COMPANY.address)) throw Error(`${vn} ${name}: 활성 주소(${ACTIVE_ADDRESS})가 화면에 없음. 배포 먼저 확인`);
     for (const [k, a] of Object.entries(ADDRESSES)) if (k !== ACTIVE_ADDRESS && page.text.includes(a)) throw Error(`${vn} ${name}: 다른 주소(${k})가 보임`);
