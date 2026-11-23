@@ -8,6 +8,9 @@
   var demo = '';
   try { demo = new URLSearchParams(location.search).get('demo') || ''; } catch (e) {}
   if (DEMO.indexOf(demo) < 0) demo = '';
+  // &clean=1 : 제출용 캡처 전용. 미리보기 띠와 결과 미리보기 링크만 숨긴다(동작은 같음, 네트워크·저장소 없음).
+  var clean = false;
+  try { clean = new URLSearchParams(location.search).get('clean') === '1'; } catch (e) {}
 
   function show(state) {
     for (var i = 0; i < STATES.length; i++) {
@@ -19,13 +22,14 @@
     if (target && state !== 'start' && target.focus) target.focus();
   }
 
-  if (demo) {
+  if (demo && !clean) {
     var banner = document.getElementById('idv-preview');
     if (banner) banner.hidden = false;
     var links = document.querySelectorAll('.idv-demo-only');
     for (var j = 0; j < links.length; j++) links[j].hidden = false;
     document.body.classList.add('idv-demo');
   }
+  if (clean) document.body.classList.add('idv-clean');
 
   btn.addEventListener('click', function () { show('pending'); });
   var cancel = document.getElementById('idv-cancel-btn');
