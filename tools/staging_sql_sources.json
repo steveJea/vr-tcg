@@ -275,7 +275,11 @@
     "maintenance_admin_production.sql": "PRODUCTION ONLY admin maintenance RPCs (not to be run yet).",
     "maintenance_admin_check_production.sql": "Read-only production check for maintenance_admin_production.sql.",
     "identity_verify_staging.sql": "Owner-pasted staging-only Danal/PortOne DI-HMAC identity verification tables + service_role RPCs. Requires age_verify_staging.sql. Not run yet.",
-    "identity_verify_check_staging.sql": "Read-only single-SELECT check for identity_verify_staging.sql."
+    "identity_verify_check_staging.sql": "Read-only single-SELECT check for identity_verify_staging.sql.",
+    "support_inquiry_admin2fa_staging.sql": "Owner-pasted staging-only 문의하기 table/RPCs + admin 2FA (_is_admin = allowlist + Google session). Requires admin.sql.",
+    "support_inquiry_admin2fa_check_staging.sql": "Read-only single-SELECT check for support_inquiry_admin2fa_staging.sql.",
+    "support_inquiry_admin2fa_production.sql": "Production copy of support_inquiry_admin2fa_staging.sql (guard 7692130048193495360). Next prod release, owner OK only.",
+    "support_inquiry_admin2fa_check_production.sql": "Read-only single-SELECT check for support_inquiry_admin2fa_production.sql."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"

@@ -37,3 +37,12 @@
 .ad-mlab{display:block;margin:8px 0 4px;font-size:12px;opacity:.8}
 .ad-mform textarea,.ad-mform input[type=datetime-local]{width:100%;box-sizing:border-box;background:#0f0c18;color:#eee;border:1px solid #3b2f63;border-radius:8px;padding:8px;font:inherit}
 .ad-mform input[type=datetime-local]{max-width:260px;color-scheme:dark}
+
+/* 문의 */
+select.ad-in,.ad-in{padding:7px 10px;border-radius:8px;border:1px solid #3b2f63;background:#17122a;color:#fff;font:inherit}
+.ad-iq-st{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:700;background:#7c2d12;color:#fed7aa}
+.ad-iq-st.ad-iq-1{background:#1e3a8a;color:#bfdbfe}.ad-iq-st.ad-iq-2{background:#14532d;color:#bbf7d0}
+.ad-iq-body{margin:12px 0;padding:10px 12px;background:#0f0c18;border:1px solid #3b2f63;border-radius:10px;white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.6}
+.ad-iq-lab{display:block;margin:10px 0 4px;font-size:12px;opacity:.85}
+.ad-iq-memo{width:100%;min-height:90px;resize:vertical}
+.ad-panel .ad-table td{white-space:normal;word-break:break-all}
