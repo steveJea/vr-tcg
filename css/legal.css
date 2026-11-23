@@ -51,3 +51,16 @@
 .shop-rates{display:flex;flex-wrap:wrap;gap:8px 16px;list-style:none;padding:0;margin:12px 0}
 .shop-rates li{margin:0;padding:6px 12px;border:1px solid #67402e;border-radius:8px;background:#2c1518}
 @media(max-width:600px){.shop-card dl{grid-template-columns:1fr;gap:2px}.shop-card dd{margin-bottom:8px}}
+.idv-preview{margin:12px 0;padding:10px 14px;border:2px dashed #f5c96a;border-radius:10px;background:#2a1a08;color:#ffe9b3;font-size:14px}
+.idv-step{margin:20px 0;padding:18px 18px 8px;border:1px solid #805738;border-radius:14px;background:#1a0c10}
+.idv-step:focus{outline:none}
+.idv-title{margin:0 0 10px;font-size:20px;color:#ffe7ac}
+.idv-window{margin:8px 0;padding:16px;border:2px dashed #b98a4e;border-radius:12px;background:#120808}
+.idv-window-label{margin:0 0 8px;font-weight:800;color:#f5c96a}
+.idv-flow{margin:8px 0}.idv-small{font-size:14px;color:#d8c2ad}
+.idv-demo-links{text-align:center;font-size:14px}
+.idv-result{text-align:center}.idv-result ul{text-align:left;display:inline-block;margin:0}
+.idv-icon{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;margin:4px auto 6px;border-radius:50%;font:800 30px/1 system-ui,sans-serif}
+.idv-ok .idv-icon{background:#1f5135;color:#c8f7d7;border:2px solid #57c486}
+.idv-ng .idv-icon{background:#4a1616;color:#ffd0d0;border:2px solid #d26060}
+.age-btn{text-decoration:none}.age-btn-sub{background:#3a2818;color:#ffe7ac;border:1px solid #b98a4e}.age-btn-sub:hover{background:#4b3420;color:#fff}
