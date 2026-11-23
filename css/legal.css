@@ -64,3 +64,4 @@
 .idv-ok .idv-icon{background:#1f5135;color:#c8f7d7;border:2px solid #57c486}
 .idv-ng .idv-icon{background:#4a1616;color:#ffd0d0;border:2px solid #d26060}
 .age-btn{text-decoration:none}.age-btn-sub{background:#3a2818;color:#ffe7ac;border:1px solid #b98a4e}.age-btn-sub:hover{background:#4b3420;color:#fff}
+.legal-page a.age-btn{color:#1a1200;text-decoration:none}.legal-page a.age-btn:hover{color:#1a1200}.legal-page a.age-btn-sub,.legal-page a.age-btn-sub:hover{color:#ffe7ac}
