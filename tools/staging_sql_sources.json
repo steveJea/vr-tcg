@@ -273,7 +273,9 @@
     "maintenance_admin_staging.sql": "Owner-pasted staging-only admin maintenance on/off RPCs. Requires maintenance_staging.sql.",
     "maintenance_admin_check_staging.sql": "Read-only single-SELECT check for maintenance_admin_staging.sql.",
     "maintenance_admin_production.sql": "PRODUCTION ONLY admin maintenance RPCs (not to be run yet).",
-    "maintenance_admin_check_production.sql": "Read-only production check for maintenance_admin_production.sql."
+    "maintenance_admin_check_production.sql": "Read-only production check for maintenance_admin_production.sql.",
+    "identity_verify_staging.sql": "Owner-pasted staging-only Danal/PortOne DI-HMAC identity verification tables + service_role RPCs. Requires age_verify_staging.sql. Not run yet.",
+    "identity_verify_check_staging.sql": "Read-only single-SELECT check for identity_verify_staging.sql."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"

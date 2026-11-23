@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {parseHTML} from 'linkedom';
 import {addLegalLinks} from './add_legal_links.mjs';
+import {COMPANY,ADDRESSES,ACTIVE_ADDRESS} from './company_info.mjs';
 const root=new URL('../',import.meta.url),read=p=>readFile(new URL(p,root),'utf8');
 const pages=await Promise.all(['terms.html','privacy.html'].map(read));
 for(const [i,html]of pages.entries()) {
@@ -13,7 +14,7 @@ for(const [i,html]of pages.entries()) {
  assert.match(d.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/default-src 'none'/);assert.equal(d.querySelector('meta[name="referrer"]').getAttribute('content'),'no-referrer');
  for(const p of ['연령 확인 방식·절차 확정 필요'])assert(html.includes('['+p+']'));
  for(const p of ['시행일 입력 필요','사업장 주소 입력 필요','통신판매업 신고번호·신고기관 입력 필요','고객문의 전화번호 입력 필요'])assert(!html.includes('['+p+']'));
- for(const v of ['서울시 성북구 보국문로 95, 303호','2026년 11월 16일','070-5275-5361'])assert(html.includes(v),v);
+ for(const v of [COMPANY.address,'2026년 11월 16일','070-5275-5361'])assert(html.includes(v),v);
 
  for(const a of d.querySelectorAll('a[target="_blank"]'))assert(a.rel.includes('noopener')&&a.rel.includes('noreferrer'));
  for(const a of d.querySelectorAll('a')){if(a.getAttribute('href').startsWith('mailto:'))assert.equal(a.getAttribute('href'),'mailto:contact@entincode.co.kr');assert(!/javascript:/i.test(a.href));}
@@ -58,7 +59,7 @@ if(process.argv.includes('--production-build')) {
  for(const p of ['payment-return.html','admin-payments.html','age-verify-return.html'])assert(!existsSync(new URL('.production-dist/'+p,root)),'no payment pages in production');
 }
 
-const COMPANY={name:'엔터인코드',ceo:'장윤석',brn:'738-44-01302',address:'서울시 성북구 보국문로 95, 303호',phone:'070-5275-5361',mailOrderNo:'2026-서울성북-1401'};
+assert(['current','next'].includes(ACTIVE_ADDRESS));
 const footerJs=await read('js/footer.js');
 assert.match(footerJs,/mailOrderNo:\s*'2026-서울성북-1401'/);
 assert.match(footerJs,/https:\/\/www\.entincode\.co\.kr/);
@@ -88,13 +89,19 @@ assert.match(age,/휴대폰 본인인증/);
 assert.match(age,/다날/);
 assert.match(age,/포트원|PortOne/);
 assert.match(age,/id="age-verify-btn"/);
-assert.match(age,/연동은 준비 중/);
+for(const id of ['idv-start','idv-pending','idv-success','idv-fail','idv-cancel','idv-minor','idv-preview'])assert.match(age,new RegExp('id="'+id+'"'),'age.html '+id);
+assert.match(age,/표준창 호출 예정/);
+assert.match(age,/id="idv-preview"[^>]*hidden/,'preview banner hidden unless ?demo');
+assert(!/<script(?![^>]*src="\/js\/age-page\.js")/.test(age),'age.html only loads age-page.js');
 assert.match(age,/src="\/js\/age-page.js"/);
 const ageJs=await read('js/age-page.js');
 assert.match(ageJs,/age-verify-btn/);
-assert(!/portone|PortOne|cdn\.portone|requestIdentityVerification/i.test(ageJs));
+assert(!/portone|PortOne|cdn\.portone|requestIdentityVerification|localStorage|sessionStorage|fetch\(|supabase|cookie/i.test(ageJs),'age page preview never calls SDK/server/storage');
 const indexHtml=await read('index.html');
 assert.match(indexHtml,/id="intro-foot"/);
+for(const v of [COMPANY.name,COMPANY.ceo,COMPANY.brn,COMPANY.address,COMPANY.phone,COMPANY.mailOrderNo])assert(indexHtml.match(/<div id="intro-foot"[\s\S]*?<!-- company-info:end -->/)[0].includes(v),'index.html static business info '+v);
+for(const a of Object.values(ADDRESSES))if(a!==COMPANY.address)assert(!indexHtml.includes(a)&&!footerJs.includes(a),'inactive address not shown');
+assert(footerJs.includes("address: '"+COMPANY.address+"'"),'footer.js address from company_info');
 assert(!/id="lobby-foot"/.test(indexHtml),'no lobby-foot on the game lobby');
 assert(!footerJs.includes('lobby-foot'),'footer.js does not render a lobby footer');
 assert(!footerJs.includes('gm-foot')&&!footerJs.includes('mbbs-footer'),'settings popup does not get the business footer');
