@@ -6,5 +6,5 @@ select
   (select relrowsecurity from pg_class where oid = to_regclass('public.identity_verifications')) as rls_requests,
   (select relrowsecurity from pg_class where oid = to_regclass('public.identity_verified_users')) as rls_verified,
   (select count(*) from pg_proc where proname in ('identity_verify_prepare', 'identity_verify_claim', 'identity_verify_finish')) = 3 as has_rpcs,
-  not has_function_privilege('authenticated', 'public.identity_verify_finish(uuid, text, boolean, text, text)', 'execute') as finish_service_only,
-  not has_column_privilege('authenticated', 'public.identity_verified_users', 'di_hmac', 'select') as di_hash_hidden;
+  case when to_regprocedure('public.identity_verify_finish(uuid, text, boolean, text, text)') is null then null else not has_function_privilege('authenticated', 'public.identity_verify_finish(uuid, text, boolean, text, text)', 'execute') end as finish_service_only,
+  case when to_regclass('public.identity_verified_users') is null then null else not has_column_privilege('authenticated', 'public.identity_verified_users', 'di_hmac', 'select') end as di_hash_hidden;
