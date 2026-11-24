@@ -1,0 +1,9 @@
+restore 2026-11-24: production verify functions for already-applied 2026-11-20 release
+source: origin/main 51598b76 supabase/functions/*/dashboard_single_file.ts
+transform: official productionBundle() (staging project id -> htarwisgkkphutxxnuak,
+  "staging verifier unavailable" -> "production verifier unavailable")
+Do NOT use supabase/functions/... (those are staging-only and return 503 on production).
+Do NOT use supabase/production/20261111/functions/... (older engine hashes).
+Do NOT use current staging branch functions (PSTEP 0.01 / newer hashes not on production).
+JWT verification ON for all five. Deploy on production project htarwisgkkphutxxnuak only.
+Hashes: pvp 5e6ec74d, guild ef3c3c58, arcade d2624efb, v6 6ec3f7fe, v7 69f25399
