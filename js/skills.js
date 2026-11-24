@@ -194,7 +194,7 @@ export function skillDamage(src, target, pct, { ignoreDef = 0, extra = 1 } = {})
 }
 /** 유닛에 피해 (면역·흡혈 처리). 반환: 실제 피해 */
 // ===== 스킬 레벨 (E-6): 스토리·탑·소탕의 내 카드만. card.skillLv = { "1": 3 } (스킬 순번 1부터). 아케이드·적 카드는 Lv1 =====
-export const SKILL_LV_MAX = 10, SKILL_LV_STEP = 0.03, SKILL_LV_PSTEP = 0.003;   // 레벨당 효과 +3% · 확률 +0.3%p (Lv10 +2.7%p)
+export const SKILL_LV_MAX = 10, SKILL_LV_STEP = 0.03, SKILL_LV_PSTEP = 0.01;   // 레벨당 효과 +3% · 확률 +1%p (Lv10 +9%p)
 export const skillLvMult = lv => 1 + SKILL_LV_STEP * (Math.min(SKILL_LV_MAX, Math.max(1, lv | 0 || 1)) - 1);
 export const skillLvProb = lv => SKILL_LV_PSTEP * (Math.min(SKILL_LV_MAX, Math.max(1, lv | 0 || 1)) - 1);
 export const skillCdAt = (cd, lv) => cd <= 0 ? cd : Math.max(1, cd - (lv >= 5 ? 1 : 0) - (lv >= 10 ? 1 : 0));
@@ -457,7 +457,7 @@ function unswap(u, healFull = true) {
   if (healFull) { emit({ type: 'heal', unit: u, amt: u.maxHp, why: '언니...도와줘요.' }); refreshAll(u.owner); }
 }
 export const chance = p => rng() < p;
-/** 스킬 효과 확률: 스킬 레벨당 +0.3%p (실행 중인 스킬만, 치명타·회피 등 일반 확률은 그대로) */
+/** 스킬 효과 확률: 스킬 레벨당 +1%p (실행 중인 스킬만, 치명타·회피 등 일반 확률은 그대로) */
 const sChance = p => chance(SKC && p > 0 ? Math.min(1, p + SKC.p) : p);
 /** 자기 디버프 1개 해제 (빛 정화). 해제했으면 true */
 export function cleanseOne(u) {

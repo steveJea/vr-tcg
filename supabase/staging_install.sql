@@ -3396,7 +3396,7 @@ on conflict (chapter, phase) do update set type = excluded.type, points = exclud
 --
 -- 규칙
 --   액티브 스킬만 Lv1~10 (패시브 제외). 저장: story_progress.data.owned[i].skillLv = {"1":3,"2":1} (키 = 카드 스킬 순번 1부터, 없으면 Lv1)
---   효과(클라이언트 js/skills.js): 레벨당 +3% (Lv10 +27%) 스킬 피해·회복·버프/디버프 ATK/DEF 수치 + 확률 레벨당 +0.3%p (Lv10 +2.7%p). 지속·MP 그대로
+--   효과(클라이언트 js/skills.js): 레벨당 +3% (Lv10 +27%) 스킬 피해·회복·버프/디버프 ATK/DEF 수치 + 확률 레벨당 +1%p (Lv10 +9%p). 지속·MP 그대로
 --   쿨타임: Lv5 −1, Lv10 −1 더 (최소 1)
 --   비용 Lv L → L+1: 혼 = 등급 기본 × ceil(L/2),  골드 = 등급 값 × L × 100  (피 없음)
 --     혼 기본  N1 · R2 · HR3 · SR5 · UR8 · MR12      골드 값 = 카드 레벨업과 같은 N1 R1.5 HR2 SR3 UR4 MR6
@@ -18947,7 +18947,7 @@ notify pgrst,'reload schema';
 
 create table if not exists public.pvp_policy_v3(
  singleton boolean primary key default true check(singleton), engine_hash text not null check(length(engine_hash)=64), enabled boolean not null default true);
-insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'79508ef2b173e879a38e63b2e7f8257b4c871f158203c3e5f630b7e5f0c3868b')
+insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'d7c2028bc7ce6eb917348aaf6aa351fbbaca821970620ff866c4b6169e5e16e9')
  on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 -- A clean, verified ladder. Legacy rows remain intact, NOT copied as proof.
 create table if not exists public.pvp_ratings_v3(
@@ -19288,7 +19288,7 @@ revoke all on sequence public.pvp_attempts_id_seq from public,anon,authenticated
 -- Phase4 cluster guard is enforced by installer outer guard.
 set local check_function_bodies=off;
 create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);
-insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'3bb2c80e8be17c83b43539e596367b21ccccd38905cd06bcfdd341ad2c3b7d3b') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
+insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'fa3d0389502e95ea98297ca83dd5ae8e8c84acda88460c052b19fb5db894927d') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 do $$ begin
  if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
 end $$;
@@ -20585,7 +20585,7 @@ notify pgrst,'reload schema';
 -- Phase5 cluster guard is enforced by installer outer guard.
 create table if not exists public.arcade_policy_v5 (
  singleton boolean primary key default true check(singleton), enabled boolean not null default true, engine_hash text not null check(engine_hash ~ '^[a-f0-9]{64}$'));
-insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'0b822afea8d1357fa557b1c633a34ac771e6418769cc59bde157ec8f2f1fb0cf')
+insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'562200333502e52bbb30d5f80f598b220abdcf6fb4d67381bc1bca87252ad2f6')
 on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 create table if not exists public.arcade_sessions_v5 (
  id bigint generated always as identity primary key,
@@ -20824,7 +20824,7 @@ create table if not exists public.battle_replay_policy_v6 (
  engine_hash text not null check (engine_hash ~ '^[a-f0-9]{64}$'));
 -- Starts off. Re-running this file updates the engine hash only and does not turn enforcement on.
 insert into public.battle_replay_policy_v6(singleton, enabled, engine_hash)
- values (true, false, '9543209e70e4dee0a159b56001b64abc4177e218ffbb5763a46ff8167902b287')
+ values (true, false, 'd4a86c6003d869e6daed3cd45c5c8aa2232bf8986aa4dea61fc800d1b7b749a1')
  on conflict (singleton) do update set engine_hash = excluded.engine_hash;
 alter table public.battle_replay_policy_v6 enable row level security;
 revoke all on public.battle_replay_policy_v6 from public, anon, authenticated;
