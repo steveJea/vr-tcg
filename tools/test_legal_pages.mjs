@@ -12,9 +12,12 @@ for(const [i,html]of pages.entries()) {
  assert.match(d.querySelector('.legal-draft').textContent,/검토용 초안/);assert.match(d.querySelector('.legal-draft').textContent,/동의한 것으로 보지/);
  assert(d.querySelectorAll('h2').length>=10);assert(d.querySelector('main'));assert(d.querySelector('[href="/css/legal.css"]'));assert(!d.querySelector('script,iframe,form,input'));
  assert.match(d.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/default-src 'none'/);assert.equal(d.querySelector('meta[name="referrer"]').getAttribute('content'),'no-referrer');
- for(const p of ['연령 확인 방식·절차 확정 필요'])assert(html.includes('['+p+']'));
- for(const p of ['시행일 입력 필요','사업장 주소 입력 필요','통신판매업 신고번호·신고기관 입력 필요','고객문의 전화번호 입력 필요'])assert(!html.includes('['+p+']'));
- for(const v of [COMPANY.address,'2026년 11월 16일','070-5275-5361'])assert(html.includes(v),v);
+ assert(html.includes('[출시일 확정 시 기재]'));
+ assert(!html.includes('2026년 11월 16일'));
+ for(const p of ['시행일 입력 필요','사업장 주소 입력 필요','통신판매업 신고번호·신고기관 입력 필요','고객문의 전화번호 입력 필요','연령 확인 방식·절차 확정 필요','결제사업자·상품별 판매/환불정책 확정 필요','확률형 아이템 정보공개 위치·내용 확정 필요','제재·이의제기 처리 기준 확정 필요','목적별 처리근거·선택 동의사항 확정 필요','기록별 보유기간·파기 일정 확정 필요','백업 보유·삭제 반영기간 확정 필요','백업 보관 일수 확정 필요','업체별 계약법인·개인정보 연락처 확인 필요','Supabase 프로젝트 리전·처리국가 확인 필요','업체별 로그·처리정보 보유기간 확인 필요','업체별 실제 처리·이전국가 확인 필요','Kakao 국외 처리·재위탁 여부 확인 필요','Naver 국외 처리·재위탁 여부 확인 필요','유형별 국외이전 근거·고지/동의 요건 확정 필요','이전 거부·철회 접수절차와 제한 범위 확정 필요','GA4 보유기간·법적근거·동의/거부 방식 확정 필요','운영 보안·파기·사고대응 절차 확인 필요'])assert(!html.includes('['+p+']'),p);
+ for(const v of [COMPANY.address,'070-5275-5361'])assert(html.includes(v),v);
+ const allowed=new Set(['출시일 확정 시 기재','게임물 이용등급·등급분류번호 입력 필요']);
+ for(const m of html.matchAll(/class="legal-placeholder">\[([^\[\]]+)\]/g))assert(allowed.has(m[1]),'unexpected placeholder '+m[1]);
 
  for(const a of d.querySelectorAll('a[target="_blank"]'))assert(a.rel.includes('noopener')&&a.rel.includes('noreferrer'));
  for(const a of d.querySelectorAll('a')){if(a.getAttribute('href').startsWith('mailto:'))assert.equal(a.getAttribute('href'),'mailto:contact@entincode.co.kr');assert(!/javascript:/i.test(a.href));}
@@ -26,10 +29,14 @@ for(const [i,html]of pages.entries()) {
  assert(d.querySelector('a[href="https://www.entincode.co.kr"]'));
 }
 assert.match(pages[0],/2026-서울성북-1401 \(서울특별시 성북구\)/);assert.match(pages[1],/장윤석 \(대표,/);
-assert.match(pages[0],/7일/);assert.match(pages[0],/3영업일/);assert.match(pages[0],/가분적/);assert.match(pages[0],/법정대리인/);assert.match(pages[0],/청약철회를 이유로 위약금/);assert.match(pages[0],/현금 결제·심연석 충전은 준비 중/);
-for(const name of ['Supabase','Cloudflare','Google','Kakao','X','Naver','Google Analytics','jsDelivr','GitHub Pages','localStorage','sessionStorage','법정대리인','국외','처리정지','계정삭제 버튼','공유 이미지','카카오에 업로드'])assert(pages[1].includes(name),name);
-assert.match(pages[1],/동의 배너·거부 스위치는 구현되어 있지/);assert.match(pages[1],/백업 보유·삭제 반영기간 확정 필요/);
+assert.match(pages[0],/7일/);assert.match(pages[0],/3영업일/);assert.match(pages[0],/가분적/);assert.match(pages[0],/법정대리인/);assert.match(pages[0],/청약철회를 이유로 위약금/);assert.match(pages[0],/토스페이먼츠 주식회사/);assert.match(pages[0],/다날/);assert.match(pages[0],/PortOne|포트원/);
+assert.match(pages[0],/경고/);assert.match(pages[0],/14일 이내에 회신/);
+assert.match(pages[0],/\[게임물 이용등급·등급분류번호 입력 필요\]/);
+for(const name of ['Supabase','Cloudflare','Google','Kakao','X','Naver','Google Analytics','jsDelivr','GitHub Pages','localStorage','sessionStorage','법정대리인','국외','처리정지','계정삭제 버튼','공유 이미지','카카오에 업로드','토스페이먼츠','PortOne','다날','ap-northeast-2','7일간 보관','동의 배너'])assert(pages[1].includes(name),name);
+assert.match(pages[1],/선택 동의/);assert.match(pages[1],/분석 태그를 불러오지/);assert.doesNotMatch(pages[1],/동의 배너·거부 스위치는 구현되어 있지/);
 const index=await read('index.html'),{document:d}=parseHTML(index);
+assert.match(index,/src="js\/ga-consent\.js"/);assert.doesNotMatch(index,/googletagmanager\.com\/gtag/);
+assert(d.getElementById('ga-consent-settings'));
 for(const id of ['intro-legal-links','settings-legal-links']){const nav=d.getElementById(id);assert(nav);assert.deepEqual([...nav.querySelectorAll('a')].map(a=>[a.textContent,a.getAttribute('href')]),[['이용약관','/terms.html'],['개인정보처리방침','/privacy.html'],['서비스 소개','/about.html'],['상품 안내','/shop-info.html'],['연령 확인 (19+)','/age.html']]);assert(!nav.querySelector('small'));}
 assert.equal(addLegalLinks(index),index,'overlay idempotent');
 const stripped=index.replace('  <link rel="stylesheet" href="css/legal.css">\n','').replace(/\s*<nav id="(?:intro|settings)-legal-links"[^>]*>[\s\S]*?<\/nav>/g,'');
