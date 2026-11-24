@@ -92,7 +92,7 @@
 .acct-logout:hover { background: rgba(110, 16, 22, .85); border-color: #f5c96a; }
 
 /* 설정 팝업 */
-.main-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgba(0,0,0,.6); backdrop-filter: blur(2px); }
+.main-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); background: rgba(0,0,0,.6); backdrop-filter: blur(2px); }
 .main-pop.hidden { display: none; }
 .main-pop-card { width: min(92vw, 360px); text-align: left; color: #fde7b0; padding: 1rem 1.1rem 1.1rem;
   border: 10px solid transparent; border-radius: 6px; border-image: url(../img/ui/main/frame_btn.webp) 24 / 16px / 6px stretch;
@@ -252,7 +252,7 @@
 #start-screen .main-bg, #start-screen .main-video { bottom: 30%; height: auto; inset: 0 0 30% 0; }
 #start-screen .main-bg img { height: 100%; object-position: 50% 20%; }
 #start-screen .main-vignette { background: linear-gradient(rgba(0,0,0,.4), transparent 18%, transparent 40%, #0b0608 70%); }
-.main-top { padding: 14px 20px; }
+.main-top { padding: max(14px, env(safe-area-inset-top)) 20px 14px; }
 .acct-chip { background: rgba(0,0,0,.5); border: 1px solid var(--gold); padding: 3px 12px 3px 3px; gap: .4rem; font-size: .8rem; }
 .acct-chip .acct-avatar { width: 30px; height: 30px; border: 2px solid #f5c96a; }
 .acct-chip .acct-name { max-width: 7em; }
@@ -489,3 +489,10 @@
 .iq-cat-b { font-size: .72rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #3b2a10; color: #fcd34d; }
 .iq-st { font-size: .72rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #7c2d12; color: #fed7aa; }
 .iq-st.iq-st-1 { background: #1e3a8a; color: #bfdbfe; } .iq-st.iq-st-2 { background: #14532d; color: #bbf7d0; }
+
+/* 홈 화면에 추가 (js/pwa-install.js) */
+#pwa-ios-tip { position: fixed; left: 50%; bottom: max(24px, calc(16px + env(safe-area-inset-bottom))); transform: translateX(-50%) translateY(12px); z-index: 9900; max-width: min(92vw, 360px); padding: 10px 16px; border-radius: 12px; background: rgba(18,8,10,.94); border: 1px solid rgba(245,201,106,.45); color: #fde7b0; font-size: 14px; font-weight: 800; word-break: keep-all; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+#pwa-ios-tip.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 노치·홈 지시바: 전투 화면이 잘리지 않게 */
+#game { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
