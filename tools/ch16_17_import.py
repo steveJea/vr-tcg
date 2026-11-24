@@ -48,7 +48,7 @@ BATTLE = {
   7:  dict(story=True, pts=3),
   8:  dict(forced=['이영하'], flv=45, elv=40, enemies=['고정태','V','V','V','V'], first='아군', bans=['SR 초과'], win='적 전멸', lose='이영하 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초과', pts=3, mana=100),
   9:  dict(forced=['이영하'], flv=45, elv=40, enemies=['X','X','X','X','X'], first='아군', bans=['HR 초과'], win='적 전멸', lose='이영하 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초과', pts=3, mana=100),
- 10:  dict(forced=['이영하'], flv=45, elv=45, enemies=['고정태','X','X','X','X'], first='아군', bans=['HR 초과'], win='적 전멸', lose='이영하 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초과', pts=3, mana=100),
+ 10:  dict(forced=['이영하'], flv=45, elv=45, enemies=['고정태','X','X','X','X'], first='아군', bans=[], win='적 전멸', lose='이영하 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초과', pts=3, mana=100),
  11:  dict(forced=['이영하'], flv=45, elv=45, enemies=['고정태','X','X','X','X'], first='아군', bans=['HR 초과'], win='적 전멸', lose='이영하 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초과', pts=3, mana=100),
  12:  dict(story=True, pts=3),
  13:  dict(forced=['이영하'], flv=45, elv=50, enemies=['소민섭','고정태','I','I','I'], first='아군', bans=['SR 초과'], win='적 전멸', lose='이영하 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초과', pts=3, mana=100),
