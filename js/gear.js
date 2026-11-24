@@ -213,6 +213,7 @@
     const { data, error } = await sb().rpc('gear_drops_take'); if (error || !data?.length) return [];
     if (!defs) await load(true); else load(true);
     const mail = data.some(x => x.mail || x.kind === 'box');
+    if (mail) refreshUnread(true);   // 우편함으로 간 장비·상자 → 뱃지 바로 갱신
     const m = pop(`<div class="gear-drops-h"><img class="ui-ic" src="img/ui/cur_dust.webp" alt="">장비 획득</div><div class="gear-drops">${data.map(tileOf).join('')}</div>
       ${mail ? '<div class="gear-dim">📬 일부 우편함</div><button class="gear-btn main" data-mb><img class="ui-ic" src="img/ui/mailbox.webp" alt="">우편함</button>' : ''}<div class="gear-acts"><button class="gear-btn main" data-ok>확인</button></div>`, 'drops');
     m.querySelector('[data-mb]')?.addEventListener('click', e => { e.target.closest('.gear-pop-bg').remove(); mailbox(); });
@@ -226,8 +227,23 @@
   }
   // 우편함: 장비는 받기, 상자는 슬롯 골라 열기
   // --- 메시지 우편 (supabase/mail_v2.sql) ---
-  let unread = null;
-  async function refreshUnread() { try { const { data, error } = await sb().rpc('mail_unread'); unread = error ? null : (data | 0); } catch { unread = null; } document.dispatchEvent(new CustomEvent('vr-mail-unread', { detail: unread })); return unread; }
+  // 안 읽은 우편 수: mail_unread 는 서버에서 전체우편·시즌패스·상점 우편 동기화까지 돌려서 무거움 →
+  // 15초 안에 다시 부르면 저장해 둔 값을 다시 알리기만 하고, 동시에 여러 번 불러도 요청은 1번만. 받기·읽기 뒤에는 force.
+  // 우편함 목록(mail_list)을 받았으면 그 목록으로 직접 셈 (서버 mail_unread 와 같은 조건)
+  let unread = null, unreadAt = 0, unreadUid = null, unreadP = null, unreadSeq = 0, lastList = null;
+  const UNREAD_TTL = 15000;
+  const curUid = () => window.VRCloud?.user?.id || null;
+  const unreadOf = list => (list || []).filter(x => x.kind !== 'msg' || !x.read || hasAtt(x.payload)).length;
+  const emitUnread = () => { document.dispatchEvent(new CustomEvent('vr-mail-unread', { detail: unread })); return unread; };
+  const setUnread = n => { unreadSeq++; unread = n; unreadAt = n == null ? 0 : Date.now(); unreadUid = curUid(); return emitUnread(); };
+  function refreshUnread(force) {
+    if (!force && unread != null && unreadUid === curUid() && Date.now() - unreadAt < UNREAD_TTL) return Promise.resolve(emitUnread());
+    if (!force && unreadP) return unreadP;
+    const seq = unreadSeq;
+    const p = (async () => { let n = null; try { const { data, error } = await sb().rpc('mail_unread'); n = error ? null : (data | 0); } catch { n = null; }
+      if (unreadP === p) unreadP = null; return seq === unreadSeq ? setUnread(n) : emitUnread(); })();
+    unreadP = p; return p;
+  }
   const CURN = { gold: '🪙 골드', blood: '🩸 순수한 피', shard: '💠 이상한 조각', soul: '🔥 각성자의 혼' };
   const hasAtt = p => !!p && Object.keys(p).length > 0;
   const attTxt = p => { p = p || {}; const a = [];
@@ -238,13 +254,13 @@
   const fmtExp = t => { if (forever(t)) return '기한 없음'; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   function msgPop(ml, after) {
     if (!ml) return; const att = hasAtt(ml.payload);
-    if (!ml.read) sb().rpc('mail_read', { p_id: ml.id }).then(() => refreshUnread());
+    if (!ml.read) sb().rpc('mail_read', { p_id: ml.id }).then(() => { ml.read = true; if (lastList?.includes(ml)) setUnread(unreadOf(lastList)); else refreshUnread(true); });
     const q = pop(`<b class="gear-msg-t" data-clarity-mask="true">${esc(ml.title || '알림')}</b><div class="gear-msg-b" data-clarity-mask="true">${esc(ml.body || '').replace(/\n/g, '<br>')}</div>
       ${att ? `<div class="gear-msg-a">${attTxt(ml.payload)}</div>` : ''}<div class="gear-dim">${forever(ml.expires_at) ? '보관 기한 없음' : `기한 ${esc(fmtExp(ml.expires_at))}까지`}</div>
       <div class="gear-acts"><button class="gear-btn main" data-c>${att ? '받기' : '확인 (삭제)'}</button></div>`, 'item');
     q.querySelector('[data-c]').onclick = async e => { e.target.disabled = true; const r = await rpc('mail_msg_claim', { p_id: ml.id }); q.remove();
       if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); if (r.got?.gem || r.got?.gem_paid) window.VRGem?.status?.(true); if (r.got?.stamina || r.got?.tickets) window.VRPlayer?.status?.(true); if (r.got?.special_tickets) window.VRSpecial?.refresh?.(); if (r.got?.drink || r.got?.drink_bound) window.VRDrink?.status?.(true); if (att) toast(`📬 받았어요: ${attTxt(ml.payload)}`.replace(/<[^>]+>/g, '')); }
-      await refreshUnread(); after?.(); };
+      if (after) after(); else await refreshUnread(true); };
   }
 
   async function mailbox(ctx = {}) {
@@ -253,7 +269,8 @@
     if (!ctx.back) window.VRPages?.host?.('mailbox', '📮 우편함', m);   // 우편함 = 페이지 (다른 창에서 이어 열 땐 작은 창)
     const close = () => { ctx.back?.(); };
     const draw = async () => {
-      const { data: list, error } = await sb().rpc('mail_list'); refreshUnread(); if (error) { m.remove(); return toast(`⚠️ ${error.message}`); }
+      const { data: list, error } = await sb().rpc('mail_list'); if (error) { m.remove(); refreshUnread(true); return toast(`⚠️ ${error.message}`); }
+      lastList = list || []; setUnread(unreadOf(lastList));
       const claimable = list.filter(x => x.kind === 'msg' && hasAtt(x.payload)).length;
       m.querySelector('.gear-pop').innerHTML = `<div class="gear-bag-top"><b><img class="ui-ic" src="img/ui/mailbox.webp" alt="">우편함</b><small><img class="ui-ic" src="img/ui/bag.webp" alt="">${st.count}/${st.slots}</small></div>
         ${claimable > 1 ? `<button type="button" class="gear-btn main gear-claim-all" data-claim-all>🎁 모두 받기 (${claimable})</button>` : ''}
@@ -266,8 +283,8 @@
       m.querySelector('[data-claim-all]')?.addEventListener('click', async e => { e.currentTarget.disabled = true; const r = await rpc('mail_claim_all');
         if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); else window.VRPlayer?.wallet?.(true); window.VRGem?.status?.(true); window.VRPlayer?.status?.(true); if (r.got?.special_tickets) window.VRSpecial?.refresh?.(); if (r.got?.drink || r.got?.drink_bound) window.VRDrink?.status?.(true);
           toast(r.claimed ? `📬 ${r.claimed}통 받았어요${attTxt(r.got) ? ': ' + attTxt(r.got) : ''}${r.skipped ? ` · ${r.skipped}통은 남았어요 (가방 확인)` : ''}`.replace(/<[^>]+>/g, '') : '받을 우편이 없어요'); }
-        await refreshUnread(); if (m.isConnected) draw(); });
-      m.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => msgPop(list.find(x => String(x.id) === b.dataset.msg), () => { if (m.isConnected) draw(); }));
+        if (m.isConnected) draw(); else refreshUnread(true); });
+      m.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => msgPop(list.find(x => String(x.id) === b.dataset.msg), () => { if (m.isConnected) draw(); else refreshUnread(true); }));
       m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const ml = list.find(x => String(x.id) === b.dataset.m), p = ml.payload || {};
         if (ml.kind === 'sigil_frag') {
           const ok = cost.src.filter(x => x.source === (p.pick || 'raid_select')).map(x => x.card_id);
@@ -343,5 +360,5 @@
   // 로그인하면 장비 미리 불러오기 (전투·인재 화면에 바로 장비 반영)
   const pre = () => { if (window.VRCloud?.user) load().catch(() => {}); };
   let lastU = null; window.addEventListener('vr:user', () => { const u = window.VRCloud?.user?.id || null; if (u !== lastU) { lastU = u; st = null; pre(); } }); setTimeout(pre, 1500);
-  window.VRGear = { myGear: () => st?.gear || [], inspect: g => itemPop(g, { readOnly: true }), iconHTML: g => img(iconOf(defs?.[g?.def]), slotOf(g)), txt: { main: d => d ? mainTxt(d) : '', opt: o => `${OPT[o.opt] || o.opt} +${o.v}${o.opt === 'cooldown' ? '' : '%'}`, tier: t => TIER[t] || '' }, deckNote, unread: refreshUnread, load, forCard, slotsHTML, bind, bag, mailbox, showDrops, pvpShop, ask, shopIcon, get ready() { return !!st; }, get off() { return off; }, _defs: () => defs };
+  window.VRGear = { myGear: () => st?.gear || [], inspect: g => itemPop(g, { readOnly: true }), iconHTML: g => img(iconOf(defs?.[g?.def]), slotOf(g)), txt: { main: d => d ? mainTxt(d) : '', opt: o => `${OPT[o.opt] || o.opt} +${o.v}${o.opt === 'cooldown' ? '' : '%'}`, tier: t => TIER[t] || '' }, deckNote, unread: force => refreshUnread(force === true), load, forCard, slotsHTML, bind, bag, mailbox, showDrops, pvpShop, ask, shopIcon, get ready() { return !!st; }, get off() { return off; }, _defs: () => defs };
 })();
