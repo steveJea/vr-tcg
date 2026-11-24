@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'ae25d6a6bbf6c499e16b0a457ef905b2e3160a5449b0eecd8b4a2acec905451d' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '5416cc4af7353246f5e1b9db961679e676e5a97871ea5b271d7f53ad1b40f3eb' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 13) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 13 and part_hash = '39df683423ebbf6c9d270a8bdd9748cbb0f84cf662b4e809dab947fb110c4b5d') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 13 and part_hash = 'deb18252848f8bf3ba47d8ecd9460a085cdb8108af1d6416ad4cc20f7d8c836d') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '13_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -512,7 +512,7 @@ end $acl$;$vr_statement$;
 
 create table if not exists public.pvp_policy_v3(
  singleton boolean primary key default true check(singleton), engine_hash text not null check(length(engine_hash)=64), enabled boolean not null default true);$vr_statement$;
-  execute $vr_statement$insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'79508ef2b173e879a38e63b2e7f8257b4c871f158203c3e5f630b7e5f0c3868b')
+  execute $vr_statement$insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'d7c2028bc7ce6eb917348aaf6aa351fbbaca821970620ff866c4b6169e5e16e9')
  on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$-- A clean, verified ladder. Legacy rows remain intact, NOT copied as proof.
 create table if not exists public.pvp_ratings_v3(
@@ -851,7 +851,7 @@ end $acl$;$vr_statement$;
 -- Phase4 cluster guard is enforced by installer outer guard.
 set local check_function_bodies=off;$vr_statement$;
   execute $vr_statement$create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);$vr_statement$;
-  execute $vr_statement$insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'3bb2c80e8be17c83b43539e596367b21ccccd38905cd06bcfdd341ad2c3b7d3b') on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
+  execute $vr_statement$insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'fa3d0389502e95ea98297ca83dd5ae8e8c84acda88460c052b19fb5db894927d') on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$do $$ begin
  if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
 end $$;$vr_statement$;
@@ -1349,7 +1349,7 @@ begin
 end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (13, 'ae25d6a6bbf6c499e16b0a457ef905b2e3160a5449b0eecd8b4a2acec905451d', '39df683423ebbf6c9d270a8bdd9748cbb0f84cf662b4e809dab947fb110c4b5d', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (13, '5416cc4af7353246f5e1b9db961679e676e5a97871ea5b271d7f53ad1b40f3eb', 'deb18252848f8bf3ba47d8ecd9460a085cdb8108af1d6416ad4cc20f7d8c836d', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '13_install.sql: 완료 또는 이미 완료 (13/14)' as result;

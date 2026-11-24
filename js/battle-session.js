@@ -19,7 +19,7 @@
     data.readyAt = Date.now() + Number(data.min_seconds || 0) * 1000 + 250;
     return data;
   }
-  const DIRECT_V7 = 'de65b58129decc08f085468388e483092f5200d32afc469d14277966455ccc6d';
+  const DIRECT_V7 = 'e8b48fb81e81873cbb4ce6ecd2c8e478006c3b697b930ae198aea71d98351589';
   function replayError(message) {
     const err = new Error(message || '전투 결과를 서버가 확인하지 못했어요');
     err.replayNotReady = /verifier unavailable|staging verifier unavailable|Failed to send a request to the Edge Function|Function not found|404 Not Found/i.test(err.message);
