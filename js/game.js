@@ -825,11 +825,20 @@ function tryBgArt(bg, keys) {
  *  한 번 들어가면 전투·로비가 바뀌어도 유지한다. 사용자가 제스처·Esc 로 직접 끌 때만 해제
  *  (판마다 끄면 크롬 하단 전체화면 안내가 다시 뜸). PC·iOS(전체화면 API 없음)는 기존처럼 시도하지 않음. */
 let bfxFs = false;
+const bfxIsApp = () => {
+  try {
+    return !!(navigator.standalone
+      || matchMedia('(display-mode: fullscreen)').matches
+      || matchMedia('(display-mode: standalone)').matches
+      || matchMedia('(display-mode: minimal-ui)').matches);
+  } catch { return false; }
+};
 function battleFullscreen(on) {
   try {
     const d = document, el = d.documentElement;
     if (on) {
-      if (!BFX() || bfxFs || d.fullscreenElement || !el.requestFullscreen || !matchMedia('(pointer: coarse) and (max-width: 767px)').matches) return;
+      // 홈 화면 앱(standalone/fullscreen)으로 이미 열린 경우 브라우저 전체화면을 다시 걸지 않음
+      if (!BFX() || bfxFs || bfxIsApp() || d.fullscreenElement || d.webkitFullscreenElement || !el.requestFullscreen || !matchMedia('(pointer: coarse) and (max-width: 767px)').matches) return;
       if (navigator.userActivation && !navigator.userActivation.isActive) return;
       const pr = el.requestFullscreen({ navigationUI: 'hide' }); bfxFs = true; pr?.catch?.(() => { bfxFs = false; });
     }

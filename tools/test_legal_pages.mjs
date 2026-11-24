@@ -55,6 +55,7 @@ if(process.argv.includes('--production-build')) {
  assert.match(h,/^https:\/\/vr-tcg-prod\.notcold\.workers\.dev\/\*\n  X-Robots-Tag: noindex, nofollow\n/,'only workers.dev host noindex');
  for(const r of ['/data/fx/*','/data/event/*','/data/voice/*','/img/*'])assert(h.includes(r+'\n  Cache-Control: public, max-age=600, stale-while-revalidate=86400\n'),'media cache '+r);
  for(const r of ['/sw.js','/asset-manifest.json'])assert(h.includes(r+'\n  Cache-Control: no-cache\n'),'no-cache '+r);
+ assert(h.includes('/manifest.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: no-cache\n'),'manifest headers');
  assert(!/^\/\*\n  X-Robots-Tag/m.test(h),'production domain stays indexable');
  for(const p of ['payment-return.html','admin-payments.html','age-verify-return.html'])assert(!existsSync(new URL('.production-dist/'+p,root)),'no payment pages in production');
 }

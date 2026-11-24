@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Violence Royale : The Abyss Gate | 어비스 게이트 - 웹 카드 배틀 TCG</title>
   <!-- SEO -->
   <meta name="description" content="VR 시리즈 캐릭터 카드로 덱을 꾸려 상대 진영을 무너뜨리는 웹 카드 배틀 TCG. 마나와 스킬, 시너지 조합, 등급별 카드로 전략 대결을 펼치세요. 설치 없이 PC·모바일에서 무료 플레이.">
@@ -29,6 +29,11 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VR 어비스게이트">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/main-screen.css">
@@ -475,6 +480,7 @@
         <button id="main-link-naver" class="gm-btn" type="button" data-gm-nobattle hidden data-clarity-mask="true"><img src="img/ui/v2/icon_naver.svg" alt=""><span>네이버 연결</span></button>
         <button id="main-logout" class="gm-btn hidden" type="button" data-gm-nobattle data-clarity-mask="true"><img src="img/ui/login.webp" alt=""><span>로그아웃</span></button>
         <button id="main-inquiry-open" class="gm-btn" type="button" aria-haspopup="dialog"><img src="img/ui/chat.webp" alt=""><span>문의하기</span></button>
+        <button id="main-pwa-install" class="gm-btn" type="button" hidden><b class="gm-q" aria-hidden="true">📲</b><span>홈 화면에 추가</span></button>
       </div>
       <nav id="settings-legal-links" class="legal-links" aria-label="서비스 정책"><a href="/terms.html" target="_blank" rel="noopener noreferrer">이용약관</a><a href="/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="/about.html" target="_blank" rel="noopener noreferrer">서비스 소개</a><a href="/shop-info.html" target="_blank" rel="noopener noreferrer">상품 안내</a><a href="/age.html" target="_blank" rel="noopener noreferrer">연령 확인 (19+)</a></nav>
       <div id="gm-foot" class="gm-foot"></div>
@@ -761,6 +767,7 @@
 <script src="js/mypage.js"></script>
 <script src="js/guild.js"></script>
 <script src="js/main-menu.js"></script>
+<script src="js/pwa-install.js"></script>
 <script src="js/gnb.js"></script>
 <script src="js/topnav.js"></script>
 <script src="js/polish.js"></script>
