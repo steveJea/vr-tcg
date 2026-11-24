@@ -65,3 +65,12 @@
 .idv-ng .idv-icon{background:#4a1616;color:#ffd0d0;border:2px solid #d26060}
 .age-btn{text-decoration:none}.age-btn-sub{background:#3a2818;color:#ffe7ac;border:1px solid #b98a4e}.age-btn-sub:hover{background:#4b3420;color:#fff}
 .legal-page a.age-btn{color:#1a1200;text-decoration:none}.legal-page a.age-btn:hover{color:#1a1200}.legal-page a.age-btn-sub,.legal-page a.age-btn-sub:hover{color:#ffe7ac}
+
+#ga-consent-banner{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom, 0px));z-index:9500;max-width:560px;margin:0 auto;padding:14px 16px 12px;background:linear-gradient(#1e1530,#0e0a18);border:1px solid rgba(251,191,36,.45);border-radius:16px;color:#fde68a;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#ga-consent-banner h3{margin:0 0 6px;font-size:16px;color:#ffe9b3}
+#ga-consent-banner p{margin:0 0 10px;font-size:13px;line-height:1.55}
+#ga-consent-banner a{color:#93c5fd;text-decoration:underline}
+#ga-consent-banner .ga-btns{display:flex;gap:8px;justify-content:flex-end}
+#ga-consent-banner button{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid rgba(251,191,36,.35);background:rgba(0,0,0,.3);color:#fde68a;font-weight:800;font-size:14px;cursor:pointer}
+#ga-consent-banner button.ga-yes{background:#f59e0b;color:#1a1200;border-color:#f5c96a}
+#ga-consent-banner button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
