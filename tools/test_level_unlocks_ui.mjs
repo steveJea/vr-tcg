@@ -83,6 +83,43 @@ assert(d.querySelector('[data-forge]'),'forge opens at account20/camp1');assert(
 assert.equal(d.querySelector('[data-lvup]').textContent,'Lv25','training building account lock is unchanged');
 assert.match(d.querySelector('[data-dojounlock]').textContent,/1,500/);
 facilityState.dojo_slots=2;w.VRCamp._set(facilityState,[]);w.VRCamp._draw();assert.equal(d.querySelectorAll('[data-dojo]').length,2);
+// Dojo picker: one tile per card, then a skill list (maxed / already-training disabled).
+w.TCG={cardById:id=>({10011:{grade:'SUPER RARE',name:'김성진'},10012:{grade:'ULTRA RARE',name:'이지영'},10013:{grade:'SUPER RARE',name:'김신현'}}[id]||{grade:'NORMAL',name:'인재'}),skillsOf:id=>({10011:[{mode:'active',name:'Da nunc'},{mode:'active',name:'Tempus est'},{mode:'active',name:'Nullus Deus'},{mode:'passive',name:'숨은 힘'}],10012:[{mode:'active',name:'섬광'},{mode:'active',name:'잔영'}],10013:[{mode:'active',name:'일격'}]}[id]||[])};
+const dojoOwned=[{uid:'sungjin',id:'10011',level:40,skillLv:{1:3,2:7,3:2}},{uid:'jiyoung',id:'10012',level:50,skillLv:{1:1,2:2}},{uid:'sinhyeon',id:'10013',level:38,skillLv:{1:4}}];
+const dojoSt={...facilityState,level:20,dojo_open:true,dojo_slots:2,dojo_max:7,jobs:[{kind:'dojo',slot:2,card_uid:'sungjin',skill:3,from:2,ends_at:new Date(Date.now()+3600e3).toISOString()}]};
+w.VRCamp._set(dojoSt,dojoOwned);
+w.VRAsk=async()=>true;
+const beforeDojo=requests.length;
+w.VRCamp._pickSkill(1);
+const tiles=[...d.querySelectorAll('.camp-grid [data-cu]')];
+assert.equal(tiles.map(t=>t.dataset.cu).join(','),'jiyoung,sungjin,sinhyeon','one tile per card, grade then lowest upgradable skill');
+assert.equal(d.querySelectorAll('.camp-grid [data-cu="sungjin"]').length,1);
+assert.equal(d.querySelector('[data-cu="sungjin"] .story-skn').textContent,'✦1','only upgradable skills in the badge');
+assert.equal(d.querySelector('[data-cu="jiyoung"] .story-skn').textContent,'✦2');
+assert.equal(d.querySelector('[data-sk]'),null,'skills are not listed on the card grid');
+d.querySelector('[data-cu="sungjin"]').click();
+assert.match(d.querySelector('#camp-box .ch span').textContent,/김성진/);
+assert.equal(d.querySelectorAll('[data-sk]').length,1,'only the trainable skill is clickable');
+assert.equal(d.querySelector('[data-sk="sungjin:1"]').textContent,'수련');
+assert.equal(d.querySelectorAll('.camp-slot.locked').length,2);
+assert.match(d.body.textContent,/Tempus est/);
+assert.match(d.body.textContent,/Nullus Deus/);
+assert.match(d.body.textContent,/MAX/);
+assert.match(d.body.textContent,/수련 중/);
+assert.equal(d.body.textContent.includes('숨은 힘'),false,'passive skills stay hidden');
+d.querySelector('[data-back]').click();
+assert.equal(d.querySelectorAll('.camp-grid [data-cu]').length,3,'back returns to the card list');
+d.querySelector('[data-cu="sungjin"]').click();
+d.querySelector('.cx').click();
+assert.equal(d.querySelectorAll('.camp-grid [data-cu]').length,3,'close on the skill step also returns to the card list');
+d.querySelector('[data-cu="jiyoung"]').click();
+d.querySelector('[data-sk="jiyoung:1"]').click();
+await new Promise(r=>setImmediate(r));
+const started=requests.slice(beforeDojo).find(x=>x.name==='camp_dojo_start');
+assert.equal(started?.args?.p_slot,1);
+assert.equal(started?.args?.p_uid,'jiyoung');
+assert.equal(started?.args?.p_skill,1);
+
 // Execute the actual chapter policy at account Lv1, including legacy grandfathering.
 const story=await rd('js/story.js'), from=story.indexOf('  const chapterDone ='), to=story.indexOf('  async function checkChapters()',from);
 const save={cleared:{0:[],1:[],2:[]},starter:'10111'};
