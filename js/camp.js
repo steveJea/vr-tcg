@@ -73,7 +73,7 @@
   .camp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
   .camp-card{padding:7px 6px;border-radius:10px;background:rgba(0,0,0,.35);border:2px solid transparent;color:#fef3c7;font-size:12px;text-align:left;cursor:pointer;line-height:1.35}
   .camp-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.camp-card:hover{border-color:#f59e0b}
-  .camp-sec{margin:12px 2px 6px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:6px}.camp-sec small{font-weight:600;opacity:.7;font-size:11px}.camp-lvbox{display:flex;align-items:center;gap:8px;padding:10px;margin:2px 0 8px;border-radius:12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4)}.camp-lvbox .grow{flex:1;min-width:0}.camp-lvbox small{display:block;font-size:11px;opacity:.85}.camp-lvbox button{padding:8px 10px;border-radius:10px;border:0;background:#f59e0b;color:#1a1200;font-weight:800;font-size:13px;white-space:nowrap}.camp-lvbox button:disabled{opacity:.45}.camp-lvn{font-size:20px;font-weight:900}.camp-th{width:46px;height:62px;flex:none;object-fit:cover;object-position:top;border-radius:8px;border:2px solid var(--cg,#9ca3af);background:#0003}.camp-grid{margin-top:4px}.camp-grid .story-owned{cursor:pointer}.camp-grid .story-skn{pointer-events:none}.camp-grid .camp-skl{position:absolute;left:4px;right:4px;bottom:4px;font-size:10px;font-weight:800;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.78);color:#e9d5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.mp-navbtn{position:relative}.mp-navbtn [data-campdot]{font-style:normal}.mp-navbtn .camp-dot{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #14111f}`;
+  .camp-sec{margin:12px 2px 6px;font-size:14px;font-weight:900;display:flex;align-items:center;gap:6px}.camp-sec small{font-weight:600;opacity:.7;font-size:11px}.camp-lvbox{display:flex;align-items:center;gap:8px;padding:10px;margin:2px 0 8px;border-radius:12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4)}.camp-lvbox .grow{flex:1;min-width:0}.camp-lvbox small{display:block;font-size:11px;opacity:.85}.camp-lvbox button{padding:8px 10px;border-radius:10px;border:0;background:#f59e0b;color:#1a1200;font-weight:800;font-size:13px;white-space:nowrap}.camp-lvbox button:disabled{opacity:.45}.camp-lvn{font-size:20px;font-weight:900}.camp-th{width:46px;height:62px;flex:none;object-fit:cover;object-position:top;border-radius:8px;border:2px solid var(--cg,#9ca3af);background:#0003}.camp-grid{margin-top:4px}.camp-grid .story-owned{cursor:pointer}.camp-grid .story-skn{pointer-events:none}.camp-grid .camp-skl{position:absolute;left:4px;right:4px;bottom:4px;font-size:10px;font-weight:800;padding:2px 4px;border-radius:6px;background:rgba(0,0,0,.78);color:#e9d5ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}.mp-navbtn{position:relative}.mp-navbtn [data-campdot]{font-style:normal}.mp-navbtn .camp-dot{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 2px #14111f}.camp-slot .camp-sk-sub{white-space:normal}`;
   document.head.appendChild(css);
 
   function shell(title, sub) {
@@ -213,21 +213,37 @@
     body.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => { b.disabled = true;
       try { st = await rpc('camp_forge_start', { p_gear: +b.dataset.g }); toast('⚒️ 연마를 시작했어요'); window.VRPlayer?.status?.(true); window.VRGear?.load?.(true); draw(); } catch (e) { toast(errText(e)); b.disabled = false; } });
   }
-  // 스킬 고르기: 액티브 스킬, Lv7 미만, 도장 중 아닌 것
+  // 스킬 고르기: 카드는 한 장씩 보이고, 누르면 그 카드의 스킬을 고름 (서버 호출은 그대로)
   function pickSkill(slot) {
     if (window.VRUnlocks && !window.VRUnlocks.guard('dojo')) return;
-    const busy = new Set((st.jobs || []).filter(j => j.kind === 'dojo').map(j => `${j.card_uid}:${j.skill}`)), rows = [];
-    for (const o of owned) { const raw = rawOwned(o.uid), sl = raw.skillLv || {};
-      (window.TCG?.skillsOf?.(o.id) || []).forEach((sk, i) => { const k = i + 1, lv = Math.max(1, sl[k] | 0 || 1);
-        if (sk.mode !== 'active' || lv >= st.dojo_max || busy.has(`${o.uid}:${k}`)) return;
-        rows.push({ o, k, lv, name: sk.name, gold: Math.ceil(GV[o.g] * lv * 100 * 0.5), soul: Math.ceil(SOUL[o.g] * Math.ceil(lv / 2) * 0.5) }); }); }
-    rows.sort((a, b) => b.o.g - a.o.g || a.lv - b.lv);
-    const box = shell(`🥋 도장 ${slot}번 칸`);
-    box.querySelector('.cbody').innerHTML = rows.length ? `<div class="story-grid camp-grid">${rows.map(r => tile(r.o, `data-sk="${esc(r.o.uid)}:${r.k}"`, `Lv.${r.o.level || 1}`, `<span class="camp-skl">${esc(r.name)} Lv${r.lv}→${r.lv + 1}</span>`)).join('')}</div>` : '<div class="camp-empty">없음</div>';
-    box.insertAdjacentHTML('beforeend', '<div class="camp-acts"><button data-back>뒤로</button></div>'); box.querySelector('[data-back]').onclick = draw;
-    box.querySelectorAll('[data-sk]').forEach(b => b.onclick = async () => { const [u, k] = b.dataset.sk.split(':'), r = rows.find(x => x.o.uid === u && x.k === +k);
-      if (!await ask(`「${r.name}」 Lv${r.lv} → Lv${r.lv + 1} · ${r.lv * 4}시간\n🔥 혼 ${fmt(r.soul)} · 💰 ${fmt(r.gold)}`)) return;
-      try { st = await rpc('camp_dojo_start', { p_slot: slot, p_uid: u, p_skill: +k }); toast('🥋 수련을 시작했어요'); window.VRPlayer?.status?.(true); draw(); } catch (e) { toast(errText(e)); } });
+    const busy = new Set((st.jobs || []).filter(j => j.kind === 'dojo').map(j => `${j.card_uid}:${j.skill}`)), cards = [];
+    for (const o of owned) { const raw = rawOwned(o.uid), sl = raw.skillLv || {}, skills = [];
+      (window.TCG?.skillsOf?.(o.id) || []).forEach((sk, i) => { if (sk.mode !== 'active') return;
+        const k = i + 1, lv = Math.max(1, sl[k] | 0 || 1), training = busy.has(`${o.uid}:${k}`), maxed = lv >= st.dojo_max;
+        skills.push({ o, k, lv, name: sk.name, gold: Math.ceil(GV[o.g] * lv * 100 * 0.5), soul: Math.ceil(SOUL[o.g] * Math.ceil(lv / 2) * 0.5), training, maxed, ok: !training && !maxed }); });
+      const ups = skills.filter(s => s.ok); if (!ups.length) continue;
+      cards.push({ o, skills, n: ups.length, minLv: Math.min(...ups.map(s => s.lv)) }); }
+    cards.sort((a, b) => b.o.g - a.o.g || a.minLv - b.minLv);
+    function listCards() {
+      const box = shell(`🥋 도장 ${slot}번 칸`);
+      box.querySelector('.cbody').innerHTML = cards.length ? `<div class="story-grid camp-grid">${cards.map(c => tile(c.o, `data-cu="${esc(c.o.uid)}"`, `Lv.${c.o.level || 1}`, `<span class="story-skn">✦${c.n}</span>`)).join('')}</div>` : '<div class="camp-empty">없음</div>';
+      box.insertAdjacentHTML('beforeend', '<div class="camp-acts"><button data-back>뒤로</button></div>'); box.querySelector('[data-back]').onclick = draw;
+      box.querySelectorAll('[data-cu]').forEach(b => b.onclick = () => listSkills(b.dataset.cu));
+    }
+    function listSkills(uid) {
+      const card = cards.find(c => c.o.uid === uid); if (!card) return;
+      const box = shell(`🥋 ${esc(card.o.name)}`, `도장 ${slot}번 칸 · 올릴 스킬을 고르세요`);
+      box.querySelector('.cbody').innerHTML = card.skills.map(r => { const why = r.maxed ? 'MAX' : r.training ? '수련 중' : '';
+        const sub = r.ok ? `Lv${r.lv} → Lv${r.lv + 1} · ⏳ ${r.lv * 4}시간 · 🔥 ${fmt(r.soul)} · 💰 ${fmt(r.gold)}` : `Lv${r.lv}${r.maxed ? ' (최대)' : ''}${r.training ? ' · 수련 중' : ''}`;
+        return `<div class="camp-slot ${r.ok ? '' : 'locked'}"><div class="grow"><b>「${esc(r.name)}」</b><small class="camp-sk-sub">${sub}</small></div>${r.ok ? `<button class="go" data-sk="${esc(r.o.uid)}:${r.k}">수련</button>` : `<button disabled>${why}</button>`}</div>`; }).join('');
+      box.insertAdjacentHTML('beforeend', '<div class="camp-acts"><button data-back>뒤로</button></div>');
+      box.querySelector('[data-back]').onclick = listCards; box.querySelector('.cx').onclick = listCards;
+      box.querySelectorAll('[data-sk]').forEach(b => b.onclick = async () => { const [u, k] = b.dataset.sk.split(':'), r = card.skills.find(x => x.o.uid === u && x.k === +k);
+        if (!r?.ok) return;
+        if (!await ask(`「${r.name}」 Lv${r.lv} → Lv${r.lv + 1} · ${r.lv * 4}시간\n🔥 혼 ${fmt(r.soul)} · 💰 ${fmt(r.gold)}`)) return;
+        try { st = await rpc('camp_dojo_start', { p_slot: slot, p_uid: u, p_skill: +k }); toast('🥋 수련을 시작했어요'); window.VRPlayer?.status?.(true); draw(); } catch (e) { toast(errText(e)); } });
+    }
+    listCards();
   }
 
   // 인재 고르기 (내 인재 화면과 같은 썸네일 그리드): 훈련 중·최대 레벨 인재 제외, 레벨 낮은 순. 비용 없음
@@ -249,5 +265,5 @@
   window.addEventListener('vr:user', () => setTimeout(refresh, 2000));
   setInterval(refresh, 10 * 60e3);
   new MutationObserver(() => { if (document.querySelector('[data-campdot]:empty') && ready()) paint(); }).observe(document.body, { childList: true, subtree: true });
-  window.VRCamp = { open, close, refresh, ready, get off() { return off; }, _set: (s, o) => { st = s; owned = o.map(meta); paint(); }, _draw: () => draw(), _pick: s => pick(s) };
+  window.VRCamp = { open, close, refresh, ready, get off() { return off; }, _set: (s, o) => { st = s; owned = o.map(meta); paint(); }, _draw: () => draw(), _pick: s => pick(s), _pickSkill: s => pickSkill(s) };
 })();
