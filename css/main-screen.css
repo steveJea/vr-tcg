@@ -490,6 +490,14 @@
 .iq-st { font-size: .72rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #7c2d12; color: #fed7aa; }
 .iq-st.iq-st-1 { background: #1e3a8a; color: #bfdbfe; } .iq-st.iq-st-2 { background: #14532d; color: #bbf7d0; }
 
+/* 쿠폰 입력 (js/coupon.js) */
+.cp-card { width: min(92vw, 380px); position: relative; }
+.cp-code { width: 100%; box-sizing: border-box; font-size: 1.05rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+.cp-code::placeholder { letter-spacing: normal; text-transform: none; font-weight: 500; }
+.cp-help { font-size: .76rem; line-height: 1.5; opacity: .8; margin: .45rem 0 .35rem; word-break: keep-all; }
+.cp-help b { color: #fde68a; }
+.gear-bag-top .gear-coupon { margin-left: auto; margin-right: 8px; padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 800; color: #1c1003; background: #f5c96a; border: 0; cursor: pointer; }
+
 /* 홈 화면에 추가 (js/pwa-install.js) */
 #pwa-ios-tip { position: fixed; left: 50%; bottom: max(24px, calc(16px + env(safe-area-inset-bottom))); transform: translateX(-50%) translateY(12px); z-index: 9900; max-width: min(92vw, 360px); padding: 10px 16px; border-radius: 12px; background: rgba(18,8,10,.94); border: 1px solid rgba(245,201,106,.45); color: #fde7b0; font-size: 14px; font-weight: 800; word-break: keep-all; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 #pwa-ios-tip.on { opacity: 1; transform: translateX(-50%) translateY(0); }
