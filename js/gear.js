@@ -272,7 +272,7 @@
       const { data: list, error } = await sb().rpc('mail_list'); if (error) { m.remove(); refreshUnread(true); return toast(`⚠️ ${error.message}`); }
       lastList = list || []; setUnread(unreadOf(lastList));
       const claimable = list.filter(x => x.kind === 'msg' && hasAtt(x.payload)).length;
-      m.querySelector('.gear-pop').innerHTML = `<div class="gear-bag-top"><b><img class="ui-ic" src="img/ui/mailbox.webp" alt="">우편함</b><small><img class="ui-ic" src="img/ui/bag.webp" alt="">${st.count}/${st.slots}</small></div>
+      m.querySelector('.gear-pop').innerHTML = `<div class="gear-bag-top"><b><img class="ui-ic" src="img/ui/mailbox.webp" alt="">우편함</b>${window.VRCoupon ? '<button type="button" class="gear-coupon" data-coupon>🎁 쿠폰 입력</button>' : ''}<small><img class="ui-ic" src="img/ui/bag.webp" alt="">${st.count}/${st.slots}</small></div>
         ${claimable > 1 ? `<button type="button" class="gear-btn main gear-claim-all" data-claim-all>🎁 모두 받기 (${claimable})</button>` : ''}
         ${list.filter(x => x.kind === 'msg').map(ml => `<button class="gear-msg ${ml.read && !hasAtt(ml.payload) ? 'read' : ''}" data-msg="${ml.id}" data-clarity-mask="true"><b>${ml.read ? '' : '<i class="gear-badge">N</i> '}${esc(ml.title || '알림')}</b><span>${attTxt(ml.payload) || '메시지'}</span><small>${forever(ml.expires_at) ? '기한 없음' : `~${esc(fmtExp(ml.expires_at))}`}</small></button>`).join('')}
         <div class="gear-grid">${list.filter(x => x.kind !== 'msg').map(ml => { const p = ml.payload || {}, d = defs[p.def_id];
@@ -280,6 +280,7 @@
           return ml.kind === 'box' ? `<button class="gear-cell gt${p.tier}" data-m="${ml.id}"><span class="gear-box"><img class="ui-ic" src="img/ui/gear_box.webp" alt=""></span></button>`
             : d ? `<button class="gear-cell gt${d.tier}" data-m="${ml.id}">${img(iconOf(d), d.slot)}</button>` : ''; }).join('') || (list.length ? '' : '<div class="gear-dim">우편이 없어요</div>')}</div>
         <details class="vr-tip"><summary>ⓘ</summary><p>보관 7일 · 상자 14일 · 메시지는 적힌 기한까지 · 시즌패스 보상은 기한 없음</p></details>`;
+      m.querySelector('[data-coupon]')?.addEventListener('click', () => window.VRCoupon?.open({ after: () => { if (m.isConnected) draw(); else refreshUnread(true); } }));
       m.querySelector('[data-claim-all]')?.addEventListener('click', async e => { e.currentTarget.disabled = true; const r = await rpc('mail_claim_all');
         if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); else window.VRPlayer?.wallet?.(true); window.VRGem?.status?.(true); window.VRPlayer?.status?.(true); if (r.got?.special_tickets) window.VRSpecial?.refresh?.(); if (r.got?.drink || r.got?.drink_bound) window.VRDrink?.status?.(true);
           toast(r.claimed ? `📬 ${r.claimed}통 받았어요${attTxt(r.got) ? ': ' + attTxt(r.got) : ''}${r.skipped ? ` · ${r.skipped}통은 남았어요 (가방 확인)` : ''}`.replace(/<[^>]+>/g, '') : '받을 우편이 없어요'); }

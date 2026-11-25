@@ -23,7 +23,7 @@
   }
   const SHORT = { 'NORMAL': 'N', 'RARE': 'R', 'HIGH RARE': 'HR', 'SUPER RARE': 'SR', 'ULTRA RARE': 'UR', 'MYTHIC RARE': 'MR', 'LEGENDARY RARE': 'LR' };
   const CUR = [['gold', '🪙', '골드'], ['blood', '🩸', '순수한 피'], ['shard', '💠', '이상한 조각'], ['soul', '🔥', '각성자의 혼']];
-  const ACT = { reset_account: '계정 초기화', trade_void_listing: '거래 글 강제 내림', trade_refund_offer: '거래 제안 강제 환불', grant_drink: '드링크 지급', grant_tickets: '소환권 지급', grant_gold: '골드 지급', grant_blood: '순수한 피 지급', grant_shard: '이상한 조각 지급', grant_soul: '각성자의 혼 지급', mail_send: '📮 우편 보내기', mail_broadcast: '📮 전체 우편', flag_set: '기능 플래그', memo_hide: '쪽지 숨김', memo_delete: '쪽지 삭제', chat_mute: '쪽지 뮤트', chat_suspend: '쪽지 정지', chat_lift: '쪽지 제재 해제', inquiry_update: '💬 문의 처리' };
+  const ACT = { reset_account: '계정 초기화', trade_void_listing: '거래 글 강제 내림', trade_refund_offer: '거래 제안 강제 환불', grant_drink: '드링크 지급', grant_tickets: '소환권 지급', grant_gold: '골드 지급', grant_blood: '순수한 피 지급', grant_shard: '이상한 조각 지급', grant_soul: '각성자의 혼 지급', mail_send: '📮 우편 보내기', mail_broadcast: '📮 전체 우편', flag_set: '기능 플래그', memo_hide: '쪽지 숨김', memo_delete: '쪽지 삭제', chat_mute: '쪽지 뮤트', chat_suspend: '쪽지 정지', chat_lift: '쪽지 제재 해제', inquiry_update: '💬 문의 처리', coupon_create: '🎁 쿠폰 발급', coupon_active: '🎁 쿠폰 사용 중지/재개' };
   const cname = id => names.get(String(id))?.name || id;
 
   async function waitCloud() {
@@ -53,9 +53,9 @@
   }
 
   function render() {
-    root().innerHTML = `<div class="ad-tabs"><button class="ad-btn sub ${tab === 'users' ? 'on' : ''}" data-tab="users">가입 유저</button><button class="ad-btn sub ${tab === 'logs' ? 'on' : ''}" data-tab="logs">관리자 기록</button><button class="ad-btn sub ${tab === 'notices' ? 'on' : ''}" data-tab="notices">공지</button><button class="ad-btn sub ${tab === 'trade' ? 'on' : ''}" data-tab="trade">거래</button><button class="ad-btn sub ${tab === 'mail' ? 'on' : ''}" data-tab="mail">📮 전체 우편</button><button class="ad-btn sub ${tab === 'memos' ? 'on' : ''}" data-tab="memos">✉️ 쪽지</button><button class="ad-btn sub ${tab === 'maint' ? 'on' : ''}" data-tab="maint">점검</button><button class="ad-btn sub ${tab === 'inq' ? 'on' : ''}" data-tab="inq">💬 문의</button></div><div id="ad-view"></div>`;
+    root().innerHTML = `<div class="ad-tabs"><button class="ad-btn sub ${tab === 'users' ? 'on' : ''}" data-tab="users">가입 유저</button><button class="ad-btn sub ${tab === 'logs' ? 'on' : ''}" data-tab="logs">관리자 기록</button><button class="ad-btn sub ${tab === 'notices' ? 'on' : ''}" data-tab="notices">공지</button><button class="ad-btn sub ${tab === 'trade' ? 'on' : ''}" data-tab="trade">거래</button><button class="ad-btn sub ${tab === 'mail' ? 'on' : ''}" data-tab="mail">📮 전체 우편</button><button class="ad-btn sub ${tab === 'coupon' ? 'on' : ''}" data-tab="coupon">🎁 쿠폰</button><button class="ad-btn sub ${tab === 'memos' ? 'on' : ''}" data-tab="memos">✉️ 쪽지</button><button class="ad-btn sub ${tab === 'maint' ? 'on' : ''}" data-tab="maint">점검</button><button class="ad-btn sub ${tab === 'inq' ? 'on' : ''}" data-tab="inq">💬 문의</button></div><div id="ad-view"></div>`;
     root().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
-    tab === 'users' ? renderUsers() : tab === 'mail' ? renderMail() : tab === 'notices' ? renderNotices() : tab === 'trade' ? renderTrade() : tab === 'memos' ? renderMemos() : tab === 'maint' ? renderMaint() : tab === 'inq' ? renderInquiries() : renderLogs();
+    tab === 'users' ? renderUsers() : tab === 'mail' ? renderMail() : tab === 'coupon' ? renderCoupons() : tab === 'notices' ? renderNotices() : tab === 'trade' ? renderTrade() : tab === 'memos' ? renderMemos() : tab === 'maint' ? renderMaint() : tab === 'inq' ? renderInquiries() : renderLogs();
   }
   async function renderUsers(q = '') {
     const v = $('ad-view');
@@ -229,6 +229,72 @@
     try { const rows = await rpc('admin_mail_broadcasts', { p_limit: 30 }) || [];
       $('ad-bl').outerHTML = `<div class="ad-wrap"><table class="ad-table"><thead><tr><th>보낸 시각</th><th>제목</th><th>첨부</th><th>만료</th><th>받은 수</th></tr></thead><tbody>${rows.map(r => `<tr><td>${fmt(r.created_at)}</td><td>${esc(r.title)}${r.existing_only ? ' <small>(기존 가입자만)</small>' : ''}</td><td><small>${esc(JSON.stringify(r.payload))}</small></td><td>${fmt(r.expires_at)}</td><td>${r.claimed}</td></tr>`).join('') || '<tr><td colspan="5">없음</td></tr>'}</tbody></table></div>`; }
     catch (e) { $('ad-bl').innerHTML = `<span class="ad-err">${esc(e?.message)}</span>`; }
+  }
+  // --- 🎁 쿠폰 (supabase/coupon_staging.sql): 발급 · 목록(사용 수) · 사용 중지. 유저가 코드를 넣으면 보상이 우편으로 감 ---
+  const CP_ST = { on: ['사용 중', 'ad-iq-2'], off: ['중지됨', ''], expired: ['기간 끝', 'ad-iq-1'], exhausted: ['수량 소진', 'ad-iq-1'] };
+  const cpReward = p => { p = p || {}; const a = [];
+    if (p.gem) a.push(`🔮 심연석 ${p.gem}`); if (p.tickets) a.push(`🎟️ 소환권 ${p.tickets}`); if (p.special_tickets) a.push(`✨ 스페셜 소환권 ${p.special_tickets}`); if (p.ur_tickets) a.push(`🎫 UR 확정권 ${p.ur_tickets}`);
+    if (p.stamina) a.push(`⚡ 행동력 ${p.stamina}`); if (p.drink_bound) a.push(`🥤 무료 드링크 ${p.drink_bound}`);
+    CUR.forEach(([k, ic, nm]) => { if (p.cur?.[k]) a.push(`${ic} ${nm} ${Number(p.cur[k]).toLocaleString('ko-KR')}`); });
+    if (p.card) { const c = names.get(String(p.card)); a.push(`🎴 ${c ? `${c.name} (${SHORT[c.grade] || c.grade})` : p.card}`); }
+    if (p.gear) a.push(`🛡️ 장비 ${p.gear}`); return a.join(' · ') || '-'; };
+  const cpErr = m => /admin_coupon|PGRST202|Could not find/.test(m) ? '서버에 쿠폰 함수(supabase/coupon_staging.sql)가 아직 없어요.' : /forbidden/.test(m) ? '접근 거부 (Access denied)'
+    : /duplicate code/.test(m) ? '이미 있는 코드예요. 다른 코드를 써 주세요.' : /invalid code/.test(m) ? '코드는 4~30자 · 영문/숫자/한글/_ 만 쓸 수 있어요 (공백·하이픈은 자동으로 빠져요).'
+    : /empty reward/.test(m) ? '보상을 하나 이상 넣어 주세요.' : /invalid card/.test(m) ? '없는 인재 ID 예요.' : /invalid gear/.test(m) ? '장비는 영웅 이하 일반 장비 def_id 만 돼요.'
+    : /expires_at must be future/.test(m) ? '만료 시각은 지금보다 뒤여야 해요.' : /title/.test(m) ? '우편 제목은 1~60자예요.' : m;
+  async function renderCoupons() {
+    const v = $('ad-view');
+    v.innerHTML = `<div class="ad-sec ad-cpform"><h3>🎁 쿠폰 발급</h3><div style="font-size:12px;opacity:.75;margin-bottom:6px">유저가 설정 · 게임 메뉴 · 우편함의 '쿠폰 입력'에 코드를 넣으면, 아래 보상이 우편으로 한 통 가요 (계정당 1번, 대소문자·공백 무시). 우편 보관은 30일.</div>
+      <div class="ad-grant" style="flex-wrap:wrap"><input type="text" id="ad-cp-code" maxlength="40" placeholder="코드 (비우면 12자 자동 발급)" style="text-transform:uppercase"><button class="ad-btn sub" id="ad-cp-gen" type="button">자동 코드 넣기</button></div>
+      <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px"><input type="text" id="ad-cp-title" maxlength="60" value="🎁 쿠폰 보상" placeholder="우편 제목 (필수)" style="flex:1 1 100%"></div>
+      <textarea id="ad-cp-body" maxlength="500" rows="2" placeholder="우편 메시지 (선택 · 비우면 '쿠폰 코드 보상이에요.')" style="width:100%;box-sizing:border-box;margin:4px 0"></textarea>
+      <div class="ad-grant" style="flex-wrap:wrap">🔮<input type="number" id="ad-cp-gem" min="0" max="1000000" value="0" title="심연석(무료)">🎟️<input type="number" id="ad-cp-tk" min="0" max="1000" value="0" title="소환권">✨<input type="number" id="ad-cp-sp" min="0" max="1000" value="0" title="스페셜 소환권">🎫<input type="number" id="ad-cp-ur" min="0" max="10" value="0" title="UR 확정권">
+        ⚡<input type="number" id="ad-cp-st" min="0" max="10000" value="0" title="행동력">🥤<input type="number" id="ad-cp-dr" min="0" max="1000" value="0" title="무료 드링크(귀속)">
+        ${CUR.map(([k, ic, nm]) => `${ic}<input type="number" id="ad-cp-${k}" min="0" max="1000000" value="0" title="${nm}">`).join('')}</div>
+      <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px"><input type="text" id="ad-cp-card" placeholder="인재 ID 1장 (선택, 예: 10118)" style="max-width:220px"><span id="ad-cp-cardname" style="align-self:center;font-size:12px;opacity:.85"></span><input type="text" id="ad-cp-gear" placeholder="장비 def_id (선택, 영웅 이하)"></div>
+      <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px;align-items:center">총 사용 횟수<input type="number" id="ad-cp-max" min="1" max="1000000" placeholder="무제한" title="비우면 무제한">
+        만료<input type="datetime-local" id="ad-cp-exp" style="color-scheme:dark" title="비우면 기한 없음 (KST)"><input type="text" id="ad-cp-memo" maxlength="200" placeholder="관리자 메모 (유저에게 안 보임)">
+        <button class="ad-btn" id="ad-cp-go">발급</button></div><div id="ad-cp-msg" style="margin-top:6px"></div></div>
+      <div class="ad-sec"><h3>발급한 쿠폰</h3><div id="ad-cp-list" class="ad-msg">불러오는 중...</div></div>`;
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $('ad-cp-gen').onclick = () => { const b = new Uint8Array(12); crypto.getRandomValues(b); $('ad-cp-code').value = Array.from(b, x => A[x % A.length]).join(''); };
+    $('ad-cp-card').oninput = () => { const c = names.get($('ad-cp-card').value.trim()); $('ad-cp-cardname').textContent = $('ad-cp-card').value.trim() ? (c ? `${c.name} · ${SHORT[c.grade] || c.grade}` : '없는 ID') : ''; };
+    $('ad-cp-go').onclick = async () => {
+      const n = id => Math.trunc(+$(id).value || 0), msg = $('ad-cp-msg'), btn = $('ad-cp-go');
+      const code = $('ad-cp-code').value.replace(/[\s-]+/g, '').toUpperCase(), title = $('ad-cp-title').value.trim();
+      const cur = {}; CUR.forEach(([k]) => { if (n(`ad-cp-${k}`) > 0) cur[k] = n(`ad-cp-${k}`); });
+      const payload = { gem: n('ad-cp-gem'), tickets: n('ad-cp-tk'), special_tickets: n('ad-cp-sp'), ur_tickets: n('ad-cp-ur'), stamina: n('ad-cp-st'), drink_bound: n('ad-cp-dr'), cur, card: $('ad-cp-card').value.trim() || null, gear: $('ad-cp-gear').value.trim() || null };
+      Object.keys(payload).forEach(k => { if (!payload[k] || (k === 'cur' && !Object.keys(cur).length)) delete payload[k]; });
+      const maxV = $('ad-cp-max').value.trim(), max = maxV ? Math.trunc(+maxV) : null, expV = $('ad-cp-exp').value, exp = expV ? new Date(expV) : null;
+      if (!title) { msg.innerHTML = '<span class="ad-err">우편 제목을 적어 주세요</span>'; return; }
+      if (!Object.keys(payload).length) { msg.innerHTML = '<span class="ad-err">보상을 하나 이상 넣어 주세요</span>'; return; }
+      if (code && (code.length < 4 || code.length > 30 || !/^[0-9A-Z가-힣_]+$/.test(code))) { msg.innerHTML = `<span class="ad-err">${esc(cpErr('invalid code'))}</span>`; return; }
+      if (max != null && !(max >= 1 && max <= 1000000)) { msg.innerHTML = '<span class="ad-err">총 사용 횟수는 1~1,000,000 (비우면 무제한)</span>'; return; }
+      if (exp && !(exp.getTime() > Date.now())) { msg.innerHTML = '<span class="ad-err">만료 시각은 지금보다 뒤여야 해요</span>'; return; }
+      if (!confirm(`쿠폰 ${code || '(자동 코드)'} 을 발급할까요?\n보상: ${cpReward(payload)}\n총 ${max ?? '무제한'}회 · 만료 ${exp ? fmt(exp) : '없음'}`)) return;
+      btn.disabled = true;
+      try { const r = await rpc('admin_coupon_create', { p_code: code || null, p_title: title, p_body: $('ad-cp-body').value.trim() || null, p_payload: payload, p_max_uses: max, p_expires_at: exp ? exp.toISOString() : null, p_memo: $('ad-cp-memo').value.trim() || null });
+        msg.innerHTML = `<span class="ad-ok">발급했어요: <b id="ad-cp-new">${esc(r?.code)}</b></span>`; $('ad-cp-code').value = ''; loadCoupons(); }
+      catch (e) { msg.innerHTML = `<span class="ad-err">${esc(cpErr(e?.message || ''))}</span>`; }
+      finally { btn.disabled = false; }
+    };
+    loadCoupons();
+  }
+  async function loadCoupons() {
+    const w = $('ad-cp-list'); if (!w) return;
+    let rows; try { rows = await rpc('admin_coupon_list', { p_limit: 200 }) || []; }
+    catch (e) { w.className = 'ad-msg'; w.innerHTML = `<span class="ad-err">${esc(cpErr(e?.message || ''))}</span>`; return; }
+    w.className = 'ad-wrap';
+    w.innerHTML = `<table class="ad-table ad-cptable"><thead><tr><th>코드</th><th>상태</th><th>사용 / 한도</th><th>보상</th><th>우편 제목</th><th>만료</th><th>메모</th><th>발급</th><th></th></tr></thead><tbody>
+      ${rows.map(r => { const [lab, cls] = CP_ST[r.status] || [r.status, '']; return `<tr><td><b class="ad-cpcode">${esc(r.code)}</b> <button class="ad-btn sub" data-cpcopy="${esc(r.code)}" title="복사">📋</button></td><td><span class="ad-iq-st ${cls}">${lab}</span></td>
+        <td>${r.used} / ${r.max_uses ?? '∞'}</td><td>${esc(cpReward(r.payload))}</td><td>${esc(r.title)}</td><td>${r.expires_at ? fmt(r.expires_at) : '없음'}</td><td>${esc(r.memo || '')}</td><td><small>${fmt(r.created_at)}<br>${esc(r.created_by || '')}</small></td>
+        <td>${r.active ? `<button class="ad-btn sub ad-del" data-cpoff="${r.id}">중지</button>` : `<button class="ad-btn sub" data-cpon="${r.id}">다시 켜기</button>`}</td></tr>`; }).join('') || '<tr><td colspan="9">발급한 쿠폰이 없어요</td></tr>'}</tbody></table>`;
+    w.querySelectorAll('[data-cpcopy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpcopy); b.textContent = '✔'; } catch { prompt('코드 복사', b.dataset.cpcopy); } });
+    const set = async (id, on, b) => { const r = rows.find(x => String(x.id) === String(id));
+      if (!confirm(`쿠폰 ${r?.code} 을 ${on ? '다시 켤까요?' : '사용 중지할까요? (이미 보낸 우편은 그대로예요)'}`)) return;
+      b.disabled = true; try { await rpc('admin_coupon_set_active', { p_id: +id, p_active: on }); loadCoupons(); } catch (e) { alert(cpErr(e?.message || '')); b.disabled = false; } };
+    w.querySelectorAll('[data-cpoff]').forEach(b => b.onclick = () => set(b.dataset.cpoff, false, b));
+    w.querySelectorAll('[data-cpon]').forEach(b => b.onclick = () => set(b.dataset.cpon, true, b));
   }
   function bindGem(id, d) {
     const btn = $('ad-ggive'); if (!btn) return;
