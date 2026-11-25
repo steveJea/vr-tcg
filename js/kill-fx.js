@@ -17,7 +17,7 @@ export const KILL_FX = {
 
 export const KILL_FX_SE = { slash: 8, shatter: 9, freeze: 10, burn: 11, shock: 12 };
 /** 연출 길이(ms). 효과음 길이에 맞추되 1.2~1.7초 안팎. */
-export const KILL_FX_MS = { slash: 1200, shatter: 1400, freeze: 1600, burn: 1500, shock: 1300 };
+export const KILL_FX_MS = { slash: 1200, shatter: 1400, freeze: 1600, burn: 1500, shock: 1450 };
 
 const MAX_OVERLAYS = 5;
 let skillKiller = null;
@@ -220,6 +220,117 @@ function fillGlass(wrap, src) {
   for (const c of shards) wrap.appendChild(makeShard(url, c, true));
 }
 
+/* ===== 감전 (파지직): 갈라지는 번개 · 화면 섬광 · 과노출 · 경련 · 불꽃 · 그을음 =====
+ * 전부 transform·opacity 애니메이션. SVG 번개는 고정 굵기(vector-effect)·필터 없음 → 모바일도 가벼움. */
+const SVGNS = 'http://www.w3.org/2000/svg';
+/** 중점 변위로 들쭉날쭉한 번개 경로 (좌표 0~100) */
+function boltPath(a, b, depth, amt) {
+  let pts = [a, b];
+  for (let d = 0; d < depth; d++) {
+    const next = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p = pts[i], q = pts[i + 1];
+      const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy) || 1;
+      const off = (Math.random() - 0.5) * amt * len;
+      next.push([(p[0] + q[0]) / 2 - (dy / len) * off, (p[1] + q[1]) / 2 + (dx / len) * off], q);
+    }
+    pts = next;
+  }
+  return pts;
+}
+const ptsAttr = pts => pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+/** 번개 1프레임 = 본줄기 + 가지. 글로·중간·심 3겹 폴리라인 */
+function boltFrame(cls, paths) {
+  const g = document.createElementNS(SVGNS, 'g');
+  g.setAttribute('class', cls);
+  for (const layer of ['kfx-zap-glow', 'kfx-zap-mid', 'kfx-zap-core']) {
+    for (const { pts, thin } of paths) {
+      const pl = document.createElementNS(SVGNS, 'polyline');
+      pl.setAttribute('points', ptsAttr(pts));
+      pl.setAttribute('class', `${layer}${thin ? ' kfx-zap-thin' : ''}`);
+      pl.setAttribute('vector-effect', 'non-scaling-stroke');
+      g.appendChild(pl);
+    }
+  }
+  return g;
+}
+/** 위에서 내리꽂는 번개 + 갈래 */
+function strikePaths(mobile) {
+  // SVG 좌표: 카드 = x 25~75, y 40~90 (svg 가 카드보다 위로 크게 덮음)
+  const top = [35 + Math.random() * 30, -2], hit = [44 + Math.random() * 12, 62 + Math.random() * 8];
+  const main = boltPath(top, hit, mobile ? 4 : 5, 0.32);
+  const out = [{ pts: main }];
+  const nb = mobile ? 2 : 4;
+  for (let i = 0; i < nb; i++) {
+    const from = main[Math.floor(main.length * (0.35 + Math.random() * 0.55))];
+    const side = Math.random() > 0.5 ? 1 : -1;
+    const to = [from[0] + side * (8 + Math.random() * 16), from[1] + 6 + Math.random() * 16];
+    out.push({ pts: boltPath(from, to, 3, 0.4), thin: true });
+  }
+  // 착탄점에서 카드 아래쪽으로 퍼지는 짧은 방전
+  for (let i = 0; i < (mobile ? 2 : 3); i++) {
+    const to = [26 + Math.random() * 48, 78 + Math.random() * 12];
+    out.push({ pts: boltPath(hit, to, 3, 0.45), thin: true });
+  }
+  return out;
+}
+/** 카드 몸통을 기어다니는 아크 (좌↔우) */
+function crawlPaths(mobile) {
+  const out = [];
+  for (let i = 0; i < (mobile ? 2 : 3); i++) {
+    const y1 = 44 + Math.random() * 42, y2 = 44 + Math.random() * 42;
+    const l = [24 + Math.random() * 4, y1], rr = [72 + Math.random() * 4, y2];
+    out.push({ pts: boltPath(i % 2 ? rr : l, i % 2 ? l : rr, 4, 0.38), thin: i > 0 });
+  }
+  return out;
+}
+function fillShock(wrap, src, r) {
+  const mobile = lite();
+  const card = src.cloneNode(true);
+  card.classList.add('kfx-shock-card');
+  const scorch = document.createElement('span');
+  scorch.className = 'kfx-scorch';
+  const over = document.createElement('span');
+  over.className = 'kfx-overexpose';
+  const char = document.createElement('span');
+  char.className = 'kfx-char';
+  card.append(over, char);
+  const glow = document.createElement('span');
+  glow.className = 'kfx-afterglow';
+  const ring = document.createElement('span');
+  ring.className = 'kfx-ring';
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('class', 'kfx-zap');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.append(boltFrame('kfx-zap-a', strikePaths(mobile)), boltFrame('kfx-zap-b', strikePaths(mobile)), boltFrame('kfx-zap-c', crawlPaths(mobile)), boltFrame('kfx-zap-d', crawlPaths(mobile)));
+  wrap.append(scorch, glow, card, ring, svg);
+  const n = mobile ? 10 : 18;
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i');
+    s.className = 'kfx-spark';
+    const a = (i / n) * 360 + (Math.random() - 0.5) * 30;
+    s.style.setProperty('--a', `${a.toFixed(0)}deg`);
+    s.style.setProperty('--d', `${Math.round(38 + Math.random() * 46)}px`);
+    s.style.setProperty('--delay', `${(i % 2 ? 0.02 : 0.2 + Math.random() * 0.12).toFixed(2)}s`);
+    wrap.appendChild(s);
+  }
+  // 화면 전체 섬광: 동시에 여러 장이 죽어도 1개만
+  const h = host();
+  if (!h.querySelector('.kfx-screenflash')) {
+    const f = document.createElement('div');
+    f.className = 'kfx-screenflash';
+    f.style.setProperty('--x', `${Math.round(r.left + r.width / 2)}px`);
+    f.style.setProperty('--y', `${Math.round(r.top + r.height / 2)}px`);
+    h.appendChild(f);
+    setTimeout(() => f.remove(), 520);
+  }
+  // 필드 흔들림 (translate 만 · 슬래시 흔들림과 같은 방식)
+  const root = document.querySelector('main') || document.body;
+  root.classList.remove('kfx-quake'); void root.offsetWidth; root.classList.add('kfx-quake');
+  setTimeout(() => root.classList.remove('kfx-quake'), 460);
+}
+
 /**
  * 카드 DOM을 #fx-host 에 복제해 처치 연출을 바로 시작 (이후 render 로 원본이 사라져도 유지).
  * @returns 연출 시간(ms)
@@ -265,17 +376,7 @@ export function queueKillFx(el, kind, { playSe, reduced = false } = {}) {
     addParticles(wrap, 'kfx-ember', 10, { angle0: -Math.PI * 0.85, spread: Math.PI * 0.7, dist0: 8, distStep: 10, dy0: -18, dyStep: -8, delay0: 0.05, delayStep: 0.04 });
     addParticles(wrap, 'kfx-ash', 8, { angle0: 0.2, spread: Math.PI, dist0: 6, distStep: 8, dy0: 16, dyStep: 7, delay0: 0.25, delayStep: 0.05 });
   } else if (kind === 'shock') {
-    const card = src.cloneNode(true);
-    card.classList.add('kfx-shock-card');
-    wrap.appendChild(card);
-    for (let i = 0; i < 3; i++) {
-      const bolt = document.createElement('span');
-      bolt.className = `kfx-bolt kfx-bolt-${i}`;
-      wrap.appendChild(bolt);
-    }
-    const flash = document.createElement('span');
-    flash.className = 'kfx-flash';
-    wrap.appendChild(flash);
+    fillShock(wrap, src, r);
   }
 
   el.classList.add('kfx-hide');

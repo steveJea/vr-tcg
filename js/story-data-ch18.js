@@ -290,12 +290,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10535": 1
     },
-    "maxGrade": "SUPER RARE",
-    "exclude": [
-     "10324",
-     "10341",
-     "10117"
-    ]
+    "solo": true
    },
    "hero": [
     "10324"
@@ -389,12 +384,7 @@ window.STORY_DATA.chapters.push({
      "10535": 1,
      "10538": 1
     },
-    "maxGrade": "SUPER RARE",
-    "exclude": [
-     "10324",
-     "10341",
-     "10117"
-    ]
+    "solo": true
    },
    "hero": [
     "10324"
@@ -535,8 +525,7 @@ window.STORY_DATA.chapters.push({
      "10538": 1,
      "10537": 1
     },
-    "noMale": true,
-    "maxGrade": "SUPER RARE"
+    "solo": true
    },
    "hero": [
     "10324"

@@ -35,9 +35,9 @@ BATTLE = {
 18: {
   1:  dict(B18, forced=['임예리','장초롱','민지은'], enemies=['I','H','H','H','H'], bans=['추가편성 불가'], mana=60),
   2:  dict(story=True, pts=3),
-  3:  dict(B18, forced=['어린 임예리'], enemies=['D','D','D','D','D'], bans=['임예리','장초롱','민지은',UR]),
-  4:  dict(B18, forced=['어린 임예리','어린 장초롱'], enemies=['I','H','H','H','H'], bans=['임예리','장초롱','민지은',UR]),
-  5:  dict(B18, forced=['어린 임예리','어린 장초롱','어린 민지은'], enemies=['임재만','구정휘'], bans=['남성',UR], win='6턴 간 생존', lose='필수캐 미소환(2턴), 아군 전멸'),
+  3:  dict(B18, forced=['어린 임예리'], enemies=['D','D','D','D','D'], bans=['추가 편성 불가']),   # 11/25 시트 257행
+  4:  dict(B18, forced=['어린 임예리','어린 장초롱'], enemies=['I','H','H','H','H'], bans=['추가 편성 불가']),   # 11/25 시트 258행
+  5:  dict(B18, forced=['어린 임예리','어린 장초롱','어린 민지은'], enemies=['임재만','구정휘'], bans=['추가 편성 불가'], win='6턴 간 생존', lose='필수캐 미소환(2턴), 아군 전멸'),
   6:  dict(B18, forced=['임예리','장초롱','민지은'], enemies=['J','P','P','P','P'], bans=['추가편성 불가']),
   7:  dict(B18, forced=['민지은','장초롱'], enemies=['신아은','신예은','P','P','P'], bans=[UR]),
   8:  dict(B18, forced=['장초롱'], enemies=['E','E','E','E','E'], bans=[UR,'민지은']),

@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '5416cc4af7353246f5e1b9db961679e676e5a97871ea5b271d7f53ad1b40f3eb' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '349258ddbc9856896a4d0cf3adaf5621781dc50f0d4732af1bcf5d47272a4eca' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 12) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 12 and part_hash = '769121f358779653009bdaffabdd57dc0989b9669c37886cce92b6c071d16f21') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 12 and part_hash = '70a5a7dab76d67a07da973621f049ab1c39210f912c66d487d922af3e3ee7fd6') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '12_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,7 +55,6 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
-  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10124','{"class":"WIND","gender":"MALE","MOR":24,"cost":21,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
   execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10134','{"class":"WIND","gender":"MALE","MOR":12,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
   execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10037','{"class":"FIRE","gender":"MALE","MOR":11,"cost":12,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
   execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10031','{"class":"ICE","gender":"MALE","MOR":14,"cost":6,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
@@ -601,7 +600,7 @@ set search_path=pg_catalog,public,pg_temp as $$
 $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (12, '5416cc4af7353246f5e1b9db961679e676e5a97871ea5b271d7f53ad1b40f3eb', '769121f358779653009bdaffabdd57dc0989b9669c37886cce92b6c071d16f21', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (12, '349258ddbc9856896a4d0cf3adaf5621781dc50f0d4732af1bcf5d47272a4eca', '70a5a7dab76d67a07da973621f049ab1c39210f912c66d487d922af3e3ee7fd6', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '12_install.sql: 완료 또는 이미 완료 (12/14)' as result;
