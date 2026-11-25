@@ -52,7 +52,7 @@ BATTLE = {
  11:  dict(forced=['이영하'], flv=45, elv=45, enemies=['고정태','X','X','X','X'], first='아군', bans=[], win='적 전멸', lose='이영하 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초과', pts=3, mana=100),
  12:  dict(story=True, pts=3),
  13:  dict(forced=['이영하'], flv=45, elv=50, enemies=['소민섭','고정태','I','I','I'], first='아군', bans=['남성'], win='적 전멸', lose='이영하 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초과', pts=3, mana=100),
- 14:  dict(forced=['이영하'], flv=45, elv=50, boss='소민섭', enemies=['고정태','I','I','I','I'], first='적군', bans=['추가 편성 불가'], win='적 전멸', lose='필수캐 미소환(2턴), 이지영 사망, 20턴 초과', note='이지영난입', pts=3, mana=200),
+ 14:  dict(forced=['이영하'], flv=45, elv=50, boss='소민섭', enemies=['고정태','I','I','I','I'], first='적군', bans=['추가 편성 불가'], win='boss 격퇴', lose='필수캐 미소환(2턴), 이지영 사망, 20턴 초과', note='이지영난입', pts=3, mana=200),
  15:  dict(story=True, pts=3),
 },
 }
@@ -185,7 +185,15 @@ def build(chn, path, hero_name):
                 'storyLevel': 100, 'battleLevel': 10,
             })
         if b.get('note') == '이지영난입':
-            cur['awaken'] = {'on': cid('이영하'), 'id': cid('이지영'), 'storyLevel': 50, 'battleLevel': 1}
+            # 17-14: 소민섭 진영 보스전 (시트 boss=소민섭 · 승리 boss 격퇴). 이영하가 필드에 나왔다가 쓰러지면 이지영 난입.
+            cur['type'] = 'boss'
+            cur['awaken'] = {'on': cid('이영하'), 'id': cid('이지영'), 'label': '난입', 'pauseOnEntrance': True, 'storyLevel': 50, 'battleLevel': 1}
+            # 시트는 모두 '전'으로 묶였지만, 실제 난입 대사는 이영하 사망 이벤트 뒤 재생.
+            pre = cur['lines']['default']
+            split = next((i for i, l in enumerate(pre) if l.get('text') == '그때 멀리서 발소리가 들렸다.'), None)
+            if split is not None:
+                cur['awaken']['lines'] = pre[split:]
+                cur['lines']['default'] = pre[:split]
         if rules:
             cur['rules'] = rules
         phases.append(cur)
