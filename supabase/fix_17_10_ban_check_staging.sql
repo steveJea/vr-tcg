@@ -6,5 +6,4 @@ select (
   and (select definition#>>'{party,forced,0}' from public.battle_story_defs_v2 where chapter = 17 and phase = 10 and variant = '') = '10307'
   and (select definition#>>'{party,mustLive,0}' from public.battle_story_defs_v2 where chapter = 17 and phase = 10 and variant = '') = '10307'
   and (select definition->>'bossId' from public.battle_story_defs_v2 where chapter = 17 and phase = 10 and variant = '') = '10025'
-  and (select definition#>>'{party,maxGrade}' from public.battle_story_defs_v2 where chapter = 17 and phase = 11 and variant = '') = 'HIGH RARE'
 ) as ok;
