@@ -5,7 +5,7 @@
 -- community_withdraw_anonymize_test_staging.sql 적용 전/후 확인용.
 -- 적용 전 기대: ok=false, post_list_author=커뮤탈퇴7675, auth_user_gone=false
 -- 적용 후 기대: ok=true, post_list_author='탈퇴한 회원', auth_user_gone=true
--- cron_last_runs 는 참고용. 이번 삭제는 수동 호출이라 cron 기록에 안 남을 수 있음.
+-- cron 조회는 pg_cron 이 있을 때만 동적 SQL 로 한다. 없으면 cron_job_present=null, cron_last_runs='cron schema missing'.
 -- =====================================================================
 do $guard$
 begin
@@ -13,6 +13,49 @@ begin
     raise exception 'STOP: community withdraw anonymize check is staging cuyqchmdcnsgzkwyclji only; production forbidden';
   end if;
 end $guard$;
+
+-- cron.job / cron.job_run_details 는 정적 SQL로 참조하면 확장이 없을 때 파싱 단계에서 42P01 이 난다.
+-- 있을 때만 EXECUTE 로 읽고, 없으면 cron_job_present=null, cron_last_runs='cron schema missing'.
+do $cron$
+declare
+  v_present boolean := null;
+  v_runs jsonb := to_jsonb('cron schema missing'::text);
+begin
+  if to_regclass('cron.job') is not null then
+    execute $q$select exists (select 1 from cron.job j where j.jobname = 'account_withdraw_purge')$q$
+      into v_present;
+    if to_regclass('cron.job_run_details') is not null then
+      execute $q$
+        select coalesce((
+          select jsonb_agg(jsonb_build_object(
+                   'status', x.status,
+                   'start_time', x.start_time,
+                   'end_time', x.end_time,
+                   'return_message', x.return_message
+                 ) order by x.start_time desc)
+            from (
+              select d.status, d.start_time, d.end_time,
+                     left(coalesce(d.return_message, ''), 200) as return_message
+                from cron.job j
+                join cron.job_run_details d on d.jobid = j.jobid
+               where j.jobname = 'account_withdraw_purge'
+               order by d.start_time desc nulls last
+               limit 5
+            ) x
+        ), '[]'::jsonb)
+      $q$ into v_runs;
+    else
+      v_runs := '[]'::jsonb;
+    end if;
+  end if;
+
+  create temporary table if not exists _cwd_cron_probe (
+    job_present boolean,
+    last_runs jsonb not null
+  ) on commit preserve rows;
+  delete from _cwd_cron_probe;
+  insert into _cwd_cron_probe (job_present, last_runs) values (v_present, v_runs);
+end $cron$;
 
 select jsonb_build_object(
   'ok',
@@ -50,27 +93,6 @@ select jsonb_build_object(
      where o.bucket_id = 'community-images'
        and o.name like '582af76e-0a39-4eda-bae1-915026d31c37/%'
   ), '[]'::jsonb),
-  'cron_job_present', case
-    when to_regclass('cron.job') is null then false
-    else exists (select 1 from cron.job j where j.jobname = 'account_withdraw_purge')
-  end,
-  'cron_last_runs', case
-    when to_regclass('cron.job_run_details') is null then '[]'::jsonb
-    else coalesce((
-      select jsonb_agg(jsonb_build_object(
-               'status', x.status,
-               'start_time', x.start_time,
-               'end_time', x.end_time,
-               'return_message', x.return_message
-             ) order by x.start_time desc)
-        from (
-          select d.status, d.start_time, d.end_time, left(coalesce(d.return_message, ''), 200) as return_message
-            from cron.job j
-            join cron.job_run_details d on d.jobid = j.jobid
-           where j.jobname = 'account_withdraw_purge'
-           order by d.start_time desc nulls last
-           limit 5
-        ) x
-    ), '[]'::jsonb)
-  end
+  'cron_job_present', (select p.job_present from _cwd_cron_probe p limit 1),
+  'cron_last_runs', (select p.last_runs from _cwd_cron_probe p limit 1)
 ) as result;
