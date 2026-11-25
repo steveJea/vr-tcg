@@ -42,7 +42,8 @@ ok(!js16.includes('B-43의 노란머리') && js16.includes('그 지역의 노란
 ok(P(ch16, 1).party.noFemale && P(ch16, 1).party.maxGrade === 'SUPER RARE' && P(ch16, 1).mana === 100, '16-1 여성 금지 · SR 이하 · 마나 100');
 ok(ch16.phases.some(p => (p.lines.default || []).some(L => L.slug === 'jo_yuni_school')), '조윤이 ch16 교복 slug');
 ok(P(ch17, 1).party.noMale && P(ch17, 1).party.maxGrade === 'SUPER RARE' && P(ch17, 14).enemyFirst && P(ch17, 14).awaken?.id === '10311' && P(ch17, 14).party.mustLive[0] === '10311', '17-1 남성 금지 · 17-14 적 선공 · 이지영 난입/생존');
-ok(!P(ch17, 10).party.maxGrade && P(ch17, 9).party.maxGrade === 'HIGH RARE' && P(ch17, 11).party.maxGrade === 'HIGH RARE', '17-10 출전금지 없음 · 17-9·11 HR 제한 유지');
+ok(!P(ch17, 10).party.maxGrade && P(ch17, 9).party.maxGrade === 'HIGH RARE', '17-10 출전금지 없음 · 17-9 HR 제한 유지');
+ok(!P(ch17, 11).party.maxGrade && !P(ch17, 11).party.noMale && P(ch17, 13).party.noMale && !P(ch17, 13).party.maxGrade, '17-11 출전금지 없음 · 17-13 남성만');
 ok(P(ch17, 7).scene && P(ch17, 12).scene && P(ch17, 15).scene && P(ch17, 15).final, '17-7·12·15 스토리 페이즈 · 15가 마지막');
 ok(ch17.phases.some(p => (p.lines.default || []).some(L => L.slug === 'choi_yunhee_school')), '최윤희 ch17 교복 slug');
 ok([1, 6, 11].every(n => P(ch16, n).mana === (n === 6 || n === 11 ? 200 : 100)), 'CH16 마나 100/200');
@@ -97,6 +98,21 @@ const banRow = (await db.query("select definition#>'{party,maxGrade}' mg, defini
 const ban11 = (await db.query("select definition#>>'{party,maxGrade}' v from public.battle_story_defs_v2 where chapter=17 and phase=11 and variant=''")).rows[0].v;
 ok(banRow.mg == null && banRow.forced === '10307' && banRow.bid === '10025' && ban11 === 'HIGH RARE', '17-10 ban SQL: maxGrade 제거 · 필수/보스 유지 · 17-11 유지 · 멱등');
 const banCheck = readFileSync(new URL('../supabase/fix_17_10_ban_check_staging.sql', import.meta.url), 'utf8');
-ok(/^select \($/m.test(banCheck) && banCheck.includes('ok') && !/^\s*update /im.test(banCheck), '17-10 확인 SQL은 단일 SELECT');
+ok(/^select \($/m.test(banCheck) && banCheck.includes('ok') && !/^\s*update /im.test(banCheck) && !banCheck.includes('phase = 11'), '17-10 확인 SQL은 단일 SELECT · 17-11 단정 없음');
+const ban1113 = readFileSync(new URL('../supabase/fix_17_11_13_ban_staging.sql', import.meta.url), 'utf8');
+ok(ban1113.includes('7703759698107299042') && ban1113.includes('{party,maxGrade}') && ban1113.includes('{party,noMale}') && !/engine_hash/.test(ban1113), '17-11/13 ban SQL 가드 · maxGrade/noMale · 해시 회전 없음');
+ok(!/create\s+or\s+replace\s+function/i.test(ban1113), '17-11/13 ban SQL은 함수 재정의 없음');
+await db.exec(`insert into public.battle_story_defs_v2 values (17,13,'','{"type":"normal","bossId":"10200","party":{"forced":["10307"],"mustLive":["10307"],"levels":{"10307":45},"battleLevels":{"10307":1},"maxGrade":"SUPER RARE"}}'::jsonb),
+(17,9,'','{"type":"normal","bossId":"10166","party":{"forced":["10307"],"maxGrade":"HIGH RARE"}}'::jsonb)
+on conflict (chapter,phase,variant) do update set definition=excluded.definition;`);
+try { await db.exec(ban1113); ok(false, '17-11/13 ban SQL 가드는 스테이징이 아니면 거부'); } catch (e) { ok(/STOP: 17-11\/13 ban update/.test(String(e.message||e)), '17-11/13 ban SQL 가드는 스테이징이 아니면 거부'); }
+const ban1113Local = ban1113.replace("is distinct from '7703759698107299042'", "is distinct from (select system_identifier::text from pg_catalog.pg_control_system())");
+await db.exec(ban1113Local); await db.exec(ban1113Local);
+const r11 = (await db.query("select definition#>'{party,maxGrade}' mg, definition#>'{party,noMale}' nm, definition#>>'{party,forced,0}' forced, definition->>'bossId' bid from public.battle_story_defs_v2 where chapter=17 and phase=11 and variant=''")).rows[0];
+const r13 = (await db.query("select definition#>'{party,maxGrade}' mg, definition#>'{party,noMale}' nm, definition#>>'{party,forced,0}' forced, definition->>'bossId' bid from public.battle_story_defs_v2 where chapter=17 and phase=13 and variant=''")).rows[0];
+const r9 = (await db.query("select definition#>>'{party,maxGrade}' v from public.battle_story_defs_v2 where chapter=17 and phase=9 and variant=''")).rows[0].v;
+ok(r11.mg == null && r11.nm == null && r11.forced === '10307' && r11.bid === '10025' && r13.mg == null && String(r13.nm) === 'true' && r13.forced === '10307' && r13.bid === '10200' && r9 === 'HIGH RARE', '17-11/13 ban SQL: 11 해제 · 13 남성만 · 9 유지 · 멱등');
+const ban1113Check = readFileSync(new URL('../supabase/fix_17_11_13_ban_check_staging.sql', import.meta.url), 'utf8');
+ok(/^select \($/m.test(ban1113Check) && ban1113Check.includes('ok') && !/^\s*update /im.test(ban1113Check), '17-11/13 확인 SQL은 단일 SELECT');
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);
 

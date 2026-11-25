@@ -1255,8 +1255,7 @@ window.STORY_DATA.chapters.push({
     },
     "battleLevels": {
      "10307": 1
-    },
-    "maxGrade": "HIGH RARE"
+    }
    },
    "hero": [
     "10307"
@@ -1496,7 +1495,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10307": 1
     },
-    "maxGrade": "SUPER RARE"
+    "noMale": true
    },
    "hero": [
     "10307"
