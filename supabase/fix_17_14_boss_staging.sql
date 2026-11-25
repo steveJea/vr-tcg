@@ -1,6 +1,6 @@
 -- Staging only: 17-14 「뜻밖의 조우」를 시트(전투정리2: boss=소민섭 · 승리 boss 격퇴)대로 진영 HP 보스전으로 바꿈.
 -- 소민섭 10200 = 진영 칸 불사 보스. 적 선공 · 이영하 필수 소환 · 이영하가 쓰러지면 이지영(10311) 난입 · 이지영 필수 생존은 그대로.
--- awaken 에 label '난입' + pauseOnEntrance=true 추가: 난입 대사 뒤 플레이어에게 제어 반환 (서버도 지원하는 옵션).
+-- (11/25 대체됨) 지금은 fix_17_14_jina_required_staging.sql 하나만 돌리면 됨. 이 파일은 type=boss · label 만 (pauseOnEntrance 제거).
 -- 엔진 코드 변경이 아니므로 phase7 해시 회전·함수 재배포 없음.
 -- 여러 번 실행해도 안전. 운영 금지. system_identifier 7703759698107299042.
 do $$
@@ -20,7 +20,7 @@ begin
     update public.battle_story_defs_v2
        set definition = case
              when definition ? 'awaken'
-               then jsonb_set(jsonb_set(coalesce(definition, '{}'::jsonb) || jsonb_build_object('type', 'boss'), '{awaken,label}', '"난입"'::jsonb), '{awaken,pauseOnEntrance}', 'true'::jsonb)
+               then jsonb_set(coalesce(definition, '{}'::jsonb) || jsonb_build_object('type', 'boss'), '{awaken,label}', '"난입"'::jsonb) #- '{awaken,pauseOnEntrance}'
              else coalesce(definition, '{}'::jsonb) || jsonb_build_object('type', 'boss')
            end
      where chapter = 17 and phase = 14 and variant = '';

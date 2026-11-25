@@ -1268,7 +1268,7 @@ function awakenCheck() {
   const A = S.story?.awaken;
   if (!A || S.awakened) return;
   // 서버 재계산(js/direct-battle-core.js awaken)과 같게: A.on 카드가 필드에 한 번이라도 살아 있었던 뒤에 사라져야 난입.
-  // 제한 마나 전투(CH17 P14 이영하)처럼 A.on 이 손패에서 시작하면, 소환 전에 난입하던 문제 → 저장 때 '전투 기록이 맞지 않아요'
+  // 제한 마나 전투(CH17 P14 윤진아)처럼 A.on 이 손패에서 시작하면, 소환 전에 난입하던 문제 → 저장 때 '전투 기록이 맞지 않아요'
   if (S.me.field.some(u => u.hp > 0 && String(u.card.id) === String(A.on))) { S.seenAwaken = true; return; }
   if (!S.seenAwaken) return;
   const awakenCard = storyIntrusionCard(A);
@@ -1290,7 +1290,6 @@ function awakenCheck() {
   const battle = S;
   fxQueue.push(async () => {
     try {
-      if (typeof A.present === 'function') await A.present();   // 대상 사망 뒤의 난입 대사. 전투 전에는 재생하지 않음.
       const t = document.createElement('div'); t.className = 'awaken-toast'; if (A.image) t.style.backgroundImage = `linear-gradient(rgba(30,0,50,.35),rgba(30,0,50,.75)),url(${A.image})`; t.innerHTML = `<b>⚡ ${escHtml(A.label || '각성')}</b><span>${escHtml(A.line || awakenCard.name)}</span>`;
       document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
       await withTimeout(cutIn(u, A.label || '각성', null), 2500);

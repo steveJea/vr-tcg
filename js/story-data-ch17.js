@@ -1601,45 +1601,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "불량배-D",
       "text": "네 형님.."
-     }
-    ]
-   },
-   "party": {
-    "forced": [
-     "10307"
-    ],
-    "mustLive": [
-     "10311"
-    ],
-    "levels": {
-     "10307": 45
-    },
-    "battleLevels": {
-     "10307": 1
-    },
-    "solo": true
-   },
-   "hero": [
-    "10307"
-   ],
-   "bossId": "10200",
-   "enemyFirst": true,
-   "mana": 200,
-   "after": [
-    {
-     "speaker": "불량배-D",
-     "text": "제...제발...살려주세요."
-    }
-   ],
-   "afterTitle": "전투 후",
-   "awaken": {
-    "on": "10307",
-    "id": "10311",
-    "label": "난입",
-    "storyLevel": 50,
-    "battleLevel": 1,
-    "pauseOnEntrance": true,
-    "lines": [
+     },
      {
       "speaker": "내레이션",
       "text": "그때 멀리서 발소리가 들렸다."
@@ -1718,6 +1680,41 @@ window.STORY_DATA.chapters.push({
       "text": "이 꼬맹이가 죽고싶니?"
      }
     ]
+   },
+   "party": {
+    "forced": [
+     "10290"
+    ],
+    "mustLive": [
+     "10311"
+    ],
+    "levels": {
+     "10290": 45
+    },
+    "battleLevels": {
+     "10290": 1
+    },
+    "solo": true
+   },
+   "hero": [
+    "10290"
+   ],
+   "bossId": "10200",
+   "enemyFirst": true,
+   "mana": 200,
+   "after": [
+    {
+     "speaker": "불량배-D",
+     "text": "제...제발...살려주세요."
+    }
+   ],
+   "afterTitle": "전투 후",
+   "awaken": {
+    "on": "10290",
+    "id": "10311",
+    "label": "난입",
+    "storyLevel": 50,
+    "battleLevel": 1
    },
    "rules": {
     "maxTurns": 20

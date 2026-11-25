@@ -7,10 +7,6 @@ select (
   and (select definition->>'bossId' from public.battle_story_defs_v2 where chapter = 17 and phase = 14 and variant = '') = '10200'
   and (select definition#>>'{enemies,ids,0}' from public.battle_story_defs_v2 where chapter = 17 and phase = 14 and variant = '') = '10200'
   and (select definition->>'enemyFirst' from public.battle_story_defs_v2 where chapter = 17 and phase = 14 and variant = '') = 'true'
-  and (select definition#>>'{awaken,on}' from public.battle_story_defs_v2 where chapter = 17 and phase = 14 and variant = '') = '10307'
-  and (select definition#>>'{awaken,pauseOnEntrance}' from public.battle_story_defs_v2 where chapter = 17 and phase = 14 and variant = '') = 'true'
-  and (select definition#>>'{awaken,id}' from public.battle_story_defs_v2 where chapter = 17 and phase = 14 and variant = '') = '10311'
   and (select definition#>>'{party,mustLive,0}' from public.battle_story_defs_v2 where chapter = 17 and phase = 14 and variant = '') = '10311'
-  and (select definition#>>'{party,forced,0}' from public.battle_story_defs_v2 where chapter = 17 and phase = 14 and variant = '') = '10307'
   and (select type from public.story_phase_config where chapter = 17 and phase = 13) = 'normal'
 ) as ok;
