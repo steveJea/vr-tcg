@@ -1237,3 +1237,23 @@ body.gnb-on:not(.gnb-hidden) #story-screen { --wrap-pb: 12px; }   /* 하단 메�
 
 .story-ticket.sp-ticket{background:linear-gradient(180deg,#67e8f9,#0e7490);color:#012a33}
 .story-ticket.sp-ticket .ui-ic{width:1.3em;height:1.3em}
+
+/* 대사 화면: 11/24 viewport-fit=cover(PWA) 이후 노치 여백을 더한 채 100dvh 를 써서
+   위 safe-area 만큼 미세 스크롤이 생김. 부모의 실제 높이 안에서 flex로 배분한다.
+   숨은 GNB/TNB 자리도 0으로, 아래 홈 지시바 여백은 여기서 한 번만 뺀다. */
+body.vr-story-dlg #story-screen {
+  box-sizing: border-box;
+  height: 100vh; height: 100dvh;
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow: hidden;
+}
+body.vr-story-dlg #story-screen .story-wrap:has(#story-dlg) {
+  box-sizing: border-box;
+  height: 100%; min-height: 0;
+  display: flex; flex-direction: column;
+  padding-top: 12px; padding-bottom: 12px;
+}
+body.vr-story-dlg #story-screen .story-dlg {
+  flex: 1; height: auto; min-height: 0;
+}

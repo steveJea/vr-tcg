@@ -426,6 +426,7 @@ function summon(who, card) {
   if (who === 'me' && S.story) S.log.played.add(String(card.id));   // 스토리: 참전 카드 기록 (EXP 지급용)
   const ownHold = !S.holdPassive; if (ownHold) S.holdPassive = [];   // 소환 패시브 컷인은 등장 컷인 뒤로 (등장 컷인이 패시브 스킬 이미지를 덮어 프로필이 보이던 문제)
   const u = placeUnit(p, card, makeUnit, true);   // 새로 소환한 카드는 필드 맨 앞
+  if (who === 'me' && S.story?.awaken && String(card.id) === String(S.story.awaken.on)) S.seenAwaken = true;   // 서버는 소환 직후 checkEnd 에서 봄 → 소환 즉시 '나왔음' 표시
   if (who === 'me' && p.manaPool) { storyMeInit(u, card); refreshAll(p); }
   if (who === 'me' && S.at) { atLevel(u); refreshAll(p); }
   if (who === 'me') TUT('summoned', { id: String(card.id) });   // 튜토리얼: 손패 소환
@@ -1265,7 +1266,11 @@ function checkEnd() {
 /** 챕터 0 P3: story.awaken.on 카드가 필드에서 사라지면 각성 카드 난입 (한 번) — 전멸 판정보다 먼저 */
 function awakenCheck() {
   const A = S.story?.awaken;
-  if (!A || S.awakened || S.me.field.some(u => String(u.card.id) === String(A.on))) return;
+  if (!A || S.awakened) return;
+  // 서버 재계산(js/direct-battle-core.js awaken)과 같게: A.on 카드가 필드에 한 번이라도 살아 있었던 뒤에 사라져야 난입.
+  // 제한 마나 전투(CH17 P14 이영하)처럼 A.on 이 손패에서 시작하면, 소환 전에 난입하던 문제 → 저장 때 '전투 기록이 맞지 않아요'
+  if (S.me.field.some(u => u.hp > 0 && String(u.card.id) === String(A.on))) { S.seenAwaken = true; return; }
+  if (!S.seenAwaken) return;
   const awakenCard = storyIntrusionCard(A);
   if (!awakenCard) return;
   S.awakened = true;
@@ -1285,9 +1290,10 @@ function awakenCheck() {
   const battle = S;
   fxQueue.push(async () => {
     try {
-      const t = document.createElement('div'); t.className = 'awaken-toast'; if (A.image) t.style.backgroundImage = `linear-gradient(rgba(30,0,50,.35),rgba(30,0,50,.75)),url(${A.image})`; t.innerHTML = `<b>⚡ 각성</b><span>${escHtml(A.line || awakenCard.name)}</span>`;
+      if (typeof A.present === 'function') await A.present();   // 대상 사망 뒤의 난입 대사. 전투 전에는 재생하지 않음.
+      const t = document.createElement('div'); t.className = 'awaken-toast'; if (A.image) t.style.backgroundImage = `linear-gradient(rgba(30,0,50,.35),rgba(30,0,50,.75)),url(${A.image})`; t.innerHTML = `<b>⚡ ${escHtml(A.label || '각성')}</b><span>${escHtml(A.line || awakenCard.name)}</span>`;
       document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
-      await withTimeout(cutIn(u, '각성', null), 2500);
+      await withTimeout(cutIn(u, A.label || '각성', null), 2500);
       TUT('awaken', { id: awakenCard.id });
     } finally {
       if (A.pauseOnEntrance && S === battle) {
