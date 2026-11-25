@@ -218,6 +218,8 @@
     "fix_17_11_13_ban_check_staging.sql": "Single-SELECT check for fix_17_11_13_ban_staging.sql.",
     "fix_17_14_boss_staging.sql": "Owner-pasted staging-only 17-14 boss conversion (type=boss, 소민섭 camp boss, awaken label/pauseOnEntrance). No engine hash rotation. Guard 7703759698107299042.",
     "fix_17_14_boss_check_staging.sql": "Single-SELECT check for fix_17_14_boss_staging.sql.",
+    "fix_17_14_jina_required_staging.sql": "Owner-pasted staging-only 17-14 final def (required 윤진아, 소민섭 boss, 윤진아 death → 이지영 intrusion, no pauseOnEntrance). Supersedes fix_17_14_boss_staging.sql. Guard 7703759698107299042.",
+    "fix_17_14_jina_required_check_staging.sql": "Single-SELECT check for fix_17_14_jina_required_staging.sql.",
     "community_withdraw_anonymize_test_staging.sql": "Owner-pasted staging-only one-off community withdraw test purge for one test uid. Not an installer.",
     "community_withdraw_anonymize_test_check_staging.sql": "Read-only check for community_withdraw_anonymize_test_staging.sql.",
     "arcade_mvp_gallery_staging.sql": "Owner-pasted staging patch: arcade verified-win MVP (server re-run verdict) registers once per session in arcade_gallery_v5 + gallery, counted by _gallery_have; patches _arcade_close_v5 in place, backfills past verified wins. No engine hash change. Guard 7703759698107299042. Not a fresh installer.",
