@@ -1,7 +1,6 @@
 // ===== 스토리 챕터 24 「체크메이트」 (시트 CH24 + 전투정리2 → python3 tools/story_import.py 24 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 14개. 초상화 = STORY_DATA.portraits · chapterPortraits[24]. 적 레벨은 전투정리2 적LV → enemies.boost
 // 엔딩 영상·챕터 배경(ch_bg_24) 아직 없음 → 기존 대체. 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
-// PLACEHOLDER 대역 카드: [각성] 임나리→10323, 폭도A→10150, 폭도B→10151 (형님 신규 카드 나오면 교체)
 window.STORY_DATA.chapters.push({
  "id": 24,
  "title": "CHAPTER 24",
@@ -13,27 +12,27 @@ window.STORY_DATA.chapters.push({
   {
    "no": 1,
    "type": "normal",
-   "enemyName": "불량배-H",
+   "enemyName": "폭도A",
    "title": "Seraph",
    "enemies": {
     "ids": [
-     "10150",
-     "10150",
-     "10150",
-     "10150",
-     "10150"
+     "10544",
+     "10544",
+     "10544",
+     "10544",
+     "10544"
     ],
     "boost": {
-     "10150": {
-      "HP": 297,
-      "ATK": 59,
+     "10544": {
+      "HP": 238,
+      "ATK": 50,
       "DEF": 50,
       "storyLv": 50,
-      "power": 11010
+      "power": 9048
      }
     },
     "levels": {
-     "10150": 1
+     "10544": 1
     }
    },
    "lines": {
@@ -94,7 +93,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10323"
    ],
-   "bossId": "10150",
+   "bossId": "10544",
    "mana": 200,
    "after": [
     {
@@ -118,9 +117,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "폭도A": "10150"
    }
   },
   {
@@ -481,35 +477,35 @@ window.STORY_DATA.chapters.push({
   {
    "no": 5,
    "type": "normal",
-   "enemyName": "불량배-I",
+   "enemyName": "폭도B",
    "title": "피해자",
    "enemies": {
     "ids": [
-     "10151",
-     "10150",
-     "10150",
-     "10150",
-     "10150"
+     "10545",
+     "10544",
+     "10544",
+     "10544",
+     "10544"
     ],
     "boost": {
-     "10151": {
-      "HP": 494,
-      "ATK": 74,
-      "DEF": 74,
-      "storyLv": 50,
-      "power": 26808
-     },
-     "10150": {
-      "HP": 297,
+     "10545": {
+      "HP": 238,
       "ATK": 59,
+      "DEF": 40,
+      "storyLv": 50,
+      "power": 9119
+     },
+     "10544": {
+      "HP": 238,
+      "ATK": 50,
       "DEF": 50,
       "storyLv": 50,
-      "power": 11010
+      "power": 9048
      }
     },
     "levels": {
-     "10151": 1,
-     "10150": 1
+     "10545": 1,
+     "10544": 1
     }
    },
    "lines": {
@@ -543,7 +539,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10323"
    ],
-   "bossId": "10151",
+   "bossId": "10545",
    "mana": 200,
    "after": [
     {
@@ -575,44 +571,40 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "폭도B": "10151",
-    "폭도A": "10150"
    }
   },
   {
    "no": 6,
    "type": "normal",
-   "enemyName": "불량배-I",
+   "enemyName": "폭도B",
    "title": "선물",
    "enemies": {
     "ids": [
-     "10151",
-     "10150",
-     "10150",
-     "10150",
-     "10150"
+     "10545",
+     "10544",
+     "10544",
+     "10544",
+     "10544"
     ],
     "boost": {
-     "10151": {
-      "HP": 494,
-      "ATK": 74,
-      "DEF": 74,
-      "storyLv": 50,
-      "power": 26808
-     },
-     "10150": {
-      "HP": 297,
+     "10545": {
+      "HP": 238,
       "ATK": 59,
+      "DEF": 40,
+      "storyLv": 50,
+      "power": 9119
+     },
+     "10544": {
+      "HP": 238,
+      "ATK": 50,
       "DEF": 50,
       "storyLv": 50,
-      "power": 11010
+      "power": 9048
      }
     },
     "levels": {
-     "10151": 1,
-     "10150": 1
+     "10545": 1,
+     "10544": 1
     }
    },
    "lines": {
@@ -656,7 +648,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10323"
    ],
-   "bossId": "10151",
+   "bossId": "10545",
    "mana": 200,
    "after": [
     {
@@ -682,10 +674,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "폭도B": "10151",
-    "폭도A": "10150"
    }
   },
   {
@@ -1375,27 +1363,27 @@ window.STORY_DATA.chapters.push({
   {
    "no": 13,
    "type": "normal",
-   "enemyName": "불량배-I",
+   "enemyName": "폭도B",
    "title": "시험",
    "enemies": {
     "ids": [
-     "10151",
-     "10151",
-     "10151",
-     "10151",
-     "10151"
+     "10545",
+     "10545",
+     "10545",
+     "10545",
+     "10545"
     ],
     "boost": {
-     "10151": {
-      "HP": 494,
-      "ATK": 74,
-      "DEF": 74,
+     "10545": {
+      "HP": 238,
+      "ATK": 59,
+      "DEF": 40,
       "storyLv": 50,
-      "power": 26808
+      "power": 9119
      }
     },
     "levels": {
-     "10151": 1
+     "10545": 1
     }
    },
    "lines": {
@@ -1437,30 +1425,26 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10323"
+     "10546"
     ],
     "mustLive": [
-     "10323"
+     "10546"
     ],
     "levels": {
-     "10323": 100
+     "10546": 100
     },
     "battleLevels": {
-     "10323": 1
+     "10546": 1
     },
     "solo": true
    },
    "hero": [
     "10323"
    ],
-   "bossId": "10151",
+   "bossId": "10545",
    "mana": 200,
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "[각성] 임나리": "10323",
-    "폭도B": "10151"
    }
   },
   {
@@ -1580,16 +1564,16 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10323",
+     "10546",
      "10312"
     ],
     "mustLive": [],
     "levels": {
-     "10323": 100,
+     "10546": 100,
      "10312": 100
     },
     "battleLevels": {
-     "10323": 1,
+     "10546": 1,
      "10312": 1
     },
     "solo": true
@@ -1620,13 +1604,10 @@ window.STORY_DATA.chapters.push({
     ]
    },
    "awaken": {
-    "on": "10323",
+    "on": "10546",
     "id": "10060",
     "storyLevel": 100,
     "battleLevel": 1
-   },
-   "placeholders": {
-    "[각성] 임나리": "10323"
    },
    "final": true
   }

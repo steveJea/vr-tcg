@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 14) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = 'bfaf3e1cc0ec130461f0ea9eec08dbeb982ac72f0ae14bbba67ef15fe41e82e5') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = '78aa3a3758d335422c9a901dc474d2d18bac634f58bd90bebb5a89ae07fb8e27') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '14_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,26 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public._guildbattle_guard_v4() returns void language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$ begin if not exists(select 1 from guildbattle_policy_v4 where singleton and enabled) then raise exception 'reward verification pending'; end if; end $$;$vr_statement$;
+  execute $vr_statement$create table if not exists public.guildbattle_sessions_v4(
+ id bigint generated always as identity primary key,user_id uuid not null references auth.users(id),kind text not null check(kind in('raid','war')),attempt_id bigint not null,
+ request_id uuid not null,control text not null check(control in('auto','actions')),engine_hash text not null,payload jsonb not null,snapshot jsonb not null,
+ issued_at timestamptz not null default clock_timestamp(),expires_at timestamptz not null,status text not null default 'issued' check(status in('issued','settled')),
+ submission jsonb,result jsonb,verified boolean not null default false,unique(user_id,kind,request_id),unique(kind,attempt_id));$vr_statement$;
+  execute $vr_statement$create table if not exists public.guildbattle_events_v4(session_id bigint primary key references public.guildbattle_sessions_v4(id),user_id uuid not null,guild_id bigint not null,kind text not null,day date not null,metrics jsonb not null,at timestamptz not null default clock_timestamp());$vr_statement$;
+  execute $vr_statement$create table if not exists public.guildbattle_sweeps_v4(user_id uuid not null,request_id uuid not null,result jsonb not null,guild_id bigint not null,day date not null,primary key(user_id,request_id));$vr_statement$;
+  execute $vr_statement$-- Server-owned snapshot refresh; guest/loan cards remain disallowed, as before.
+create or replace function public._war_refresh_v4(u uuid,s jsonb) returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$ declare ids jsonb; begin
+ if s is null or jsonb_array_length(s)=0 then return null; end if;
+ select jsonb_agg(c->>'uid' order by ord) into ids from jsonb_array_elements(s) with ordinality x(c,ord);
+ return _pvp_snap(u,ids,'open')->'cards'; exception when others then return null; end $$;$vr_statement$;
+  execute $vr_statement$-- ISOLATED VERIFIED TABLES: legacy rows remain untouched.
+create table if not exists public.guild_raids_v4 (
+  guild_id bigint not null references public.guilds(id) on delete cascade, week date not null,
+  difficulty text not null default 'normal' check (difficulty in ('normal', 'hard', 'abyss')),
+  members int not null, stage int not null default 1, hp_max bigint not null, hp_left bigint not null,
+  total_damage bigint not null default 0, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  primary key (guild_id, week));$vr_statement$;
   execute $vr_statement$create table if not exists public.guild_raid_stages_v4 (
   guild_id bigint not null, week date not null, stage int not null, boss_id text, hp bigint not null,
   cleared_at timestamptz, last_hit uuid references auth.users(id) on delete set null,
@@ -1208,42 +1228,9 @@ begin
  execute format('create or replace function public._unlock_levels() returns jsonb language sql immutable as %L','select '||quote_literal(levels::text)||'::jsonb');
  execute format('create or replace function public._unlock_intros() returns jsonb language sql immutable as %L','select '||quote_literal(intros::text)||'::jsonb');
 end $facility_policy$;$vr_statement$;
-  execute $vr_statement$do $facility_functions$
-declare f record; rule jsonb; body text;
-begin
- for rule in select * from jsonb_array_elements($rules$[
-  {"name":"camp_forge_start","old":"if (_camp_st(uid)).camp_lv < _camp_forge_lv() then raise exception 'forge locked'; end if;","new":"perform public._unlock_require('forge'); -- facility-account-v1"},
-  {"name":"camp_dojo_unlock","old":"if cs.camp_lv < _camp_dojo_lv() then raise exception 'dojo locked'; end if;","new":"perform public._unlock_require('dojo'); -- facility-account-v1"},
-  {"name":"camp_dojo_start","old":"begin","new":"begin\n  perform public._unlock_require('dojo'); -- facility-account-v1"},
-  {"name":"_camp_json","old":"'forge_lv', _camp_forge_lv(),","new":"'forge_account_level', 20, 'dojo_account_level', 20, 'forge_open', plv >= 20, 'dojo_open', plv >= 20, -- facility-account-v1\n    'forge_lv', _camp_forge_lv(),"}
- ]$rules$::jsonb) loop
-  select p.prosrc,pg_get_functiondef(p.oid) def into strict f from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-   where n.nspname='public' and p.proname=rule->>'name';
-  if position('facility-account-v1' in f.prosrc)>0 then continue; end if;
-  if position(rule->>'old' in f.prosrc)=0 then raise exception 'STOP: unexpected facility function: %',rule->>'name'; end if;
-  if rule->>'name'='camp_dojo_start' then body:=regexp_replace(f.prosrc,'\mbegin\M',rule->>'new','i');
-  else body:=replace(f.prosrc,rule->>'old',rule->>'new'); end if;
-  execute replace(f.def,f.prosrc,body);
- end loop;
-end $facility_functions$;$vr_statement$;
-  execute $vr_statement$revoke all on function public._unlock_levels(),public._unlock_intros(),public._unlock_require(text),public._unlock_pvp_key(text,text),public._unlock_chapter1(text),public._unlock_intro_eligible(uuid,jsonb),public._unlock_action_done(uuid,text),public._unlock_camp_action() from public,anon,authenticated;$vr_statement$;
-  execute $vr_statement$-- CREATE OR REPLACE above does not touch the older helper ACLs; explicitly keep all new helpers private.
-revoke all on function public.unlock_status(),public.unlock_intro_claim(text) from public,anon,authenticated;$vr_statement$;
-  execute $vr_statement$grant execute on function public.unlock_status(),public.unlock_intro_claim(text) to authenticated;$vr_statement$;
-  execute $vr_statement$-- 설치본의 단일 트랜잭션에 포함
-notify pgrst,'reload schema';$vr_statement$;
-  execute $vr_statement$-- ===== SOURCE: security_phase5_arcade.sql =====
--- 보안 5단계: 아케이드. 기존 스테이징 업그레이드 전용, 전체 파일 1회 실행(재실행 안전).
--- 운영 금지. 원본 matches/과거 지급은 보존하되 검증 전 기록은 공식 전적·랭킹·미션에 합산하지 않음.
--- 설치본의 단일 트랜잭션에 포함
--- Phase5 cluster guard is enforced by installer outer guard.
-create table if not exists public.arcade_policy_v5 (
- singleton boolean primary key default true check(singleton), enabled boolean not null default true, engine_hash text not null check(engine_hash ~ '^[a-f0-9]{64}$'));$vr_statement$;
-  execute $vr_statement$insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'562200333502e52bbb30d5f80f598b220abdcf6fb4d67381bc1bca87252ad2f6')
-on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (14, 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a', 'bfaf3e1cc0ec130461f0ea9eec08dbeb982ac72f0ae14bbba67ef15fe41e82e5', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (14, '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43', '78aa3a3758d335422c9a901dc474d2d18bac634f58bd90bebb5a89ae07fb8e27', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '14_install.sql: 완료 또는 이미 완료 (14/15)' as result;

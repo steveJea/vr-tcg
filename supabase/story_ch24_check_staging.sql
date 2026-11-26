@@ -13,6 +13,6 @@ select (
   and (select (definition->>'mana')::int from public.battle_story_defs_v2 where chapter = 24 and phase = 2 and variant = '') = 150
   and (select definition->'rules'->'revive'->0->>'id' from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = '10325'
   and (select definition->'awaken'->>'id' from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = '10060'
-  and (select definition->'awaken'->>'on' from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = '10323'
+  and (select definition->'awaken'->>'on' from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = '10546'
   and (select jsonb_array_length(definition->'party'->'mustLive') from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = 0
 ) as ok;

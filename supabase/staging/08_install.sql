@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 8) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 8 and part_hash = '096c56a29b022c3e67482da73cf0530a02f9d7a4dc35e5d252c57dc9e5f782d3') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 8 and part_hash = '13f295c05691d3dd94da60d43f72dce90b1e5ae10b6a8ed43b72318b3f0b2d63') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '08_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -1784,6 +1784,27 @@ on conflict (id) do update set grade = excluded.grade, name = excluded.name;$vr_
   execute $vr_statement$insert into public.pvp_card_meta (id, grade, cost) values
   ('10533','RARE',25)
 on conflict (id) do update set grade = excluded.grade, cost = excluded.cost;$vr_statement$;
+  execute $vr_statement$-- ===== SOURCE: card_newcards_1126.sql =====
+-- =====================================================================
+-- 2026-11-26 신규 플레이어 카드 2장: [각성] 임나리 10546 (MYTHIC RARE, 스킬 4개) · 윤정호 10548 (RARE, 스킬 없음)
+-- 캐릭터 시트 NPC 칸이 비어 있어 플레이어 카드 (우승찬 10533 과 같음). 뽑기 풀에는 넣지 않음 (gacha = false).
+-- 카드 목록 · 스킬 해금 레벨 · PVP 덱 검증. staging_install.sql 에 포함 (reward_card_catalog 보다 먼저). 여러 번 실행해도 안전. 삭제 없음.
+-- 생성: python3 tools/build_newcards1126_sql.py (직접 고치지 말 것)
+-- =====================================================================
+insert into public.story_card_pool (id, grade, name, gacha) values
+  ('10546','MYTHIC RARE','[각성] 임나리',false),
+  ('10548','RARE','윤정호',false)
+on conflict (id) do update set grade = excluded.grade, name = excluded.name;$vr_statement$;
+  execute $vr_statement$insert into public.story_skill_meta (card_id, idx, unlock) values
+  ('10546',1,2),
+  ('10546',2,5),
+  ('10546',3,7),
+  ('10546',4,10)
+on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$;
+  execute $vr_statement$insert into public.pvp_card_meta (id, grade, cost) values
+  ('10546','MYTHIC RARE',62),
+  ('10548','RARE',16)
+on conflict (id) do update set grade = excluded.grade, cost = excluded.cost;$vr_statement$;
   execute $vr_statement$-- ===== SOURCE: gacha_premium_ur.sql =====
 -- =====================================================================
 -- 고급 소환(소환권 뽑기) UR 고정 목록. 새 UR 카드는 자동으로 들어가지 않음 (이 표에 넣어야 나옴)
@@ -1872,16 +1893,9 @@ end $$;$vr_statement$;
   execute $vr_statement$grant execute on function public.story_daily_draw() to authenticated;$vr_statement$;
   execute $vr_statement$-- 확인용: 고급 소환에서 나올 수 있는 UR (11명)
 select w.id, w.name, p.grade from public.story_premium_ur w left join public.story_card_pool p on p.id = w.id order by w.id;$vr_statement$;
-  execute $vr_statement$-- ===== SOURCE: story_star_rewards.sql =====
--- 스토리 별 보상 (챕터별 ★9 · ★18 · 전부) — 선행: story_stars.sql. 여러 번 실행해도 안전 (함수만, 데이터 삭제 없음)
--- 마나 전투 페이즈만 셈: 챕터 1~ 전부 · 챕터 0 은 P4 만. 최대 = 3 × 그 페이즈 수
--- 별은 story_progress.data.stars 의 최고 별 중 실제로 클리어한(data.cleared) 페이즈만 합산
--- 받은 기록: data.starClaims = { "<챕터>": ["9", "18", "all"] } · 보상: 소환권(story_gacha.tickets) + 골드(_wallet_add)
-create or replace function public._star_milestones() returns jsonb language sql immutable as $$
-  select '[{"key":"9","need":9,"tickets":1,"gold":3000},{"key":"18","need":18,"tickets":1,"gold":5000},{"key":"all","need":null,"tickets":2,"gold":10000}]'::jsonb $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (8, 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a', '096c56a29b022c3e67482da73cf0530a02f9d7a4dc35e5d252c57dc9e5f782d3', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (8, '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43', '13f295c05691d3dd94da60d43f72dce90b1e5ae10b6a8ed43b72318b3f0b2d63', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '08_install.sql: 완료 또는 이미 완료 (8/15)' as result;

@@ -1,4 +1,4 @@
-// CH21 「TESS」 데이터 · 대역(PLACEHOLDER) 카드 · staging SQL (PGlite)
+// CH21 「TESS」 데이터 · 신규 카드 (11/26 대역 교체) · staging SQL (PGlite)
 // 실행: node tools/test_ch21.mjs
 import { readFileSync, existsSync } from 'fs';
 import { createRequire } from 'module';
@@ -28,8 +28,8 @@ const f = P(14);
 ok(f.type === 'boss' && f.final && f.bossId === '10151' && f.enemies.ids.join() === '10151,10147,10147,10147,10147,10147' && f.party.forced.join() === '10045,10317' && f.party.mustLive.join() === '10045', '21-14 불량배-I 진영 보스 · 금어진+이혜경');
 ok(f.rules.revive.length === 1 && f.rules.revive[0].id === '10147' && f.rules.revive[0].delay === 2, '21-14 불량배-E 2턴 후 부활');
 // 대역
-ok([1, 2, 3].every(n => P(n).placeholders?.['젊은 금어진'] === '10045') && [4, 6, 8].every(n => P(n).placeholders?.['영혼A'] === '10082') && [12, 13].every(n => P(n).placeholders?.['[염원] 이로하'] === '10297'), 'PLACEHOLDER 표시: 젊은 금어진·영혼A·[염원] 이로하');
-ok(/PLACEHOLDER/.test(rd('js/story-data-ch21.js')) && /PLACEHOLDER/.test(rd('supabase/story_ch21_staging.sql')), '대역 주석 (데이터 · SQL)');
+ok([1, 2, 3].every(n => P(n).party.forced[0] === '10550') && [4, 6, 8].every(n => P(n).enemies.ids.includes('10551')) && [12, 13].every(n => P(n).enemies.ids.every(i => i === '10549')) && !c21.phases.some(p => p.placeholders), '신규 카드 (11/26): 젊은 금어진 10550 · 영혼A 10551 · [염원] 이로하 10549 (대역 없음)');
+ok(!/PLACEHOLDER/.test(rd('js/story-data-ch21.js')) && !/PLACEHOLDER/.test(rd('supabase/story_ch21_staging.sql')), '대역 주석 없음 (데이터 · SQL)');
 ok(!/\d+\s*살|나이/.test(rd('js/story-data-ch21.js').replace("10살 이후에 강하게 깨어나는 '후속 각성자'", '')), 'CH21 데이터에 인물 나이 표기 없음 (21-7 후속 각성자 설명 한 줄만 시트 그대로)');
 ok(!rd('js/story-data-ch21.js').includes('권민우'), '권민우 → 황경민 (시트 수정)');
 try { execFileSync('python3', ['tools/build_ch21_sql.py', '--check'], { cwd: new URL('..', import.meta.url) }); ok(true, 'story_ch21 SQL 최신'); } catch (e) { ok(false, 'story_ch21 SQL 최신 ' + e.stdout + e.stderr); }

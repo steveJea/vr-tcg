@@ -1,7 +1,6 @@
 // ===== 스토리 챕터 23 「MY WILL」 (시트 CH23 + 전투정리2 → python3 tools/story_import.py 23 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 16개. 초상화 = STORY_DATA.portraits · chapterPortraits[23]. 적 레벨은 전투정리2 적LV → enemies.boost
 // 엔딩 영상·챕터 배경(ch_bg_23) 아직 없음 → 기존 대체. 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
-// PLACEHOLDER 대역 카드: 어린 정연아→10362, 영혼A→10082, 윤정호→10151 (형님 신규 카드 나오면 교체)
 window.STORY_DATA.chapters.push({
  "id": 23,
  "title": "CHAPTER 23",
@@ -67,24 +66,24 @@ window.STORY_DATA.chapters.push({
   {
    "no": 2,
    "type": "normal",
-   "enemyName": "김후 환영",
+   "enemyName": "영혼A",
    "title": "1년도 되지 않아",
    "enemies": {
     "ids": [
-     "10082",
-     "10082"
+     "10551",
+     "10551"
     ],
     "boost": {
-     "10082": {
-      "HP": 494,
-      "ATK": 25,
-      "DEF": 148,
+     "10551": {
+      "HP": 238,
+      "ATK": 50,
+      "DEF": 50,
       "storyLv": 50,
-      "power": 39250
+      "power": 10228
      }
     },
     "levels": {
-     "10082": 1
+     "10551": 1
     }
    },
    "lines": {
@@ -115,23 +114,23 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10362"
+     "10555"
     ],
     "mustLive": [
-     "10362"
+     "10555"
     ],
     "levels": {
-     "10362": 50
+     "10555": 50
     },
     "battleLevels": {
-     "10362": 1
+     "10555": 1
     },
     "solo": true
    },
    "hero": [
     "10362"
    ],
-   "bossId": "10082",
+   "bossId": "10551",
    "mana": 200,
    "after": [
     {
@@ -146,33 +145,29 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "어린 정연아": "10362",
-    "영혼A": "10082"
    }
   },
   {
    "no": 3,
    "type": "normal",
-   "enemyName": "김후 환영",
+   "enemyName": "영혼A",
    "title": "우리 강아지",
    "enemies": {
     "ids": [
-     "10082",
-     "10082"
+     "10551",
+     "10551"
     ],
     "boost": {
-     "10082": {
-      "HP": 494,
-      "ATK": 25,
-      "DEF": 148,
+     "10551": {
+      "HP": 238,
+      "ATK": 50,
+      "DEF": 50,
       "storyLv": 50,
-      "power": 39250
+      "power": 10228
      }
     },
     "levels": {
-     "10082": 1
+     "10551": 1
     }
    },
    "lines": {
@@ -233,23 +228,23 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10362"
+     "10555"
     ],
     "mustLive": [
-     "10362"
+     "10555"
     ],
     "levels": {
-     "10362": 50
+     "10555": 50
     },
     "battleLevels": {
-     "10362": 1
+     "10555": 1
     },
     "solo": true
    },
    "hero": [
     "10362"
    ],
-   "bossId": "10082",
+   "bossId": "10551",
    "mana": 200,
    "after": [
     {
@@ -275,10 +270,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "어린 정연아": "10362",
-    "영혼A": "10082"
    }
   },
   {
@@ -411,23 +402,23 @@ window.STORY_DATA.chapters.push({
   {
    "no": 5,
    "type": "normal",
-   "enemyName": "불량배-I",
+   "enemyName": "윤정호",
    "title": "철문",
    "enemies": {
     "ids": [
-     "10151"
+     "10548"
     ],
     "boost": {
-     "10151": {
-      "HP": 494,
-      "ATK": 74,
-      "DEF": 74,
+     "10548": {
+      "HP": 240,
+      "ATK": 32,
+      "DEF": 38,
       "storyLv": 50,
-      "power": 26808
+      "power": 7725
      }
     },
     "levels": {
-     "10151": 1
+     "10548": 1
     }
    },
    "lines": {
@@ -565,7 +556,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10362"
    ],
-   "bossId": "10151",
+   "bossId": "10548",
    "mana": 200,
    "after": [
     {
@@ -613,9 +604,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "윤정호": "10151"
    }
   },
   {
@@ -626,7 +614,7 @@ window.STORY_DATA.chapters.push({
    "enemies": {
     "ids": [
      "10091",
-     "10151"
+     "10548"
     ],
     "boost": {
      "10091": {
@@ -636,17 +624,17 @@ window.STORY_DATA.chapters.push({
       "storyLv": 50,
       "power": 10245
      },
-     "10151": {
-      "HP": 494,
-      "ATK": 74,
-      "DEF": 74,
+     "10548": {
+      "HP": 240,
+      "ATK": 32,
+      "DEF": 38,
       "storyLv": 50,
-      "power": 26808
+      "power": 7725
      }
     },
     "levels": {
      "10091": 1,
-     "10151": 1
+     "10548": 1
     }
    },
    "lines": {
@@ -716,9 +704,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "윤정호": "10151"
    }
   },
   {
@@ -851,7 +836,7 @@ window.STORY_DATA.chapters.push({
      "10090",
      "10133",
      "10141",
-     "10151"
+     "10548"
     ],
     "boost": {
      "10091": {
@@ -882,12 +867,12 @@ window.STORY_DATA.chapters.push({
       "storyLv": 50,
       "power": 10326
      },
-     "10151": {
-      "HP": 494,
-      "ATK": 74,
-      "DEF": 74,
+     "10548": {
+      "HP": 240,
+      "ATK": 32,
+      "DEF": 38,
       "storyLv": 50,
-      "power": 26808
+      "power": 7725
      }
     },
     "levels": {
@@ -895,7 +880,7 @@ window.STORY_DATA.chapters.push({
      "10090": 1,
      "10133": 1,
      "10141": 1,
-     "10151": 1
+     "10548": 1
     }
    },
    "lines": {
@@ -957,9 +942,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "윤정호": "10151"
    }
   },
   {
@@ -1519,7 +1501,7 @@ window.STORY_DATA.chapters.push({
      "10090",
      "10133",
      "10141",
-     "10151"
+     "10548"
     ],
     "boost": {
      "10091": {
@@ -1550,12 +1532,12 @@ window.STORY_DATA.chapters.push({
       "storyLv": 50,
       "power": 10326
      },
-     "10151": {
-      "HP": 494,
-      "ATK": 74,
-      "DEF": 74,
+     "10548": {
+      "HP": 240,
+      "ATK": 32,
+      "DEF": 38,
       "storyLv": 50,
-      "power": 26808
+      "power": 7725
      }
     },
     "levels": {
@@ -1563,7 +1545,7 @@ window.STORY_DATA.chapters.push({
      "10090": 1,
      "10133": 1,
      "10141": 1,
-     "10151": 1
+     "10548": 1
     }
    },
    "lines": {
@@ -1667,9 +1649,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "윤정호": "10151"
    }
   },
   {

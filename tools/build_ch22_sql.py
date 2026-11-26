@@ -3,8 +3,8 @@
 입력: supabase/security_phase2_clears.sql 의 생성 블록 (node tools/build_phase2_catalog.mjs 먼저), js/story-data-ch22.js
 출력: supabase/story_ch22_staging.sql · supabase/story_ch22_check_staging.sql
 사용: python3 tools/build_ch22_sql.py [--check]
-신규 전투 카드(어린 고세린·어린 고세연·영혼A·영혼B·[염원] 고세린)는 아직 없음 → 기존 카드 대역 (tools/story_import.py STANDIN). 카드가 생기면 다시 생성·실행.
-신규 카드·엔진 변경 없음 → 엔진 해시 그대로 (Edge Function 재배포 불필요)."""
+신규 전투 카드(어린 고세린 10553 · 어린 고세연 10554 · 영혼A 10551 · 영혼B 10552 · [염원] 고세린 10547)는 2026-11-26 형님 카드로 교체 (대역 없음).
+엔진 해시 갱신·Edge Function 재배포는 supabase/new_cards_1126_staging.sql (tools/build_newcards1126_sql.py) 쪽."""
 import json, re, sys
 G = '7703759698107299042'
 PTS = 1   # 시트 클리어 보상 '스탯 +1'. 22-8 프리미엄 소환권 10매는 형님 결정으로 안 넣음 (20-8·21-7 과 같이 스탯 1)
@@ -22,10 +22,10 @@ sql = f"""-- ===================================================================
 -- 스토리 챕터 22 「어떻게 널 잊어」 (14 페이즈, 주인공 고세린)
 -- STAGING ONLY (cuyqchmdcnsgzkwyclji). Supabase SQL Editor 에 전체를 붙여넣고 Run. 여러 번 실행해도 안전. 삭제 없음.
 -- {('·'.join(f'22-{n}' for n in scenes) + ' 은 전투 없는 스토리 페이즈 (enemy_count=0).') if scenes else '대사 전용 페이즈 없음 (14개 모두 전투).'}
--- 22-14 는 진영 HP 보스전 (type=boss, 보스 [염원] 고세린 대역, [각성] 고세연 단독). 영혼A(대역) 는 쓰러지면 2턴 후 부활.
+-- 22-14 는 진영 HP 보스전 (type=boss, 보스 [염원] 고세린, [각성] 고세연 단독). 영혼A 는 쓰러지면 2턴 후 부활.
 -- 클리어 보상 = 시트대로 스탯 포인트 {PTS}. 마나 재충전 · 22-8 프리미엄 소환권은 넣지 않음 (형님 결정).
--- PLACEHOLDER: 어린 고세린 → 고세린(10024) · 어린 고세연 → 고세연(10512) · 영혼A·영혼B → 김후 환영(10082) · [염원] 고세린 → 고세린(10024). 신규 카드가 생기면 이 파일을 다시 생성해서 다시 실행.
--- 신규 카드 · 엔진 변경 없음 → 엔진 해시 그대로, Edge Function 재배포 불필요.
+-- 신규 카드 (어린 고세린 10553 · 어린 고세연 10554 · 영혼A 10551 · 영혼B 10552 · [염원] 고세린 10547) 반영 (2026-11-26, 대역 없음). 이 파일의 내용은 new_cards_1126_staging.sql 에도 들어 있음.
+-- 엔진 해시 갱신은 new_cards_1126_staging.sql (이 파일에는 없음).
 -- 생성: python3 tools/build_ch22_sql.py (직접 고치지 말 것)
 -- =====================================================================
 begin;
@@ -63,8 +63,8 @@ select (
   and (select type from public.story_phase_config where chapter = 22 and phase = 14) = 'boss'
   and (select enemy_count from public.story_phase_config where chapter = 22 and phase = 14) = 6
   and (select count(*) from public.battle_story_defs_v2 where chapter = 22 and variant = '') = {len(P)}
-  and (select definition->>'bossId' from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10024'
-  and (select definition->'rules'->'revive'->0->>'id' from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10082'
+  and (select definition->>'bossId' from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10547'
+  and (select definition->'rules'->'revive'->0->>'id' from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10551'
   and (select (definition->>'mana')::int from public.battle_story_defs_v2 where chapter = 22 and phase = 1 and variant = '') = 200
   and (select (definition->>'mana')::int from public.battle_story_defs_v2 where chapter = 22 and phase = 5 and variant = '') = 150
   and (select definition->'party'->'forced'->>0 from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10513'

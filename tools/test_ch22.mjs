@@ -1,4 +1,4 @@
-// CH22 「어떻게 널 잊어」 데이터 · 대역(PLACEHOLDER) 카드 · staging SQL (PGlite)
+// CH22 「어떻게 널 잊어」 데이터 · 신규 카드 (11/26 대역 교체) · staging SQL (PGlite)
 // 실행: node tools/test_ch22.mjs
 import { readFileSync } from 'fs';
 import { createRequire } from 'module';
@@ -24,12 +24,12 @@ ok([1, 2, 3, 4, 10, 13, 14].every(n => P(n).party.solo) && [5, 7, 8, 11, 12].eve
 ok([11, 12].every(n => P(n).party.exclude.join() === '10383') && P(7).party.forced.join() === '10383', '22-7 조윤이 필수 · 22-11/12 조윤이 금지');
 ok(P(12).enemies.ids.slice(0, 3).join() === '10200,10025,10123' && P(10).enemies.ids.join() === '10097' && P(13).party.forced.join() === '10512', '22-12 소민섭·고정태·박성관 · 22-10/13 동지선 · 22-13 고세연');
 const f = P(14);
-ok(f.type === 'boss' && f.final && f.bossId === '10024' && f.enemies.ids.length === 6 && f.party.forced.join() === '10513' && f.party.solo && f.rules.revive[0].id === '10082' && f.rules.revive[0].delay === 2, '22-14 [염원] 고세린(대역) 진영 보스 · [각성] 고세연 단독 · 영혼A 2턴 후 부활');
-ok(P(1).placeholders?.['어린 고세린'] === '10024' && P(2).placeholders?.['어린 고세연'] === '10512' && P(2).placeholders?.['영혼B'] === '10082' && P(3).placeholders?.['영혼A'] === '10082' && f.placeholders?.['[염원] 고세린'] === '10024', 'PLACEHOLDER 표시');
-ok(/PLACEHOLDER/.test(rd('js/story-data-ch22.js')) && /PLACEHOLDER/.test(rd('supabase/story_ch22_staging.sql')), '대역 주석 (데이터 · SQL)');
+ok(f.type === 'boss' && f.final && f.bossId === '10547' && f.enemies.ids.length === 6 && f.party.forced.join() === '10513' && f.party.solo && f.rules.revive[0].id === '10551' && f.rules.revive[0].delay === 2, '22-14 [염원] 고세린 10547 진영 보스 · [각성] 고세연 단독 · 영혼A 2턴 후 부활');
+ok(P(1).party.forced[0] === '10553' && P(2).party.forced.join() === '10553,10554' && P(2).enemies.ids.join() === '10552,10551' && P(3).enemies.ids.includes('10551') && !c22.phases.some(p => p.placeholders), '신규 카드 (11/26): 어린 고세린 10553 · 어린 고세연 10554 · 영혼A 10551 · 영혼B 10552 (대역 없음)');
+ok(!/PLACEHOLDER/.test(rd('js/story-data-ch22.js')) && !/PLACEHOLDER/.test(rd('supabase/story_ch22_staging.sql')), '대역 주석 없음 (데이터 · SQL)');
 ok(!/\d+\s*살|나이/.test(rd('js/story-data-ch22.js')), 'CH22 데이터에 나이 표기 없음');
 try { execFileSync('python3', ['tools/build_ch22_sql.py', '--check'], { cwd: new URL('..', import.meta.url) }); ok(true, 'story_ch22 SQL 최신'); } catch (e) { ok(false, 'story_ch22 SQL 최신 ' + e.stdout + e.stderr); }
-ok(/^\(22,14,'','\{[^\n]*"bossId":"10024"/m.test(rd('supabase/security_phase2_clears.sql')), 'phase2 카탈로그에 CH22');
+ok(/^\(22,14,'','\{[^\n]*"bossId":"10547"/m.test(rd('supabase/security_phase2_clears.sql')), 'phase2 카탈로그에 CH22');
 const pslug = nm => D.chapterPortraits?.[22]?.[nm] || D.portraits?.[nm];
 const miss = new Set();
 for (const L of [...c22.start, ...c22.phases.flatMap(p => [...(p.lines?.default || []), ...(p.after || [])])]) if (!['내레이션', '???'].includes(L.speaker) && !pslug(L.speaker) && !L.slug) miss.add(L.speaker);

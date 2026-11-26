@@ -4825,5 +4825,263 @@
    "fx": "10451_1.webp",
    "note": ""
   }
+ ],
+ "10546": [
+  {
+   "card": "[각성] 임나리",
+   "name": "쓸데없는 생각은 그만해",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 40%로 3회 타격한다. 사망하지 않은 필드의 모든 적은 2턴 간 중독된다.",
+   "value": "40%",
+   "duration": 2,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10546_1.webp",
+   "note": ""
+  },
+  {
+   "card": "[각성] 임나리",
+   "name": "살고 싶은거야? 진짜?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 40%로 3회 타격한다. 사망하지 않은 필드의 모든 적은 마비된다.",
+   "value": "40%",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 5,
+   "unlock": 5,
+   "fx": "10546_2.webp",
+   "note": ""
+  },
+  {
+   "card": "[각성] 임나리",
+   "name": "지옥 구경...시켜줄까?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 40%로 3회 타격한다. 사망하지 않은 필드의 모든 적의 MP는 95% 제거된다.",
+   "value": "40%, 95%",
+   "duration": 0,
+   "mp": 60,
+   "cooldown": 6,
+   "unlock": 7,
+   "fx": "10546_3.webp",
+   "note": ""
+  },
+  {
+   "card": "[각성] 임나리",
+   "name": "아니야. 그냥 사라지자.",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체 중 코스트 45 미만의 대상은 무조건 사망한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 70,
+   "cooldown": 7,
+   "unlock": 10,
+   "fx": "10546_4.webp",
+   "note": ""
+  }
+ ],
+ "10547": [
+  {
+   "card": "[염원] 고세린",
+   "name": "내 친구들이...그리워...",
+   "type": "버프",
+   "mode": "active",
+   "target": "자신",
+   "desc": "자신의 방어력이 2턴 간 40% 상승한다.",
+   "value": "40%",
+   "duration": 2,
+   "mp": 30,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10547_1.webp",
+   "note": ""
+  },
+  {
+   "card": "[염원] 고세린",
+   "name": "우리 언니...어디있어...?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 2회 타격한다. 1턴 간 출혈.",
+   "value": "20%",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10547_2.webp",
+   "note": ""
+  }
+ ],
+ "10549": [
+  {
+   "card": "[염원] 이로하",
+   "name": "세상은...거짓이었어...",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력의 10%로 2회 타격한다. 20% 확률로 마비.",
+   "value": "10%, 20%",
+   "duration": 2,
+   "mp": 50,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10549_1.webp",
+   "note": ""
+  },
+  {
+   "card": "[염원] 이로하",
+   "name": "신부님...살려주세요!!!",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력의 15%로 2회 타격한다. 40% 확률로 동결.",
+   "value": "15%, 40%",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 3,
+   "unlock": 5,
+   "fx": "10549_2.webp",
+   "note": ""
+  }
+ ],
+ "10550": [
+  {
+   "card": "젊은 금어진",
+   "name": "이거 맞으면 3일동안 못일어나!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "가장 공격력이 높은 적을 공격력의 30%로 4회 타격한다. 1턴 간 출혈.",
+   "value": "30%",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10550_1.webp",
+   "note": ""
+  },
+  {
+   "card": "젊은 금어진",
+   "name": "한꺼번에 다 덤벼!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격한다. 20% 확률로 마비.",
+   "value": "20%, 20%",
+   "duration": 2,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10550_2.webp",
+   "note": ""
+  }
+ ],
+ "10551": [
+  {
+   "card": "영혼A",
+   "name": "이게 바로 죽음의 고통이야",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "모든 적은 30% 확률로 중독되며, 2턴 간 매 턴마다 최대 HP의 15%가 하락한다.",
+   "value": "30%, 15%",
+   "duration": 2,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10551_1.webp",
+   "note": ""
+  }
+ ],
+ "10552": [
+  {
+   "card": "영혼B",
+   "name": "너무 아프지 않나요?",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "모든 적은 30% 확률로 마비된다.",
+   "value": "30%",
+   "duration": 2,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10552_1.webp",
+   "note": ""
+  }
+ ],
+ "10553": [
+  {
+   "card": "어린 고세린",
+   "name": "개구쟁이 친구들이야!",
+   "type": "버프",
+   "mode": "active",
+   "target": "자신",
+   "desc": "자신이 2턴 간 불사가 된다.",
+   "value": "",
+   "duration": 2,
+   "mp": 20,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10553_1.webp",
+   "note": ""
+  },
+  {
+   "card": "어린 고세린",
+   "name": "귀염둥이 친구들이야!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격한다.",
+   "value": "20%",
+   "duration": 0,
+   "mp": 30,
+   "cooldown": 3,
+   "unlock": 5,
+   "fx": "10553_2.webp",
+   "note": ""
+  }
+ ],
+ "10554": [
+  {
+   "card": "어린 고세연",
+   "name": "어머, 그러면 다친단다~",
+   "type": "회복",
+   "mode": "active",
+   "target": "아군 전체",
+   "desc": "2턴 간 재생(매 턴 10%)",
+   "value": "10%",
+   "duration": 2,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10554_1.webp",
+   "note": ""
+  }
+ ],
+ "10555": [
+  {
+   "card": "어린 정연아",
+   "name": "연아는 착한 어린이랍니다!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격한다.",
+   "value": "20%",
+   "duration": 0,
+   "mp": 30,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10555_1.webp",
+   "note": ""
+  }
  ]
 }
