@@ -1004,8 +1004,8 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   // 11/26 림순이 4차: 21 젊은 금어진 = (과거)금어진 · 22 어린 고세린·어린 고세연·[각성] 고세연·조윤이(새 교복) · 23 어린 정연아·송지아(기존 song_jia_c0 그림)
   // 11/27 형님 '스토리에서는 표정이미지': 챕터 3 조윤이 카드 그림 → 새 교복 표정 (CH15·16·22 와 같은 jo_yuni_school)
   3: { '조윤이': 'jo_yuni_school' },
-  // 어린 이로하(CH21 3줄): 카드가 없어 파일 없이 연결하면 그림이 사라짐 → 림순이 5차 iroha_child_<표정>.webp 들어올 때 '어린 이로하': 'iroha_child' 추가
-  21: { '젊은 금어진': 'geum_eojin_past' },
+  // 11/27 림순이 5차: 어린 이로하(CH21 3줄) = iroha_child (9세 디자인 시트 기준)
+  21: { '젊은 금어진': 'geum_eojin_past', '어린 이로하': 'iroha_child' },
   22: { '어린 고세린': 'go_serin_child', '어린 고세연': 'go_seyeon_child', '[각성] 고세연': 'go_seyeon_awaken', '조윤이': 'jo_yuni_school' },
   23: { '어린 정연아': 'jeong_yeona_child', '송지아': 'song_jia_c0' } };
 // 페이즈별 화자 초상화 덮어쓰기 (임포트 스크립트가 대사 줄 slug 로 넣음): phaseSlug[챕터][페이즈][화자]
