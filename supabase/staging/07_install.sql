@@ -40,7 +40,7 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 7) then
@@ -1450,7 +1450,7 @@ end $$;$vr_statement$;
   public.friend_request(uuid), public.friend_respond(bigint, boolean), public.friend_cancel(bigint), public.friend_remove(uuid) to authenticated;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (7, '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744', '768c24c4cee8a3b3eef3a22d9c2c25ce20fb8b4efd3c697620862aa1c8fc36e7', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (7, 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a', '768c24c4cee8a3b3eef3a22d9c2c25ce20fb8b4efd3c697620862aa1c8fc36e7', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '07_install.sql: 완료 또는 이미 완료 (7/15)' as result;

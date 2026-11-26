@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 15) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = '9f8091d4ace965bf0957215ffbf7031d39bafd888ec3a497cd42a17f2185ebd2') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = 'a00ecc3a6fffbc6be2046802d0ee4c89677ec3a38db33caa494718960d706ad3') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '15_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,80 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create table if not exists public.arcade_sessions_v5 (
+ id bigint generated always as identity primary key,
+ user_id uuid not null references auth.users(id) on delete cascade, request uuid not null,
+ seed bigint not null check(seed between 0 and 4294967295), options jsonb not null,
+ engine_hash text not null, status text not null default 'active' check(status in('active','settled')),
+ created_at timestamptz not null default now(), expires_at timestamptz not null default (now()+interval '2 hours'),
+ submission jsonb, result jsonb, unique(user_id,request));$vr_statement$;
+  execute $vr_statement$create unique index if not exists arcade_one_active_v5 on public.arcade_sessions_v5(user_id) where status='active';$vr_statement$;
+  execute $vr_statement$create index if not exists arcade_session_day_v5 on public.arcade_sessions_v5(user_id,created_at);$vr_statement$;
+  execute $vr_statement$create table if not exists public.arcade_records_v5 (
+ session_id bigint primary key references public.arcade_sessions_v5(id), user_id uuid not null references auth.users(id) on delete cascade,
+ result text not null check(result in('win','lose','draw')), verified boolean not null,
+ skills int not null default 0 check(skills between 0 and 20000), turns int not null default 0 check(turns between 0 and 400),
+ damage bigint not null default 0 check(damage>=0), mvp_id text, mvp_name text, merc_id text,
+ day date not null default public._gem_day(), week date not null default public._weekly_week(), created_at timestamptz not null default now(),
+ check(verified or (result='lose' and skills=0 and damage=0)));$vr_statement$;
+  execute $vr_statement$create index if not exists arcade_records_user_v5 on public.arcade_records_v5(user_id,day,week);$vr_statement$;
+  execute $vr_statement$alter table public.arcade_policy_v5 enable row level security;$vr_statement$;
+  execute $vr_statement$alter table public.arcade_sessions_v5 enable row level security;$vr_statement$;
+  execute $vr_statement$alter table public.arcade_records_v5 enable row level security;$vr_statement$;
+  execute $vr_statement$revoke all on public.arcade_policy_v5,public.arcade_sessions_v5,public.arcade_records_v5 from public,anon,authenticated;$vr_statement$;
+  execute $vr_statement$revoke all on sequence public.arcade_sessions_v5_id_seq from public,anon,authenticated;$vr_statement$;
+  execute $vr_statement$create or replace function public._arcade_enabled_v5() returns boolean language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select coalesce((select enabled from public.arcade_policy_v5 where singleton),false) $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._arcade_options_v5(o jsonb) returns jsonb language plpgsql immutable set search_path=pg_catalog,public,pg_temp as $$
+begin
+ if o is null or jsonb_typeof(o)<>'object' or (select count(*) from jsonb_object_keys(o))<>3 or not(o ?& array['grades','turns','clearFirst'])
+ or o->'turns' not in ('0'::jsonb,'10'::jsonb,'40'::jsonb) or jsonb_typeof(o->'clearFirst')<>'boolean' then raise exception 'invalid arcade options'; end if;
+ if o->'grades'<>'null'::jsonb then
+  if jsonb_typeof(o->'grades')<>'array' then raise exception 'invalid arcade options'; end if;
+  if jsonb_array_length(o->'grades') not between 1 and 6
+  or exists(select 1 from jsonb_array_elements(o->'grades') g where g not in ('"NORMAL"','"RARE"','"HIGH RARE"','"SUPER RARE"','"ULTRA RARE"','"MYTHIC RARE"'))
+  or (select count(distinct g) from jsonb_array_elements(o->'grades') g)<>jsonb_array_length(o->'grades') then raise exception 'invalid arcade options'; end if;
+ end if;return o;
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._arcade_close_v5(s public.arcade_sessions_v5, sub jsonb, r jsonb) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare receipt jsonb; verified_ boolean:=r is not null;
+begin
+ if r is null then r:=jsonb_build_object('result','lose','reason','forfeit','skills',0,'turns',0,'damage',0); end if;
+ receipt:=r||jsonb_build_object('session_id',s.id::text,'verified',verified_);
+ insert into public.arcade_records_v5(session_id,user_id,result,verified,skills,turns,damage,mvp_id,mvp_name,merc_id)
+ values(s.id,s.user_id,r->>'result',verified_,(r->>'skills')::int,(r->>'turns')::int,(r->>'damage')::bigint,r->>'mvp_id',r->>'mvp_name',r->>'merc_id');
+ update public.arcade_sessions_v5 set status='settled',submission=sub,result=receipt where id=s.id;
+ return jsonb_build_object('ok',true,'status','settled','result',receipt);
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public.arcade_start_v5(p_request uuid,p_options jsonb,p_engine_hash text) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare u uuid:=auth.uid(); s public.arcade_sessions_v5; pol public.arcade_policy_v5; seed_ bigint;
+begin
+ if u is null then raise exception 'login required'; end if;
+ perform pg_advisory_xact_lock(hashtext('arcade-v5:'||u::text));
+ select * into pol from public.arcade_policy_v5 where singleton for share;
+ if pol.enabled is not true or pol.engine_hash is distinct from p_engine_hash then raise exception 'verifier unavailable'; end if;
+ perform public._arcade_options_v5(p_options);if p_request is null then raise exception 'request required';end if;
+ select * into s from public.arcade_sessions_v5 where user_id=u and request=p_request;
+ if found then
+  if s.options is distinct from p_options or s.engine_hash is distinct from p_engine_hash then raise exception 'request conflict';end if;
+  return jsonb_build_object('ok',true,'id',s.id::text,'seed',s.seed,'options',s.options,'status',s.status,'result',s.result);
+ end if;
+ for s in select * from public.arcade_sessions_v5 where user_id=u and status='active' for update loop
+  if s.expires_at>now() then raise exception 'active session';end if;
+  perform public._arcade_close_v5(s,jsonb_build_object('expired',true),null);
+ end loop;
+ if (select count(*) from public.arcade_sessions_v5 where user_id=u and created_at>=(public._gem_day()::timestamp at time zone 'Asia/Seoul'))>=500
+ or exists(select 1 from public.arcade_sessions_v5 where user_id=u and created_at>now()-interval '2 seconds') then raise exception 'rate limited';end if;
+ seed_:=(('x'||substr(replace(gen_random_uuid()::text,'-',''),1,8))::bit(32)::bigint);
+ insert into public.arcade_sessions_v5(user_id,request,seed,options,engine_hash) values(u,p_request,seed_,p_options,p_engine_hash) returning * into s;
+ return jsonb_build_object('ok',true,'id',s.id::text,'seed',s.seed,'options',s.options,'status',s.status,'result',s.result);
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public.arcade_engine_session_v5(p_uid uuid,p_id bigint) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare s public.arcade_sessions_v5;
+begin
+ select * into s from public.arcade_sessions_v5 where id=p_id and user_id=p_uid;
+ if not found then raise exception 'session not found';end if;
+ return jsonb_build_object('id',s.id::text,'seed',s.seed,'options',s.options,'engine_hash',s.engine_hash,'status',s.status,'result',s.result);
+end $$;$vr_statement$;
   execute $vr_statement$create or replace function public.arcade_engine_settle_v5(p_uid uuid,p_id bigint,p_engine_hash text,p_submission jsonb,p_result jsonb) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
 declare s public.arcade_sessions_v5; pol public.arcade_policy_v5;
 begin
@@ -359,7 +433,7 @@ end $staging_verify$;$vr_statement$;
 
   grant usage on schema public to public, anon, authenticated;
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (15, '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744', '9f8091d4ace965bf0957215ffbf7031d39bafd888ec3a497cd42a17f2185ebd2', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (15, 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a', 'a00ecc3a6fffbc6be2046802d0ee4c89677ec3a38db33caa494718960d706ad3', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '15_install.sql: 완료 또는 이미 완료 (15/15)' as result;

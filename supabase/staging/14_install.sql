@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 14) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = '0de4f530d6eec33d2d8861d42242ee9f02d6d0fd67dbc0f447361448a35ade4b') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = 'bfaf3e1cc0ec130461f0ea9eec08dbeb982ac72f0ae14bbba67ef15fe41e82e5') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '14_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,74 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create table if not exists public.guild_raid_stages_v4 (
+  guild_id bigint not null, week date not null, stage int not null, boss_id text, hp bigint not null,
+  cleared_at timestamptz, last_hit uuid references auth.users(id) on delete set null,
+  primary key (guild_id, week, stage), foreign key (guild_id, week) references public.guild_raids_v4(guild_id, week) on delete cascade);$vr_statement$;
+  execute $vr_statement$create table if not exists public.guild_raid_attempts_v4 (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade, guild_id bigint not null, week date not null, day date not null,
+  kind text not null check (kind in ('fight', 'sweep')), stage int not null, difficulty text not null,
+  seed bigint, snap jsonb, reported bigint, damage bigint not null default 0, flagged boolean not null default false, voided boolean not null default false,
+  started_at timestamptz not null default now(), finished_at timestamptz);$vr_statement$;
+  execute $vr_statement$create table if not exists public.guild_raid_damage_v4 (
+  guild_id bigint not null, week date not null, user_id uuid not null references auth.users(id) on delete cascade,
+  damage bigint not null default 0, attempts int not null default 0, updated_at timestamptz not null default now(),
+  primary key (guild_id, week, user_id));$vr_statement$;
+  execute $vr_statement$create table if not exists public.war_decks_v4 (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  def1 jsonb, def2 jsonb, atk1 jsonb, atk2 jsonb, updated_at timestamptz not null default now());$vr_statement$;
+  execute $vr_statement$create table if not exists public.war_entries_v4 (
+  season date not null, guild_id bigint not null references public.guilds(id) on delete cascade,
+  status text not null default 'in' check (status in ('in', 'out')), locked boolean not null default false, scale numeric not null default 1,
+  points int not null default 0, wins int not null default 0, draws int not null default 0, losses int not null default 0, boss_kills int not null default 0, score_total int not null default 0,
+  entered_at timestamptz not null default now(), primary key (season, guild_id));$vr_statement$;
+  execute $vr_statement$create table if not exists public.war_roster_v4 (
+  season date not null, guild_id bigint not null, slot int not null check (slot between 1 and 21), user_id uuid references auth.users(id) on delete set null,
+  def_snap jsonb, primary key (season, guild_id, slot), foreign key (season, guild_id) references public.war_entries_v4(season, guild_id) on delete cascade);$vr_statement$;
+  execute $vr_statement$create table if not exists public.war_matches_v4 (
+  id bigint generated always as identity primary key, season date not null, day int not null check (day between 1 and 5),
+  guild_a bigint not null, guild_b bigint, score_a int not null default 0, score_b int not null default 0,
+  winner bigint, draw boolean not null default false, boss_kill boolean not null default false, ended_at timestamptz, settled boolean not null default false,
+  unique (season, day, guild_a));$vr_statement$;
+  execute $vr_statement$create table if not exists public.war_ajits_v4 (
+  match_id bigint not null references public.war_matches_v4(id) on delete cascade, side int not null check (side in (0, 1)), slot int not null,
+  role text not null, user_id uuid, npc boolean not null default false, snaps jsonb not null default '[]'::jsonb,
+  deck int not null default 1, state jsonb, destroyed_at timestamptz, destroyed_by uuid, locked_by uuid, locked_until timestamptz,
+  primary key (match_id, side, slot));$vr_statement$;
+  execute $vr_statement$create table if not exists public.war_atk_state_v4 (
+  match_id bigint not null references public.war_matches_v4(id) on delete cascade, user_id uuid not null, deck int not null check (deck in (1, 2)),
+  snap jsonb not null, state jsonb, primary key (match_id, user_id, deck));$vr_statement$;
+  execute $vr_statement$create table if not exists public.war_attacks_v4 (
+  id bigint generated always as identity primary key, match_id bigint not null references public.war_matches_v4(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade, side int not null, target_slot int not null, atk_deck int not null, def_deck int not null,
+  seed bigint not null, atk_snap jsonb not null, def_snap jsonb not null, atk_buff jsonb not null, def_buff jsonb not null,
+  before jsonb not null, reported jsonb, win boolean, points int not null default 0, flagged boolean not null default false, voided boolean not null default false,
+  started_at timestamptz not null default now(), finished_at timestamptz);$vr_statement$;
+  execute $vr_statement$alter table guild_raid_attempts_v4 add column if not exists actions jsonb;$vr_statement$;
+  execute $vr_statement$alter table war_attacks_v4 add column if not exists actions jsonb;$vr_statement$;
+  execute $vr_statement$create unique index if not exists war_roster_user_v4 on war_roster_v4(season,user_id) where user_id is not null;$vr_statement$;
+  execute $vr_statement$insert into war_decks_v4 select * from war_decks on conflict do nothing;$vr_statement$;
+  execute $vr_statement$create or replace function public._guild_reward_v4(p_uid uuid, p_gid bigint, p_rw jsonb, p_reason text, p_ref text) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare ok boolean; w jsonb;
+begin
+  perform _guildbattle_guard_v4();
+  p_ref := p_ref || ':v4';
+  if p_reason not in('raid_attempt','raid_last_hit','raid_stage','raid_rank','war_reward','guild_daily','guild_weekly') then raise exception 'invalid reward reason'; end if;
+  insert into reward_claims(user_id,reward_kind,source_or_period,reward,rule_version) values(p_uid,'guild_'||p_reason||'_v4',p_ref,p_rw,4);
+  insert into guild_claims (user_id, ref, guild_id, reward) values (p_uid, p_ref, p_gid, p_rw) on conflict do nothing returning true into ok;
+  if not coalesce(ok, false) then raise exception 'already claimed'; end if;
+  if coalesce((p_rw->>'loyalty')::int, 0) > 0 then perform _loyalty_add(p_uid, (p_rw->>'loyalty')::int, p_reason, null, jsonb_build_object('ref', p_ref)); end if;
+  if coalesce((p_rw->>'gold')::int, 0) > 0 then w := _wallet_add(p_uid, jsonb_build_object('gold', (p_rw->>'gold')::int), p_reason); end if;
+  if coalesce((p_rw->>'gem')::int, 0) > 0 then perform _gem_add(p_uid, (p_rw->>'gem')::int, 0, p_reason, 'guild:' || p_ref, jsonb_build_object('guild', p_gid)); end if;
+  if coalesce((p_rw->>'tickets')::int, 0) > 0 then
+    insert into story_gacha (user_id, last_draw) values (p_uid, _raid_day_v4() - 1) on conflict (user_id) do nothing;
+    update story_gacha set tickets = tickets + (p_rw->>'tickets')::int, updated_at = now() where user_id = p_uid;
+  end if;
+  if coalesce((p_rw->>'exp')::int, 0) > 0 and p_gid is not null then perform _guild_exp(p_gid, p_uid, (p_rw->>'exp')::int, p_reason, 'u:' || p_uid || ':' || p_ref); end if;
+  update reward_claims set result=jsonb_build_object('reward',p_rw,'wallet',w) where user_id=p_uid and reward_kind='guild_'||p_reason||'_v4' and source_or_period=p_ref;
+  return jsonb_build_object('reward', p_rw, 'wallet', w);
+end $$;$vr_statement$;
   execute $vr_statement$create or replace function public._raid_numbers_v4() returns jsonb language sql immutable as $$ select '{
   "attempts_per_day": 3, "sweep_pct": 90, "min_secs": 3, "open_minutes": 20,
   "hp_per_member": {"normal": 500000, "hard": 1250000, "abyss": 3000000}, "hp_min_members": 5, "hp_growth": 1.35,
@@ -1173,83 +1241,9 @@ create table if not exists public.arcade_policy_v5 (
  singleton boolean primary key default true check(singleton), enabled boolean not null default true, engine_hash text not null check(engine_hash ~ '^[a-f0-9]{64}$'));$vr_statement$;
   execute $vr_statement$insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'562200333502e52bbb30d5f80f598b220abdcf6fb4d67381bc1bca87252ad2f6')
 on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
-  execute $vr_statement$create table if not exists public.arcade_sessions_v5 (
- id bigint generated always as identity primary key,
- user_id uuid not null references auth.users(id) on delete cascade, request uuid not null,
- seed bigint not null check(seed between 0 and 4294967295), options jsonb not null,
- engine_hash text not null, status text not null default 'active' check(status in('active','settled')),
- created_at timestamptz not null default now(), expires_at timestamptz not null default (now()+interval '2 hours'),
- submission jsonb, result jsonb, unique(user_id,request));$vr_statement$;
-  execute $vr_statement$create unique index if not exists arcade_one_active_v5 on public.arcade_sessions_v5(user_id) where status='active';$vr_statement$;
-  execute $vr_statement$create index if not exists arcade_session_day_v5 on public.arcade_sessions_v5(user_id,created_at);$vr_statement$;
-  execute $vr_statement$create table if not exists public.arcade_records_v5 (
- session_id bigint primary key references public.arcade_sessions_v5(id), user_id uuid not null references auth.users(id) on delete cascade,
- result text not null check(result in('win','lose','draw')), verified boolean not null,
- skills int not null default 0 check(skills between 0 and 20000), turns int not null default 0 check(turns between 0 and 400),
- damage bigint not null default 0 check(damage>=0), mvp_id text, mvp_name text, merc_id text,
- day date not null default public._gem_day(), week date not null default public._weekly_week(), created_at timestamptz not null default now(),
- check(verified or (result='lose' and skills=0 and damage=0)));$vr_statement$;
-  execute $vr_statement$create index if not exists arcade_records_user_v5 on public.arcade_records_v5(user_id,day,week);$vr_statement$;
-  execute $vr_statement$alter table public.arcade_policy_v5 enable row level security;$vr_statement$;
-  execute $vr_statement$alter table public.arcade_sessions_v5 enable row level security;$vr_statement$;
-  execute $vr_statement$alter table public.arcade_records_v5 enable row level security;$vr_statement$;
-  execute $vr_statement$revoke all on public.arcade_policy_v5,public.arcade_sessions_v5,public.arcade_records_v5 from public,anon,authenticated;$vr_statement$;
-  execute $vr_statement$revoke all on sequence public.arcade_sessions_v5_id_seq from public,anon,authenticated;$vr_statement$;
-  execute $vr_statement$create or replace function public._arcade_enabled_v5() returns boolean language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select coalesce((select enabled from public.arcade_policy_v5 where singleton),false) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._arcade_options_v5(o jsonb) returns jsonb language plpgsql immutable set search_path=pg_catalog,public,pg_temp as $$
-begin
- if o is null or jsonb_typeof(o)<>'object' or (select count(*) from jsonb_object_keys(o))<>3 or not(o ?& array['grades','turns','clearFirst'])
- or o->'turns' not in ('0'::jsonb,'10'::jsonb,'40'::jsonb) or jsonb_typeof(o->'clearFirst')<>'boolean' then raise exception 'invalid arcade options'; end if;
- if o->'grades'<>'null'::jsonb then
-  if jsonb_typeof(o->'grades')<>'array' then raise exception 'invalid arcade options'; end if;
-  if jsonb_array_length(o->'grades') not between 1 and 6
-  or exists(select 1 from jsonb_array_elements(o->'grades') g where g not in ('"NORMAL"','"RARE"','"HIGH RARE"','"SUPER RARE"','"ULTRA RARE"','"MYTHIC RARE"'))
-  or (select count(distinct g) from jsonb_array_elements(o->'grades') g)<>jsonb_array_length(o->'grades') then raise exception 'invalid arcade options'; end if;
- end if;return o;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._arcade_close_v5(s public.arcade_sessions_v5, sub jsonb, r jsonb) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare receipt jsonb; verified_ boolean:=r is not null;
-begin
- if r is null then r:=jsonb_build_object('result','lose','reason','forfeit','skills',0,'turns',0,'damage',0); end if;
- receipt:=r||jsonb_build_object('session_id',s.id::text,'verified',verified_);
- insert into public.arcade_records_v5(session_id,user_id,result,verified,skills,turns,damage,mvp_id,mvp_name,merc_id)
- values(s.id,s.user_id,r->>'result',verified_,(r->>'skills')::int,(r->>'turns')::int,(r->>'damage')::bigint,r->>'mvp_id',r->>'mvp_name',r->>'merc_id');
- update public.arcade_sessions_v5 set status='settled',submission=sub,result=receipt where id=s.id;
- return jsonb_build_object('ok',true,'status','settled','result',receipt);
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.arcade_start_v5(p_request uuid,p_options jsonb,p_engine_hash text) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare u uuid:=auth.uid(); s public.arcade_sessions_v5; pol public.arcade_policy_v5; seed_ bigint;
-begin
- if u is null then raise exception 'login required'; end if;
- perform pg_advisory_xact_lock(hashtext('arcade-v5:'||u::text));
- select * into pol from public.arcade_policy_v5 where singleton for share;
- if pol.enabled is not true or pol.engine_hash is distinct from p_engine_hash then raise exception 'verifier unavailable'; end if;
- perform public._arcade_options_v5(p_options);if p_request is null then raise exception 'request required';end if;
- select * into s from public.arcade_sessions_v5 where user_id=u and request=p_request;
- if found then
-  if s.options is distinct from p_options or s.engine_hash is distinct from p_engine_hash then raise exception 'request conflict';end if;
-  return jsonb_build_object('ok',true,'id',s.id::text,'seed',s.seed,'options',s.options,'status',s.status,'result',s.result);
- end if;
- for s in select * from public.arcade_sessions_v5 where user_id=u and status='active' for update loop
-  if s.expires_at>now() then raise exception 'active session';end if;
-  perform public._arcade_close_v5(s,jsonb_build_object('expired',true),null);
- end loop;
- if (select count(*) from public.arcade_sessions_v5 where user_id=u and created_at>=(public._gem_day()::timestamp at time zone 'Asia/Seoul'))>=500
- or exists(select 1 from public.arcade_sessions_v5 where user_id=u and created_at>now()-interval '2 seconds') then raise exception 'rate limited';end if;
- seed_:=(('x'||substr(replace(gen_random_uuid()::text,'-',''),1,8))::bit(32)::bigint);
- insert into public.arcade_sessions_v5(user_id,request,seed,options,engine_hash) values(u,p_request,seed_,p_options,p_engine_hash) returning * into s;
- return jsonb_build_object('ok',true,'id',s.id::text,'seed',s.seed,'options',s.options,'status',s.status,'result',s.result);
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.arcade_engine_session_v5(p_uid uuid,p_id bigint) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare s public.arcade_sessions_v5;
-begin
- select * into s from public.arcade_sessions_v5 where id=p_id and user_id=p_uid;
- if not found then raise exception 'session not found';end if;
- return jsonb_build_object('id',s.id::text,'seed',s.seed,'options',s.options,'engine_hash',s.engine_hash,'status',s.status,'result',s.result);
-end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (14, '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744', '0de4f530d6eec33d2d8861d42242ee9f02d6d0fd67dbc0f447361448a35ade4b', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (14, 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a', 'bfaf3e1cc0ec130461f0ea9eec08dbeb982ac72f0ae14bbba67ef15fe41e82e5', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '14_install.sql: 완료 또는 이미 완료 (14/15)' as result;
