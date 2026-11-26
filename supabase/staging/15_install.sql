@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e891b58797362ef289c821f947ac7d393074a142baefdedbd943af2d3a4019b9' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 15) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = '6819e9951ef16000bf14cfd24b0cc2c1d8d7b0d5a14984ce0ece44616a618b68') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = '9f8091d4ace965bf0957215ffbf7031d39bafd888ec3a497cd42a17f2185ebd2') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '15_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,78 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public.arcade_engine_settle_v5(p_uid uuid,p_id bigint,p_engine_hash text,p_submission jsonb,p_result jsonb) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare s public.arcade_sessions_v5; pol public.arcade_policy_v5;
+begin
+ perform pg_advisory_xact_lock(hashtext('arcade-v5:'||p_uid::text));
+ select * into pol from public.arcade_policy_v5 where singleton for share;
+ select * into s from public.arcade_sessions_v5 where id=p_id and user_id=p_uid for update;
+ if not found then raise exception 'session not found';end if;
+ if s.status='settled' then
+  if s.submission is distinct from p_submission and s.submission<>'{"expired":true}'::jsonb then raise exception 'submission conflict';end if;
+  return jsonb_build_object('ok',true,'status','settled','result',s.result);
+ end if;
+ if p_submission is null or jsonb_typeof(p_submission)<>'object' or (select count(*) from jsonb_object_keys(p_submission))<>1 then raise exception 'invalid submission';end if;
+ if p_submission<>'{"forfeit":true}'::jsonb and (not(p_submission?'actions') or jsonb_typeof(p_submission->'actions')<>'array' or jsonb_array_length(p_submission->'actions')>20000) then raise exception 'invalid submission';end if;
+ if s.expires_at<=now() or p_submission='{"forfeit":true}'::jsonb then return public._arcade_close_v5(s,p_submission,null);end if;
+ if pol.enabled is not true or pol.engine_hash is distinct from p_engine_hash or s.engine_hash is distinct from p_engine_hash then raise exception 'verifier unavailable';end if;
+ if p_result is null or jsonb_typeof(p_result)<>'object' or p_result->>'result' not in ('win','lose','draw')
+ or p_result->>'reason' not in ('ko','hp','cards','draw') or (p_result->>'skills')::int not between 0 and 20000 or (p_result->>'turns')::int not between 1 and 400
+ or (p_result->>'damage')::bigint<0 then raise exception 'invalid server verdict';end if;
+ return public._arcade_close_v5(s,p_submission,p_result);
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public.arcade_record_v5() returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
+begin
+ if auth.uid() is null then raise exception 'login required';end if;
+ return(select jsonb_build_object('wins',count(*) filter(where result='win'),'losses',count(*) filter(where result='lose'),'draws',count(*) filter(where result='draw')) from public.arcade_records_v5 where user_id=auth.uid());
+end $$;$vr_statement$;
+  execute $vr_statement$-- The old raw report remains private legacy history, never an authoritative source.
+revoke all on public.matches from public,anon,authenticated;$vr_statement$;
+  execute $vr_statement$grant select on public.matches to authenticated;$vr_statement$;
+  execute $vr_statement$-- Column grants can survive table-level REVOKE in older installations.
+do $$declare c record;begin for c in select attname from pg_attribute where attrelid='public.matches'::regclass and attnum>0 and not attisdropped loop execute format('revoke insert(%I),update(%I),references(%I) on public.matches from public,anon,authenticated',c.attname,c.attname,c.attname);end loop;end $$;$vr_statement$;
+  execute $vr_statement$drop policy if exists matches_own_insert on public.matches;$vr_statement$;
+  execute $vr_statement$create or replace view public.rankings_weekly
+with (security_invoker = false) as
+select
+  row_number() over (order by sum(case m.result when 'win' then 3 when 'draw' then 1 else 0 end) desc,
+                              count(*) filter (where m.result = 'win') desc,
+                              min(m.created_at)) as rank,
+  p.nickname,
+  sum(case m.result when 'win' then 3 when 'draw' then 1 else 0 end)::int as score,
+  (count(*) filter (where m.result = 'win'))::int as wins,
+  (count(*) filter (where m.result = 'draw'))::int as draws,
+  (count(*) filter (where m.result not in ('win','draw')))::int as losses,
+  (m.user_id = auth.uid()) as is_me
+from public.arcade_records_v5 m
+join public.profiles p on p.id = m.user_id
+where m.created_at >= (date_trunc('week', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')
+group by m.user_id, p.nickname;$vr_statement$;
+  execute $vr_statement$create or replace view public.rankings_all
+with (security_invoker = false) as
+select
+  row_number() over (order by sum(case m.result when 'win' then 3 when 'draw' then 1 else 0 end) desc,
+                              count(*) filter (where m.result = 'win') desc,
+                              min(m.created_at)) as rank,
+  p.nickname,
+  sum(case m.result when 'win' then 3 when 'draw' then 1 else 0 end)::int as score,
+  (count(*) filter (where m.result = 'win'))::int as wins,
+  (count(*) filter (where m.result = 'draw'))::int as draws,
+  (count(*) filter (where m.result not in ('win','draw')))::int as losses,
+  (m.user_id = auth.uid()) as is_me
+from public.arcade_records_v5 m
+join public.profiles p on p.id = m.user_id
+group by m.user_id, p.nickname;$vr_statement$;
+  execute $vr_statement$revoke all on public.rankings_weekly, public.rankings_all from anon, authenticated;$vr_statement$;
+  execute $vr_statement$grant select on public.rankings_weekly, public.rankings_all to anon, authenticated;$vr_statement$;
+  execute $vr_statement$-- Replace only progress suppliers; existing verified phase2/3 events still count.
+do $$begin if to_regprocedure('public._phase5_old_mission_prog(uuid,text,boolean)') is null then alter function public._clear_mission_prog_v2(uuid,text,boolean) rename to _phase5_old_mission_prog;end if;
+if to_regprocedure('public._phase5_old_ach_prog(uuid,text)') is null then alter function public._ach_prog(uuid,text) rename to _phase5_old_ach_prog;end if;end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._clear_mission_prog_v2(u uuid,k text,w boolean) returns int language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$
+ select public._phase5_old_mission_prog(u,k,w)+coalesce((select case k when 'skill' then sum(skills) else count(*) end from public.arcade_records_v5
+ where user_id=u and verified and case when w then week=public._weekly_week() else day=public._gem_day() end
+ and case k when 'arcade' then true when 'win' then result='win' when 'skill' then true else false end),0)::int
+$$;$vr_statement$;
   execute $vr_statement$create or replace function public._clear_missions_json_v2(u uuid,w boolean) returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
 declare defs jsonb:=case when w then public._weekly_defs() else public._daily_defs() end; period_ date:=case when w then public._weekly_week() else public._gem_day() end;
  claimed_ jsonb; missions jsonb:='[]'; m jsonb; n int; done_ int:=0; a public.daily_attend; res jsonb;
@@ -287,7 +359,7 @@ end $staging_verify$;$vr_statement$;
 
   grant usage on schema public to public, anon, authenticated;
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (15, 'e891b58797362ef289c821f947ac7d393074a142baefdedbd943af2d3a4019b9', '6819e9951ef16000bf14cfd24b0cc2c1d8d7b0d5a14984ce0ece44616a618b68', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (15, '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744', '9f8091d4ace965bf0957215ffbf7031d39bafd888ec3a497cd42a17f2185ebd2', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '15_install.sql: 완료 또는 이미 완료 (15/15)' as result;

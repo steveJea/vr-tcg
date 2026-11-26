@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e891b58797362ef289c821f947ac7d393074a142baefdedbd943af2d3a4019b9' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 14) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = 'e42fc7c6addce11b8d7264d9efe1816a34ecbf2be3428305285ea4e2f709d007') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = '0de4f530d6eec33d2d8861d42242ee9f02d6d0fd67dbc0f447361448a35ade4b') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '14_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,79 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public._raid_numbers_v4() returns jsonb language sql immutable as $$ select '{
+  "attempts_per_day": 3, "sweep_pct": 90, "min_secs": 3, "open_minutes": 20,
+  "hp_per_member": {"normal": 500000, "hard": 1250000, "abyss": 3000000}, "hp_min_members": 5, "hp_growth": 1.35,
+  "diff_level": {"normal": 1, "hard": 3, "abyss": 5}, "diff_mult": {"normal": 1, "hard": 1.6, "abyss": 2.5},
+  "hit_cap": 6000, "hit_cap_growth": 1.1, "attempt_hits": 200,
+  "attempt": {"loyalty": 5, "gold_base": 200, "gold_per_damage": 200, "gold_max": 2000, "exp": 5},
+  "stage": {"loyalty": 20, "gold": 2000, "gem": 30, "gem_every3": 150, "tickets_every5": 1, "exp_per_stage": 30},
+  "last_hit": {"loyalty": 10},
+  "rank": [{"from": 1, "to": 1, "reward": {"gem": 1000, "loyalty": 100}}, {"from": 2, "to": 3, "reward": {"gem": 500, "loyalty": 70}}, {"from": 4, "to": 10, "reward": {"gem": 200, "loyalty": 40}}],
+  "member": {"gem": 100, "loyalty": 20},
+  "join_hours": 24
+}'::jsonb $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_boss_v4(p_stage int) returns jsonb language sql immutable as $$
+  select (array['{"id":"10325","name":"임유리","weak":"CHARGE"}', '{"id":"10326","name":"[각성] 임유리","weak":"DEFENSE"}',
+                '{"id":"10062","name":"김신현","weak":"CRUSH"}', '{"id":"10060","name":"김성진","weak":"SUPPORT"}',
+                '{"id":"10311","name":"이지영","weak":"DISTURB"}'])[((greatest(p_stage, 1) - 1) % 5) + 1]::jsonb $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_now_v4() returns timestamptz language sql stable as $$ select public._guildbattle_now_v4() $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_end_v4(p_week date) returns timestamptz language sql stable as $$ select ((p_week + 6)::timestamp + interval '22 hours') at time zone 'Asia/Seoul' $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_hp_v4(p_diff text, p_members int, p_stage int) returns bigint language sql immutable as $$
+  select round((_raid_numbers_v4()->'hp_per_member'->>p_diff)::numeric * greatest(p_members, (_raid_numbers_v4()->>'hp_min_members')::int)
+               * power((_raid_numbers_v4()->>'hp_growth')::numeric, greatest(p_stage, 1) - 1))::bigint $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_attempt_cap_v4(p_stage int) returns bigint language sql immutable as $$
+  select round((_raid_numbers_v4()->>'hit_cap')::numeric * power((_raid_numbers_v4()->>'hit_cap_growth')::numeric, greatest(p_stage, 1) - 1)) * (_raid_numbers_v4()->>'attempt_hits')::int $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_stage_reward_v4(p_diff text, p_stage int) returns jsonb language sql immutable as $$
+  with n as (select _raid_numbers_v4() j), x as (select j->'stage' s, (j->'diff_mult'->>p_diff)::numeric m from n)
+  select jsonb_strip_nulls(jsonb_build_object('loyalty', round((s->>'loyalty')::int * m)::int, 'gold', round((s->>'gold')::int * m)::int,
+    'gem', round(((s->>'gem')::int + case when p_stage % 3 = 0 then (s->>'gem_every3')::int else 0 end) * m)::int,
+    'tickets', case when p_stage % 5 = 0 then (s->>'tickets_every5')::int end)) from x $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_rank_reward_v4(p_rank int) returns jsonb language sql immutable as $$
+  select coalesce((select r->'reward' from jsonb_array_elements(_raid_numbers_v4()->'rank') r where p_rank between (r->>'from')::int and (r->>'to')::int), '{}'::jsonb) $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_get_v4(p_gid bigint, p_week date) returns guild_raids_v4 language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare r guild_raids_v4; n int;
+begin
+  select * into r from guild_raids_v4 where guild_id = p_gid and week = p_week;
+  if r.guild_id is not null then return r; end if;
+  select count(*) into n from guild_members where guild_id = p_gid;
+  insert into guild_raids_v4 (guild_id, week, members, hp_max, hp_left) values (p_gid, p_week, n, _raid_hp_v4('normal', n, 1), _raid_hp_v4('normal', n, 1)) on conflict do nothing;
+  insert into guild_raid_stages_v4 (guild_id, week, stage, boss_id, hp) values (p_gid, p_week, 1, _raid_boss_v4(1)->>'id', _raid_hp_v4('normal', n, 1)) on conflict do nothing;
+  select * into r from guild_raids_v4 where guild_id = p_gid and week = p_week;
+  return r;
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_hit_v4(p_gid bigint, p_week date, p_uid uuid, p_dmg bigint) returns int language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare r guild_raids_v4; d bigint := greatest(p_dmg, 0); k int := 0; nhp bigint;
+begin
+  select * into r from guild_raids_v4 where guild_id = p_gid and week = p_week for update;
+  update guild_raids_v4 set total_damage = total_damage + d, updated_at = now() where guild_id = p_gid and week = p_week;
+  while d > 0 and k < 100 loop
+    if d < r.hp_left then r.hp_left := r.hp_left - d; d := 0;
+    else
+      d := d - r.hp_left; k := k + 1;
+      update guild_raid_stages_v4 set cleared_at = now(), last_hit = p_uid where guild_id = p_gid and week = p_week and stage = r.stage;
+      perform _guild_exp(p_gid, null, r.stage * (_raid_numbers_v4()->'stage'->>'exp_per_stage')::int, 'raid_stage', 'raid:v4:' || p_week || ':' || r.stage);
+      perform _guild_reward_v4(p_uid, p_gid, _raid_numbers_v4()->'last_hit', 'raid_last_hit', 'raidlh:' || p_gid || ':' || p_week || ':' || r.stage);
+      r.stage := r.stage + 1; nhp := _raid_hp_v4(r.difficulty, r.members, r.stage); r.hp_max := nhp; r.hp_left := nhp;
+      insert into guild_raid_stages_v4 (guild_id, week, stage, boss_id, hp) values (p_gid, p_week, r.stage, _raid_boss_v4(r.stage)->>'id', nhp) on conflict do nothing;
+    end if;
+  end loop;
+  update guild_raids_v4 set stage = r.stage, hp_max = r.hp_max, hp_left = r.hp_left where guild_id = p_gid and week = p_week;
+  return k;
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_close_v4(a guild_raid_attempts_v4, p_dmg bigint) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare N jsonb := _raid_numbers_v4(); k int; rw jsonb;
+begin
+  update guild_raid_attempts_v4 set damage = p_dmg, finished_at = now() where id = a.id;
+  insert into guild_raid_damage_v4 (guild_id, week, user_id, damage, attempts) values (a.guild_id, a.week, a.user_id, p_dmg, 1)
+    on conflict (guild_id, week, user_id) do update set damage = guild_raid_damage_v4.damage + p_dmg, attempts = guild_raid_damage_v4.attempts + 1, updated_at = now();
+  k := _raid_hit_v4(a.guild_id, a.week, a.user_id, p_dmg);
+  rw := jsonb_build_object('loyalty', (N->'attempt'->>'loyalty')::int,
+    'gold', least((N->'attempt'->>'gold_max')::int, (N->'attempt'->>'gold_base')::int + (p_dmg / (N->'attempt'->>'gold_per_damage')::int)::int), 'exp', (N->'attempt'->>'exp')::int);
+  perform _guild_reward_v4(a.user_id, a.guild_id, rw, 'raid_attempt', 'raida:' || a.id);
+  if to_regprocedure('public._guild_event(uuid,text,integer)') is not null then perform _guild_event(a.user_id, 'raid', 1); end if;
+  return jsonb_build_object('damage', p_dmg, 'cleared', k, 'got', rw - 'exp');
+end $$;$vr_statement$;
   execute $vr_statement$create or replace function public._raid_status_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
 declare uid uuid := auth.uid(); m guild_members; g guilds; w date := _raid_week_v4(); r guild_raids_v4; N jsonb := _raid_numbers_v4(); used int; best bigint; fought boolean; open_id bigint;
 begin
@@ -1174,81 +1247,9 @@ begin
  if not found then raise exception 'session not found';end if;
  return jsonb_build_object('id',s.id::text,'seed',s.seed,'options',s.options,'engine_hash',s.engine_hash,'status',s.status,'result',s.result);
 end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.arcade_engine_settle_v5(p_uid uuid,p_id bigint,p_engine_hash text,p_submission jsonb,p_result jsonb) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare s public.arcade_sessions_v5; pol public.arcade_policy_v5;
-begin
- perform pg_advisory_xact_lock(hashtext('arcade-v5:'||p_uid::text));
- select * into pol from public.arcade_policy_v5 where singleton for share;
- select * into s from public.arcade_sessions_v5 where id=p_id and user_id=p_uid for update;
- if not found then raise exception 'session not found';end if;
- if s.status='settled' then
-  if s.submission is distinct from p_submission and s.submission<>'{"expired":true}'::jsonb then raise exception 'submission conflict';end if;
-  return jsonb_build_object('ok',true,'status','settled','result',s.result);
- end if;
- if p_submission is null or jsonb_typeof(p_submission)<>'object' or (select count(*) from jsonb_object_keys(p_submission))<>1 then raise exception 'invalid submission';end if;
- if p_submission<>'{"forfeit":true}'::jsonb and (not(p_submission?'actions') or jsonb_typeof(p_submission->'actions')<>'array' or jsonb_array_length(p_submission->'actions')>20000) then raise exception 'invalid submission';end if;
- if s.expires_at<=now() or p_submission='{"forfeit":true}'::jsonb then return public._arcade_close_v5(s,p_submission,null);end if;
- if pol.enabled is not true or pol.engine_hash is distinct from p_engine_hash or s.engine_hash is distinct from p_engine_hash then raise exception 'verifier unavailable';end if;
- if p_result is null or jsonb_typeof(p_result)<>'object' or p_result->>'result' not in ('win','lose','draw')
- or p_result->>'reason' not in ('ko','hp','cards','draw') or (p_result->>'skills')::int not between 0 and 20000 or (p_result->>'turns')::int not between 1 and 400
- or (p_result->>'damage')::bigint<0 then raise exception 'invalid server verdict';end if;
- return public._arcade_close_v5(s,p_submission,p_result);
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.arcade_record_v5() returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
-begin
- if auth.uid() is null then raise exception 'login required';end if;
- return(select jsonb_build_object('wins',count(*) filter(where result='win'),'losses',count(*) filter(where result='lose'),'draws',count(*) filter(where result='draw')) from public.arcade_records_v5 where user_id=auth.uid());
-end $$;$vr_statement$;
-  execute $vr_statement$-- The old raw report remains private legacy history, never an authoritative source.
-revoke all on public.matches from public,anon,authenticated;$vr_statement$;
-  execute $vr_statement$grant select on public.matches to authenticated;$vr_statement$;
-  execute $vr_statement$-- Column grants can survive table-level REVOKE in older installations.
-do $$declare c record;begin for c in select attname from pg_attribute where attrelid='public.matches'::regclass and attnum>0 and not attisdropped loop execute format('revoke insert(%I),update(%I),references(%I) on public.matches from public,anon,authenticated',c.attname,c.attname,c.attname);end loop;end $$;$vr_statement$;
-  execute $vr_statement$drop policy if exists matches_own_insert on public.matches;$vr_statement$;
-  execute $vr_statement$create or replace view public.rankings_weekly
-with (security_invoker = false) as
-select
-  row_number() over (order by sum(case m.result when 'win' then 3 when 'draw' then 1 else 0 end) desc,
-                              count(*) filter (where m.result = 'win') desc,
-                              min(m.created_at)) as rank,
-  p.nickname,
-  sum(case m.result when 'win' then 3 when 'draw' then 1 else 0 end)::int as score,
-  (count(*) filter (where m.result = 'win'))::int as wins,
-  (count(*) filter (where m.result = 'draw'))::int as draws,
-  (count(*) filter (where m.result not in ('win','draw')))::int as losses,
-  (m.user_id = auth.uid()) as is_me
-from public.arcade_records_v5 m
-join public.profiles p on p.id = m.user_id
-where m.created_at >= (date_trunc('week', now() at time zone 'Asia/Seoul') at time zone 'Asia/Seoul')
-group by m.user_id, p.nickname;$vr_statement$;
-  execute $vr_statement$create or replace view public.rankings_all
-with (security_invoker = false) as
-select
-  row_number() over (order by sum(case m.result when 'win' then 3 when 'draw' then 1 else 0 end) desc,
-                              count(*) filter (where m.result = 'win') desc,
-                              min(m.created_at)) as rank,
-  p.nickname,
-  sum(case m.result when 'win' then 3 when 'draw' then 1 else 0 end)::int as score,
-  (count(*) filter (where m.result = 'win'))::int as wins,
-  (count(*) filter (where m.result = 'draw'))::int as draws,
-  (count(*) filter (where m.result not in ('win','draw')))::int as losses,
-  (m.user_id = auth.uid()) as is_me
-from public.arcade_records_v5 m
-join public.profiles p on p.id = m.user_id
-group by m.user_id, p.nickname;$vr_statement$;
-  execute $vr_statement$revoke all on public.rankings_weekly, public.rankings_all from anon, authenticated;$vr_statement$;
-  execute $vr_statement$grant select on public.rankings_weekly, public.rankings_all to anon, authenticated;$vr_statement$;
-  execute $vr_statement$-- Replace only progress suppliers; existing verified phase2/3 events still count.
-do $$begin if to_regprocedure('public._phase5_old_mission_prog(uuid,text,boolean)') is null then alter function public._clear_mission_prog_v2(uuid,text,boolean) rename to _phase5_old_mission_prog;end if;
-if to_regprocedure('public._phase5_old_ach_prog(uuid,text)') is null then alter function public._ach_prog(uuid,text) rename to _phase5_old_ach_prog;end if;end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._clear_mission_prog_v2(u uuid,k text,w boolean) returns int language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$
- select public._phase5_old_mission_prog(u,k,w)+coalesce((select case k when 'skill' then sum(skills) else count(*) end from public.arcade_records_v5
- where user_id=u and verified and case when w then week=public._weekly_week() else day=public._gem_day() end
- and case k when 'arcade' then true when 'win' then result='win' when 'skill' then true else false end),0)::int
-$$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (14, 'e891b58797362ef289c821f947ac7d393074a142baefdedbd943af2d3a4019b9', 'e42fc7c6addce11b8d7264d9efe1816a34ecbf2be3428305285ea4e2f709d007', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (14, '7eb8bbdd8c9af5b910167dc93e468f7ebd3f5e03984ddaa6006e439a0b758744', '0de4f530d6eec33d2d8861d42242ee9f02d6d0fd67dbc0f447361448a35ade4b', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '14_install.sql: 완료 또는 이미 완료 (14/15)' as result;
