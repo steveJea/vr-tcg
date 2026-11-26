@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '349258ddbc9856896a4d0cf3adaf5621781dc50f0d4732af1bcf5d47272a4eca' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '96a7350ff24f673fd96a2e39e40f756ec699f7c4bce914e7aee11b37d33279a8' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 14) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = '0978e0cb3d6d3117084715f92d81da78a7b39f3469524e43b0d854b165997e19') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = 'be781e12e12716e89ab1a1d970664f5ed36c308a0ca7946d8c8dc5424185c537') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '14_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,51 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public._war_side_json_v4(p_mid bigint, p_side int) returns jsonb language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$
+  select coalesce(jsonb_agg(jsonb_build_object('slot', a.slot, 'role', a.role, 'npc', a.npc, 'user_id', a.user_id,
+      'name', case when a.npc and a.user_id is null then '동네 불량배' else coalesce(p.nickname, '조직원') end, 'deck', a.deck, 'decks', jsonb_array_length(a.snaps) - (case when jsonb_array_length(coalesce(a.snaps->1, '[]'::jsonb)) = 0 then 1 else 0 end),
+      'cards', (select coalesce(jsonb_agg(jsonb_build_object('id', c->>'id', 'level', c->'level', 'scale', c->'scale', 'snapshot', jsonb_build_object('id',c->'id','level',c->'level','ex',c->'ex','exb',c->'exb','boost',c->'boost','skillLv',c->'skillLv','gear',c->'gear','sigil',c->'sigil','scale',c->'scale'), 'hp', a.state->(c->>'uid'))), '[]'::jsonb) from jsonb_array_elements(a.snaps->(a.deck - 1)) c),
+      'destroyed', a.destroyed_at is not null, 'locked', a.locked_until > _war_now_v4()) order by a.slot), '[]'::jsonb)
+  from war_ajits_v4 a left join profiles p on p.id = a.user_id where a.match_id = p_mid and a.side = p_side $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._war_status_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare uid uuid := auth.uid(); m guild_members; s date; e war_entries_v4; mt war_matches_v4; my int; d int; res jsonb; me_slot int; used int := 0;
+begin
+  if uid is null then raise exception 'login required'; end if;
+  s := _war_tick_v4(); d := _war_day_v4(s); m := _guild_me(uid);
+  res := jsonb_build_object('ok', true, 'season', s, 'season_end', s + 4, 'phase', _war_phase_v4(s), 'day', d,
+    'opens_at', _war_at_v4(s, coalesce(d, 1) + case when d is not null and _war_now_v4() >= _war_at_v4(s, d, (_war_numbers_v4()->>'close_hour')::int) then 1 else 0 end, (_war_numbers_v4()->>'open_hour')::int),
+    'closes_at', case when d is not null then _war_at_v4(s, d, (_war_numbers_v4()->>'close_hour')::int) end,
+    'numbers', _war_numbers_v4() - 'npc_scale' - 'layout',
+    'decks', (select to_jsonb(x) - 'user_id' from war_decks_v4 x where user_id = uid),
+    'standings', (select coalesce(jsonb_agg(jsonb_build_object('rank', rk, 'guild_id', guild_id, 'name', name, 'emblem', emblem, 'points', points, 'wins', wins, 'draws', draws, 'losses', losses, 'boss_kills', boss_kills, 'score', score_total, 'me', guild_id = m.guild_id) order by rk), '[]'::jsonb)
+                  from (select e2.*, g.name, g.emblem, row_number() over (order by e2.points desc, e2.boss_kills desc, e2.score_total desc, e2.guild_id) rk from war_entries_v4 e2 join guilds g on g.id = e2.guild_id where e2.season = s and e2.status = 'in') t where rk <= 30 or guild_id = m.guild_id),
+    'claimable', _war_claimable_v4());
+  if m.user_id is null then return res || jsonb_build_object('guild', null); end if;
+  select * into e from war_entries_v4 where season = s and guild_id = m.guild_id;
+  res := res || jsonb_build_object('guild', jsonb_build_object('id', m.guild_id, 'role', m.role, 'members', (select count(*) from guild_members where guild_id = m.guild_id)),
+    'entry', to_jsonb(e) - 'season',
+    'roster', (select coalesce(jsonb_agg(jsonb_build_object('slot', x, 'role', _war_role_v4(x), 'user_id', r.user_id, 'name', p.nickname,
+                 'ready', (select dd.def1 is not null from war_decks_v4 dd where dd.user_id = r.user_id)) order by x), '[]'::jsonb)
+               from generate_series(1, 21) x left join war_roster_v4 r on r.season = s and r.guild_id = m.guild_id and r.slot = x left join profiles p on p.id = r.user_id),
+    'members', (select coalesce(jsonb_agg(jsonb_build_object('user_id', gm.user_id, 'name', coalesce(p.nickname, '조직원'), 'role', gm.role,
+                  'ready', (select dd.def1 is not null from war_decks_v4 dd where dd.user_id = gm.user_id))), '[]'::jsonb) from guild_members gm left join profiles p on p.id = gm.user_id where gm.guild_id = m.guild_id));
+  if d is null then return res; end if;
+  select * into mt from war_matches_v4 where season = s and day = d and (guild_a = m.guild_id or guild_b = m.guild_id);
+  if mt.id is null then return res; end if;
+  my := case when mt.guild_a = m.guild_id then 0 else 1 end;
+  select slot into me_slot from war_ajits_v4 where match_id = mt.id and side = my and user_id = uid;
+  used := _guildbattle_used_v4(uid,'war',mt.id);
+  return res || jsonb_build_object('match', jsonb_build_object('id', mt.id, 'day', mt.day, 'side', my,
+    'opponent', case when (case my when 0 then mt.guild_b else mt.guild_a end) is null then jsonb_build_object('name', '동네 불량배파', 'npc', true, 'emblem', 0)
+                else (select jsonb_build_object('id', g.id, 'name', g.name, 'emblem', g.emblem, 'level', g.level, 'npc', false) from guilds g where g.id = case my when 0 then mt.guild_b else mt.guild_a end) end,
+    'score_me', case my when 0 then mt.score_a else mt.score_b end, 'score_opp', case my when 0 then mt.score_b else mt.score_a end,
+    'ended', mt.ended_at is not null or mt.settled, 'winner_me', mt.winner = m.guild_id, 'draw', mt.draw, 'boss_kill', mt.boss_kill,
+    'gate_open', not exists (select 1 from war_ajits_v4 where match_id = mt.id and side = 1 - my and role = 'def' and destroyed_at is null),
+    'me', jsonb_build_object('slot', me_slot, 'alive', me_slot is not null and exists (select 1 from war_ajits_v4 where match_id = mt.id and side = my and slot = me_slot and destroyed_at is null),
+      'attacks_left', greatest(0, (_war_numbers_v4()->>'attacks_per_day')::int - used),
+      'atk', (select coalesce(jsonb_object_agg(deck, jsonb_build_object('alive', (select count(*) from jsonb_array_elements(snap) c where coalesce((state->>(c->>'uid'))::int, 1) > 0))), '{}'::jsonb) from war_atk_state_v4 where match_id = mt.id and user_id = uid)),
+    'mine', _war_side_json_v4(mt.id, my), 'enemy', _war_side_json_v4(mt.id, 1 - my)));
+end $$;$vr_statement$;
   execute $vr_statement$create or replace function public._war_sum_v4(a jsonb, b jsonb) returns jsonb language sql immutable as $$
   select coalesce(jsonb_object_agg(k, coalesce((a->>k)::int, 0) + coalesce((b->>k)::int, 0)), '{}'::jsonb) from (select jsonb_object_keys(a) k union select jsonb_object_keys(b)) x $$;$vr_statement$;
   execute $vr_statement$create or replace function public._war_pending_v4(p_uid uuid) returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
@@ -1152,7 +1197,7 @@ end $staging_verify$;$vr_statement$;
 
   grant usage on schema public to public, anon, authenticated;
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (14, '349258ddbc9856896a4d0cf3adaf5621781dc50f0d4732af1bcf5d47272a4eca', '0978e0cb3d6d3117084715f92d81da78a7b39f3469524e43b0d854b165997e19', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (14, '96a7350ff24f673fd96a2e39e40f756ec699f7c4bce914e7aee11b37d33279a8', 'be781e12e12716e89ab1a1d970664f5ed36c308a0ca7946d8c8dc5424185c537', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '14_install.sql: 완료 또는 이미 완료 (14/14)' as result;

@@ -1440,10 +1440,6 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "내레이션",
       "text": "절대 가벼이 움직이지 않는 그가 몸을 일으켰다."
-     },
-     {
-      "speaker": "불량배-J",
-      "text": "으아악...제.제발 다가오지마!!!"
      }
     ]
    },

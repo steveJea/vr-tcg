@@ -30,7 +30,7 @@ LOSE_19 = '민홍기 사망, 필수캐 미소환(2턴), 아군 전멸, 20턴 초
 B18 = dict(flv=50, elv=50, first='아군', win='적 전멸', lose=LOSE_STD, pts=3, mana=150)
 B19 = dict(flv=50, elv=60, blv=1, first='아군', win='적 전멸', lose=LOSE_19, pts=3, mana=100)
 UR = 'UR 이상'
-# 전투정리2 18·19행 그대로 (초기 지급마나 = 18-1 60 · 그 외 150 / 19 100 · 19-13 60)
+# 전투정리2 18·19행 그대로 (초기 지급마나 = 18-1 60 · 그 외 150 / 19 100 · 19-7 200 · 19-8~12 150 (11/26) · 19-13 60)
 BATTLE = {
 18: {
   1:  dict(B18, forced=['임예리','장초롱','민지은'], enemies=['I','H','H','H','H'], bans=['추가편성 불가'], mana=60),
@@ -57,12 +57,12 @@ BATTLE = {
   4:  dict(story=True, pts=3),
   5:  dict(B19, forced=['민홍기'], enemies=['F','G','H','I','J'], bans=[UR]),
   6:  dict(story=True, pts=3),
-  7:  dict(B19, forced=['민홍기'], enemies=['J','J','J','J','J'], bans=['여성',UR]),
-  8:  dict(B19, forced=['민홍기'], enemies=['[상념] 민홍기'], bans=['민유연']),
-  9:  dict(B19, forced=['민홍기'], enemies=['경호원D','경호원A','경호원A','경호원A','경호원A'], bans=['여성']),
- 10:  dict(B19, forced=['민홍기'], enemies=['경호원D','경호원B','경호원B','경호원B','경호원B'], bans=['여성']),
- 11:  dict(B19, forced=['민홍기'], enemies=['경호원D','경호원C','경호원C','경호원C','경호원C'], bans=['여성']),
- 12:  dict(B19, forced=['민홍기'], enemies=['경호원E','강태안','강태준','이민수','김철민'], bans=['여성']),
+  7:  dict(B19, forced=['민홍기'], enemies=['J','J','J','J','J'], bans=['여성',UR], mana=200),   # 11/26 시트 초기 마나 200
+  8:  dict(B19, forced=['민홍기'], enemies=['[상념] 민홍기'], bans=['민유연'], mana=150),
+  9:  dict(B19, forced=['민홍기'], enemies=['경호원D','경호원A','경호원A','경호원A','경호원A'], bans=['여성'], mana=150),
+ 10:  dict(B19, forced=['민홍기'], enemies=['경호원D','경호원B','경호원B','경호원B','경호원B'], bans=['여성'], mana=150),
+ 11:  dict(B19, forced=['민홍기'], enemies=['경호원D','경호원C','경호원C','경호원C','경호원C'], bans=['여성'], mana=150),
+ 12:  dict(B19, forced=['민홍기'], enemies=['경호원E','강태안','강태준','이민수','김철민'], bans=['여성'], mana=150),
  13:  dict(B19, forced=['김신현'], flv=70, boss='[상념] 민홍기', enemies=['[상념] 민홍기','[상념] 민홍기','[상념] 민홍기'], bans=['추가편성 불가'],
           win='보스 격퇴', lose='김신현 사망, 20턴 초과', note='상념부활', mana=60),
 },

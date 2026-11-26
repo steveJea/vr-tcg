@@ -305,7 +305,9 @@
     "skill_lv_pstep_hash_staging.sql": "Owner-pasted staging-only engine hash rotation after skill level proc chance +0.3%p → +1%p (SKILL_LV_PSTEP 0.01). Guard 7703759698107299042. Not a fresh installer.",
     "skill_lv_pstep_hash_check_staging.sql": "Read-only single-SELECT check for skill_lv_pstep_hash_staging.sql. Not a fresh installer.",
     "skill_lv_pstep_hash_production.sql": "Production copy of skill_lv_pstep_hash_staging.sql (guard 7692130048193495360). Next prod release after #683·#686 hash SQL, owner OK only.",
-    "skill_lv_pstep_hash_check_production.sql": "Read-only single-SELECT check for skill_lv_pstep_hash_production.sql."
+    "skill_lv_pstep_hash_check_production.sql": "Read-only single-SELECT check for skill_lv_pstep_hash_production.sql.",
+    "story_ch20_staging.sql": "Owner-pasted staging patch: CH20 「조금만 기다려줘」 phase config (points 1 per sheet) + battle_story_defs_v2 catalog, plus 19-7 mana 200 / 19-8~12 mana 150 defs. No new cards, no engine hash rotation. Guard 7703759698107299042. Not a fresh installer; phase2 catalog already carries the defs.",
+    "story_ch20_check_staging.sql": "Read-only single-SELECT check for story_ch20_staging.sql. Not a fresh installer."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"
