@@ -968,7 +968,9 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   // 11/26 림순이 4차 (CH20~24): 같은 이름 = 같은 인물 → 공용. 나이 변형·[각성]·조윤이 교복·송지아는 아래 챕터 전용
   '문유선': 'mun_yuseon', '정치성': 'jeong_chiseong', '정치욱': 'jeong_chiuk', '정치환': 'jeong_chihwan', '김대욱': 'kim_daeuk', '금어진': 'geum_eojin', '이로하': 'iroha', '황경민': 'hwang_gyeongmin',
   '고세연': 'go_seyeon', '정연아': 'jeong_yeona', '남다윤': 'nam_dayun', '송지은': 'song_jieun', '김준기': 'kim_jungi', '윤정호': 'yun_jeongho',
-  '임나리': 'im_nari', '장아유': 'jang_ayu', '장세유': 'jang_seyu', '최지연': 'choi_jiyeon', '강나빛': 'kang_nabit' };
+  '임나리': 'im_nari', '장아유': 'jang_ayu', '장세유': 'jang_seyu', '최지연': 'choi_jiyeon', '강나빛': 'kang_nabit',
+  // 11/27 림순이 5차 6표정: CH2 김후·이명진·박오류·이영아(CH3 1줄 포함) · CH5 정아영·정서영 (김후 환영 10082 는 카드 그림 유지)
+  '김후': 'kim_hu', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
@@ -1008,6 +1010,23 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   21: { '젊은 금어진': 'geum_eojin_past', '어린 이로하': 'iroha_child' },
   22: { '어린 고세린': 'go_serin_child', '어린 고세연': 'go_seyeon_child', '[각성] 고세연': 'go_seyeon_awaken', '조윤이': 'jo_yuni_school' },
   23: { '어린 정연아': 'jeong_yeona_child', '송지아': 'song_jia_c0' } };
+// 11/27 림순이 5차 조연 (normal 1장 → <slug>_base, 다른 표정은 base 로 대체). 같은 이름 다른 인물이 있어 챕터별로만 추가 (기존 챕터 맵에 합침)
+//  · CH15·16 할머니/CH15 아빠 = 기존 yun_jina_grandma·yun_jina_father 6표정 그대로 (새 grandmother·yun_jina_father 1장은 같은 인물이라 미등록)
+//  · CH23 할머니(연아 할머니)·CH14/16 아빠·CH12 담임 선생님(teacher) 은 다른 인물이라 연결 안 함
+for (const [c, m] of Object.entries({
+  0: { '불량배L': 'thug_l', '불량배K': 'thug_k' },
+  10: { '몽마': 'nightmare' },
+  13: { '심판': 'referee' },
+  14: { '상인': 'merchant', '원장': 'director' },
+  15: { '담임 선생님': 'homeroom_teacher' },
+  17: { '영순 이모': 'yeongsun_aunt' },
+  18: { '외삼촌': 'uncle', '익명의 제보자': 'anonymous_tipster' },
+  19: { '변호사': 'lawyer' },
+  20: { '유선 엄마': 'yuseon_mother', '귓골목 정보원': 'informant' },
+  21: { '신부님': 'priest', '신자': 'believer', '성당 아이': 'church_child', '코치': 'coach' },
+  22: { '심판': 'referee', '뉴스 앵커': 'news_anchor', '아버지': 'go_serin_father' },   // 아버지 = 고세린 아버지 고형석 ('우리 세린이, 아빠가…')
+  23: { '연아 어머니': 'yeona_mother', '연아 아버지': 'yeona_father', '할아버지': 'grandfather' } }))
+  Object.assign(window.STORY_DATA.chapterPortraits[c] ||= {}, m);
 // 페이즈별 화자 초상화 덮어쓰기 (임포트 스크립트가 대사 줄 slug 로 넣음): phaseSlug[챕터][페이즈][화자]
 window.STORY_DATA.phaseSlug = { 13: { 1: { '안지수': 'an_jisu_7' }, 2: { '안지수': 'an_jisu_12' } } };
 window.STORY_DATA.exprAlt = { smile: 'playful', playful: 'smile', crazy: 'playful', cold: 'angry', sneer: 'playful', yawn: 'base', hurt: 'sad' };
