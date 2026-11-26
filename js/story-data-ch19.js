@@ -1392,7 +1392,6 @@ window.STORY_DATA.chapters.push({
    ],
    "afterTitle": "전투 후",
    "rules": {
-    "maxTurns": 20,
     "revive": [
      {
       "id": "10534",
