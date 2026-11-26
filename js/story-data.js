@@ -990,7 +990,7 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   13: { '안지수': 'an_jisu', '강보람': 'kang_boram', '관장 안태호': 'an_taeho', '안태호': 'an_taeho', '김지우': 'kim_jiwoo', '김지수': 'kim_jisu', '한서린': 'han_seorin', '황보예': 'hwangbo_ye_c0' },
   // 챕터 14 「작은 아씨들」 (lee_hyegyeong_school = 이혜경 교복, 아직 대사에 안 씀)
   14: { '이혜경': 'lee_hyegyeong', '이진경': 'lee_jingyeong', '김성진': 'kim_seongjin', '설달': 'seol_dal', '서오성': 'seo_oseong', '추나리': 'chu_nari', '윤우람': 'yun_uram', '백천주': 'baek_cheonju', '서진성': 'seo_jinseong', '풍건': 'pung_geon', '문재': 'mun_jae', '강철훈': 'kang_cheolhun', '강철진': 'kang_cheoljin', '김동욱': 'kim_dongwook' },
-  // 챕터 15 「검은 늪」 전용: 조윤이 교복(학교 장면 · 챕터 3 조윤이는 카드 그림 그대로) · 할머니/아빠 = 윤진아 할머니·아버지 (챕터 14 '아빠'는 다른 인물)
+  // 챕터 15 「검은 늪」 전용: 조윤이 교복(학교 장면 · 챕터 3 조윤이도 11/27부터 같은 교복 표정) · 할머니/아빠 = 윤진아 할머니·아버지 (챕터 14 '아빠'는 다른 인물)
   15: { '조윤이': 'jo_yuni_school', '할머니': 'yun_jina_grandma', '아빠': 'yun_jina_father', '윤진아 할머니': 'yun_jina_grandma', '윤진아 아버지': 'yun_jina_father' },
   // 챕터 16 「젊은 베르테르의 슬픔」: 표정 초상화만 연결 (스토리 데이터 아직 없음).
   // 조윤이 복장은 시트에 명시 없어 교복 지정 안 함. 국선 엄마/아빠 초상화 아직 없음. '아빠'는 국선 아버지라 15장 윤진아 아버지 맵을 쓰지 않음.
@@ -1002,6 +1002,9 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   // 챕터 18 「BITTERSWEET」: 어린 임예리(9살)·어린 장초롱·어린 민지은(7살)은 챕터 전용 (나이 변형). 외삼촌·익명의 제보자 초상화 없음
   18: { '어린 임예리': 'im_yeri_child', '어린 장초롱': 'jang_chorong_child', '어린 민지은': 'min_jieun_child'  },
   // 11/26 림순이 4차: 21 젊은 금어진 = (과거)금어진 · 22 어린 고세린·어린 고세연·[각성] 고세연·조윤이(새 교복) · 23 어린 정연아·송지아(기존 song_jia_c0 그림)
+  // 11/27 형님 '스토리에서는 표정이미지': 챕터 3 조윤이 카드 그림 → 새 교복 표정 (CH15·16·22 와 같은 jo_yuni_school)
+  3: { '조윤이': 'jo_yuni_school' },
+  // 어린 이로하(CH21 3줄): 카드가 없어 파일 없이 연결하면 그림이 사라짐 → 림순이 5차 iroha_child_<표정>.webp 들어올 때 '어린 이로하': 'iroha_child' 추가
   21: { '젊은 금어진': 'geum_eojin_past' },
   22: { '어린 고세린': 'go_serin_child', '어린 고세연': 'go_seyeon_child', '[각성] 고세연': 'go_seyeon_awaken', '조윤이': 'jo_yuni_school' },
   23: { '어린 정연아': 'jeong_yeona_child', '송지아': 'song_jia_c0' } };
