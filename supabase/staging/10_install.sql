@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 10) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 10 and part_hash = '89f34b6103ec2b4cd3d63e801d033672dabd6159e3a4d28ad124385f81c0f4bb') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 10 and part_hash = '3513c4b4bad626df792576384b5a943f61ffa5ecf2cec8b34fa6e54106d73cd6') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '10_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,18 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public.cosmetics_lookup(p_ids uuid[]) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  return coalesce((select jsonb_object_agg(id::text, jsonb_build_object(
+      'title', coalesce(cosmo_title, 'recruit'),
+      'frame', coalesce(cosmo_frame, 'frame_basic'),
+      'board', coalesce(cosmo_board, 'board_basic'),
+      'border', coalesce(cosmo_border, 'border_basic'),
+      'title_name', coalesce((select d->>'name' from jsonb_array_elements(_cosmo_title_defs()) d where d->>'id' = coalesce(p.cosmo_title, 'recruit')), ''),
+      'frame_name', coalesce((select d->>'name' from jsonb_array_elements(_cosmo_frame_defs()) d where d->>'id' = coalesce(p.cosmo_frame, 'frame_basic')), '')))
+    from profiles p where p.id = any(coalesce(p_ids, '{}'::uuid[]))), '{}'::jsonb);
+end $$;$vr_statement$;
   execute $vr_statement$revoke all on function public.cosmetics_status(), public.cosmetics_equip(text, text, text, text), public.cosmetics_buy(text, text), public.cosmetics_lookup(uuid[]) from public, anon;$vr_statement$;
   execute $vr_statement$grant execute on function public.cosmetics_status(), public.cosmetics_equip(text, text, text, text), public.cosmetics_buy(text, text) to authenticated;$vr_statement$;
   execute $vr_statement$grant execute on function public.cosmetics_lookup(uuid[]) to anon, authenticated;$vr_statement$;
@@ -1022,7 +1034,9 @@ create table if not exists public.reward_card_catalog (
   ('10530'),
   ('10531'),
   ('10532'),
-  ('10533')
+  ('10533'),
+  ('10546'),
+  ('10548')
 on conflict do nothing;$vr_statement$;
   execute $vr_statement$create or replace function public._gallery_total() returns int
 language sql stable security definer set search_path = pg_catalog, public, pg_temp as $$
@@ -1772,7 +1786,7 @@ on conflict (chapter,phase,variant) do update set definition=excluded.definition
 on conflict (chapter,phase,variant) do update set definition=excluded.definition;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (10, 'db545ed095e959078fffb1e22439c65218bd2508092fa0041da75b84cba6879a', '89f34b6103ec2b4cd3d63e801d033672dabd6159e3a4d28ad124385f81c0f4bb', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (10, '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43', '3513c4b4bad626df792576384b5a943f61ffa5ecf2cec8b34fa6e54106d73cd6', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '10_install.sql: 완료 또는 이미 완료 (10/15)' as result;

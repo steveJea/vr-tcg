@@ -3,8 +3,8 @@
 입력: supabase/security_phase2_clears.sql 의 생성 블록 (node tools/build_phase2_catalog.mjs 먼저), js/story-data-ch24.js
 출력: supabase/story_ch24_staging.sql · supabase/story_ch24_check_staging.sql
 사용: python3 tools/build_ch24_sql.py [--check]
-신규 전투 카드([각성] 임나리·폭도A·폭도B)는 아직 없음 → 기존 카드 대역 (tools/story_import.py STANDIN). 카드가 생기면 다시 생성·실행.
-신규 카드·엔진 변경 없음 → 엔진 해시 그대로 (Edge Function 재배포 불필요)."""
+신규 전투 카드([각성] 임나리 10546 · 폭도A 10544 · 폭도B 10545)는 2026-11-26 형님 카드로 교체 (대역 없음).
+엔진 해시 갱신·Edge Function 재배포는 supabase/new_cards_1126_staging.sql (tools/build_newcards1126_sql.py) 쪽."""
 import json, re, sys
 G = '7703759698107299042'
 PTS = 1   # 시트 클리어 보상 '스탯 +1'. 24-6 프리미엄 소환권 10매는 형님 결정으로 안 넣음 (20-8·21-7·22-8·23-9 와 같이 스탯 1)
@@ -22,10 +22,10 @@ sql = f"""-- ===================================================================
 -- 스토리 챕터 24 「체크메이트」 (14 페이즈, 주인공 임나리)
 -- STAGING ONLY (cuyqchmdcnsgzkwyclji). Supabase SQL Editor 에 전체를 붙여넣고 Run. 여러 번 실행해도 안전. 삭제 없음.
 -- {('·'.join(f'24-{n}' for n in scenes) + ' 은 전투 없는 스토리 페이즈 (enemy_count=0).') if scenes else '대사 전용 페이즈 없음 (14개 모두 전투).'}
--- 24-14 는 진영 HP 보스전 (type=boss, 보스 임유리 ×6, 쓰러지면 2턴 후 부활). [각성] 임나리(대역)가 쓰러지면 김성진(스토리Lv 100, 배틀Lv 1) 난입 (17-14 와 같은 awaken).
+-- 24-14 는 진영 HP 보스전 (type=boss, 보스 임유리 ×6, 쓰러지면 2턴 후 부활). [각성] 임나리가 쓰러지면 김성진(스토리Lv 100, 배틀Lv 1) 난입 (17-14 와 같은 awaken).
 -- 클리어 보상 = 시트대로 스탯 포인트 {PTS}. 마나 재충전 · 24-6 프리미엄 소환권은 넣지 않음 (형님 결정).
--- PLACEHOLDER: [각성] 임나리 → 임나리(10323, 새 스킬 없음) · 폭도A → 불량배-H(10150) · 폭도B → 불량배-I(10151). 신규 카드가 생기면 이 파일을 다시 생성해서 다시 실행.
--- 신규 카드 · 엔진 변경 없음 → 엔진 해시 그대로, Edge Function 재배포 불필요.
+-- 신규 카드 ([각성] 임나리 10546 · 폭도A 10544 · 폭도B 10545) 반영 (2026-11-26, 대역 없음). 이 파일의 내용은 new_cards_1126_staging.sql 에도 들어 있음.
+-- 엔진 해시 갱신은 new_cards_1126_staging.sql (이 파일에는 없음).
 -- 생성: python3 tools/build_ch24_sql.py (직접 고치지 말 것)
 -- =====================================================================
 begin;
@@ -68,7 +68,7 @@ select (
   and (select (definition->>'mana')::int from public.battle_story_defs_v2 where chapter = 24 and phase = 2 and variant = '') = 150
   and (select definition->'rules'->'revive'->0->>'id' from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = '10325'
   and (select definition->'awaken'->>'id' from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = '10060'
-  and (select definition->'awaken'->>'on' from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = '10323'
+  and (select definition->'awaken'->>'on' from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = '10546'
   and (select jsonb_array_length(definition->'party'->'mustLive') from public.battle_story_defs_v2 where chapter = 24 and phase = 14 and variant = '') = 0
 ) as ok;
 """

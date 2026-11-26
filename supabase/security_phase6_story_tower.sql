@@ -19,7 +19,7 @@ create table if not exists public.battle_replay_policy_v6 (
  engine_hash text not null check (engine_hash ~ '^[a-f0-9]{64}$'));
 -- Starts off. Re-running this file updates the engine hash only and does not turn enforcement on.
 insert into public.battle_replay_policy_v6(singleton, enabled, engine_hash)
- values (true, false, 'd4a86c6003d869e6daed3cd45c5c8aa2232bf8986aa4dea61fc800d1b7b749a1')
+ values (true, false, '69a2cfd23e3ce2f7d3e2ae84e941fca0849828b385dcc8e50046e0d4a7c16f46')
  on conflict (singleton) do update set engine_hash = excluded.engine_hash;
 alter table public.battle_replay_policy_v6 enable row level security;
 revoke all on public.battle_replay_policy_v6 from public, anon, authenticated;

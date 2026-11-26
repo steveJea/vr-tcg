@@ -1,4 +1,4 @@
-// CH24 「체크메이트」 데이터 · 대역(PLACEHOLDER) 카드 · staging SQL (PGlite)
+// CH24 「체크메이트」 데이터 · 신규 카드 (11/26 대역 교체) · staging SQL (PGlite)
 // 실행: node tools/test_ch24.mjs
 import { readFileSync } from 'fs';
 import { createRequire } from 'module';
@@ -24,16 +24,16 @@ ok(P(1).party.forced.join() === '10323,10338,10336,10418' && P(1).party.mustLive
 ok(P(7).enemies.ids.join() === '10002,10196,10197,10198,10199', '24-7 강나빛 + 소녀1~4 (소녀A~D 재사용)');
 ok([9, 11].every(n => P(n).enemies.ids.join() === '10325') && P(10).enemies.ids.join() === '10323' && P(12).enemies.ids.join() === '10323' && !c24.phases.some(p => p.enemies.ids.includes('10326')), '24-9/11 적 임유리 · 24-10/12 적 임나리 ([각성] 임유리 안 씀)');
 ok(P(12).party.forced.join() === '10060' && P(12).party.mustLive.join() === '10060', '24-12 김성진 단독 (김성진 사망 패배)');
-ok(P(13).party.levels['10323'] === 100 && P(13).party.mustLive.join() === '10323', '24-13 [각성] 임나리(대역) Lv100');
+ok(P(13).party.levels['10546'] === 100 && P(13).party.mustLive.join() === '10546', '24-13 [각성] 임나리 10546 Lv100');
 const f = P(14);
 ok(f.type === 'boss' && f.final && f.bossId === '10325' && f.enemies.ids.length === 6 && f.enemies.ids.every(id => id === '10325') && f.rules.revive[0].id === '10325' && f.rules.revive[0].delay === 2, '24-14 임유리 ×6 진영 보스 · 2턴 후 부활');
-ok(f.party.forced.join() === '10323,10312' && f.party.mustLive.length === 0, '24-14 [각성] 임나리(대역)+이진경 · 사망 패배 없음 (형님 수정)');
-ok(f.awaken?.on === '10323' && f.awaken.id === '10060' && f.awaken.storyLevel === 100 && f.awaken.battleLevel === 1, '24-14 [각성] 임나리 쓰러지면 김성진(100,1) 난입');
-ok(P(1).placeholders?.['폭도A'] === '10150' && P(5).placeholders?.['폭도B'] === '10151' && P(13).placeholders?.['[각성] 임나리'] === '10323' && f.placeholders?.['[각성] 임나리'] === '10323', 'PLACEHOLDER 표시');
-ok(/PLACEHOLDER/.test(rd('js/story-data-ch24.js')) && /PLACEHOLDER/.test(rd('supabase/story_ch24_staging.sql')), '대역 주석 (데이터 · SQL)');
+ok(f.party.forced.join() === '10546,10312' && f.party.mustLive.length === 0, '24-14 [각성] 임나리 10546+이진경 · 사망 패배 없음 (형님 수정)');
+ok(f.awaken?.on === '10546' && f.awaken.id === '10060' && f.awaken.storyLevel === 100 && f.awaken.battleLevel === 1, '24-14 [각성] 임나리 쓰러지면 김성진(100,1) 난입');
+ok(P(1).enemies.ids.includes('10544') && P(5).enemies.ids.includes('10545') && P(13).enemies.ids.every(i => i === '10545') && !c24.phases.some(p => p.placeholders), '신규 카드 (11/26): 폭도A 10544 · 폭도B 10545 · [각성] 임나리 10546 (대역 없음)');
+ok(!/PLACEHOLDER/.test(rd('js/story-data-ch24.js')) && !/PLACEHOLDER/.test(rd('supabase/story_ch24_staging.sql')), '대역 주석 없음 (데이터 · SQL)');
 ok(!/\d+\s*살|나이/.test(rd('js/story-data-ch24.js')), 'CH24 데이터에 나이 표기 없음');
 try { execFileSync('python3', ['tools/build_ch24_sql.py', '--check'], { cwd: new URL('..', import.meta.url) }); ok(true, 'story_ch24 SQL 최신'); } catch (e) { ok(false, 'story_ch24 SQL 최신 ' + e.stdout + e.stderr); }
-ok(/^\(24,14,'','\{[^\n]*"awaken":\{"on":"10323","id":"10060"/m.test(rd('supabase/security_phase2_clears.sql')), 'phase2 카탈로그에 CH24 (awaken 포함)');
+ok(/^\(24,14,'','\{[^\n]*"awaken":\{"on":"10546","id":"10060"/m.test(rd('supabase/security_phase2_clears.sql')), 'phase2 카탈로그에 CH24 (awaken 포함)');
 const pslug = nm => D.chapterPortraits?.[24]?.[nm] || D.portraits?.[nm];
 const miss = new Set();
 for (const L of [...c24.start, ...c24.phases.flatMap(p => [...(p.lines?.default || []), ...(p.after || [])])]) if (!['내레이션', '???'].includes(L.speaker) && !pslug(L.speaker) && !L.slug) miss.add(L.speaker);

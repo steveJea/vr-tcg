@@ -1,7 +1,6 @@
 // ===== 스토리 챕터 22 「어떻게 널 잊어」 (시트 CH22 + 전투정리2 → python3 tools/story_import.py 22 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 14개. 초상화 = STORY_DATA.portraits · chapterPortraits[22]. 적 레벨은 전투정리2 적LV → enemies.boost
 // 엔딩 영상·챕터 배경(ch_bg_22) 아직 없음 → 기존 대체. 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
-// PLACEHOLDER 대역 카드: [염원] 고세린→10024, 어린 고세린→10024, 어린 고세연→10512, 영혼A→10082, 영혼B→10082 (형님 신규 카드 나오면 교체)
 window.STORY_DATA.chapters.push({
  "id": 22,
  "title": "CHAPTER 22",
@@ -55,16 +54,16 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10024"
+     "10553"
     ],
     "mustLive": [
-     "10024"
+     "10553"
     ],
     "levels": {
-     "10024": 50
+     "10553": 50
     },
     "battleLevels": {
-     "10024": 1
+     "10553": 1
     },
     "solo": true
    },
@@ -92,32 +91,37 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "어린 고세린": "10024"
    }
   },
   {
    "no": 2,
    "type": "normal",
-   "enemyName": "김후 환영",
+   "enemyName": "영혼B",
    "title": "공훈",
    "enemies": {
     "ids": [
-     "10082",
-     "10082"
+     "10552",
+     "10551"
     ],
     "boost": {
-     "10082": {
-      "HP": 494,
-      "ATK": 25,
-      "DEF": 148,
+     "10552": {
+      "HP": 297,
+      "ATK": 59,
+      "DEF": 20,
       "storyLv": 50,
-      "power": 39250
+      "power": 10688
+     },
+     "10551": {
+      "HP": 238,
+      "ATK": 50,
+      "DEF": 50,
+      "storyLv": 50,
+      "power": 10228
      }
     },
     "levels": {
-     "10082": 1
+     "10552": 1,
+     "10551": 1
     }
    },
    "lines": {
@@ -158,26 +162,26 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10024",
-     "10512"
+     "10553",
+     "10554"
     ],
     "mustLive": [
-     "10024"
+     "10553"
     ],
     "levels": {
-     "10024": 50,
-     "10512": 50
+     "10553": 50,
+     "10554": 50
     },
     "battleLevels": {
-     "10024": 1,
-     "10512": 1
+     "10553": 1,
+     "10554": 1
     },
     "solo": true
    },
    "hero": [
     "10024"
    ],
-   "bossId": "10082",
+   "bossId": "10552",
    "mana": 200,
    "after": [
     {
@@ -188,38 +192,32 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "어린 고세린": "10024",
-    "어린 고세연": "10512",
-    "영혼B": "10082",
-    "영혼A": "10082"
    }
   },
   {
    "no": 3,
    "type": "normal",
-   "enemyName": "김후 환영",
+   "enemyName": "영혼A",
    "title": "세연",
    "enemies": {
     "ids": [
-     "10082",
-     "10082",
-     "10082",
-     "10082",
-     "10082"
+     "10551",
+     "10551",
+     "10551",
+     "10551",
+     "10551"
     ],
     "boost": {
-     "10082": {
-      "HP": 494,
-      "ATK": 25,
-      "DEF": 148,
+     "10551": {
+      "HP": 238,
+      "ATK": 50,
+      "DEF": 50,
       "storyLv": 50,
-      "power": 39250
+      "power": 10228
      }
     },
     "levels": {
-     "10082": 1
+     "10551": 1
     }
    },
    "lines": {
@@ -275,7 +273,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10024"
    ],
-   "bossId": "10082",
+   "bossId": "10551",
    "mana": 200,
    "after": [
     {
@@ -291,9 +289,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "영혼A": "10082"
    }
   },
   {
@@ -1380,36 +1375,36 @@ window.STORY_DATA.chapters.push({
   {
    "no": 14,
    "type": "boss",
-   "enemyName": "고세린",
+   "enemyName": "[염원] 고세린",
    "title": "흔적",
    "enemies": {
     "ids": [
-     "10024",
-     "10082",
-     "10082",
-     "10082",
-     "10082",
-     "10082"
+     "10547",
+     "10551",
+     "10551",
+     "10551",
+     "10551",
+     "10551"
     ],
     "boost": {
-     "10024": {
-      "HP": 918,
-      "ATK": 178,
-      "DEF": 148,
+     "10547": {
+      "HP": 1051,
+      "ATK": 133,
+      "DEF": 107,
       "storyLv": 50,
-      "power": 115680
+      "power": 108211
      },
-     "10082": {
-      "HP": 494,
-      "ATK": 25,
-      "DEF": 148,
+     "10551": {
+      "HP": 238,
+      "ATK": 50,
+      "DEF": 50,
       "storyLv": 50,
-      "power": 39250
+      "power": 10228
      }
     },
     "levels": {
-     "10024": 1,
-     "10082": 1
+     "10547": 1,
+     "10551": 1
     }
    },
    "lines": {
@@ -1470,7 +1465,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10024"
    ],
-   "bossId": "10024",
+   "bossId": "10547",
    "mana": 200,
    "after": [
     {
@@ -1499,14 +1494,10 @@ window.STORY_DATA.chapters.push({
     "maxTurns": 20,
     "revive": [
      {
-      "id": "10082",
+      "id": "10551",
       "delay": 2
      }
     ]
-   },
-   "placeholders": {
-    "[염원] 고세린": "10024",
-    "영혼A": "10082"
    },
    "final": true
   }

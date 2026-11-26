@@ -1,7 +1,6 @@
 // ===== 스토리 챕터 21 「TESS」 (시트 CH21 + 전투정리2 → python3 tools/story_import.py 21 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 14개. 초상화 = STORY_DATA.portraits · chapterPortraits[21]. 적 레벨은 전투정리2 적LV → enemies.boost
 // 엔딩 영상·챕터 배경(ch_bg_21) 아직 없음 → 기존 대체. 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
-// PLACEHOLDER 대역 카드: [염원] 이로하→10297, 영혼A→10082, 젊은 금어진→10045 (형님 신규 카드 나오면 교체)
 window.STORY_DATA.chapters.push({
  "id": 21,
  "title": "CHAPTER 21",
@@ -77,16 +76,16 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10045"
+     "10550"
     ],
     "mustLive": [
-     "10045"
+     "10550"
     ],
     "levels": {
-     "10045": 50
+     "10550": 50
     },
     "battleLevels": {
-     "10045": 1
+     "10550": 1
     },
     "noFemale": true
    },
@@ -97,9 +96,6 @@ window.STORY_DATA.chapters.push({
    "mana": 120,
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "젊은 금어진": "10045"
    }
   },
   {
@@ -173,16 +169,16 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10045"
+     "10550"
     ],
     "mustLive": [
-     "10045"
+     "10550"
     ],
     "levels": {
-     "10045": 50
+     "10550": 50
     },
     "battleLevels": {
-     "10045": 1
+     "10550": 1
     },
     "noFemale": true
    },
@@ -200,9 +196,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "젊은 금어진": "10045"
    }
   },
   {
@@ -271,16 +264,16 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10045"
+     "10550"
     ],
     "mustLive": [
-     "10045"
+     "10550"
     ],
     "levels": {
-     "10045": 50
+     "10550": 50
     },
     "battleLevels": {
-     "10045": 1
+     "10550": 1
     },
     "noFemale": true
    },
@@ -326,35 +319,32 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "젊은 금어진": "10045"
    }
   },
   {
    "no": 4,
    "type": "normal",
-   "enemyName": "김후 환영",
+   "enemyName": "영혼A",
    "title": "성흔",
    "enemies": {
     "ids": [
-     "10082",
-     "10082",
-     "10082",
-     "10082",
-     "10082"
+     "10551",
+     "10551",
+     "10551",
+     "10551",
+     "10551"
     ],
     "boost": {
-     "10082": {
-      "HP": 494,
-      "ATK": 25,
-      "DEF": 148,
+     "10551": {
+      "HP": 238,
+      "ATK": 50,
+      "DEF": 50,
       "storyLv": 50,
-      "power": 39250
+      "power": 10228
      }
     },
     "levels": {
-     "10082": 1
+     "10551": 1
     }
    },
    "lines": {
@@ -416,7 +406,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10045"
    ],
-   "bossId": "10082",
+   "bossId": "10551",
    "mana": 120,
    "after": [
     {
@@ -427,9 +417,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "영혼A": "10082"
    }
   },
   {
@@ -538,27 +525,27 @@ window.STORY_DATA.chapters.push({
   {
    "no": 6,
    "type": "normal",
-   "enemyName": "김후 환영",
+   "enemyName": "영혼A",
    "title": "아버지 신부님",
    "enemies": {
     "ids": [
-     "10082",
-     "10082",
-     "10082",
-     "10082",
-     "10082"
+     "10551",
+     "10551",
+     "10551",
+     "10551",
+     "10551"
     ],
     "boost": {
-     "10082": {
-      "HP": 494,
-      "ATK": 25,
-      "DEF": 148,
+     "10551": {
+      "HP": 238,
+      "ATK": 50,
+      "DEF": 50,
       "storyLv": 50,
-      "power": 39250
+      "power": 10228
      }
     },
     "levels": {
-     "10082": 1
+     "10551": 1
     }
    },
    "lines": {
@@ -602,7 +589,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10045"
    ],
-   "bossId": "10082",
+   "bossId": "10551",
    "mana": 120,
    "after": [
     {
@@ -622,9 +609,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "영혼A": "10082"
    }
   },
   {
@@ -729,27 +713,27 @@ window.STORY_DATA.chapters.push({
   {
    "no": 8,
    "type": "normal",
-   "enemyName": "김후 환영",
+   "enemyName": "영혼A",
    "title": "수녀",
    "enemies": {
     "ids": [
-     "10082",
-     "10082",
-     "10082",
-     "10082",
-     "10082"
+     "10551",
+     "10551",
+     "10551",
+     "10551",
+     "10551"
     ],
     "boost": {
-     "10082": {
-      "HP": 494,
-      "ATK": 25,
-      "DEF": 148,
+     "10551": {
+      "HP": 238,
+      "ATK": 50,
+      "DEF": 50,
       "storyLv": 50,
-      "power": 39250
+      "power": 10228
      }
     },
     "levels": {
-     "10082": 1
+     "10551": 1
     }
    },
    "lines": {
@@ -816,7 +800,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10045"
    ],
-   "bossId": "10082",
+   "bossId": "10551",
    "mana": 120,
    "after": [
     {
@@ -827,9 +811,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "maxTurns": 20
-   },
-   "placeholders": {
-    "영혼A": "10082"
    }
   },
   {
@@ -1155,25 +1136,25 @@ window.STORY_DATA.chapters.push({
   {
    "no": 12,
    "type": "normal",
-   "enemyName": "이로하",
+   "enemyName": "[염원] 이로하",
    "title": "공터",
    "enemies": {
     "ids": [
-     "10297",
-     "10297",
-     "10297"
+     "10549",
+     "10549",
+     "10549"
     ],
     "boost": {
-     "10297": {
-      "HP": 218,
-      "ATK": 32,
-      "DEF": 44,
+     "10549": {
+      "HP": 548,
+      "ATK": 74,
+      "DEF": 111,
       "storyLv": 50,
-      "power": 11041
+      "power": 44858
      }
     },
     "levels": {
-     "10297": 1
+     "10549": 1
     }
    },
    "lines": {
@@ -1222,7 +1203,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10045"
    ],
-   "bossId": "10297",
+   "bossId": "10549",
    "mana": 120,
    "after": [
     {
@@ -1233,35 +1214,32 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "survive": 10
-   },
-   "placeholders": {
-    "[염원] 이로하": "10297"
    }
   },
   {
    "no": 13,
    "type": "normal",
-   "enemyName": "이로하",
+   "enemyName": "[염원] 이로하",
    "title": "죽 한 그릇",
    "enemies": {
     "ids": [
-     "10297",
-     "10297",
-     "10297",
-     "10297",
-     "10297"
+     "10549",
+     "10549",
+     "10549",
+     "10549",
+     "10549"
     ],
     "boost": {
-     "10297": {
-      "HP": 218,
-      "ATK": 32,
-      "DEF": 44,
+     "10549": {
+      "HP": 548,
+      "ATK": 74,
+      "DEF": 111,
       "storyLv": 50,
-      "power": 11041
+      "power": 44858
      }
     },
     "levels": {
-     "10297": 1
+     "10549": 1
     }
    },
    "lines": {
@@ -1322,7 +1300,7 @@ window.STORY_DATA.chapters.push({
    "hero": [
     "10045"
    ],
-   "bossId": "10297",
+   "bossId": "10549",
    "mana": 120,
    "after": [
     {
@@ -1338,9 +1316,6 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후",
    "rules": {
     "survive": 8
-   },
-   "placeholders": {
-    "[염원] 이로하": "10297"
    }
   },
   {

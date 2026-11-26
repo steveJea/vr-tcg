@@ -8,8 +8,8 @@ select (
   and (select type from public.story_phase_config where chapter = 22 and phase = 14) = 'boss'
   and (select enemy_count from public.story_phase_config where chapter = 22 and phase = 14) = 6
   and (select count(*) from public.battle_story_defs_v2 where chapter = 22 and variant = '') = 14
-  and (select definition->>'bossId' from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10024'
-  and (select definition->'rules'->'revive'->0->>'id' from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10082'
+  and (select definition->>'bossId' from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10547'
+  and (select definition->'rules'->'revive'->0->>'id' from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10551'
   and (select (definition->>'mana')::int from public.battle_story_defs_v2 where chapter = 22 and phase = 1 and variant = '') = 200
   and (select (definition->>'mana')::int from public.battle_story_defs_v2 where chapter = 22 and phase = 5 and variant = '') = 150
   and (select definition->'party'->'forced'->>0 from public.battle_story_defs_v2 where chapter = 22 and phase = 14 and variant = '') = '10513'

@@ -644,6 +644,30 @@ export const ACTIVE = {
   '우리는 아직 어린걸요?': (u, p) => immuneAllies(p, () => true, 1),   // 왕유영
   '사실 내가 더 예쁘지?': (u, p) => immuneAllies(p, () => true, 1),   // 허유리
   '이건 너무 불합리해!': (u, p, f) => fixedAll(u, f, 60),   // 주슬기
+  // ===== 2026-11-26 신규 카드 (캐릭터 시트 기초stat 545~556행 · 스킬 301~316행, CH20~24) =====
+  // [염원] 고세린 10547: 자신 DEF +40% 2턴 / 적 전체 20%×2, 살아남은 적 1턴 출혈
+  '내 친구들이...그리워...': u => addStatus(u, '내 친구들이...그리워...', 2, { def: 0.4, label: 'DEF +40%' }, 'mod'),
+  '우리 언니...어디있어...?': (u, p, f) => { const ts = live(f); hitAll(u, f, 2, 0.2); ts.forEach(t => { if (f.field.includes(t) && t.hp > 0) bleedOn(t, u, 1); }); },
+  // [염원] 이로하 10549: 적 전체 10%×2 + 20% 마비 2턴 / 15%×2 + 40% 동결
+  '세상은...거짓이었어...': (u, p, f) => { const o = hitSet(u, f, live(f), 2, 0.1); ccEach(f, o.ts, 0.2, t => addStatus(t, 'para', 2, {}, 'para')); },
+  '신부님...살려주세요!!!': (u, p, f) => { const o = hitSet(u, f, live(f), 2, 0.15); ccEach(f, o.ts, 0.4, freezeOn); },
+  // 젊은 금어진 10550: 공격력 최고 적 30%×4 + 1턴 출혈 / 적 전체 20%×3 + 20% 마비 2턴
+  '이거 맞으면 3일동안 못일어나!': (u, p, f) => { const t = by(live(f), x => x.card.ATK, -1); if (t && !multiHit(u, t, 4, 0.3) && f.field.includes(t) && t.hp > 0) bleedOn(t, u, 1); },
+  '한꺼번에 다 덤벼!': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.2); ccEach(f, o.ts, 0.2, t => addStatus(t, 'para', 2, {}, 'para')); },
+  // 영혼A 10551: 적마다 30% 중독 2턴 (매 턴 최대 HP 15%) · 영혼B 10552: 적마다 30% 마비 2턴
+  '이게 바로 죽음의 고통이야': (u, p, f) => ccEach(f, live(f), 0.3, t => addStatus(t, 'poison', 2, { pct: 0.15, caster: u }, 'poison')),
+  '너무 아프지 않나요?': (u, p, f) => ccEach(f, live(f), 0.3, t => addStatus(t, 'para', 2, {}, 'para')),
+  // 어린 고세린 10553: 자신 불사 2턴 / 적 전체 20%×3 · 어린 정연아 10555: 적 전체 20%×3
+  '개구쟁이 친구들이야!': u => addStatus(u, 'endure', 2, { label: '불사 2턴' }, 'endure'),
+  '귀염둥이 친구들이야!': (u, p, f) => hitAll(u, f, 3, 0.2),
+  '연아는 착한 어린이랍니다!': (u, p, f) => hitAll(u, f, 3, 0.2),
+  // 어린 고세연 10554: 아군 전체 재생 2턴 (매 턴 10%)
+  '어머, 그러면 다친단다~': (u, p) => live(p).forEach(a => addStatus(a, 'regen', 2, { pct: 0.1 }, 'regen')),
+  // [각성] 임나리 10546 (MR): 적 전체 40%×3 → 살아남은 적 중독 2턴 / 마비 1턴 / MP 95% 제거, 코스트 45 미만 적 무조건 사망
+  '쓸데없는 생각은 그만해': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.4); o.ts.forEach(t => { if (f.field.includes(t) && t.hp > 0) addStatus(t, 'poison', 2, { pct: 0.15, caster: u }, 'poison'); }); },
+  '살고 싶은거야? 진짜?': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.4); o.ts.forEach(t => { if (f.field.includes(t) && t.hp > 0) paraOn(t); }); },
+  '지옥 구경...시켜줄까?': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.4); o.ts.forEach(t => { if (!f.field.includes(t) || t.hp <= 0) return; const m = Math.round(t.mp * 0.95); if (m > 0) { t.mp -= m; emit({ type: 'mp', unit: t, amt: -m }); } }); },
+  '아니야. 그냥 사라지자.': (u, p, f) => live(f).filter(t => (t.card.cost || 0) < 45).forEach(t => instaKill(t, u, true)),
   '난 착한 어린이가 아니야!': (u, p, f) => hitAll(u, f, 3, 0.2),
   '빠르고 쉽게 가시죠?': (u, p, f) => hitAll(u, f, 3, 0.2),
   // 어린 임예리 10535: 적 전체 30%×5, 처치 수만큼 쿨타임 -1
@@ -1346,6 +1370,10 @@ export function aiSkillScores(u, { noSave = false } = {}) {
       case '우리는 아직 어린걸요?': case '사실 내가 더 예쁘지?': { const c = p.field.filter(a => !a.st.immune).length; sc = n && c >= 2 && !canKill ? 80 + c * 4 : 0; break; }
       case '그녀를 따라와요': case '그녀가 따라가요': case '꿈은 이룰 수 있어': { const k = males(f).length; sc = k ? 82 + k * 5 : 0; break; }
       case '백의의 천사가 꿈이었어': { const k = males(f).length; sc = k ? 88 + k * 6 : 0; break; }
+      case '내 친구들이...그리워...': sc = n && u.hp < u.maxHp * 0.7 ? 86 : 0; break;
+      case '개구쟁이 친구들이야!': sc = n && !u.st.endure && u.hp < u.maxHp * 0.6 ? 88 : 0; break;
+      case '어머, 그러면 다친단다~': sc = lowHp >= 2 ? 85 + lowHp * 4 : 0; break;
+      case '아니야. 그냥 사라지자.': { const k = f.field.filter(t => (t.card.cost || 0) < 45).length; sc = k ? 100 + k * 8 : 0; break; }
       default:
         if (aiType(s) === '디버프') sc = n >= 3 && !canKill ? 80 + n * 3 : 0;
         else if (aiType(s) === '공격') sc = n || (/본진/.test(s.desc) && heroOk) ? (/적 전체|전체/.test(s.target + s.desc) ? 95 + n * 6 : 100) : 0;

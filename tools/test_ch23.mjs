@@ -1,4 +1,4 @@
-// CH23 「MY WILL」 데이터 · 대역(PLACEHOLDER) 카드 · staging SQL (PGlite)
+// CH23 「MY WILL」 데이터 · 신규 카드 (11/26 대역 교체) · staging SQL (PGlite)
 // 실행: node tools/test_ch23.mjs
 import { readFileSync } from 'fs';
 import { createRequire } from 'module';
@@ -26,8 +26,8 @@ ok(!P(14).party.solo && !P(14).party.noMale && !P(14).party.noFemale && !P(14).p
 const f = P(15);
 ok(f.type === 'boss' && f.bossId === '10091' && f.enemies.ids.join() === '10091,10207,10208,10133,10090,10141' && !f.rules.revive, '23-15 남다윤 진영 보스');
 ok(P(16).final && P(16).party.forced.join() === '10070' && P(16).type === 'normal', '23-16 김준기 · 마지막 페이즈');
-ok(P(2).placeholders?.['어린 정연아'] === '10362' && P(3).placeholders?.['영혼A'] === '10082' && [5, 6, 8, 13].every(n => P(n).placeholders?.['윤정호'] === '10151'), 'PLACEHOLDER 표시');
-ok(/PLACEHOLDER/.test(rd('js/story-data-ch23.js')) && /PLACEHOLDER/.test(rd('supabase/story_ch23_staging.sql')), '대역 주석 (데이터 · SQL)');
+ok(P(2).party.forced[0] === '10555' && P(3).enemies.ids.includes('10551') && [5, 6, 8, 13].every(n => P(n).enemies.ids.includes('10548')) && !c23.phases.some(p => p.placeholders), '신규 카드 (11/26): 어린 정연아 10555 · 영혼A 10551 · 윤정호 10548 (대역 없음)');
+ok(!/PLACEHOLDER/.test(rd('js/story-data-ch23.js')) && !/PLACEHOLDER/.test(rd('supabase/story_ch23_staging.sql')), '대역 주석 없음 (데이터 · SQL)');
 ok(!/\d+\s*살|나이/.test(rd('js/story-data-ch23.js')), 'CH23 데이터에 나이 표기 없음');
 try { execFileSync('python3', ['tools/build_ch23_sql.py', '--check'], { cwd: new URL('..', import.meta.url) }); ok(true, 'story_ch23 SQL 최신'); } catch (e) { ok(false, 'story_ch23 SQL 최신 ' + e.stdout + e.stderr); }
 ok(/^\(23,15,'','\{[^\n]*"bossId":"10091"/m.test(rd('supabase/security_phase2_clears.sql')), 'phase2 카탈로그에 CH23');

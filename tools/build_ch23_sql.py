@@ -3,8 +3,8 @@
 입력: supabase/security_phase2_clears.sql 의 생성 블록 (node tools/build_phase2_catalog.mjs 먼저), js/story-data-ch23.js
 출력: supabase/story_ch23_staging.sql · supabase/story_ch23_check_staging.sql
 사용: python3 tools/build_ch23_sql.py [--check]
-신규 전투 카드(어린 정연아·영혼A·윤정호)는 아직 없음 → 기존 카드 대역 (tools/story_import.py STANDIN). 카드가 생기면 다시 생성·실행.
-신규 카드·엔진 변경 없음 → 엔진 해시 그대로 (Edge Function 재배포 불필요)."""
+신규 전투 카드(어린 정연아 10555 · 영혼A 10551 · 윤정호 10548)는 2026-11-26 형님 카드로 교체 (대역 없음).
+엔진 해시 갱신·Edge Function 재배포는 supabase/new_cards_1126_staging.sql (tools/build_newcards1126_sql.py) 쪽."""
 import json, re, sys
 G = '7703759698107299042'
 PTS = 1   # 시트 클리어 보상 '스탯 +1'. 23-9 프리미엄 소환권 10매는 형님 결정으로 안 넣음 (20-8·21-7·22-8 과 같이 스탯 1)
@@ -24,8 +24,8 @@ sql = f"""-- ===================================================================
 -- {('·'.join(f'23-{n}' for n in scenes) + ' 은 전투 없는 스토리 페이즈 (enemy_count=0).') if scenes else '대사 전용 페이즈 없음 (14개 모두 전투).'}
 -- 23-15 는 진영 HP 보스전 (type=boss, 보스 남다윤). 23-16 김준기 전투가 마지막 페이즈.
 -- 클리어 보상 = 시트대로 스탯 포인트 {PTS}. 마나 재충전 · 23-9 프리미엄 소환권은 넣지 않음 (형님 결정).
--- PLACEHOLDER: 어린 정연아 → 정연아(10362) · 영혼A → 김후 환영(10082) · 윤정호 → 불량배-I(10151). 신규 카드가 생기면 이 파일을 다시 생성해서 다시 실행.
--- 신규 카드 · 엔진 변경 없음 → 엔진 해시 그대로, Edge Function 재배포 불필요.
+-- 신규 카드 (어린 정연아 10555 · 영혼A 10551 · 윤정호 10548) 반영 (2026-11-26, 대역 없음). 이 파일의 내용은 new_cards_1126_staging.sql 에도 들어 있음.
+-- 엔진 해시 갱신은 new_cards_1126_staging.sql (이 파일에는 없음).
 -- 생성: python3 tools/build_ch23_sql.py (직접 고치지 말 것)
 -- =====================================================================
 begin;
