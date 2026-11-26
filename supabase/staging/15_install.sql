@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '5af00777ad094ac6b8dfe514441802de0279c501d072ebbc65eddc182ba3eb9c' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e891b58797362ef289c821f947ac7d393074a142baefdedbd943af2d3a4019b9' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 15) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = '2ff2d2f0eefa58df9fd8ab14e4382a2c54a05e6f7283c979275eed536477b47e') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = '6819e9951ef16000bf14cfd24b0cc2c1d8d7b0d5a14984ce0ece44616a618b68') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '15_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,88 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public._clear_missions_json_v2(u uuid,w boolean) returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
+declare defs jsonb:=case when w then public._weekly_defs() else public._daily_defs() end; period_ date:=case when w then public._weekly_week() else public._gem_day() end;
+ claimed_ jsonb; missions jsonb:='[]'; m jsonb; n int; done_ int:=0; a public.daily_attend; res jsonb;
+begin
+ if w then select claimed into claimed_ from public.weekly_progress where user_id=u and week=period_;
+ else select claimed into claimed_ from public.daily_progress where user_id=u and day=period_; end if;
+ claimed_:=coalesce(claimed_,'[]');
+ for m in select * from jsonb_array_elements(defs) loop
+  n:=public._clear_mission_prog_v2(u,m->>'key',w); if n>=(m->>'goal')::int then done_:=done_+1; end if;
+  missions:=missions||jsonb_build_array(m||jsonb_build_object('prog',least(n,(m->>'goal')::int),'held',m->>'key'='arcade' and not public._arcade_enabled_v5(),'claimed',claimed_ ? (m->>'key')));
+ end loop;
+ res:=jsonb_build_object('ok',true,'reward_held',false,'missions',missions,'next_reset',((period_+case when w then 7 else 1 end)::timestamp at time zone 'Asia/Seoul'),
+ 'all',jsonb_build_object('reward',case when w then public._weekly_all_reward() else public._daily_all_reward() end,'done',done_,'goal',jsonb_array_length(defs),'claimed',claimed_ ? 'all','held',not public._arcade_enabled_v5()));
+ if w then return res||jsonb_build_object('week',period_); end if;
+ select * into a from public.daily_attend where user_id=u;
+ return res||jsonb_build_object('day',period_,'attend',jsonb_build_object('rewards',public._attend_defs(),'step',case when coalesce(a.step,0)>=7 and a.last_day<period_ then 0 else coalesce(a.step,0) end,'today',a.last_day=period_,'total',coalesce(a.total,0)));
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._daily_json(p_uid uuid) returns jsonb language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select public._clear_missions_json_v2(p_uid,false) $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._weekly_json(p_uid uuid) returns jsonb language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select public._clear_missions_json_v2(p_uid,true) $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._clear_mission_claim_v2(k text,w boolean) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare u uuid:=auth.uid(); period_ date:=case when w then public._weekly_week() else public._gem_day() end; m jsonb; claimed_ jsonb; res jsonb;
+begin
+ if u is null then raise exception 'login required'; end if;
+ perform pg_advisory_xact_lock(hashtext('battle-v2:'||u::text)); perform pg_advisory_xact_lock(hashtext('gem:'||u::text));
+ if k in ('arcade','all') and not public._arcade_enabled_v5() then raise exception 'reward verification pending';end if;
+ if k='all' then
+  if exists(select 1 from jsonb_array_elements(case when w then public._weekly_defs() else public._daily_defs() end) x where public._clear_mission_prog_v2(u,x->>'key',w)<(x->>'goal')::int) then raise exception 'not done';end if;
+  m:=jsonb_build_object('reward',case when w then public._weekly_all_reward() else public._daily_all_reward() end);
+ else
+ select x into m from jsonb_array_elements(case when w then public._weekly_defs() else public._daily_defs() end) x where x->>'key'=k;
+ if m is null then raise exception 'invalid mission'; end if;
+ if public._clear_mission_prog_v2(u,k,w)<(m->>'goal')::int then raise exception 'not done'; end if;
+ end if;
+ if w then
+  insert into public.weekly_progress(user_id,week) values(u,period_) on conflict do nothing;
+  select claimed into claimed_ from public.weekly_progress where user_id=u and week=period_ for update;
+ else
+  insert into public.daily_progress(user_id,day) values(u,period_) on conflict do nothing;
+  select claimed into claimed_ from public.daily_progress where user_id=u and day=period_ for update;
+ end if;
+ if claimed_ ? k then raise exception 'already claimed'; end if;
+ if w then update public.weekly_progress set claimed=claimed||to_jsonb(k) where user_id=u and week=period_;
+ else update public.daily_progress set claimed=claimed||to_jsonb(k) where user_id=u and day=period_; end if;
+ res:=public._daily_grant(u,m->'reward',case when w then 'weekly' else 'daily' end,(case when w then 'weekly:' else 'daily:' end)||period_||':'||k);
+ return public._clear_missions_json_v2(u,w)||res||jsonb_build_object('got',m->'reward');
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public.daily_claim(p_key text) returns jsonb language sql security definer set search_path=pg_catalog,public,pg_temp as $$ select public._clear_mission_claim_v2(p_key,false) $$;$vr_statement$;
+  execute $vr_statement$create or replace function public.weekly_claim(p_key text) returns jsonb language sql security definer set search_path=pg_catalog,public,pg_temp as $$ select public._clear_mission_claim_v2(p_key,true) $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._ach_prog(p_uid uuid,p_id text) returns int language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
+begin
+ if p_id='arcade_wins' then return(select count(*)::int from public.arcade_records_v5 where user_id=p_uid and verified and result='win');end if;
+ if p_id='skill_uses' then return public._phase5_old_ach_prog(p_uid,p_id)+(select coalesce(sum(skills),0)::int from public.arcade_records_v5 where user_id=p_uid and verified);end if;
+ return public._phase5_old_ach_prog(p_uid,p_id);
+end $$;$vr_statement$;
+  execute $vr_statement$do $$declare src text;begin
+ src:=pg_get_functiondef('public._ach_json(uuid)'::regprocedure);
+ execute replace(src,'''pvp_tier'')','''pvp_tier'',''arcade_wins'')');
+end $$;$vr_statement$;
+  execute $vr_statement$-- Explicit ACLs even when the project's default privileges are broad.
+revoke all on function public._arcade_enabled_v5(),public._arcade_options_v5(jsonb),public._arcade_close_v5(public.arcade_sessions_v5,jsonb,jsonb),public._phase5_old_mission_prog(uuid,text,boolean),public._phase5_old_ach_prog(uuid,text),public._clear_mission_prog_v2(uuid,text,boolean),public._clear_missions_json_v2(uuid,boolean),public._clear_mission_claim_v2(text,boolean),public._ach_prog(uuid,text) from public,anon,authenticated;$vr_statement$;
+  execute $vr_statement$revoke all on function public.arcade_start_v5(uuid,jsonb,text),public.arcade_record_v5(),public.arcade_engine_session_v5(uuid,bigint),public.arcade_engine_settle_v5(uuid,bigint,text,jsonb,jsonb) from public,anon,authenticated;$vr_statement$;
+  execute $vr_statement$grant execute on function public.arcade_start_v5(uuid,jsonb,text),public.arcade_record_v5() to authenticated;$vr_statement$;
+  execute $vr_statement$do $$declare f record;begin if exists(select 1 from pg_roles where rolname='service_role') then
+ revoke all on public.arcade_policy_v5,public.arcade_sessions_v5,public.arcade_records_v5 from service_role;
+ revoke all on sequence public.arcade_sessions_v5_id_seq from service_role;
+ for f in select p.oid::regprocedure sig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like '%arcade%v5' or p.proname like '_phase5_%') loop execute format('revoke all on function %s from service_role',f.sig);end loop;
+ grant execute on function public.arcade_engine_session_v5(uuid,bigint),public.arcade_engine_settle_v5(uuid,bigint,text,jsonb,jsonb) to service_role;
+ end if;end $$;$vr_statement$;
+  execute $vr_statement$-- 설치본의 단일 트랜잭션에 포함
+select 'phase5 arcade verification installed — staging only' as result;$vr_statement$;
+  execute $vr_statement$-- ===== SOURCE: security_phase6_story_tower.sql =====
+-- 보안 6단계: 시련의 탑 소탕만 서버가 같은 전투를 다시 계산한다.
+-- 스토리·수동 탑·특강은 기존 plausibility-v3 그대로다. 이 파일은 그 승패를 다시 증명하지 않는다.
+-- 기존 스테이징 업그레이드 전용. 전체 파일 1회 실행(재실행 안전). 운영 금지.
+-- 진행·잔액·이미 받은 보상은 지우거나 다시 주지 않는다.
+-- 설치본의 단일 트랜잭션에 포함
+-- Phase6 cluster guard is enforced by installer outer guard.
+
+create table if not exists public.battle_replay_policy_v6 (
+ singleton boolean primary key default true check (singleton),
+ enabled boolean not null default false,
+ engine_hash text not null check (engine_hash ~ '^[a-f0-9]{64}$'));$vr_statement$;
   execute $vr_statement$-- Starts off. Re-running this file updates the engine hash only and does not turn enforcement on.
 insert into public.battle_replay_policy_v6(singleton, enabled, engine_hash)
  values (true, false, 'd4a86c6003d869e6daed3cd45c5c8aa2232bf8986aa4dea61fc800d1b7b749a1')
@@ -205,7 +287,7 @@ end $staging_verify$;$vr_statement$;
 
   grant usage on schema public to public, anon, authenticated;
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (15, '5af00777ad094ac6b8dfe514441802de0279c501d072ebbc65eddc182ba3eb9c', '2ff2d2f0eefa58df9fd8ab14e4382a2c54a05e6f7283c979275eed536477b47e', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (15, 'e891b58797362ef289c821f947ac7d393074a142baefdedbd943af2d3a4019b9', '6819e9951ef16000bf14cfd24b0cc2c1d8d7b0d5a14984ce0ece44616a618b68', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '15_install.sql: 완료 또는 이미 완료 (15/15)' as result;

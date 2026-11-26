@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '5af00777ad094ac6b8dfe514441802de0279c501d072ebbc65eddc182ba3eb9c' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e891b58797362ef289c821f947ac7d393074a142baefdedbd943af2d3a4019b9' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 14) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = 'dcea53ad2d9641009758650048e46bbc88092b2a18a79f988ddd12e32975db12') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = 'e42fc7c6addce11b8d7264d9efe1816a34ecbf2be3428305285ea4e2f709d007') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '14_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,88 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public._raid_status_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare uid uuid := auth.uid(); m guild_members; g guilds; w date := _raid_week_v4(); r guild_raids_v4; N jsonb := _raid_numbers_v4(); used int; best bigint; fought boolean; open_id bigint;
+begin
+  m := _guild_me(uid);
+  if m.user_id is null then raise exception 'not in guild'; end if;
+  select * into g from guilds where id = m.guild_id;
+  r := _raid_get_v4(m.guild_id, w);
+  select count(*), coalesce(max(damage) filter (where kind = 'fight' and finished_at is not null and not voided and guild_id=m.guild_id and week=w), 0), bool_or(kind = 'fight' and finished_at is not null and not voided and guild_id=m.guild_id and week=w)
+    into used, best, fought from guild_raid_attempts_v4 where user_id = uid and day = _raid_day_v4();
+  return jsonb_build_object('ok', true, 'week', w, 'ends_at', _raid_end_v4(w), 'ended', _raid_now_v4() >= _raid_end_v4(w),
+    'difficulty', r.difficulty, 'guild_level', g.level, 'diff_level', N->'diff_level', 'diff_mult', N->'diff_mult',
+    'can_set_diff', m.role in ('boss', 'officer') and r.total_damage = 0 and not exists(select 1 from guild_raid_attempts_v4 where guild_id=m.guild_id and week=w),
+    'stage', r.stage, 'hp_max', r.hp_max, 'hp_left', r.hp_left, 'total_damage', r.total_damage, 'boss', _raid_boss_v4(r.stage), 'next_boss', _raid_boss_v4(r.stage + 1),
+    'attempts_left', greatest(0, (N->>'attempts_per_day')::int - _guildbattle_used_v4(uid,'raid')), 'best_today', best, 'can_sweep', coalesce(fought, false) and best > 0,
+    'sweep_damage', best * (N->>'sweep_pct')::int / 100,
+    'ranking', (select coalesce(jsonb_agg(jsonb_build_object('user_id', d.user_id, 'name', coalesce(p.nickname, '조직원'), 'damage', d.damage, 'attempts', d.attempts, 'me', d.user_id = uid) order by d.damage desc, d.user_id), '[]'::jsonb)
+                from guild_raid_damage_v4 d left join profiles p on p.id = d.user_id where d.guild_id = m.guild_id and d.week = w and d.damage > 0),
+    'stages', (select coalesce(jsonb_agg(jsonb_build_object('stage', s.stage, 'boss', _raid_boss_v4(s.stage), 'cleared', s.cleared_at is not null,
+                 'reward', _raid_stage_reward_v4(r.difficulty, s.stage), 'claimed', exists (select 1 from guild_claims c where c.user_id = uid and c.ref = 'raidst:' || w || ':' || s.stage || ':v4')) order by s.stage), '[]'::jsonb)
+               from guild_raid_stages_v4 s where s.guild_id = m.guild_id and s.week = w),
+    'rank_rewards', N->'rank', 'member_reward', N->'member', 'claimable', _raid_claimable_v4());
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_claimable_v4() returns int language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare uid uuid := auth.uid(); m guild_members; w date; n int := 0;
+begin
+  m := _guild_me(uid);
+  if m.user_id is null then return 0; end if;
+  foreach w in array array[_raid_week_v4(), _raid_week_v4() - 7] loop
+    n := n + (select count(*) from guild_raid_stages_v4 s join guild_raids_v4 r using (guild_id, week) where s.guild_id = m.guild_id and s.week = w and s.cleared_at is not null and m.joined_at <= s.cleared_at
+              and not exists (select 1 from guild_claims c where c.user_id = uid and c.ref = 'raidst:' || w || ':' || s.stage || ':v4'));
+    if exists(select 1 from guild_raid_damage_v4 where guild_id=m.guild_id and week=w and damage>0) and _raid_now_v4() >= _raid_end_v4(w) and m.joined_at <= _raid_end_v4(w) - make_interval(hours => (_raid_numbers_v4()->>'join_hours')::int)
+       and exists (select 1 from guild_raids_v4 where guild_id = m.guild_id and week = w)
+       and not exists (select 1 from guild_claims c where c.user_id = uid and c.ref = 'raidrk:' || w || ':v4') then n := n + 1; end if;
+  end loop;
+  return n;
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_set_difficulty_v4(p_diff text) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare uid uuid := auth.uid(); m guild_members; r guild_raids_v4; lv int; w date := _raid_week_v4(); nhp bigint;
+begin
+  m := _guild_me(uid);
+  if m.user_id is null then raise exception 'not in guild'; end if;
+  if m.role not in ('boss', 'officer') then raise exception 'not allowed'; end if;
+  if p_diff not in ('normal', 'hard', 'abyss') then raise exception 'bad difficulty'; end if;
+  select level into lv from guilds where id = m.guild_id;
+  if lv < (_raid_numbers_v4()->'diff_level'->>p_diff)::int then raise exception 'guild level'; end if;
+  r := _raid_get_v4(m.guild_id, w);
+  select * into r from guild_raids_v4 where guild_id = m.guild_id and week = w for update;
+  if exists(select 1 from guild_raid_attempts_v4 where guild_id=m.guild_id and week=w) or r.total_damage > 0 then raise exception 'raid started'; end if;
+  nhp := _raid_hp_v4(p_diff, r.members, 1);
+  update guild_raids_v4 set difficulty = p_diff, stage = 1, hp_max = nhp, hp_left = nhp, updated_at = now() where guild_id = m.guild_id and week = w;
+  update guild_raid_stages_v4 set hp = nhp where guild_id = m.guild_id and week = w and stage = 1;
+  return _raid_status_v4();
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_claim_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
+declare uid uuid := auth.uid(); m guild_members; w date; s record; rr guild_raids_v4; got jsonb := '{}'::jsonb; rw jsonb; k text; rk int;
+begin
+  m := _guild_me(uid);
+  if m.user_id is null then raise exception 'not in guild'; end if;
+  foreach w in array array[_raid_week_v4() - 7, _raid_week_v4()] loop
+    select * into rr from guild_raids_v4 where guild_id = m.guild_id and week = w;
+    if rr.guild_id is null then continue; end if;
+    for s in select * from guild_raid_stages_v4 where guild_id = m.guild_id and week = w and cleared_at is not null and m.joined_at <= cleared_at order by stage loop
+      if exists (select 1 from guild_claims where user_id = uid and ref = 'raidst:' || w || ':' || s.stage || ':v4') then continue; end if;
+      rw := _raid_stage_reward_v4(rr.difficulty, s.stage);
+      perform _guild_reward_v4(uid, m.guild_id, rw, 'raid_stage', 'raidst:' || w || ':' || s.stage);
+      for k in select jsonb_object_keys(rw) loop got := jsonb_set(got, array[k], to_jsonb(coalesce((got->>k)::int, 0) + (rw->>k)::int)); end loop;
+    end loop;
+    if exists(select 1 from guild_raid_damage_v4 where guild_id=m.guild_id and week=w and damage>0) and _raid_now_v4() >= _raid_end_v4(w) and m.joined_at <= _raid_end_v4(w) - make_interval(hours => (_raid_numbers_v4()->>'join_hours')::int)
+       and not exists (select 1 from guild_claims where user_id = uid and ref = 'raidrk:' || w || ':v4') then
+      select x.rk into rk from (select user_id, row_number() over (order by damage desc, user_id) rk from guild_raid_damage_v4 where guild_id = m.guild_id and week = w and damage > 0) x where x.user_id = uid;
+      rw := _raid_numbers_v4()->'member';
+      if rk is not null then
+        for k in select jsonb_object_keys(_raid_rank_reward_v4(rk)) loop rw := jsonb_set(rw, array[k], to_jsonb(coalesce((rw->>k)::int, 0) + (_raid_rank_reward_v4(rk)->>k)::int)); end loop;
+      end if;
+      perform _guild_reward_v4(uid, m.guild_id, rw || jsonb_build_object('rank', rk), 'raid_rank', 'raidrk:' || w);
+      for k in select jsonb_object_keys(rw) loop got := jsonb_set(got, array[k], to_jsonb(coalesce((got->>k)::int, 0) + (rw->>k)::int)); end loop;
+      got := got || jsonb_build_object('rank', rk);
+    end if;
+  end loop;
+  if got = '{}'::jsonb then raise exception 'nothing to claim'; end if;
+  return _raid_status_v4() || jsonb_build_object('got', got);
+end $$;$vr_statement$;
   execute $vr_statement$create or replace function public._war_numbers_v4() returns jsonb language sql immutable as $$ select '{
   "min_members": 10, "attacks_per_day": 5, "open_hour": 9, "close_hour": 23, "min_secs": 3, "open_minutes": 20, "lock_minutes": 3, "hp_cap": 60000,
   "layout": {"def": [1,2,3,4,5], "atk": [6,7,8,9,10], "mid": [11,12,13], "boss": [14], "etc": [15,16,17,18,19,20,21]},
@@ -1164,91 +1246,9 @@ if to_regprocedure('public._phase5_old_ach_prog(uuid,text)') is null then alter 
  where user_id=u and verified and case when w then week=public._weekly_week() else day=public._gem_day() end
  and case k when 'arcade' then true when 'win' then result='win' when 'skill' then true else false end),0)::int
 $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._clear_missions_json_v2(u uuid,w boolean) returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
-declare defs jsonb:=case when w then public._weekly_defs() else public._daily_defs() end; period_ date:=case when w then public._weekly_week() else public._gem_day() end;
- claimed_ jsonb; missions jsonb:='[]'; m jsonb; n int; done_ int:=0; a public.daily_attend; res jsonb;
-begin
- if w then select claimed into claimed_ from public.weekly_progress where user_id=u and week=period_;
- else select claimed into claimed_ from public.daily_progress where user_id=u and day=period_; end if;
- claimed_:=coalesce(claimed_,'[]');
- for m in select * from jsonb_array_elements(defs) loop
-  n:=public._clear_mission_prog_v2(u,m->>'key',w); if n>=(m->>'goal')::int then done_:=done_+1; end if;
-  missions:=missions||jsonb_build_array(m||jsonb_build_object('prog',least(n,(m->>'goal')::int),'held',m->>'key'='arcade' and not public._arcade_enabled_v5(),'claimed',claimed_ ? (m->>'key')));
- end loop;
- res:=jsonb_build_object('ok',true,'reward_held',false,'missions',missions,'next_reset',((period_+case when w then 7 else 1 end)::timestamp at time zone 'Asia/Seoul'),
- 'all',jsonb_build_object('reward',case when w then public._weekly_all_reward() else public._daily_all_reward() end,'done',done_,'goal',jsonb_array_length(defs),'claimed',claimed_ ? 'all','held',not public._arcade_enabled_v5()));
- if w then return res||jsonb_build_object('week',period_); end if;
- select * into a from public.daily_attend where user_id=u;
- return res||jsonb_build_object('day',period_,'attend',jsonb_build_object('rewards',public._attend_defs(),'step',case when coalesce(a.step,0)>=7 and a.last_day<period_ then 0 else coalesce(a.step,0) end,'today',a.last_day=period_,'total',coalesce(a.total,0)));
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._daily_json(p_uid uuid) returns jsonb language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select public._clear_missions_json_v2(p_uid,false) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._weekly_json(p_uid uuid) returns jsonb language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select public._clear_missions_json_v2(p_uid,true) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._clear_mission_claim_v2(k text,w boolean) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare u uuid:=auth.uid(); period_ date:=case when w then public._weekly_week() else public._gem_day() end; m jsonb; claimed_ jsonb; res jsonb;
-begin
- if u is null then raise exception 'login required'; end if;
- perform pg_advisory_xact_lock(hashtext('battle-v2:'||u::text)); perform pg_advisory_xact_lock(hashtext('gem:'||u::text));
- if k in ('arcade','all') and not public._arcade_enabled_v5() then raise exception 'reward verification pending';end if;
- if k='all' then
-  if exists(select 1 from jsonb_array_elements(case when w then public._weekly_defs() else public._daily_defs() end) x where public._clear_mission_prog_v2(u,x->>'key',w)<(x->>'goal')::int) then raise exception 'not done';end if;
-  m:=jsonb_build_object('reward',case when w then public._weekly_all_reward() else public._daily_all_reward() end);
- else
- select x into m from jsonb_array_elements(case when w then public._weekly_defs() else public._daily_defs() end) x where x->>'key'=k;
- if m is null then raise exception 'invalid mission'; end if;
- if public._clear_mission_prog_v2(u,k,w)<(m->>'goal')::int then raise exception 'not done'; end if;
- end if;
- if w then
-  insert into public.weekly_progress(user_id,week) values(u,period_) on conflict do nothing;
-  select claimed into claimed_ from public.weekly_progress where user_id=u and week=period_ for update;
- else
-  insert into public.daily_progress(user_id,day) values(u,period_) on conflict do nothing;
-  select claimed into claimed_ from public.daily_progress where user_id=u and day=period_ for update;
- end if;
- if claimed_ ? k then raise exception 'already claimed'; end if;
- if w then update public.weekly_progress set claimed=claimed||to_jsonb(k) where user_id=u and week=period_;
- else update public.daily_progress set claimed=claimed||to_jsonb(k) where user_id=u and day=period_; end if;
- res:=public._daily_grant(u,m->'reward',case when w then 'weekly' else 'daily' end,(case when w then 'weekly:' else 'daily:' end)||period_||':'||k);
- return public._clear_missions_json_v2(u,w)||res||jsonb_build_object('got',m->'reward');
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.daily_claim(p_key text) returns jsonb language sql security definer set search_path=pg_catalog,public,pg_temp as $$ select public._clear_mission_claim_v2(p_key,false) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.weekly_claim(p_key text) returns jsonb language sql security definer set search_path=pg_catalog,public,pg_temp as $$ select public._clear_mission_claim_v2(p_key,true) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._ach_prog(p_uid uuid,p_id text) returns int language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$
-begin
- if p_id='arcade_wins' then return(select count(*)::int from public.arcade_records_v5 where user_id=p_uid and verified and result='win');end if;
- if p_id='skill_uses' then return public._phase5_old_ach_prog(p_uid,p_id)+(select coalesce(sum(skills),0)::int from public.arcade_records_v5 where user_id=p_uid and verified);end if;
- return public._phase5_old_ach_prog(p_uid,p_id);
-end $$;$vr_statement$;
-  execute $vr_statement$do $$declare src text;begin
- src:=pg_get_functiondef('public._ach_json(uuid)'::regprocedure);
- execute replace(src,'''pvp_tier'')','''pvp_tier'',''arcade_wins'')');
-end $$;$vr_statement$;
-  execute $vr_statement$-- Explicit ACLs even when the project's default privileges are broad.
-revoke all on function public._arcade_enabled_v5(),public._arcade_options_v5(jsonb),public._arcade_close_v5(public.arcade_sessions_v5,jsonb,jsonb),public._phase5_old_mission_prog(uuid,text,boolean),public._phase5_old_ach_prog(uuid,text),public._clear_mission_prog_v2(uuid,text,boolean),public._clear_missions_json_v2(uuid,boolean),public._clear_mission_claim_v2(text,boolean),public._ach_prog(uuid,text) from public,anon,authenticated;$vr_statement$;
-  execute $vr_statement$revoke all on function public.arcade_start_v5(uuid,jsonb,text),public.arcade_record_v5(),public.arcade_engine_session_v5(uuid,bigint),public.arcade_engine_settle_v5(uuid,bigint,text,jsonb,jsonb) from public,anon,authenticated;$vr_statement$;
-  execute $vr_statement$grant execute on function public.arcade_start_v5(uuid,jsonb,text),public.arcade_record_v5() to authenticated;$vr_statement$;
-  execute $vr_statement$do $$declare f record;begin if exists(select 1 from pg_roles where rolname='service_role') then
- revoke all on public.arcade_policy_v5,public.arcade_sessions_v5,public.arcade_records_v5 from service_role;
- revoke all on sequence public.arcade_sessions_v5_id_seq from service_role;
- for f in select p.oid::regprocedure sig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and (p.proname like '%arcade%v5' or p.proname like '_phase5_%') loop execute format('revoke all on function %s from service_role',f.sig);end loop;
- grant execute on function public.arcade_engine_session_v5(uuid,bigint),public.arcade_engine_settle_v5(uuid,bigint,text,jsonb,jsonb) to service_role;
- end if;end $$;$vr_statement$;
-  execute $vr_statement$-- 설치본의 단일 트랜잭션에 포함
-select 'phase5 arcade verification installed — staging only' as result;$vr_statement$;
-  execute $vr_statement$-- ===== SOURCE: security_phase6_story_tower.sql =====
--- 보안 6단계: 시련의 탑 소탕만 서버가 같은 전투를 다시 계산한다.
--- 스토리·수동 탑·특강은 기존 plausibility-v3 그대로다. 이 파일은 그 승패를 다시 증명하지 않는다.
--- 기존 스테이징 업그레이드 전용. 전체 파일 1회 실행(재실행 안전). 운영 금지.
--- 진행·잔액·이미 받은 보상은 지우거나 다시 주지 않는다.
--- 설치본의 단일 트랜잭션에 포함
--- Phase6 cluster guard is enforced by installer outer guard.
-
-create table if not exists public.battle_replay_policy_v6 (
- singleton boolean primary key default true check (singleton),
- enabled boolean not null default false,
- engine_hash text not null check (engine_hash ~ '^[a-f0-9]{64}$'));$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (14, '5af00777ad094ac6b8dfe514441802de0279c501d072ebbc65eddc182ba3eb9c', 'dcea53ad2d9641009758650048e46bbc88092b2a18a79f988ddd12e32975db12', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (14, 'e891b58797362ef289c821f947ac7d393074a142baefdedbd943af2d3a4019b9', 'e42fc7c6addce11b8d7264d9efe1816a34ecbf2be3428305285ea4e2f709d007', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '14_install.sql: 완료 또는 이미 완료 (14/15)' as result;
