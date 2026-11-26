@@ -1334,10 +1334,10 @@ window.STORY_DATA.chapters.push({
      "10062"
     ],
     "levels": {
-     "10062": 70
+     "10062": 100
     },
     "battleLevels": {
-     "10062": 1
+     "10062": 10
     },
     "solo": true
    },
