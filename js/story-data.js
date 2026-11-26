@@ -964,7 +964,11 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   // 11/17 그림순이 CH18·19: 임예리 · 장초롱 · 민지은 · 신아은 · 신예은 · 이예지(예리 엄마) · 우승찬 · 김신현 · 민왕표(홍기·유연 아버지, 옛 이름 민정훈) · 이미연(어머니, 옛 이름 한서아)
   // 유연 아버지·어머니(CH7)도 같은 인물이라 새 표정 초상화로 (옛 min_father/min_mother_base 는 파일만 남김)
   '임예리': 'im_yeri', '장초롱': 'jang_chorong', '민지은': 'min_jieun', '신아은': 'shin_aeun', '신예은': 'shin_yeeun', '이예지': 'lee_yeji', '우승찬': 'woo_seungchan', '김신현': 'kim_sinhyeon',
-  '민왕표': 'min_wangpyo', '아버지 민왕표': 'min_wangpyo', '이미연': 'lee_miyeon', '어머니 이미연': 'lee_miyeon' };
+  '민왕표': 'min_wangpyo', '아버지 민왕표': 'min_wangpyo', '이미연': 'lee_miyeon', '어머니 이미연': 'lee_miyeon',
+  // 11/26 림순이 4차 (CH20~24): 같은 이름 = 같은 인물 → 공용. 나이 변형·[각성]·조윤이 교복·송지아는 아래 챕터 전용
+  '문유선': 'mun_yuseon', '정치성': 'jeong_chiseong', '정치욱': 'jeong_chiuk', '정치환': 'jeong_chihwan', '김대욱': 'kim_daeuk', '금어진': 'geum_eojin', '이로하': 'iroha', '황경민': 'hwang_gyeongmin',
+  '고세연': 'go_seyeon', '정연아': 'jeong_yeona', '남다윤': 'nam_dayun', '송지은': 'song_jieun', '김준기': 'kim_jungi', '윤정호': 'yun_jeongho',
+  '임나리': 'im_nari', '장아유': 'jang_ayu', '장세유': 'jang_seyu', '최지연': 'choi_jiyeon', '강나빛': 'kang_nabit' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
@@ -996,7 +1000,11 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   // 최윤희 복장(교복/일상/홈웨어) 시트에 명시 없음. 영순 이모 초상화 아직 없음. 엔딩 영상 URL 빈칸.
   17: { '이영하': 'lee_youngha', '고정태': 'go_jeongtae', '이세라': 'lee_sera', '주예린': 'ju_yerin', '최윤희': 'choi_yunhee_school' },
   // 챕터 18 「BITTERSWEET」: 어린 임예리(9살)·어린 장초롱·어린 민지은(7살)은 챕터 전용 (나이 변형). 외삼촌·익명의 제보자 초상화 없음
-  18: { '어린 임예리': 'im_yeri_child', '어린 장초롱': 'jang_chorong_child', '어린 민지은': 'min_jieun_child' } };
+  18: { '어린 임예리': 'im_yeri_child', '어린 장초롱': 'jang_chorong_child', '어린 민지은': 'min_jieun_child'  },
+  // 11/26 림순이 4차: 21 젊은 금어진 = (과거)금어진 · 22 어린 고세린·어린 고세연·[각성] 고세연·조윤이(새 교복) · 23 어린 정연아·송지아(기존 song_jia_c0 그림)
+  21: { '젊은 금어진': 'geum_eojin_past' },
+  22: { '어린 고세린': 'go_serin_child', '어린 고세연': 'go_seyeon_child', '[각성] 고세연': 'go_seyeon_awaken', '조윤이': 'jo_yuni_school' },
+  23: { '어린 정연아': 'jeong_yeona_child', '송지아': 'song_jia_c0' } };
 // 페이즈별 화자 초상화 덮어쓰기 (임포트 스크립트가 대사 줄 slug 로 넣음): phaseSlug[챕터][페이즈][화자]
 window.STORY_DATA.phaseSlug = { 13: { 1: { '안지수': 'an_jisu_7' }, 2: { '안지수': 'an_jisu_12' } } };
 window.STORY_DATA.exprAlt = { smile: 'playful', playful: 'smile', crazy: 'playful', cold: 'angry', sneer: 'playful', yawn: 'base', hurt: 'sad' };
