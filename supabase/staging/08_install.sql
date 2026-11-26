@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 8) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 8 and part_hash = '13f295c05691d3dd94da60d43f72dce90b1e5ae10b6a8ed43b72318b3f0b2d63') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 8 and part_hash = '1dc30ce8b6081e4aae4e65981699aa2b9033012620f0c325c80900bfb7756f36') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '08_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -1805,6 +1805,13 @@ on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$
   ('10546','MYTHIC RARE',62),
   ('10548','RARE',16)
 on conflict (id) do update set grade = excluded.grade, cost = excluded.cost;$vr_statement$;
+  execute $vr_statement$-- ===== SOURCE: sheet_skills1126_meta.sql =====
+-- 2026-11-26 스킬 탭 300행: 정연아 10362 새 액티브 '내가 그렇게 만만하니?' 해금 Lv2 (스킬 레벨업). 민유연 10115 '이젠 안녕' 은 패시브라 레벨업 대상 아님.
+-- staging installer 에 포함. 기존 staging DB 에는 sheet_skills1126_staging.sql 로 같이 반영 (이 파일만 따로 실행할 필요 없음).
+-- 생성: python3 tools/build_sheet1126_skills_sql.py (직접 고치지 말 것)
+insert into public.story_skill_meta (card_id, idx, unlock) values
+  ('10362',1,2)
+on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$;
   execute $vr_statement$-- ===== SOURCE: gacha_premium_ur.sql =====
 -- =====================================================================
 -- 고급 소환(소환권 뽑기) UR 고정 목록. 새 UR 카드는 자동으로 들어가지 않음 (이 표에 넣어야 나옴)
@@ -1890,12 +1897,9 @@ begin
   insert into story_gacha_log (user_id, card_id, grade) values (uid, cid, g);
   return jsonb_build_object('ok', true, 'card_id', cid, 'uid', e->>'uid', 'grade', g, 'count', cnt, 'day', today);
 end $$;$vr_statement$;
-  execute $vr_statement$grant execute on function public.story_daily_draw() to authenticated;$vr_statement$;
-  execute $vr_statement$-- 확인용: 고급 소환에서 나올 수 있는 UR (11명)
-select w.id, w.name, p.grade from public.story_premium_ur w left join public.story_card_pool p on p.id = w.id order by w.id;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (8, '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43', '13f295c05691d3dd94da60d43f72dce90b1e5ae10b6a8ed43b72318b3f0b2d63', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (8, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', '1dc30ce8b6081e4aae4e65981699aa2b9033012620f0c325c80900bfb7756f36', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '08_install.sql: 완료 또는 이미 완료 (8/15)' as result;

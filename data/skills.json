@@ -5083,5 +5083,39 @@
    "fx": "10555_1.webp",
    "note": ""
   }
+ ],
+ "10115": [
+  {
+   "card": "민유연",
+   "name": "이젠 안녕",
+   "type": "버프",
+   "mode": "passive",
+   "target": "아군 전체",
+   "desc": "자신이 사망할 때 아군 전체가 2턴 간 피해 면역 된다.",
+   "value": "",
+   "duration": 2,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 1,
+   "fx": "10115_1.webp",
+   "note": ""
+  }
+ ],
+ "10362": [
+  {
+   "card": "정연아",
+   "name": "내가 그렇게 만만하니?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 15%로 2회 타격한다. 10% 확률로 혼란.",
+   "value": "15%, 10%",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10362_1.webp",
+   "note": ""
+  }
  ]
 }
