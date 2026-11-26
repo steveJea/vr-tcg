@@ -63,8 +63,8 @@ BATTLE = {
  10:  dict(B19, forced=['민홍기'], enemies=['경호원D','경호원B','경호원B','경호원B','경호원B'], bans=['여성'], mana=150),
  11:  dict(B19, forced=['민홍기'], enemies=['경호원D','경호원C','경호원C','경호원C','경호원C'], bans=['여성'], mana=150),
  12:  dict(B19, forced=['민홍기'], enemies=['경호원E','강태안','강태준','이민수','김철민'], bans=['여성'], mana=150),
- 13:  dict(B19, forced=['김신현'], flv=70, boss='[상념] 민홍기', enemies=['[상념] 민홍기','[상념] 민홍기','[상념] 민홍기'], bans=['추가편성 불가'],
-          win='보스 격퇴', lose='김신현 사망', note='상념부활', mana=60),  # 11/26 형님: 턴 제한 없음 · 패배는 김신현 사망만
+ 13:  dict(B19, forced=['김신현'], flv=100, pblv=10, boss='[상념] 민홍기', enemies=['[상념] 민홍기','[상념] 민홍기','[상념] 민홍기'], bans=['추가편성 불가'],
+          win='보스 격퇴', lose='김신현 사망', note='상념부활', mana=60),  # 11/26 턴 제한 없음 · 11/27 형님: 김신현 Lv100 · 전투레벨 10
 },
 }
 
@@ -90,7 +90,7 @@ RATE = {'NORMAL': 0.01, 'RARE': 0.02, 'HIGH RARE': 0.03, 'SUPER RARE': 0.04, 'UL
 def party_of(b):
     if b.get('story'): return {}
     forced = [cid(x) for x in b['forced']]
-    p = {'forced': forced, 'mustLive': list(forced), 'levels': {i: b['flv'] for i in forced}, 'battleLevels': {i: 1 for i in forced}}
+    p = {'forced': forced, 'mustLive': list(forced), 'levels': {i: b['flv'] for i in forced}, 'battleLevels': {i: b.get('pblv', 1) for i in forced}}
     ex = []
     for tok in [x.replace(' ', '') for x in b.get('bans') or []]:
         if tok == '여성': p['noFemale'] = True
