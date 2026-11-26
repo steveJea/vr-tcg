@@ -1,20 +1,29 @@
 #!/usr/bin/env python3
-"""CH20 「조금만 기다려줘」 (주인공 이혜경)
-대사: 스토리 시트 CH20 (열: phase, 제목, 대상, 표정, 대화내용, 진행시점, 멀티미디어) / 전투: 전투정리2 (C=20 행을 그대로 읽음)
-사용: python3 tools/ch20_import.py /tmp/s20/x_CH20.csv /tmp/s20/battle2.csv
+"""스토리 시트 CH20~ 가져오기 (CH20 「조금만 기다려줘」 · CH21 「TESS」 …)
+대사: 스토리 시트 CHnn (열: phase, 제목, 대상, 표정, 대화내용, 진행시점, 멀티미디어) / 전투: 전투정리2 (C=nn 행을 그대로 읽음)
+사용: python3 tools/story_import.py 20 /tmp/s20/x_CH20.csv /tmp/s20/battle2.csv
 형님 답변 (11/26):
 - '마나 재충전(턴)' 칸(10)은 쓰지 않음 (규칙 안 만듦). 초기 지급마나만 씀.
-- 20-8 '프리미엄 소환권 10매' 중간 보상은 만들지 않음. 스탯 보상은 시트대로 +1 (story_phase_config.points).
+- 중간 '프리미엄 소환권 10매' 보상은 만들지 않음 (그 페이즈도 다른 페이즈와 같은 스탯 포인트). 스탯 보상은 시트대로 +1 (story_phase_config.points).
 - 정씨 삼형제 순서: 정치환 > 정치성 > 정치욱 (정치욱 = 막내).
-- 엔딩 영상·챕터 배경·대화 초상화(문유선·정치환·정치성·정치욱·김대욱·금어진·유선 엄마·귓골목 정보원)는 아직 없음 → 기존 대체 그림.
-전투 행에 필수캐가 없는 페이즈(20-2·20-7)는 대사 전용 페이즈(scene).
+- 신규 전투 카드는 형님이 직접 만듦 → 그 전까지 STANDIN (기존 카드 대역, 스탯 새로 안 만듦). 카드가 생기면 STANDIN 에서 빼고 다시 생성.
+- 엔딩 영상·챕터 배경·없는 대화 초상화는 기존 대체 그림.
+전투 행에 필수캐가 없는 페이즈는 대사 전용 페이즈(scene).
 """
 import csv, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__)); from power import card_power
 
-CHN, SUB, HERO = 20, '조금만 기다려줘', '이혜경'
-VIDEO = ''   # 시트 멀티미디어 'ending:' 빈칸 → 형님이 나중에 줌
-WARN = '이 챕터에는 괴롭힘·폭력·납치·죽음 묘사가 포함되어 있어요.'
+CONF = {
+    20: dict(sub='조금만 기다려줘', hero='이혜경', video='', warn='이 챕터에는 괴롭힘·폭력·납치·죽음 묘사가 포함되어 있어요.'),
+    21: dict(sub='TESS', hero='금어진', video='', warn='이 챕터에는 괴롭힘·폭력·아동 학대·죽음 묘사가 포함되어 있어요.'),
+}
+# 신규 전투 카드 대역 (PLACEHOLDER): 시트에 스탯이 없어 카드를 못 만듦 → 형님이 카드를 만들면 여기서 지우고 다시 생성
+STANDIN = {
+    '젊은 금어진': '금어진',      # 21-1~3 필수캐 (같은 인물 기본 카드)
+    '[염원] 이로하': '이로하',    # 21-12·13 적 (같은 인물 기본 카드)
+    '영혼A': '김후 환영',         # 21-4·6·8 적 (기존 '환영' NPC 10082)
+}
+CHN = SUB = HERO = VIDEO = WARN = None   # main 에서 채움
 ALIAS = {'NA': '내레이션', '나레이션': '내레이션', '내래이션': '내레이션', '내래에션': '내레이션'}
 for L in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
     ALIAS[f'불량배{L}'] = f'불량배-{L}'
@@ -33,6 +42,7 @@ def nm(k):
 
 def cid(name):
     n = nm(name)
+    n = STANDIN.get(n, n)
     if n not in IDS:
         raise SystemExit(f'MISSING CARD: {name!r} -> {n!r}')
     return IDS[n]
@@ -127,11 +137,11 @@ def build(path, bpath):
         rules = {}
         if '20턴 초과' in (b.get('lose') or ''): rules['maxTurns'] = 20
         m = re.match(r'(\d+)턴 간 생존', b.get('win') or '')
-        if m: rules['survive'] = int(m.group(1))
+        if m: rules['survive'] = int(m.group(1)); rules.pop('maxTurns', None)   # 18-5 와 같음: 생존 턴이 곧 끝
         m = re.match(r'^(.+?)\s*(\d+)턴 후 부활$', b.get('note') or '')
         if m: rules['revive'] = [{'id': cid(m.group(1)), 'delay': int(m.group(2))}]
-        elif b.get('note'): raise SystemExit(f'20-{no} 예외처리 해석 불가: {b["note"]!r}')
-        if b.get('intrude'): raise SystemExit(f'20-{no} 난입은 아직 이 스크립트가 처리하지 않음')
+        elif b.get('note'): raise SystemExit(f'{CHN}-{no} 예외처리 해석 불가: {b["note"]!r}')
+        if b.get('intrude'): raise SystemExit(f'{CHN}-{no} 난입은 아직 이 스크립트가 처리하지 않음')
         boss = bool(b.get('boss'))
         if boss: assert b['win'] == '보스 격퇴', (no, b['win'])
         cur = {
@@ -145,6 +155,8 @@ def build(path, bpath):
         if b.get('mana') is not None: cur['mana'] = b['mana']
         if after: cur['after'] = after; cur['afterTitle'] = '전투 후'
         if rules: cur['rules'] = rules
+        ph = {x: cid(x) for x in b['forced'] + enames if nm(x) in STANDIN}
+        if ph: cur['placeholders'] = ph   # 대역 카드 표시 (서버 정의엔 안 들어감)
         phases.append(cur)
     phases[-1]['final'] = True
     ch = {
@@ -152,9 +164,10 @@ def build(path, bpath):
         'hero': cid(HERO), 'single': True, 'phases': phases, 'tagline': '',
         'warning': WARN, 'start': start, 'ending': [], 'endingVideo': VIDEO,
     }
-    hdr = (f'// ===== 스토리 챕터 {CHN} 「{SUB}」 (시트 CH{CHN} + 전투정리2 → python3 tools/ch20_import.py 로 생성. 직접 고쳐도 됨) =====\n'
+    hdr = (f'// ===== 스토리 챕터 {CHN} 「{SUB}」 (시트 CH{CHN} + 전투정리2 → python3 tools/story_import.py {CHN} 로 생성. 직접 고쳐도 됨) =====\n'
            f'// 단일 루트(single) · 페이즈 {len(phases)}개. 초상화 = STORY_DATA.portraits · chapterPortraits[{CHN}]. 적 레벨은 전투정리2 적LV → enemies.boost\n'
-           f'// 엔딩 영상·챕터 배경(ch_bg_{CHN}) 아직 없음 → 기존 대체. 마나 재충전·20-8 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)\n')
+           f'// 엔딩 영상·챕터 배경(ch_bg_{CHN}) 아직 없음 → 기존 대체. 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)\n'
+           + (f'// PLACEHOLDER 대역 카드: {", ".join(sorted({f"{k}→{v}" for p in phases for k, v in (p.get("placeholders") or {}).items()}))} (형님 신규 카드 나오면 교체)\n' if any(p.get('placeholders') for p in phases) else ''))
     open(f'js/story-data-ch{CHN}.js', 'w', encoding='utf8').write(hdr + 'window.STORY_DATA.chapters.push(' + json.dumps(ch, ensure_ascii=False, indent=1) + ');\n')
     print(f'CH{CHN}', len(phases), 'start', len(start))
     for p in phases:
@@ -164,4 +177,6 @@ def build(path, bpath):
             print(' ', p['no'], p['type'], p['title'], [CARD[i]['name'] for i in p['enemies']['ids']], p.get('mana'), json.dumps(p['party'], ensure_ascii=False), json.dumps(p.get('rules'), ensure_ascii=False))
 
 if __name__ == '__main__':
-    build(sys.argv[1], sys.argv[2])
+    CHN = int(sys.argv[1]); c = CONF[CHN]
+    SUB, HERO, VIDEO, WARN = c['sub'], c['hero'], c['video'], c['warn']
+    build(sys.argv[2], sys.argv[3])
