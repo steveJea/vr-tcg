@@ -732,7 +732,7 @@ window.STORY_DATA.chapters.push({
     "10118"
    ],
    "bossId": "10152",
-   "mana": 100,
+   "mana": 200,
    "after": [
     {
      "speaker": "내레이션",
@@ -828,7 +828,7 @@ window.STORY_DATA.chapters.push({
     "10118"
    ],
    "bossId": "10534",
-   "mana": 100,
+   "mana": 150,
    "after": [
     {
      "speaker": "내레이션",
@@ -937,7 +937,7 @@ window.STORY_DATA.chapters.push({
     "10118"
    ],
    "bossId": "10542",
-   "mana": 100,
+   "mana": 150,
    "after": [
     {
      "speaker": "내레이션",
@@ -1033,7 +1033,7 @@ window.STORY_DATA.chapters.push({
     "10118"
    ],
    "bossId": "10542",
-   "mana": 100,
+   "mana": 150,
    "after": [
     {
      "speaker": "내레이션",
@@ -1119,7 +1119,7 @@ window.STORY_DATA.chapters.push({
     "10118"
    ],
    "bossId": "10542",
-   "mana": 100,
+   "mana": 150,
    "after": [
     {
      "speaker": "민홍기",
@@ -1264,7 +1264,7 @@ window.STORY_DATA.chapters.push({
     "10118"
    ],
    "bossId": "10543",
-   "mana": 100,
+   "mana": 150,
    "after": [
     {
      "speaker": "내레이션",
