@@ -25,6 +25,7 @@ ok(B.every(p => !('recharge' in (p.rules || {})) && !('manaPerTurn' in p)), '마
 ok(P(c20, 6).party.solo && P(c20, 6).party.forced.join() === '10053' && P(c20, 6).enemies.ids.join() === '10108', '20-6 김대욱 단독 vs 문유선');
 ok([1, 3, 4, 5, 8, 9, 10, 11, 12].every(n => P(c20, n).party.noMale), '남성 출전 금지');
 ok([8, 9, 10, 11, 12, 13].every(n => P(c20, n).party.exclude.includes('10108')) && P(c20, 12).party.exclude.includes('10312'), '문유선 금지 (20-8~) · 20-12 이진경 금지');
+ok(P(c20, 9).title === '첫째' && P(c20, 11).title === '진짜', '20-9 · 20-11 제목 (11/26 시트 수정)');
 ok(P(c20, 9).enemies.ids[0] === '10370' && P(c20, 10).enemies.ids[0] === '10368' && P(c20, 11).enemies.ids.slice(0, 3).join() === '10369,10368,10370', '정치환·정치성·정치욱');
 const f = P(c20, 13);
 ok(f.type === 'boss' && f.final && f.bossId === '10147' && f.enemies.ids.join() === '10147,10146,10146,10146,10146,10146' && f.party.forced.join() === '10317,10045' && f.party.mustLive.join() === '10317' && f.party.maxGrade === 'SUPER RARE', '20-13 불량배-E 진영 보스 · 이혜경+금어진 · UR 이상 금지');
