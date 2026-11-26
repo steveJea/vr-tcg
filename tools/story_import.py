@@ -17,6 +17,7 @@ CONF = {
     20: dict(sub='조금만 기다려줘', hero='이혜경', video='', warn='이 챕터에는 괴롭힘·폭력·납치·죽음 묘사가 포함되어 있어요.'),
     21: dict(sub='TESS', hero='금어진', video='', warn='이 챕터에는 괴롭힘·폭력·아동 학대·죽음 묘사가 포함되어 있어요.'),
     22: dict(sub='어떻게 널 잊어', hero='고세린', video='', warn='이 챕터에는 폭력·가족의 죽음·실종·인신매매 묘사가 포함되어 있어요.'),
+    24: dict(sub='체크메이트', hero='임나리', video='', warn='이 챕터에는 폭력·폭동·죽음 묘사가 포함되어 있어요.'),
     23: dict(sub='MY WILL', hero='정연아', video='', warn='이 챕터에는 폭력·인신매매·성범죄 암시·가족의 죽음 묘사가 포함되어 있어요.'),
 }
 # 신규 전투 카드 대역 (PLACEHOLDER): 시트에 스탯이 없어 카드를 못 만듦 → 형님이 카드를 만들면 여기서 지우고 다시 생성
@@ -29,10 +30,14 @@ STANDIN = {
     '어린 고세연': '고세연',      # 22-2 필수캐 (같은 인물 기본 카드 10512)
     '[염원] 고세린': '고세린',    # 22-14 보스 (같은 인물 기본 카드)
     '어린 정연아': '정연아',      # 23-2·3 필수캐 (같은 인물 기본 카드 10362)
+    '[각성] 임나리': '임나리',    # 24-13·14 필수캐 (같은 인물 기본 카드 10323, 새 스킬 없음)
+    '폭도A': '불량배-H',          # 24-1·5·6 적 (기존 남성 R NPC 10150)
+    '폭도B': '불량배-I',          # 24-5·6·13 적 (기존 남성 HR NPC 10151)
     '윤정호': '불량배-I',         # 23-5·6·8·13 적 (카드 없음, 시트 신규캐릭터에도 없음 → 기존 남성 HR NPC 불량배-I 10151)
 }
 CHN = SUB = HERO = VIDEO = WARN = None   # main 에서 채움
 ALIAS = {'NA': '내레이션', '나레이션': '내레이션', '내래이션': '내레이션', '내래에션': '내레이션'}
+ALIAS.update({f'소녀{x}': f'소녀{i + 1}' for i, x in enumerate('ABCD')})   # 형님 확인: 소녀A~D = 기존 소녀1~4 (10196~10199)
 for L in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ':
     ALIAS[f'불량배{L}'] = f'불량배-{L}'
     ALIAS[L] = f'불량배-{L}'
@@ -131,6 +136,7 @@ def build(path, bpath):
     start, dlg = parse_lines(path)
     B = battles(bpath)
     by_no = {p['no']: p for p in dlg}
+    for no in [n for n in B if B[n].get('story') and n not in by_no]: del B[no]   # 예: 24-15 빈 행 (대사 페이즈 없음)
     assert sorted(by_no) == sorted(B), (sorted(by_no), sorted(B))
     phases = []
     for no in sorted(B):
@@ -149,7 +155,12 @@ def build(path, bpath):
         m = re.match(r'^(.+?)\s*(\d+)턴 후 부활$', b.get('note') or '')
         if m: rules['revive'] = [{'id': cid(m.group(1)), 'delay': int(m.group(2))}]
         elif b.get('note'): raise SystemExit(f'{CHN}-{no} 예외처리 해석 불가: {b["note"]!r}')
-        if b.get('intrude'): raise SystemExit(f'{CHN}-{no} 난입은 아직 이 스크립트가 처리하지 않음')
+        awaken = None
+        if b.get('intrude'):   # 예: 김성진(100,1) / '[각성] 임나리 사망 시 난입' → 17-14 와 같은 awaken (쓰러지면 그 자리에 합류)
+            m = re.match(r'^(.+?)\((\d+),(\d+)\)$', b['intrude'].replace(' ', '') if '[' not in b['intrude'] else b['intrude'])
+            w = re.match(r'^(.+?) 사망 시 난입$', b.get('intrudeWhen') or '')
+            if not (m and w): raise SystemExit(f'{CHN}-{no} 난입 해석 불가: {b["intrude"]!r} / {b.get("intrudeWhen")!r}')
+            awaken = {'on': cid(w.group(1)), 'id': cid(m.group(1).strip()), 'storyLevel': int(m.group(2)), 'battleLevel': int(m.group(3))}
         boss = bool(b.get('boss'))
         if boss: assert b['win'] == '보스 격퇴', (no, b['win'])
         cur = {
@@ -163,7 +174,8 @@ def build(path, bpath):
         if b.get('mana') is not None: cur['mana'] = b['mana']
         if after: cur['after'] = after; cur['afterTitle'] = '전투 후'
         if rules: cur['rules'] = rules
-        ph = {x: cid(x) for x in b['forced'] + enames if nm(x) in STANDIN}
+        if awaken: cur['awaken'] = awaken
+        ph = {x: cid(x) for x in b['forced'] + enames + ([w.group(1)] if awaken else []) if nm(x) in STANDIN}
         if ph: cur['placeholders'] = ph   # 대역 카드 표시 (서버 정의엔 안 들어감)
         phases.append(cur)
     phases[-1]['final'] = True
