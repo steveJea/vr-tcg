@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 9) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 9 and part_hash = '92c18ce233b63a8a9a36e71e45c8e91a3d8203f570627797f191bc59dee21ec6') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 9 and part_hash = 'e59a6b739883030e872e3f1e0f4b40fe9fca1750301ec4183c03c8ad0dc1f977') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '09_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,9 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$grant execute on function public.story_daily_draw() to authenticated;$vr_statement$;
+  execute $vr_statement$-- 확인용: 고급 소환에서 나올 수 있는 UR (11명)
+select w.id, w.name, p.grade from public.story_premium_ur w left join public.story_card_pool p on p.id = w.id order by w.id;$vr_statement$;
   execute $vr_statement$-- ===== SOURCE: story_star_rewards.sql =====
 -- 스토리 별 보상 (챕터별 ★9 · ★18 · 전부) — 선행: story_stars.sql. 여러 번 실행해도 안전 (함수만, 데이터 삭제 없음)
 -- 마나 전투 페이즈만 셈: 챕터 1~ 전부 · 챕터 0 은 P4 만. 최대 = 3 × 그 페이즈 수
@@ -1703,17 +1706,9 @@ begin
   if not coalesce(ok, false) then raise exception 'already owned'; end if;
   return _cosmo_json(uid) || jsonb_build_object('bought', p_id, 'kind', p_kind, 'price', price);
 end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.cosmetics_status() returns jsonb language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid();
-begin
-  if uid is null then raise exception 'login required'; end if;
-  perform pg_advisory_xact_lock(hashtext('cosmo:' || uid::text));
-  insert into profiles (id) values (uid) on conflict do nothing;
-  return _cosmo_json(uid);
-end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (9, '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43', '92c18ce233b63a8a9a36e71e45c8e91a3d8203f570627797f191bc59dee21ec6', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (9, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', 'e59a6b739883030e872e3f1e0f4b40fe9fca1750301ec4183c03c8ad0dc1f977', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '09_install.sql: 완료 또는 이미 완료 (9/15)' as result;

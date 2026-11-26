@@ -13999,6 +13999,15 @@ insert into public.pvp_card_meta (id, grade, cost) values
 on conflict (id) do update set grade = excluded.grade, cost = excluded.cost;
 
 
+-- ===== SOURCE: sheet_skills1126_meta.sql =====
+-- 2026-11-26 스킬 탭 300행: 정연아 10362 새 액티브 '내가 그렇게 만만하니?' 해금 Lv2 (스킬 레벨업). 민유연 10115 '이젠 안녕' 은 패시브라 레벨업 대상 아님.
+-- staging installer 에 포함. 기존 staging DB 에는 sheet_skills1126_staging.sql 로 같이 반영 (이 파일만 따로 실행할 필요 없음).
+-- 생성: python3 tools/build_sheet1126_skills_sql.py (직접 고치지 말 것)
+insert into public.story_skill_meta (card_id, idx, unlock) values
+  ('10362',1,2)
+on conflict (card_id, idx) do update set unlock = excluded.unlock;
+
+
 -- ===== SOURCE: gacha_premium_ur.sql =====
 -- =====================================================================
 -- 고급 소환(소환권 뽑기) UR 고정 목록. 새 UR 카드는 자동으로 들어가지 않음 (이 표에 넣어야 나옴)
@@ -19063,7 +19072,7 @@ notify pgrst,'reload schema';
 
 create table if not exists public.pvp_policy_v3(
  singleton boolean primary key default true check(singleton), engine_hash text not null check(length(engine_hash)=64), enabled boolean not null default true);
-insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'6904ceb0f07b76222a05fc6b360af47f13859b42a78590b2435db69927fa0904')
+insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'3a138362f32c65a7737516cca2494aee2b4f8d91b5e73dee21b4b4fcad84bf62')
  on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 -- A clean, verified ladder. Legacy rows remain intact, NOT copied as proof.
 create table if not exists public.pvp_ratings_v3(
@@ -19404,7 +19413,7 @@ revoke all on sequence public.pvp_attempts_id_seq from public,anon,authenticated
 -- Phase4 cluster guard is enforced by installer outer guard.
 set local check_function_bodies=off;
 create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);
-insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'e17c4b000c0ce0cafb6e0818725f6d3c8da56d60bc5846cc5008c82cc9975e07') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
+insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'0ddd7f3431ba4c7b639c8dad6c1086b13748405d4ce665e03023f88c320a94e7') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 do $$ begin
  if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
 end $$;
@@ -20701,7 +20710,7 @@ notify pgrst,'reload schema';
 -- Phase5 cluster guard is enforced by installer outer guard.
 create table if not exists public.arcade_policy_v5 (
  singleton boolean primary key default true check(singleton), enabled boolean not null default true, engine_hash text not null check(engine_hash ~ '^[a-f0-9]{64}$'));
-insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'d9254657d45c6e0d8ee4a42340186bb044cf4ef024668cf3d4945ced2d63377b')
+insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'2eb1ba9c916e3736acc6e86284624ab27243861de0184e3d5b294b0c7d5f34f3')
 on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 create table if not exists public.arcade_sessions_v5 (
  id bigint generated always as identity primary key,
@@ -20940,7 +20949,7 @@ create table if not exists public.battle_replay_policy_v6 (
  engine_hash text not null check (engine_hash ~ '^[a-f0-9]{64}$'));
 -- Starts off. Re-running this file updates the engine hash only and does not turn enforcement on.
 insert into public.battle_replay_policy_v6(singleton, enabled, engine_hash)
- values (true, false, '69a2cfd23e3ce2f7d3e2ae84e941fca0849828b385dcc8e50046e0d4a7c16f46')
+ values (true, false, 'a1a8e16628fa406fa6a2de226d7fc8a481fa4205ba5b1719a7a3aac28c9cd336')
  on conflict (singleton) do update set engine_hash = excluded.engine_hash;
 alter table public.battle_replay_policy_v6 enable row level security;
 revoke all on public.battle_replay_policy_v6 from public, anon, authenticated;

@@ -40,7 +40,7 @@ declare
   -- ============================================================
   v_fix jsonb;
   v_have text[] := '{}';
-  v_engine text := '69a2cfd23e3ce2f7d3e2ae84e941fca0849828b385dcc8e50046e0d4a7c16f46';
+  v_engine text := 'a1a8e16628fa406fa6a2de226d7fc8a481fa4205ba5b1719a7a3aac28c9cd336';
   v_uid uuid;
   v_n int;
   v_i int := 0;
@@ -383,7 +383,7 @@ revoke all on table public.staging_sweep_fixture_backup, public.staging_sweep_fi
   ('10359', 1, 117, 118, '정아람'),
   ('10360', 40, 2, 3, '정아영'),
   ('10361', 1, 23, 24, '정아윤'),
-  ('10362', 1, 4, 5, '정연아'),
+  ('10362', 1, 51, 52, '정연아'),
   ('10365', 80, 2, 3, '정종일'),
   ('10366', 40, 2, 3, '정지석'),
   ('10367', 1, 2, 3, '정지선'),

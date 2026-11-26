@@ -339,6 +339,8 @@ export function checkDeath(u, killer = null) {
   }
   if (p.foe && hasPassive(u, '지아는 약하지 않아!')) { emit({ type: 'passive', unit: u, name: '지아는 약하지 않아!' }); stats.count('지아는 약하지 않아!'); live(p.foe).forEach(t => addStatus(t, '지아는 약하지 않아!', 1, { atk: -0.7, label: 'ATK -70%' }, 'mod')); }
   if (p.foe && hasPassive(u, '나는 멈춘다')) { emit({ type: 'passive', unit: u, name: '나는 멈춘다' }); stats.count('나는 멈춘다'); live(p.foe).forEach(t => addStatus(t, 'para', 1, {}, 'para')); }
+  // 민유연 [이젠 안녕] (시트 11/26 299행): 사망 시 아군 전체 2턴 피해 면역
+  if (hasPassive(u, '이젠 안녕')) { const al = p.field.filter(a => a.hp > 0); if (al.length) { emit({ type: 'passive', unit: u, name: '이젠 안녕', text: '아군 전체 2턴 피해 면역' }); stats.count('이젠 안녕'); al.forEach(a => addStatus(a, 'immune', 2, {}, 'immune')); } }
   if (p.foe && hasPassive(u, '더는 나를 밀지마')) { emit({ type: 'passive', unit: u, name: '더는 나를 밀지마' }); stats.count('더는 나를 밀지마'); live(p.foe).forEach(t => bleedOn(t, u, 2)); }
   // 2026-11-02 시트 신규 사망 패시브 (지유현·예유나)
   if (p.foe && hasPassive(u, '이렇게 사라질 수는 없어..')) { emit({ type: 'passive', unit: u, name: '이렇게 사라질 수는 없어..', text: '저주: 마비 1턴 · DEF -40% 2턴' }); stats.count('이렇게 사라질 수는 없어..');
@@ -644,6 +646,8 @@ export const ACTIVE = {
   '우리는 아직 어린걸요?': (u, p) => immuneAllies(p, () => true, 1),   // 왕유영
   '사실 내가 더 예쁘지?': (u, p) => immuneAllies(p, () => true, 1),   // 허유리
   '이건 너무 불합리해!': (u, p, f) => fixedAll(u, f, 60),   // 주슬기
+  // 정연아 10362 (시트 11/26 300행): 적 전체 15%×2, 살아남은 적마다 10% 혼란 1턴
+  '내가 그렇게 만만하니?': (u, p, f) => { const o = hitSet(u, f, live(f), 2, 0.15); ccEach(f, o.ts, 0.1, confOn); },
   // ===== 2026-11-26 신규 카드 (캐릭터 시트 기초stat 545~556행 · 스킬 301~316행, CH20~24) =====
   // [염원] 고세린 10547: 자신 DEF +40% 2턴 / 적 전체 20%×2, 살아남은 적 1턴 출혈
   '내 친구들이...그리워...': u => addStatus(u, '내 친구들이...그리워...', 2, { def: 0.4, label: 'DEF +40%' }, 'mod'),

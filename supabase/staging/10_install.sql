@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 10) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 10 and part_hash = '3513c4b4bad626df792576384b5a943f61ffa5ecf2cec8b34fa6e54106d73cd6') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 10 and part_hash = 'e7b835d72902c5517f7acc53b566556b1a4a17e0e64c0241320f25e3b82a1d4a') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '10_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,14 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public.cosmetics_status() returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'login required'; end if;
+  perform pg_advisory_xact_lock(hashtext('cosmo:' || uid::text));
+  insert into profiles (id) values (uid) on conflict do nothing;
+  return _cosmo_json(uid);
+end $$;$vr_statement$;
   execute $vr_statement$create or replace function public.cosmetics_lookup(p_ids uuid[]) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
@@ -1786,7 +1794,7 @@ on conflict (chapter,phase,variant) do update set definition=excluded.definition
 on conflict (chapter,phase,variant) do update set definition=excluded.definition;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (10, '4cb4f5f2911740061d0f4d81aca49d6aa380d32ba28c99a8fc2850fc4d039a43', '3513c4b4bad626df792576384b5a943f61ffa5ecf2cec8b34fa6e54106d73cd6', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (10, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', 'e7b835d72902c5517f7acc53b566556b1a4a17e0e64c0241320f25e3b82a1d4a', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '10_install.sql: 완료 또는 이미 완료 (10/15)' as result;
