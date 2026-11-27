@@ -687,8 +687,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10362": 1
     },
-    "noFemale": true,
-    "maxGrade": "HIGH RARE"
+    "solo": true
    },
    "hero": [
     "10362"
@@ -806,13 +805,13 @@ window.STORY_DATA.chapters.push({
      "10362": 1
     },
     "noFemale": true,
-    "maxGrade": "HIGH RARE"
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10362"
    ],
    "bossId": "10091",
-   "mana": 150,
+   "mana": 60,
    "after": [
     {
      "speaker": "내레이션",
@@ -934,7 +933,7 @@ window.STORY_DATA.chapters.push({
      "10362": 1
     },
     "noFemale": true,
-    "maxGrade": "HIGH RARE"
+    "maxGrade": "RARE"
    },
    "hero": [
     "10362"
@@ -1027,8 +1026,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10362": 1
     },
-    "noMale": true,
-    "maxGrade": "SUPER RARE"
+    "solo": true
    },
    "hero": [
     "10362"
@@ -1184,8 +1182,7 @@ window.STORY_DATA.chapters.push({
      "10207": 1,
      "10208": 1
     },
-    "noFemale": true,
-    "maxGrade": "HIGH RARE"
+    "solo": true
    },
    "hero": [
     "10362"
@@ -1296,8 +1293,7 @@ window.STORY_DATA.chapters.push({
      "10207": 1,
      "10208": 1
     },
-    "noFemale": true,
-    "maxGrade": "HIGH RARE"
+    "solo": true
    },
    "hero": [
     "10362"
@@ -1468,8 +1464,7 @@ window.STORY_DATA.chapters.push({
      "10207": 1,
      "10208": 1
     },
-    "noFemale": true,
-    "maxGrade": "HIGH RARE"
+    "solo": true
    },
    "hero": [
     "10362"
@@ -1614,8 +1609,7 @@ window.STORY_DATA.chapters.push({
      "10207": 1,
      "10208": 1
     },
-    "noFemale": true,
-    "maxGrade": "HIGH RARE"
+    "solo": true
    },
    "hero": [
     "10362"
@@ -1875,14 +1869,14 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10362": 1
     },
-    "noFemale": true,
-    "maxGrade": "SUPER RARE"
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10362"
    ],
    "bossId": "10091",
-   "mana": 150,
+   "mana": 180,
    "after": [
     {
      "speaker": "정연아",
@@ -2068,7 +2062,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10070": 1
     },
-    "noFemale": true
+    "solo": true
    },
    "hero": [
     "10362"
