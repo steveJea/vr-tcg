@@ -467,7 +467,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10024": 1
     },
-    "noMale": true
+    "solo": true
    },
    "hero": [
     "10024"
@@ -663,8 +663,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10383": 1
     },
-    "noMale": true,
-    "maxGrade": "SUPER RARE"
+    "solo": true
    },
    "hero": [
     "10024"
@@ -757,8 +756,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10024": 1
     },
-    "noMale": true,
-    "maxGrade": "SUPER RARE"
+    "solo": true
    },
    "hero": [
     "10024"
@@ -1007,11 +1005,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10024": 1
     },
-    "noMale": true,
-    "maxGrade": "SUPER RARE",
-    "exclude": [
-     "10383"
-    ]
+    "solo": true
    },
    "hero": [
     "10024"
@@ -1136,10 +1130,11 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10024": 1
     },
+    "maxGrade": "HIGH RARE",
     "noMale": true,
-    "maxGrade": "SUPER RARE",
     "exclude": [
-     "10383"
+     "10290",
+     "10097"
     ]
    },
    "hero": [
@@ -1491,7 +1486,7 @@ window.STORY_DATA.chapters.push({
    ],
    "afterTitle": "전투 후",
    "rules": {
-    "maxTurns": 20,
+    "maxTurns": 40,
     "revive": [
      {
       "id": "10551",

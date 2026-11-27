@@ -87,7 +87,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10550": 1
     },
-    "noFemale": true
+    "solo": true
    },
    "hero": [
     "10045"
@@ -180,7 +180,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10550": 1
     },
-    "noFemale": true
+    "solo": true
    },
    "hero": [
     "10045"
@@ -275,7 +275,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10550": 1
     },
-    "noFemale": true
+    "solo": true
    },
    "hero": [
     "10045"
@@ -401,7 +401,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10045": 1
     },
-    "noFemale": true
+    "solo": true
    },
    "hero": [
     "10045"
@@ -511,7 +511,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10045": 1
     },
-    "noFemale": true
+    "solo": true
    },
    "hero": [
     "10045"
@@ -584,7 +584,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10297": 1
     },
-    "noMale": true
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10045"
@@ -696,10 +696,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10297": 1
     },
-    "maxGrade": "SUPER RARE",
-    "exclude": [
-     "10045"
-    ]
+    "maxGrade": "RARE"
    },
    "hero": [
     "10045"
@@ -795,7 +792,7 @@ window.STORY_DATA.chapters.push({
      "10045": 1,
      "10297": 1
     },
-    "noFemale": true
+    "maxGrade": "RARE"
    },
    "hero": [
     "10045"
@@ -923,7 +920,7 @@ window.STORY_DATA.chapters.push({
      "10045": 1,
      "10297": 1
     },
-    "noFemale": true
+    "maxGrade": "RARE"
    },
    "hero": [
     "10045"
@@ -1115,7 +1112,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10045": 1
     },
-    "noFemale": true
+    "solo": true
    },
    "hero": [
     "10045"
@@ -1196,9 +1193,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10045": 1
     },
-    "exclude": [
-     "10297"
-    ]
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10045"
@@ -1293,9 +1288,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10045": 1
     },
-    "exclude": [
-     "10297"
-    ]
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10045"
@@ -1394,9 +1387,11 @@ window.STORY_DATA.chapters.push({
      "10045": 1,
      "10317": 1
     },
+    "maxGrade": "RARE",
     "exclude": [
      "10297"
-    ]
+    ],
+    "noMale": true
    },
    "hero": [
     "10045"

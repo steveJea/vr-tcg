@@ -23,8 +23,9 @@ ok(B.every(p => p.rules?.maxTurns === 20 && p.party.mustLive.includes('10317') =
 ok(B.filter(p => p.no !== 6).every(p => p.mana === (p.no === 13 ? 200 : 120)) && P(c20, 6).mana === 60, '초기 마나 120 · 20-6 60 · 20-13 200 (재충전 없음)');
 ok(B.every(p => !('recharge' in (p.rules || {})) && !('manaPerTurn' in p)), '마나 재충전 안 만듦 (형님 결정)');
 ok(P(c20, 6).party.solo && P(c20, 6).party.forced.join() === '10053' && P(c20, 6).enemies.ids.join() === '10108', '20-6 김대욱 단독 vs 문유선');
-ok([1, 3, 4, 5, 8, 9, 10, 11, 12].every(n => P(c20, n).party.noMale), '남성 출전 금지');
-ok([8, 9, 10, 11, 12, 13].every(n => P(c20, n).party.exclude.includes('10108')) && P(c20, 12).party.exclude.includes('10312'), '문유선 금지 (20-8~) · 20-12 이진경 금지');
+ok([1, 3, 4, 5, 6, 8, 9, 10, 11].every(n => P(c20, n).party.solo && !P(c20, n).party.noMale && !P(c20, n).party.exclude), '20-1·3~6·8~11 추가편성 불가');
+ok(P(c20, 12).party.noMale && P(c20, 12).party.exclude.join() === '10312,10108' && !P(c20, 12).party.solo, '20-12 남성 · 이진경 · 문유선 금지');
+ok(P(c20, 13).party.maxGrade === 'SUPER RARE' && P(c20, 13).party.exclude.join() === '10108' && !P(c20, 13).party.solo, '20-13 UR 이상 · 문유선 금지');
 ok(P(c20, 9).title === '첫째' && P(c20, 11).title === '진짜', '20-9 · 20-11 제목 (11/26 시트 수정)');
 ok(P(c20, 9).enemies.ids[0] === '10370' && P(c20, 10).enemies.ids[0] === '10368' && P(c20, 11).enemies.ids.slice(0, 3).join() === '10369,10368,10370', '정치환·정치성·정치욱');
 const f = P(c20, 13);
