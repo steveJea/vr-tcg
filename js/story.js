@@ -405,8 +405,9 @@
     // 대사·전투 결과로 바뀌는 즉시 메뉴를 숨김. 미디어 높이도 최종 레이아웃에서 잼.
     window.VRGnb?.paint?.(); window.VRTnb?.paint?.();
   }
-  function home() { if (ext) { const e = ext; ext = null; $('story-pop')?.classList.add('hidden'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); e.done?.(); return; }
-    bgm('main'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); mailBtn(); }
+  function home() { if (ext) { const e = ext; ext = null; $('story-pop')?.classList.add('hidden'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); repaintNav(); e.done?.(); return; }
+    bgm('main'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); mailBtn(); repaintNav(); }
+  const repaintNav = () => { try { window.VRGnb?.paint?.(); window.VRTnb?.paint?.(true); } catch {} };   // 홈으로 돌아오면 상단·하단 메뉴 바로 다시 그림
   /** 바깥 화면에서 인재 육성 (레벨업·합성·장비): 보유 인재 + 상세 열기 → 돌아가기/처음으로 = done() */
   const trainCard = (uid, done, label) => openPage(() => { ext = { done, label }; renderCards(); if (byUid(uid)) cardDetail(uid); });
   const canMergeUid = uid => { const o = save?.owned?.find(x => x.uid === uid); return !!o && canMerge(o); };
@@ -481,7 +482,7 @@
     if (serverMode) await window.VRGear?.load?.();   // 장비 (전투 반영용)
     await checkChapters(); curCh = null; tickets = null;
     if (!save.openingSeen) { renderOpening(); return 'gate'; }
-    if (ch0Pending()) { autoCh0(); return 'gate'; }
+    if (ch0Pending()) { if (mode === 'hub') ch0Ask(); else autoCh0(); return 'gate'; }   // 📜 스토리(챕터 목록) 버튼: 챕터 0(튜토리얼) 중이면 바로 연출로 넘기지 않고 한 번 안내
     if (pullPending()) { forcedPull(); return 'gate'; }   // 챕터 0 클리어 후 강제 10회 프리미엄 영입 (끝낼 때까지 매번)   // 챕터 0 미클리어(새·기존 사용자 모두): 목록 대신 바로 시작 (클리어 기록 = 서버 진행, 비로그인 모의는 localStorage)
     if (!save.starter) { renderSelect(); return 'gate'; }
     if (mode === 'quiet') return;   // 소환 등 목적 화면만 열 때 허브를 먼저 그리지 않음 (PvP→소환에 스토리 허브가 잠깐 비치던 것)
@@ -597,6 +598,15 @@
     window.VRTutorial?.start('ch0_pull', { force: true, def: { noSkip: true, anchor: '.gr-forced', steps: [
       { text: '챕터 0 클리어 보상으로 프리미엄 소환권 10장을 받았어. 바로 써 봐.', speaker: '임유리', face: 'card:10325', wait: 'tap' },
       { target: '.gr-go10', text: '10회 프리미엄 영입! (HR 이상 1명 보장)', speaker: '임유리', face: 'card:10325', wait: 'tap_target' }] } });
+  }
+  /** 📜 스토리 버튼인데 챕터 0이 안 끝났을 때: 챕터 목록은 챕터 0 클리어 뒤에 열린다고 알리고 「이어하기」로만 시작 */
+  function ch0Ask() {
+    const i = D.chapters.findIndex(c => c.id === 0), ch = i >= 0 ? chapterFor(D.chapters[i]) : null;
+    const ph = ch && (ch.phases.find(p => !(save.cleared?.[0] || save.cleared?.['0'] || []).includes(p.no)) || ch.phases[0]);
+    const p = popup(`<div class="text-xl font-black mb-2">📜 스토리</div>
+      <div class="text-sm text-zinc-300 mb-4">챕터 목록은 <b>챕터 0</b>을 클리어하면 열려요.${ph ? `<br><small class="text-zinc-400">다음: ${esc(ch.title)} · Phase.${ph.no}</small>` : ''}</div>
+      <button id="story-ch0-go" class="w-full py-3 rounded-xl bg-amber-400 text-black font-bold">▶ 이어하기</button><button data-close-pop class="w-full mt-2 py-2 rounded-xl bg-white/10">닫기</button>`);
+    $('story-ch0-go').onclick = () => { p.close(true); $('story-pop')?.classList.add('hidden'); autoCh0(); };
   }
   /** 챕터 0 자동 시작: 도입 내레이션(처음 한 번) → 아직 안 깬 첫 페이즈 */
   function autoCh0() {
@@ -1960,12 +1970,22 @@
   }
   // ----- UR 확정권 (우편으로 받음 · supabase/ur_ticket_mail_staging.sql): 1장 = 고급 소환 UR 11명 중 1명 (서버가 무작위) -----
   let urTickets = null;   // null = 모름(로그아웃·서버 함수 없음) → 버튼 숨김
+  let urSrv = null, urBusy = null;   // urSrv false = 서버 함수 없음(PGRST202/404)
   async function syncUrTickets() {
     const sb = cloud()?.sb, u = cloud()?.user;
     if (window.__TICKET_MOCK?.ur) { urTickets = (await window.__TICKET_MOCK.ur()) | 0; return urTickets; }
     if (!serverMode || !sb || !u) { urTickets = null; return null; }
-    try { const { data, error } = await sb.rpc('story_ur_tickets'); urTickets = error ? null : (data?.ur_tickets | 0); } catch { urTickets = null; }
-    return urTickets;
+    if (urSrv === false) { urTickets = null; return null; }   // 서버에 함수 없음 → 이번 접속 동안 다시 부르지 않음 (404 반복 방지)
+    if (urBusy) return urBusy;   // 화면이 여러 번 그려져도 요청은 한 번만
+    urBusy = (async () => {
+      try {
+        const { data, error } = await sb.rpc('story_ur_tickets');
+        if (error) { urTickets = null; if (ticketMissing(error) || /story_ur_tickets/.test(error.message || '') || error.status === 404) urSrv = false; }
+        else { urSrv = true; urTickets = data?.ur_tickets | 0; }
+      } catch { urTickets = null; }
+      return urTickets;
+    })();
+    try { return await urBusy; } finally { urBusy = null; }
   }
   const noDraw = x => x.dataset.sp ? !window.VRSpecial?.banner().open || (window.VRSpecial.tickets | 0) < +x.dataset.draw : x.dataset.ur ? (urTickets | 0) < 1 : (tickets | 0) < +x.dataset.draw;
   /** 특수 뽑기 n회 (1 또는 10). ur = UR 확정권 1장. 반환 { ok, cards:[{card_id, grade}], tickets } */
@@ -2333,7 +2353,7 @@
     const hb = $('story-hub-btn');
     if (hb && !hb.dataset.bound) {
       hb.dataset.bound = '1';
-      const go = e => { e.stopPropagation(); e.preventDefault(); if (window.TCG?.ready) enter(); };
+      const go = e => { e.stopPropagation(); e.preventDefault(); if (window.TCG?.ready) enter('hub'); };   // 'hub' = 챕터 목록 (챕터 0 중이면 바로 시작 대신 안내)
       hb.addEventListener('click', go); hb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(e); });
     }
     if (ex) return;   // 메인 4버튼(index.html)
