@@ -14,7 +14,7 @@ const D = window.STORY_DATA, c21 = D.chapters.find(c => c.id === 21);
 const P = n => c21.phases.find(p => p.no === n);
 const html = rd('index.html');
 ok(html.includes('js/story-data-ch21.js') && html.indexOf('js/story-data-ch21.js') > html.indexOf('js/story-data-ch20.js'), 'index.html 에 CH21 스크립트 (CH20 다음)');
-ok(c21.phases.length === 14 && c21.subtitle === 'TESS' && c21.hero === '10045' && c21.single && c21.endingVideo === '' && c21.warning && c21.start.length, 'CH21 14페이즈 · TESS · 금어진 · 엔딩 영상 아직 없음');
+ok(c21.phases.length === 14 && c21.subtitle === 'TESS' && c21.hero === '10045' && c21.single && c21.endingVideo === 'DhuYTAFobvU' && c21.warning && c21.start.length, 'CH21 14페이즈 · TESS · 금어진 · 엔딩 영상 DhuYTAFobvU');
 ok(c21.phases.every(p => !p.scene), '대사 전용 페이즈 없음 (시트 14개 모두 전투)');
 ok(c21.phases.every(p => p.enemies.ids.every(id => C(id))), '전투 적 카드 모두 존재');
 ok(c21.phases.every(p => p.mana === (p.no === 10 ? 80 : 120)), '초기 마나 120 · 21-10 80 (재충전 없음)');

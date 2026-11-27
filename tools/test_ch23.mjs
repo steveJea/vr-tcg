@@ -14,7 +14,7 @@ const D = window.STORY_DATA, c23 = D.chapters.find(c => c.id === 23);
 const P = n => c23.phases.find(p => p.no === n);
 const html = rd('index.html');
 ok(html.includes('js/story-data-ch23.js') && html.indexOf('js/story-data-ch23.js') > html.indexOf('js/story-data-ch22.js'), 'index.html 에 CH23 스크립트 (CH22 다음)');
-ok(c23.phases.length === 16 && c23.subtitle === 'MY WILL' && c23.hero === '10362' && c23.single && c23.endingVideo === '' && c23.warning && c23.start.length, 'CH23 16페이즈 · 정연아 · 엔딩 영상 아직 없음');
+ok(c23.phases.length === 16 && c23.subtitle === 'MY WILL' && c23.hero === '10362' && c23.single && c23.endingVideo === 'JMr6R2dOizA' && c23.warning && c23.start.length, 'CH23 16페이즈 · 정연아 · 엔딩 영상 JMr6R2dOizA');
 ok(P(1).scene && c23.phases.filter(p => p.scene).length === 1, '대사 전용 페이즈 23-1');
 const B = c23.phases.filter(p => !p.scene);
 ok(B.every(p => p.enemies.ids.every(id => C(id))), '전투 적 카드 모두 존재');

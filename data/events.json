@@ -2,6 +2,8 @@
   "_doc": "등장 컷인·만남 이벤트 데이터. entry.fx: 등장 컷인 전용 이미지(data/fx/<id>_0.webp)가 있는 카드. 등장 보이스는 data/voice/<id>_0.mp3 가 있으면 자동 사용. events: type 'encounter' = 한쪽 필드에 sides[0] 카드, 반대쪽 필드에 sides[1] 카드가 함께 있을 때(양방향). type 'combo' = 한쪽 필드에 combo(data/combos.json 이름)의 카드가 모두 모였을 때. lines.who 는 카드 이름 또는 'NA'(내레이션). 만남 이벤트 id = 배틀 이벤트 시트 파일명(m0001…), 이미지 data/event/<id>.webp, 음성 data/event/<id>.mp3(있을 때만). 대사별 음성: lines[i].voice (data/event/<id>_<i>.mp3) — 해당 대사가 뜰 때 재생. 인재 보이스: data/voice/<id>_0 등장, _1~_6 스킬, _9 승리, _8 패배, _g 영입(SR·UR 뽑기).",
   "entry": {
     "fx": [
+      "10115",
+      "10546",
       "10435",
       "10440",
       "10304",

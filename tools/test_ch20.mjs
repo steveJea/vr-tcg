@@ -14,7 +14,7 @@ const D = window.STORY_DATA, c18 = D.chapters.find(c => c.id === 18), c19 = D.ch
 const P = (ch, n) => ch.phases.find(p => p.no === n);
 const html = rd('index.html');
 ok(html.includes('js/story-data-ch20.js') && html.indexOf('js/story-data-ch20.js') > html.indexOf('js/story-data-ch19.js'), 'index.html 에 CH20 스크립트 (CH19 다음)');
-ok(c20.phases.length === 13 && c20.subtitle === '조금만 기다려줘' && c20.hero === '10317' && c20.single && c20.endingVideo === '', 'CH20 13페이즈 · 이혜경 · 엔딩 영상 아직 없음');
+ok(c20.phases.length === 13 && c20.subtitle === '조금만 기다려줘' && c20.hero === '10317' && c20.single && c20.endingVideo === '7T3YnbC3K7A', 'CH20 13페이즈 · 이혜경 · 엔딩 영상 7T3YnbC3K7A');
 ok(c20.warning && c20.start.length > 0, 'CH20 콘텐츠 주의 · 시작 대사');
 ok([2, 7].every(n => P(c20, n).scene) && c20.phases.filter(p => p.scene).length === 2, '대사 전용 페이즈 20-2·20-7');
 const B = c20.phases.filter(p => !p.scene);

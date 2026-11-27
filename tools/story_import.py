@@ -7,18 +7,18 @@
 - 중간 '프리미엄 소환권 10매' 보상은 만들지 않음 (그 페이즈도 다른 페이즈와 같은 스탯 포인트). 스탯 보상은 시트대로 +1 (story_phase_config.points).
 - 정씨 삼형제 순서: 정치환 > 정치성 > 정치욱 (정치욱 = 막내).
 - 신규 전투 카드는 형님이 직접 만듦 → 그 전까지 STANDIN (기존 카드 대역, 스탯 새로 안 만듦). 카드가 생기면 STANDIN 에서 빼고 다시 생성.
-- 엔딩 영상·없는 대화 초상화는 기존 대체 그림. 챕터 배경은 11/27 형님 Drive (ch_bg_20~24 · ch_bg_pc_20~24).
+- 엔딩 영상 = 시트 ending 칸 YouTube ID (11/27 형님). 없는 대화 초상화는 기존 대체 그림. 챕터 배경은 11/27 형님 Drive (ch_bg_20~24 · ch_bg_pc_20~24).
 전투 행에 필수캐가 없는 페이즈는 대사 전용 페이즈(scene).
 """
 import csv, json, os, re, sys
 sys.path.insert(0, os.path.dirname(__file__)); from power import card_power
 
 CONF = {
-    20: dict(sub='조금만 기다려줘', hero='이혜경', video='', warn='이 챕터에는 괴롭힘·폭력·납치·죽음 묘사가 포함되어 있어요.'),
-    21: dict(sub='TESS', hero='금어진', video='', warn='이 챕터에는 괴롭힘·폭력·아동 학대·죽음 묘사가 포함되어 있어요.'),
-    22: dict(sub='어떻게 널 잊어', hero='고세린', video='', warn='이 챕터에는 폭력·가족의 죽음·실종·인신매매 묘사가 포함되어 있어요.'),
-    24: dict(sub='체크메이트', hero='임나리', video='', warn='이 챕터에는 폭력·폭동·죽음 묘사가 포함되어 있어요.'),
-    23: dict(sub='MY WILL', hero='정연아', video='', warn='이 챕터에는 폭력·인신매매·성범죄 암시·가족의 죽음 묘사가 포함되어 있어요.'),
+    20: dict(sub='조금만 기다려줘', hero='이혜경', video='7T3YnbC3K7A', warn='이 챕터에는 괴롭힘·폭력·납치·죽음 묘사가 포함되어 있어요.'),
+    21: dict(sub='TESS', hero='금어진', video='DhuYTAFobvU', warn='이 챕터에는 괴롭힘·폭력·아동 학대·죽음 묘사가 포함되어 있어요.'),
+    22: dict(sub='어떻게 널 잊어', hero='고세린', video='4uhVvcH59E4', warn='이 챕터에는 폭력·가족의 죽음·실종·인신매매 묘사가 포함되어 있어요.'),
+    24: dict(sub='체크메이트', hero='임나리', video='Dp5M5CRSkkw', warn='이 챕터에는 폭력·폭동·죽음 묘사가 포함되어 있어요.'),
+    23: dict(sub='MY WILL', hero='정연아', video='JMr6R2dOizA', warn='이 챕터에는 폭력·인신매매·성범죄 암시·가족의 죽음 묘사가 포함되어 있어요.'),
 }
 # 신규 전투 카드 대역 (PLACEHOLDER): 시트에 스탯이 없어 카드를 못 만듦 → 형님이 카드를 만들면 여기서 지우고 다시 생성
 STANDIN = {}   # 2026-11-26 형님 신규 카드 10544~10555 (캐릭터 시트 545~556행) 로 모든 대역 교체 완료
@@ -173,7 +173,7 @@ def build(path, bpath):
     }
     hdr = (f'// ===== 스토리 챕터 {CHN} 「{SUB}」 (시트 CH{CHN} + 전투정리2 → python3 tools/story_import.py {CHN} 로 생성. 직접 고쳐도 됨) =====\n'
            f'// 단일 루트(single) · 페이즈 {len(phases)}개. 초상화 = STORY_DATA.portraits · chapterPortraits[{CHN}]. 적 레벨은 전투정리2 적LV → enemies.boost\n'
-           f'// 엔딩 영상 아직 없음 (시트 ending 칸 빈칸). 챕터 배경 ch_bg_{CHN} · ch_bg_pc_{CHN} (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)\n'
+           f'// 엔딩 영상 {VIDEO} (시트 ending 칸, 11/27). 챕터 배경 ch_bg_{CHN} · ch_bg_pc_{CHN} (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)\n'
            + (f'// PLACEHOLDER 대역 카드: {", ".join(sorted({f"{k}→{v}" for p in phases for k, v in (p.get("placeholders") or {}).items()}))} (형님 신규 카드 나오면 교체)\n' if any(p.get('placeholders') for p in phases) else ''))
     open(f'js/story-data-ch{CHN}.js', 'w', encoding='utf8').write(hdr + 'window.STORY_DATA.chapters.push(' + json.dumps(ch, ensure_ascii=False, indent=1) + ');\n')
     print(f'CH{CHN}', len(phases), 'start', len(start))

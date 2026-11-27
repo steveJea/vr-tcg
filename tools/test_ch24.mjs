@@ -14,7 +14,7 @@ const D = window.STORY_DATA, c24 = D.chapters.find(c => c.id === 24);
 const P = n => c24.phases.find(p => p.no === n);
 const html = rd('index.html');
 ok(html.includes('js/story-data-ch24.js') && html.indexOf('js/story-data-ch24.js') > html.indexOf('js/story-data-ch23.js'), 'index.html 에 CH24 스크립트 (CH23 다음)');
-ok(c24.phases.length === 14 && c24.subtitle === '체크메이트' && c24.hero === '10323' && c24.single && c24.endingVideo === '' && c24.warning && c24.start.length, 'CH24 14페이즈 · 임나리 · 엔딩 영상 아직 없음');
+ok(c24.phases.length === 14 && c24.subtitle === '체크메이트' && c24.hero === '10323' && c24.single && c24.endingVideo === 'Dp5M5CRSkkw' && c24.warning && c24.start.length, 'CH24 14페이즈 · 임나리 · 엔딩 영상 Dp5M5CRSkkw');
 const B = c24.phases.filter(p => !p.scene);
 ok(B.length === 14, '14개 모두 전투 (24-15 빈 행 무시)');
 ok(B.every(p => p.enemies.ids.every(id => C(id))), '전투 적 카드 모두 존재');
