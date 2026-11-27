@@ -17,7 +17,7 @@ ok(html.includes('js/story-data-ch21.js') && html.indexOf('js/story-data-ch21.js
 ok(c21.phases.length === 14 && c21.subtitle === 'TESS' && c21.hero === '10045' && c21.single && c21.endingVideo === 'DhuYTAFobvU' && c21.warning && c21.start.length, 'CH21 14페이즈 · TESS · 금어진 · 엔딩 영상 DhuYTAFobvU');
 ok(c21.phases.every(p => !p.scene), '대사 전용 페이즈 없음 (시트 14개 모두 전투)');
 ok(c21.phases.every(p => p.enemies.ids.every(id => C(id))), '전투 적 카드 모두 존재');
-ok(c21.phases.every(p => p.mana === (p.no === 10 ? 80 : 120)), '초기 마나 120 · 21-10 80 (재충전 없음)');
+ok(c21.phases.every(p => p.mana === (p.no === 10 ? 80 : [12, 13].includes(p.no) ? 68 : 120)) && [12, 13].every(n => P(n).rules.survive && !('recharge' in (P(n).rules || {})) && !('manaPerTurn' in P(n))), '초기 마나 120 · 21-10 80 · 21-12·13 68 (재충전 없음)');
 ok(c21.phases.every(p => p.rules?.maxTurns === 20 || [12, 13].includes(p.no)) && P(12).rules.survive === 10 && P(13).rules.survive === 8 && !P(12).rules.maxTurns, '20턴 · 21-12 10턴 · 21-13 8턴 생존');
 ok([1, 2, 3, 4, 5, 10, 11].every(n => P(n).party.solo && !P(n).party.noFemale && !P(n).party.noMale), '21-1~5·10·11 추가편성 불가');
 ok(P(6).party.maxGrade === 'HIGH RARE' && !P(6).party.noMale && !P(6).party.solo, '21-6 SR 이상 금지');

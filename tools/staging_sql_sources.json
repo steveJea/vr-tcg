@@ -330,7 +330,11 @@
     "fix_20_22_ban_turns_staging.sql": "Owner-pasted staging patch: CH20-22 party bans from 전투정리2 (2026-11-27) and 22-14 rules.maxTurns=40 (김신현 default cap). No engine hash rotation. Guard 7703759698107299042. Not a fresh installer; phase2 catalog already carries the defs.",
     "fix_20_22_ban_turns_check_staging.sql": "Read-only single-SELECT check for fix_20_22_ban_turns_staging.sql. Not a fresh installer.",
     "fix_20_22_ban_turns_production.sql": "Owner-pasted production patch for the 11/28 release: same CH20-22 ban + 22-14 turn update as the staging file. No engine hash rotation. Guard 7692130048193495360. Not a fresh installer.",
-    "fix_20_22_ban_turns_check_production.sql": "Read-only single-SELECT check for fix_20_22_ban_turns_production.sql. Not a fresh installer."
+    "fix_20_22_ban_turns_check_production.sql": "Read-only single-SELECT check for fix_20_22_ban_turns_production.sql. Not a fresh installer.",
+    "fix_21_12_13_mana_staging.sql": "Owner-pasted staging patch: 21-12/13 initial mana 120→68 (no recharge). Survive 10/8 and bans unchanged. No engine hash rotation. Guard 7703759698107299042. Not a fresh installer; phase2 catalog already carries the defs.",
+    "fix_21_12_13_mana_check_staging.sql": "Read-only single-SELECT check for fix_21_12_13_mana_staging.sql. Not a fresh installer.",
+    "fix_21_12_13_mana_production.sql": "Owner-pasted production patch for the 11/28 release: same 21-12/13 mana 68 update as the staging file. Separate from fix_20_22_ban_turns_production.sql. No engine hash rotation. Guard 7692130048193495360. Not a fresh installer.",
+    "fix_21_12_13_mana_check_production.sql": "Read-only single-SELECT check for fix_21_12_13_mana_production.sql. Not a fresh installer."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"
