@@ -1,6 +1,6 @@
 // ===== 스토리 챕터 24 「체크메이트」 (시트 CH24 + 전투정리2 → python3 tools/story_import.py 24 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 14개. 초상화 = STORY_DATA.portraits · chapterPortraits[24]. 적 레벨은 전투정리2 적LV → enemies.boost
-// 엔딩 영상 Dp5M5CRSkkw (시트 ending 칸, 11/27). 챕터 배경 ch_bg_24 · ch_bg_pc_24 (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
+// 엔딩 영상 Dp5M5CRSkkw (시트 ending 칸, 11/27). 챕터 배경 ch_bg_24 · ch_bg_pc_24 (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26). 마지막 페이즈 스페셜 소환권 10장은 첫 클리어 때 서버 지급(기존 챕터 일반 소환권 10·심연석 50과 별개, 11/27).
 window.STORY_DATA.chapters.push({
  "id": 24,
  "title": "CHAPTER 24",
@@ -1450,6 +1450,7 @@ window.STORY_DATA.chapters.push({
   {
    "no": 14,
    "type": "boss",
+    "specialTickets": 10,
    "enemyName": "임유리",
    "title": "찾아야 해요",
    "enemies": {
