@@ -342,7 +342,11 @@
     "fix_23_6_16_conditions_staging.sql": "Owner-pasted staging patch: CH23-6..16 party bans and 23-7/15 mana from 전투정리2 (2026-11-27). No engine hash rotation. Guard 7703759698107299042. Not a fresh installer; phase2 catalog already carries the defs.",
     "fix_23_6_16_conditions_check_staging.sql": "Read-only single-SELECT check for fix_23_6_16_conditions_staging.sql. Not a fresh installer.",
     "fix_23_6_16_conditions_production.sql": "Owner-pasted production patch for the 11/28 release: same CH23-6..16 condition update as the staging file. No engine hash rotation. Guard 7692130048193495360. Not a fresh installer.",
-    "fix_23_6_16_conditions_check_production.sql": "Read-only single-SELECT check for fix_23_6_16_conditions_production.sql. Not a fresh installer."
+    "fix_23_6_16_conditions_check_production.sql": "Read-only single-SELECT check for fix_23_6_16_conditions_production.sql. Not a fresh installer.",
+    "fix_23_14_solo_staging.sql": "Owner-pasted staging patch: CH23-14 party.solo (추가편성 불가). Ally first / mana / forced / enemies unchanged. No engine hash rotation. Guard 7703759698107299042. Not a fresh installer; phase2 catalog already carries the def.",
+    "fix_23_14_solo_check_staging.sql": "Read-only single-SELECT check for fix_23_14_solo_staging.sql. Not a fresh installer.",
+    "fix_23_14_solo_production.sql": "Owner-pasted production patch for the 11/28 release: same CH23-14 solo update as the staging file. No engine hash rotation. Guard 7692130048193495360. Not a fresh installer.",
+    "fix_23_14_solo_check_production.sql": "Read-only single-SELECT check for fix_23_14_solo_production.sql. Not a fresh installer."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"

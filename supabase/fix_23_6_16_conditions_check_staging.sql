@@ -16,7 +16,7 @@ select (
   and (select definition#>>'{party,forced,1}' from public.battle_story_defs_v2 where chapter = 23 and phase = 10 and variant = '') = '10207'
   and (select definition#>>'{party,mustLive,0}' from public.battle_story_defs_v2 where chapter = 23 and phase = 10 and variant = '') = '10362'
   and (select definition#>'{party,solo}' from public.battle_story_defs_v2 where chapter = 23 and phase = 13 and variant = '') = 'true'::jsonb
-  and (select definition#>'{party,solo}' from public.battle_story_defs_v2 where chapter = 23 and phase = 14 and variant = '') is null
+  and (select definition#>'{party,solo}' from public.battle_story_defs_v2 where chapter = 23 and phase = 14 and variant = '') = 'true'::jsonb
   and (select definition#>'{party,noMale}' from public.battle_story_defs_v2 where chapter = 23 and phase = 14 and variant = '') is null
   and (select definition#>'{party,maxGrade}' from public.battle_story_defs_v2 where chapter = 23 and phase = 14 and variant = '') is null
   and (select (definition->>'mana')::int from public.battle_story_defs_v2 where chapter = 23 and phase = 14 and variant = '') = 150
