@@ -18,11 +18,13 @@ ok(c23.phases.length === 16 && c23.subtitle === 'MY WILL' && c23.hero === '10362
 ok(P(1).scene && c23.phases.filter(p => p.scene).length === 1, '대사 전용 페이즈 23-1');
 const B = c23.phases.filter(p => !p.scene);
 ok(B.every(p => p.enemies.ids.every(id => C(id))), '전투 적 카드 모두 존재');
-ok(B.every(p => p.mana === ([2, 3, 4, 5].includes(p.no) ? 200 : 150)) && B.every(p => p.rules?.maxTurns === 20), '초기 마나 200 · 23-6~ 150 (재충전 없음) · 20턴');
-ok([2, 3, 4, 5].every(n => P(n).party.solo) && [6, 7, 8, 10, 11, 12, 13, 15, 16].every(n => P(n).party.noFemale) && P(9).party.noMale, '추가편성 불가 · 여성/남성 금지');
-ok([6, 7, 8, 10, 11, 12, 13].every(n => P(n).party.maxGrade === 'HIGH RARE') && [9, 15].every(n => P(n).party.maxGrade === 'SUPER RARE'), 'SR 이상 · UR 이상 금지');
+ok(B.every(p => p.mana === (p.no === 7 ? 60 : p.no === 15 ? 180 : [2, 3, 4, 5].includes(p.no) ? 200 : 150)) && B.every(p => p.rules?.maxTurns === 20) && B.every(p => !('recharge' in (p.rules || {})) && !('manaPerTurn' in p)), '초기 마나 23-2~5 200 · 23-7 60 · 23-15 180 · 나머지 150 (재충전 없음) · 20턴');
+ok([2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 16].every(n => P(n).party.solo && !P(n).party.noFemale && !P(n).party.noMale && !P(n).party.maxGrade), '23-2~6·9~13·16 추가편성 불가');
+ok(P(7).party.noFemale && P(7).party.maxGrade === 'NORMAL' && !P(7).party.solo, '23-7 여성 금지 · R 이상 금지');
+ok(P(8).party.noFemale && P(8).party.maxGrade === 'RARE' && !P(8).party.solo, '23-8 여성 금지 · HR 이상 금지');
+ok(P(15).party.noMale && P(15).party.maxGrade === 'HIGH RARE' && !P(15).party.noFemale && !P(15).party.solo, '23-15 남성 금지 · SR 이상 금지');
 ok([10, 11, 12, 13].every(n => P(n).party.forced.join() === '10362,10207,10208' && P(n).party.mustLive.join() === '10362'), '23-10~13 정연아+송지아+송지은 (정연아 사망 패배)');
-ok(!P(14).party.solo && !P(14).party.noMale && !P(14).party.noFemale && !P(14).party.maxGrade && P(14).enemies.ids.join() === '10091', '23-14 남다윤 (11/26 시트 채움, 금지 없음)');
+ok(!P(14).party.solo && !P(14).party.noMale && !P(14).party.noFemale && !P(14).party.maxGrade && P(14).enemies.ids.join() === '10091', '23-14 남다윤 (금지 없음, 그대로)');
 const f = P(15);
 ok(f.type === 'boss' && f.bossId === '10091' && f.enemies.ids.join() === '10091,10207,10208,10133,10090,10141' && !f.rules.revive, '23-15 남다윤 진영 보스');
 ok(P(16).final && P(16).party.forced.join() === '10070' && P(16).type === 'normal', '23-16 김준기 · 마지막 페이즈');
