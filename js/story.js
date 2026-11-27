@@ -128,7 +128,7 @@
           ? window.VRBattleSession.finish(storySession, args.p_report).then(data => ({ data }), error => ({ error }))
           : cloud().sb.rpc(rpc, args));
       if (!error) { const r = data || {}; save = clampPoints({ ...fresh(), ...(pick(r) || {}) }); cacheLocal(); return { ok: true, r, raw: r }; }
-      if (rpc.startsWith('battle_session_') || !missingFn(error)) { console.warn('[story] 서버 거부', rpc, error.message); toast(`⚠️ 저장 실패: ${error.message}`); return { ok: false, error }; }
+      if (rpc.startsWith('battle_session_') || !missingFn(error)) { console.warn('[story] 서버 거부', rpc, error.message); const why = /party restriction/i.test(error.message || '') ? '출전 조건에 맞지 않는 인재가 있어요. 필수 출전은 예외이고, 나머지는 이번 페이즈 금지(성별·등급 등)를 지켜야 해요.' : error.message; toast(`⚠️ 저장 실패: ${why}`); return { ok: false, error }; }
       serverMode = false; cloudOk = false; console.warn('[story] 서버 함수 없음 → 브라우저 저장', rpc);
     }
     const r = await local?.(); await persist(); return { ok: true, r, local: true };
@@ -1003,15 +1003,15 @@
     // 추가 조건 (챕터 3~): noMale · maxMor(필수 카드 제외) · maxGrade. 필수 카드는 조건 예외
     const GO = ['NORMAL', 'RARE', 'HIGH RARE', 'SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'], gi = pt?.maxGrade ? GO.indexOf(pt.maxGrade) : -1;
     const rules = [];
-    if (pt?.noMale) rules.push({ ok: c => c.gender !== 'MALE', note: '🚹 남성 출전 불가' });
-    if (pt?.noFemale) rules.push({ ok: c => c.gender !== 'FEMALE', note: '🚺 여성 출전 불가' });
+    if (pt?.noMale) rules.push({ ok: c => !!c.gender && c.gender !== 'MALE', note: '🚹 남성 출전 불가' });
+    if (pt?.noFemale) rules.push({ ok: c => !!c.gender && c.gender !== 'FEMALE', note: '🚺 여성 출전 불가' });
     if (pt?.costBelow != null) rules.push({ ok: c => (+c.cost || 0) < pt.costBelow, note: `코스트 ${pt.costBelow} 이상 출전 불가` });   // CH12
     if (pt?.maxMor != null) rules.push({ ok: c => (+c.MOR || 0) <= pt.maxMor, note: `MOR ${pt.maxMor + 1} 이상 출전 불가` });
     const EL = { DARK: '🌑 어둠', LIGHT: '☀️ 빛', FIRE: '🔥 불', ICE: '❄️ 얼음', WIND: '🍃 바람', ABYSS: '🕳️ 심연', VOID: '🌌 공허' };
     for (const el of pt?.banClass || []) rules.push({ ok: c => c.class !== el, note: `${EL[el] || el} 속성 출전 불가` });
     if (pt?.only) { const only = new Set(pt.only.map(String)); rules.push({ ok: c => only.has(String(c.id)), note: '정해진 인재만 출전 가능' }); }   // party.only: 이 카드들만 (챕터 0 P3: 오유나·황보예)
     if (pt?.onlyClass) rules.push({ ok: c => c.class === pt.onlyClass, note: `${EL[pt.onlyClass] || pt.onlyClass} 속성만 출전 가능` });   // 속성 탑
-    if (gi >= 0) rules.push({ ok: c => GO.indexOf(c.grade) <= gi, note: `${RAR[GO[gi + 1]] || ''} 이상 출전 불가` });
+    if (gi >= 0) rules.push({ ok: c => { const i = GO.indexOf(c.grade); return i >= 0 && i <= gi; }, note: `${RAR[GO[gi + 1]] || ''} 이상 출전 불가` });
     const allow = o => { const c = card(o.id); return !!c && rules.every(r => r.ok(c)); };
     if (pt?.noExtra) rules.push({ ok: () => false, note: '추가 편성 불가' });
     // party.solo: 필수 카드만 단독 출전 (CH8~11 공용) · party.exclude: 특정 인물 출전 금지 (조건 창에도 표시)
@@ -1104,7 +1104,15 @@
     const P = window.VRPlayer, ps = serverMode && P ? await P.status(true) : null;
     if (ps && ps.stamina < P.cost) { staminaShort(ps); return renderMap(); }
     await gearReady();
-    const st = await act('battle_session_start_v2', { p_mode: 'story', p_target: `${ch.id}:${ph.no}`, p_party: (picked || deckInstances()).slice(0, pickMax(ch, ph)).map(o => o.uid) }, () => {}, r => r.data);
+    const partyList = (picked || deckInstances()).slice(0, pickMax(ch, ph));
+    { const pp = partyOf(ch, ph);
+      const illegal = partyList.filter(o => {
+        if (pp.forced.some(f => uidEq(f.uid, o.uid) || String(f.id) === String(o.id))) return false;
+        if ((pp.guests || []).some(g => uidEq(g.uid, o.uid) || String(g.id) === String(o.id))) return false;
+        return !pp.allow(o);
+      });
+      if (illegal.length) { const nm = card(illegal[0].id)?.name || '인재'; toast(`⚠️ ${nm}은(는) 이번 페이즈 출전 조건에 맞지 않아요.`); return renderMap(); } }
+    const st = await act('battle_session_start_v2', { p_mode: 'story', p_target: `${ch.id}:${ph.no}`, p_party: partyList.map(o => o.uid) }, () => {}, r => r.data);
     storySession = st.raw || null;
     if (!st.ok) { const em = st.error?.message || '', lvM = /level required.*level (\d+)/.exec(em); if (lvM) toast(`🔒 Lv ${lvM[1]}`); else if (/stamina/.test(em)) staminaShort(await P?.status(true)); return renderMap(); }
     const battleRng = storySession?.seed && window.VRDirect?.rngOf ? window.VRDirect.rngOf(storySession.seed) : null;
