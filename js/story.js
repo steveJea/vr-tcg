@@ -849,7 +849,7 @@
       el.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (Math.abs(dy) > 40) mv(dy < 0 ? -1 : 1); }); }
     bind(); playerPaint(); mailBtn();
     preloadMapBgs([c - 1, c, c + 1]);   // 지금 칸과 이웃 챕터의 맵 배경만. 화면 종류(PC/모바일)에 맞는 한 장.
-    if (tickets == null) syncTickets().then(r => { if (r.added) toast(`🎟️ 소환권 +${r.added} (챕터 클리어 보상)`); const el = root().querySelector('.story-hub-tk'); if (el) el.textContent = tickets ? `🎟️ ${tickets}` : ''; });
+    if (tickets == null) syncTickets().then(r => { if (r.added) toast(`🎟️ 소환권 +${r.added} (챕터 클리어 보상)`); if (r.special_added) toastSpecial(r.special_added); const el = root().querySelector('.story-hub-tk'); if (el) el.textContent = tickets ? `🎟️ ${tickets}` : ''; });
     root().querySelectorAll('[data-hubch]').forEach(b => b.onclick = () => renderMap(+b.dataset.hubch));
     root().querySelectorAll('[data-hubvid]').forEach(b => b.onclick = e => { e.stopPropagation(); endingVideo(D.chapters[+b.dataset.hubvid]); });
     $('story-continue').onclick = goContinue;
@@ -1249,6 +1249,14 @@
       ${p.levelups ? `<div class="story-plvup">PLAYER LEVEL UP! Lv.${p.level - p.levelups} → Lv.${p.level} · 🔋 행동력 충전${p.levelup_gold ? ` · 🪙 골드 +${fmt(p.levelup_gold)}` : ''}</div>` : ''}</div>`;
   }
   function toast(t) { const el = document.createElement('div'); el.className = 'story-toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3200); }
+  const SP_TK_IC = '<img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">';
+  function toastSpecial(n) {
+    if (!(n > 0)) return;
+    const el = document.createElement('div'); el.className = 'story-toast';
+    el.innerHTML = `${SP_TK_IC} 스페셜 소환권 +${n | 0}`;
+    document.body.appendChild(el); setTimeout(() => el.remove(), 3200);
+    window.VRSpecial?.refresh?.();
+  }
 
   // ----- 챕터 엔딩 영상 (YouTube). 챕터별 설정: ENDING_VIDEO[챕터 id] 또는 챕터 데이터 endingVideo. 비어 있으면 영상 없음 -----
   const ENDING_VIDEO = { 2: 'EwJcOHqGFck', 3: 'l5oe0IaFjV4', 4: 'sOI2OJzhQSo', 5: 'US-L-am2Tws', 6: '5UXd2Yv5p3E', 7: '0aHko1s4-tA', 8: 'hZVw28WEYHY' };
@@ -1353,6 +1361,7 @@
     // 챕터 첫 클리어 + 엔딩 영상 있음 → 승리 화면에 🎬 엔딩 보기 (탭으로 열어야 모바일 전체화면·가로 가능). 영상을 닫기 전까지 NEXT 숨김
     const needVid = first && chapterDone(D.chapters.find(c => c.id === ch.id) || ch) && !!videoOf(ch);
     const tk = r.chapter_reward || (first && chapterDone(D.chapters.find(c => c.id === ch.id) || ch) ? await syncTickets() : null);   // 챕터 첫 클리어 → 소환권
+    if (tk?.special_added) toastSpecial(tk.special_added);
     // [다음 챕터로]: 다음 페이즈로, 마지막 페이즈면 다음 챕터로. 다음 챕터가 잠겼으면 🔒, 아예 없으면 숨김
     const nextPh = ch.phases[ch.phases.findIndex(p => p.no === ph.no) + 1] || null;
     const nextI = D.chapters.findIndex(c => c.id === ch.id) + 1, nextChB = nextPh ? null : D.chapters[nextI] || null;
@@ -1365,6 +1374,7 @@
     show(`<div class="story-battle-result text-center py-6"><div class="story-chapter-sub">Phase.${ph.no} CLEAR</div><div class="story-chapter-big text-emerald-300">${lostOk ? 'STORY CLEAR' : 'VICTORY'}</div>${lostOk ? '<div class="text-zinc-300 text-sm mt-1">졌지만 이야기는 계속돼요.</div>' : ''}${starRow}
       ${reward ? `<div class="mt-4 text-amber-200 font-bold">🎁 보상 인재 획득!</div><div class="flex justify-center mt-2 story-reward">${tile(reward)}</div>` : ''}
       ${tk?.added ? `<div class="mt-3 text-amber-200 font-bold">🎟️ 챕터 클리어 보상: 소환권 +${tk.added} <small class="text-zinc-400">(특수 뽑기에서 사용)</small></div>` : ''}
+      ${tk?.special_added ? `<div class="mt-2 text-amber-200 font-bold">${SP_TK_IC} 스페셜 소환권 +${tk.special_added}</div>` : ''}
       ${r.drops ? `<div class="story-drops mt-3">${first ? '🎁 첫 클리어 ' : ''}획득 ${curTxt(r.drops)}</div>` : ''}
       ${playerResult(pr)}
       ${expList(r.exp)}
@@ -2264,7 +2274,7 @@
     $('gacha-rates').onclick = () => window.VRSpecial ? window.VRSpecial.showRates() : showRates();
     if (pickup && window.VRSpecial && !window.__TICKET_MOCK?.noSpecial) { const was = JSON.stringify([window.VRSpecial.tickets, window.VRSpecial.misses, window.VRSpecial.offUrs, spOpen]);
       window.VRSpecial.refresh().then(() => { if (shopTab === 'pickup' && root().querySelector('.story-shop') && !root().querySelector('#tk-result')?.children.length && JSON.stringify([window.VRSpecial.tickets, window.VRSpecial.misses, window.VRSpecial.offUrs, window.VRSpecial.banner().open]) !== was) renderShop(); }); }
-    if (tickets == null) syncTickets().then(r => { if (root().querySelector('.story-shop')) { if (r.added) toast(`🎟️ 소환권 +${r.added} (챕터 클리어 보상)`); renderShop(); } });
+    if (tickets == null) syncTickets().then(r => { if (root().querySelector('.story-shop')) { if (r.added) toast(`🎟️ 소환권 +${r.added} (챕터 클리어 보상)`); if (r.special_added) toastSpecial(r.special_added); renderShop(); } });
     if (!daily && !forcedPullOn) { const was = urTickets; syncUrTickets().then(n => { if ((n | 0) !== (was | 0) && shopTab === 'special' && root().querySelector('.story-shop') && !root().querySelector('#tk-result')?.children.length) renderShop(); }); }
     if (!daily) {
       if (!pickup) bindGem();

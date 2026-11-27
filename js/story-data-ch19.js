@@ -1,5 +1,6 @@
 // ===== 스토리 챕터 19 「한니발라이징」 (시트 CH19 + 전투정리2 → python3 tools/ch18_19_import.py 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 13개. 초상화 = STORY_DATA.portraits · chapterPortraits[19]. 적 레벨은 전투정리2 적LV → enemies.boost
+// 마지막 페이즈(19-13) 스페셜 소환권 10장은 첫 클리어 때 서버 지급(기존 챕터 일반 소환권 10·심연석 50과 별개, 11/27).
 window.STORY_DATA.chapters.push({
  "id": 19,
  "title": "CHAPTER 19",
@@ -1283,6 +1284,7 @@ window.STORY_DATA.chapters.push({
   {
    "no": 13,
    "type": "boss",
+    "specialTickets": 10,
    "enemyName": "[상념] 민홍기",
    "title": "금빛 눈",
    "enemies": {

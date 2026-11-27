@@ -6,7 +6,7 @@ const root=new URL('../',import.meta.url), rd=p=>readFile(new URL(p,root),'utf8'
 const html=await rd('index.html'), ctx=vm.createContext({window:{}});
 for(const [,p] of html.matchAll(/src="(js\/story-data[^"?]*\.js)"/g)) vm.runInContext(await rd(p),ctx,{filename:p});
 const D=ctx.window.STORY_DATA, rows=[];
-const fields=['no','type','enemies','party','baseHp','bossId','enemyFirst','bossCdMinus','pool','mana','manaBonus','starTurns','starMana','loseClears','reserve','fullMp','mustSummon','rules','awaken','joinAlly','spare'];
+const fields=['no','type','enemies','party','baseHp','bossId','enemyFirst','bossCdMinus','pool','mana','manaBonus','starTurns','starMana','loseClears','reserve','fullMp','mustSummon','rules','awaken','joinAlly','spare','specialTickets'];
 for(const b of D.chapters) {
   const variants=[['',b],...Object.entries(b.byStarter||b.byRoute||{}).map(([k,o])=>[k,{...b,...o,hero:o.hero,phases:b.phases.map(p=>({...p,...o.phases?.[p.no]}))}])];
   for(const [variant,ch] of variants) for(const ph of ch.phases) {
