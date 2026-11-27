@@ -26,7 +26,9 @@ ok(!P(14).party.solo && !P(14).party.noMale && !P(14).party.noFemale && !P(14).p
 const f = P(15);
 ok(f.type === 'boss' && f.bossId === '10091' && f.enemies.ids.join() === '10091,10207,10208,10133,10090,10141' && !f.rules.revive, '23-15 남다윤 진영 보스');
 ok(P(16).final && P(16).party.forced.join() === '10070' && P(16).type === 'normal', '23-16 김준기 · 마지막 페이즈');
-ok(P(2).party.forced[0] === '10555' && P(3).enemies.ids.includes('10551') && [5, 6, 8, 13].every(n => P(n).enemies.ids.includes('10548')) && !c23.phases.some(p => p.placeholders), '신규 카드 (11/26): 어린 정연아 10555 · 영혼A 10551 · 윤정호 10548 (대역 없음)');
+ok(P(2).party.forced[0] === '10555' && P(3).enemies.ids.join() === '10551,10552' && P(3).enemies.boost['10552'].storyLv === 50 && P(2).enemies.ids.join() === '10551,10551' && [5, 6, 8, 13].every(n => P(n).enemies.ids.includes('10548')) && !c23.phases.some(p => p.placeholders), '23-3 영혼A+영혼B · 23-2 영혼A 2마리는 그대로 · 어린 정연아 10555 · 윤정호 10548');
+ok(P(3).lines.default.filter(l => l.speaker === '정연아').length === 0 && P(3).lines.default.filter(l => l.speaker === '어린 정연아').length === 2 && P(3).after.filter(l => l.speaker === '어린 정연아').length === 1 && P(3).after.every(l => l.speaker !== '정연아'), '23-3 화자 정연아 → 어린 정연아 3줄 (전투 전 2 · 후 1)');
+ok(P(4).lines.default[0].text.includes('7년') && P(4).lines.default[1].text.includes('고등학생') && P(4).lines.default[2].text.startsWith('어느 날, 학교에서') && P(4).lines.default.find(l => l.text.includes('나보다는 네가 훨씬 잘 어울릴')).speaker === '정연아', '23-4 시트 빨간 글씨: 시간 경과 2줄 추가 · 「나보다는…」 화자 정연아');
 ok(!/PLACEHOLDER/.test(rd('js/story-data-ch23.js')) && !/PLACEHOLDER/.test(rd('supabase/story_ch23_staging.sql')), '대역 주석 없음 (데이터 · SQL)');
 ok(!/\d+\s*살|나이/.test(rd('js/story-data-ch23.js')), 'CH23 데이터에 나이 표기 없음');
 try { execFileSync('python3', ['tools/build_ch23_sql.py', '--check'], { cwd: new URL('..', import.meta.url) }); ok(true, 'story_ch23 SQL 최신'); } catch (e) { ok(false, 'story_ch23 SQL 최신 ' + e.stdout + e.stderr); }

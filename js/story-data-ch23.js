@@ -155,7 +155,7 @@ window.STORY_DATA.chapters.push({
    "enemies": {
     "ids": [
      "10551",
-     "10551"
+     "10552"
     ],
     "boost": {
      "10551": {
@@ -164,10 +164,18 @@ window.STORY_DATA.chapters.push({
       "DEF": 50,
       "storyLv": 50,
       "power": 10228
+     },
+     "10552": {
+      "HP": 297,
+      "ATK": 59,
+      "DEF": 20,
+      "storyLv": 50,
+      "power": 10688
      }
     },
     "levels": {
-     "10551": 1
+     "10551": 1,
+     "10552": 1
     }
    },
    "lines": {
@@ -197,7 +205,7 @@ window.STORY_DATA.chapters.push({
       "text": "노부부는 아들을 원망하지 않았다. 홀로 남겨진 연아를 안쓰럽게 여기며, 깊이 사랑했다."
      },
      {
-      "speaker": "정연아",
+      "speaker": "어린 정연아",
       "text": "(아빠...때문에 할머니 할아버지가 이렇게 힘든 건데...나까지 떠안고...)",
       "expr": "슬픔"
      },
@@ -216,7 +224,7 @@ window.STORY_DATA.chapters.push({
       "expr": "기쁨"
      },
      {
-      "speaker": "정연아",
+      "speaker": "어린 정연아",
       "text": "(...그럴 때마다, 남 몰래 눈물이 났다.)",
       "expr": "슬픔"
      },
@@ -258,7 +266,7 @@ window.STORY_DATA.chapters.push({
      "expr": "슬픔"
     },
     {
-     "speaker": "정연아",
+     "speaker": "어린 정연아",
      "text": "엄마...아빠...가지 마...",
      "expr": "슬픔"
     },
@@ -298,6 +306,14 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
+      "text": "부모님이 돌아가시고 할머니 할아버지와 지낸지 7년이라는 시간이 흘렀다."
+     },
+     {
+      "speaker": "내레이션",
+      "text": "연아는 어느덧 성장해 고등학생이 되었다."
+     },
+     {
+      "speaker": "내레이션",
       "text": "어느 날, 학교에서 같은 반 친구가 정연아에게 다가와 속삭였다."
      },
      {
@@ -320,9 +336,9 @@ window.STORY_DATA.chapters.push({
       "text": "알바를 제안한 친구는 남다윤이었다. 교내에서 가장 예쁜 아이로 통하는 친구였다."
      },
      {
-      "speaker": "남다윤",
+      "speaker": "정연아",
       "text": "나보다는 네가 훨씬 잘 어울릴 것 같은데?",
-      "expr": "기쁨"
+      "expr": "보통"
      },
      {
       "speaker": "남다윤",
