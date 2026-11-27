@@ -1721,7 +1721,8 @@ window.STORY_DATA.chapters.push({
     },
     "battleLevels": {
      "10362": 1
-    }
+    },
+    "solo": true
    },
    "hero": [
     "10362"
