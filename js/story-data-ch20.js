@@ -98,7 +98,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10317": 1
     },
-    "noMale": true
+    "solo": true
    },
    "hero": [
     "10317"
@@ -307,7 +307,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10108": 1
     },
-    "noMale": true
+    "solo": true
    },
    "hero": [
     "10317"
@@ -444,7 +444,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10317": 1
     },
-    "noMale": true
+    "solo": true
    },
    "hero": [
     "10317"
@@ -576,7 +576,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10108": 1
     },
-    "noMale": true
+    "solo": true
    },
    "hero": [
     "10317"
@@ -836,10 +836,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10317": 1
     },
-    "noMale": true,
-    "exclude": [
-     "10108"
-    ]
+    "solo": true
    },
    "hero": [
     "10317"
@@ -935,10 +932,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10317": 1
     },
-    "noMale": true,
-    "exclude": [
-     "10108"
-    ]
+    "solo": true
    },
    "hero": [
     "10317"
@@ -1041,10 +1035,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10317": 1
     },
-    "noMale": true,
-    "exclude": [
-     "10108"
-    ]
+    "solo": true
    },
    "hero": [
     "10317"
@@ -1136,10 +1127,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10317": 1
     },
-    "noMale": true,
-    "exclude": [
-     "10108"
-    ]
+    "solo": true
    },
    "hero": [
     "10317"

@@ -19,11 +19,14 @@ ok(c21.phases.every(p => !p.scene), '대사 전용 페이즈 없음 (시트 14�
 ok(c21.phases.every(p => p.enemies.ids.every(id => C(id))), '전투 적 카드 모두 존재');
 ok(c21.phases.every(p => p.mana === (p.no === 10 ? 80 : 120)), '초기 마나 120 · 21-10 80 (재충전 없음)');
 ok(c21.phases.every(p => p.rules?.maxTurns === 20 || [12, 13].includes(p.no)) && P(12).rules.survive === 10 && P(13).rules.survive === 8 && !P(12).rules.maxTurns, '20턴 · 21-12 10턴 · 21-13 8턴 생존');
-ok([1, 2, 3, 4, 5, 8, 9, 11].every(n => P(n).party.noFemale) && P(6).party.noMale, '여성/남성 출전 금지');
-ok(P(7).party.maxGrade === 'SUPER RARE' && P(7).party.exclude.join() === '10045' && P(7).party.forced.join() === '10297', '21-7 이로하 · UR 이상 · 금어진 금지');
+ok([1, 2, 3, 4, 5, 10, 11].every(n => P(n).party.solo && !P(n).party.noFemale && !P(n).party.noMale), '21-1~5·10·11 추가편성 불가');
+ok(P(6).party.maxGrade === 'HIGH RARE' && !P(6).party.noMale && !P(6).party.solo, '21-6 SR 이상 금지');
+ok(P(7).party.maxGrade === 'RARE' && !P(7).party.exclude && P(7).party.forced.join() === '10297', '21-7 이로하 · HR 이상 금지');
+ok([8, 9].every(n => P(n).party.maxGrade === 'RARE' && !P(n).party.noFemale), '21-8·9 HR 이상 금지');
 ok(P(9).enemies.ids[0] === '10520' && C('10520').name === '황경민', '21-9 적 황경민 (기존 카드 10520)');
 ok(P(10).party.solo && P(10).party.forced.join() === '10053,10520' && P(10).party.mustLive.join() === '10053' && P(10).enemies.ids.join() === '10297', '21-10 김대욱+황경민 단독 vs 이로하');
-ok([12, 13, 14].every(n => P(n).party.exclude.includes('10297')), '21-12~14 이로하 금지');
+ok([12, 13].every(n => P(n).party.maxGrade === 'NORMAL' && !P(n).party.exclude), '21-12·13 R 이상 금지');
+ok(P(14).party.maxGrade === 'RARE' && P(14).party.noMale && P(14).party.exclude.join() === '10297', '21-14 HR 이상 · 남성 · 이로하 금지');
 const f = P(14);
 ok(f.type === 'boss' && f.final && f.bossId === '10151' && f.enemies.ids.join() === '10151,10147,10147,10147,10147,10147' && f.party.forced.join() === '10045,10317' && f.party.mustLive.join() === '10045', '21-14 불량배-I 진영 보스 · 금어진+이혜경');
 ok(f.rules.revive.length === 1 && f.rules.revive[0].id === '10147' && f.rules.revive[0].delay === 2, '21-14 불량배-E 2턴 후 부활');

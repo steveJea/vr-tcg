@@ -326,7 +326,11 @@
     "sheet_skills1126_staging.sql": "Owner-pasted staging patch: 2026-11-26 skill tab rows 299/300 for existing cards (민유연 10115 death passive, 정연아 10362 active + story_skill_meta) and engine hash rotation from new_cards_1126_staging.sql values (5 policies, after redeploying the 5 verify Edge Functions). Guard 7703759698107299042. Not a fresh installer; sheet_skills1126_meta.sql + phase3-7 SQL already carry this.",
     "sheet_skills1126_check_staging.sql": "Read-only single-SELECT check for sheet_skills1126_staging.sql. Not a fresh installer.",
     "fix_19_13_lv_staging.sql": "Owner-pasted staging patch: 19-13 김신현(10062) party.levels 70→100, party.battleLevels 1→10. No engine hash rotation. Guard 7703759698107299042. Not a fresh installer; phase2 catalog already carries the def.",
-    "fix_19_13_lv_check_staging.sql": "Read-only single-SELECT check for fix_19_13_lv_staging.sql. Not a fresh installer."
+    "fix_19_13_lv_check_staging.sql": "Read-only single-SELECT check for fix_19_13_lv_staging.sql. Not a fresh installer.",
+    "fix_20_22_ban_turns_staging.sql": "Owner-pasted staging patch: CH20-22 party bans from 전투정리2 (2026-11-27) and 22-14 rules.maxTurns=40 (김신현 default cap). No engine hash rotation. Guard 7703759698107299042. Not a fresh installer; phase2 catalog already carries the defs.",
+    "fix_20_22_ban_turns_check_staging.sql": "Read-only single-SELECT check for fix_20_22_ban_turns_staging.sql. Not a fresh installer.",
+    "fix_20_22_ban_turns_production.sql": "Owner-pasted production patch for the 11/28 release: same CH20-22 ban + 22-14 turn update as the staging file. No engine hash rotation. Guard 7692130048193495360. Not a fresh installer.",
+    "fix_20_22_ban_turns_check_production.sql": "Read-only single-SELECT check for fix_20_22_ban_turns_production.sql. Not a fresh installer."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"

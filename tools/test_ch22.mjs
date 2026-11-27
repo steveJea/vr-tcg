@@ -19,9 +19,10 @@ ok([6, 9].every(n => P(n).scene) && c22.phases.filter(p => p.scene).length === 2
 const B = c22.phases.filter(p => !p.scene);
 ok(B.every(p => p.enemies.ids.every(id => C(id))), '전투 적 카드 모두 존재');
 ok(B.every(p => p.mana === ([5, 7, 8, 11, 12].includes(p.no) ? 150 : 200)), '초기 마나 200 · 22-5/7/8/11/12 150 (재충전 없음)');
-ok(B.every(p => p.rules?.maxTurns === 20), '20턴');
-ok([1, 2, 3, 4, 10, 13, 14].every(n => P(n).party.solo) && [5, 7, 8, 11, 12].every(n => P(n).party.noMale) && [7, 8, 11, 12].every(n => P(n).party.maxGrade === 'SUPER RARE'), '추가편성 불가 · 남성 · UR 이상 금지');
-ok([11, 12].every(n => P(n).party.exclude.join() === '10383') && P(7).party.forced.join() === '10383', '22-7 조윤이 필수 · 22-11/12 조윤이 금지');
+ok(B.filter(p => p.no !== 14).every(p => p.rules?.maxTurns === 20) && P(14).rules.maxTurns === 40, '22-1~13 20턴 · 22-14 40턴 (김신현과 같은 엔진 상한)');
+ok([1, 2, 3, 4, 5, 7, 8, 10, 11, 13, 14].every(n => P(n).party.solo && !P(n).party.noMale && !P(n).party.maxGrade && !P(n).party.exclude), '22-1~5·7·8·10·11·13·14 추가편성 불가');
+ok(P(7).party.forced.join() === '10383', '22-7 조윤이 필수');
+ok(P(12).party.maxGrade === 'HIGH RARE' && P(12).party.noMale && P(12).party.exclude.join() === '10290,10097' && !P(12).party.solo, '22-12 SR 이상 · 남성 · 윤진아 · 동지선 금지');
 ok(P(12).enemies.ids.slice(0, 3).join() === '10200,10025,10123' && P(10).enemies.ids.join() === '10097' && P(13).party.forced.join() === '10512', '22-12 소민섭·고정태·박성관 · 22-10/13 동지선 · 22-13 고세연');
 const f = P(14);
 ok(f.type === 'boss' && f.final && f.bossId === '10547' && f.enemies.ids.length === 6 && f.party.forced.join() === '10513' && f.party.solo && f.rules.revive[0].id === '10551' && f.rules.revive[0].delay === 2, '22-14 [염원] 고세린 10547 진영 보스 · [각성] 고세연 단독 · 영혼A 2턴 후 부활');
