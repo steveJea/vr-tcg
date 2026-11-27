@@ -1,6 +1,6 @@
 // ===== 스토리 챕터 21 「TESS」 (시트 CH21 + 전투정리2 → python3 tools/story_import.py 21 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 14개. 초상화 = STORY_DATA.portraits · chapterPortraits[21]. 적 레벨은 전투정리2 적LV → enemies.boost
-// 엔딩 영상·챕터 배경(ch_bg_21) 아직 없음 → 기존 대체. 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
+// 엔딩 영상 아직 없음 (시트 ending 칸 빈칸). 챕터 배경 ch_bg_21 · ch_bg_pc_21 (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
 window.STORY_DATA.chapters.push({
  "id": 21,
  "title": "CHAPTER 21",
@@ -869,7 +869,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "다음 날. 어진은 하교하는 로하를 만났고, 로하를 따라오던 놈과 마주했다. 황경민였다."
+      "text": "다음 날. 어진은 하교하는 로하를 만났고, 로하를 따라오던 놈과 마주했다. 황경민이었다."
      },
      {
       "speaker": "금어진",
@@ -903,7 +903,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "황경민는 멈추지 않았다. 입에 담지 못할 말들로 로하를 계속 짓밟았다. 로하는 어진의 등 뒤에서 떨고 있었다."
+      "text": "황경민은 멈추지 않았다. 입에 담지 못할 말들로 로하를 계속 짓밟았다. 로하는 어진의 등 뒤에서 떨고 있었다."
      }
     ]
    },
@@ -981,7 +981,7 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "사실 황경민는 로하가 좋아서 따라다닌 게 아니었다."
+      "text": "사실 황경민은 로하가 좋아서 따라다닌 게 아니었다."
      },
      {
       "speaker": "내레이션",
@@ -1125,7 +1125,7 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "황경민는 이미 SS급 지대로 떠난 뒤였다. 남은 패거리는 아무것도 몰랐다. 혹은, 아무것도 말하지 못했다."
+     "text": "황경민은 이미 SS급 지대로 떠난 뒤였다. 남은 패거리는 아무것도 몰랐다. 혹은, 아무것도 말하지 못했다."
     }
    ],
    "afterTitle": "전투 후",

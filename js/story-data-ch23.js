@@ -1,6 +1,6 @@
 // ===== 스토리 챕터 23 「MY WILL」 (시트 CH23 + 전투정리2 → python3 tools/story_import.py 23 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 16개. 초상화 = STORY_DATA.portraits · chapterPortraits[23]. 적 레벨은 전투정리2 적LV → enemies.boost
-// 엔딩 영상·챕터 배경(ch_bg_23) 아직 없음 → 기존 대체. 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
+// 엔딩 영상 아직 없음 (시트 ending 칸 빈칸). 챕터 배경 ch_bg_23 · ch_bg_pc_23 (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
 window.STORY_DATA.chapters.push({
  "id": 23,
  "title": "CHAPTER 23",
