@@ -14,7 +14,7 @@ const D = window.STORY_DATA, c22 = D.chapters.find(c => c.id === 22);
 const P = n => c22.phases.find(p => p.no === n);
 const html = rd('index.html');
 ok(html.includes('js/story-data-ch22.js') && html.indexOf('js/story-data-ch22.js') > html.indexOf('js/story-data-ch21.js'), 'index.html 에 CH22 스크립트 (CH21 다음)');
-ok(c22.phases.length === 14 && c22.subtitle === '어떻게 널 잊어' && c22.hero === '10024' && c22.single && c22.endingVideo === '' && c22.warning && c22.start.length, 'CH22 14페이즈 · 고세린 · 엔딩 영상 아직 없음');
+ok(c22.phases.length === 14 && c22.subtitle === '어떻게 널 잊어' && c22.hero === '10024' && c22.single && c22.endingVideo === '4uhVvcH59E4' && c22.warning && c22.start.length, 'CH22 14페이즈 · 고세린 · 엔딩 영상 4uhVvcH59E4');
 ok([6, 9].every(n => P(n).scene) && c22.phases.filter(p => p.scene).length === 2, '대사 전용 페이즈 22-6·22-9');
 const B = c22.phases.filter(p => !p.scene);
 ok(B.every(p => p.enemies.ids.every(id => C(id))), '전투 적 카드 모두 존재');

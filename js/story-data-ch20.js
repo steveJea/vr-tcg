@@ -1,6 +1,6 @@
 // ===== 스토리 챕터 20 「조금만 기다려줘」 (시트 CH20 + 전투정리2 → python3 tools/story_import.py 20 로 생성. 직접 고쳐도 됨) =====
 // 단일 루트(single) · 페이즈 13개. 초상화 = STORY_DATA.portraits · chapterPortraits[20]. 적 레벨은 전투정리2 적LV → enemies.boost
-// 엔딩 영상 아직 없음 (시트 ending 칸 빈칸). 챕터 배경 ch_bg_20 · ch_bg_pc_20 (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
+// 엔딩 영상 7T3YnbC3K7A (시트 ending 칸, 11/27). 챕터 배경 ch_bg_20 · ch_bg_pc_20 (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)
 window.STORY_DATA.chapters.push({
  "id": 20,
  "title": "CHAPTER 20",
@@ -1467,5 +1467,5 @@ window.STORY_DATA.chapters.push({
   }
  ],
  "ending": [],
- "endingVideo": ""
+ "endingVideo": "7T3YnbC3K7A"
 });
