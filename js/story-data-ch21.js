@@ -1199,7 +1199,7 @@ window.STORY_DATA.chapters.push({
     "10045"
    ],
    "bossId": "10549",
-   "mana": 120,
+   "mana": 68,
    "after": [
     {
      "speaker": "내레이션",
@@ -1294,7 +1294,7 @@ window.STORY_DATA.chapters.push({
     "10045"
    ],
    "bossId": "10549",
-   "mana": 120,
+   "mana": 68,
    "after": [
     {
      "speaker": "내레이션",
