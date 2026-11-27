@@ -37,7 +37,7 @@ assert.match(storySrc, /const playCurrent/);
 assert.match(storySrc, /await checkChapters\(\)/);
 assert.doesNotMatch(menuSrc, /js\/skills\.js/);
 
-for (const n of [16, 17, 18, 19]) {
+for (const n of [16, 17, 18, 19, 20, 21, 22, 23, 24]) {
   const fp = path.join(root, 'img/ui/main', `story_banner_ch${n}.webp`);
   const st = await stat(fp);
   assert.ok(st.size > 10000 && st.size <= 100 * 1024, `${fp} 크기 ${st.size}는 기존 배너 범위가 아니에요`);

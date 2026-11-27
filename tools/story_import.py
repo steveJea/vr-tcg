@@ -7,7 +7,7 @@
 - 중간 '프리미엄 소환권 10매' 보상은 만들지 않음 (그 페이즈도 다른 페이즈와 같은 스탯 포인트). 스탯 보상은 시트대로 +1 (story_phase_config.points).
 - 정씨 삼형제 순서: 정치환 > 정치성 > 정치욱 (정치욱 = 막내).
 - 신규 전투 카드는 형님이 직접 만듦 → 그 전까지 STANDIN (기존 카드 대역, 스탯 새로 안 만듦). 카드가 생기면 STANDIN 에서 빼고 다시 생성.
-- 엔딩 영상·챕터 배경·없는 대화 초상화는 기존 대체 그림.
+- 엔딩 영상·없는 대화 초상화는 기존 대체 그림. 챕터 배경은 11/27 형님 Drive (ch_bg_20~24 · ch_bg_pc_20~24).
 전투 행에 필수캐가 없는 페이즈는 대사 전용 페이즈(scene).
 """
 import csv, json, os, re, sys
@@ -173,7 +173,7 @@ def build(path, bpath):
     }
     hdr = (f'// ===== 스토리 챕터 {CHN} 「{SUB}」 (시트 CH{CHN} + 전투정리2 → python3 tools/story_import.py {CHN} 로 생성. 직접 고쳐도 됨) =====\n'
            f'// 단일 루트(single) · 페이즈 {len(phases)}개. 초상화 = STORY_DATA.portraits · chapterPortraits[{CHN}]. 적 레벨은 전투정리2 적LV → enemies.boost\n'
-           f'// 엔딩 영상·챕터 배경(ch_bg_{CHN}) 아직 없음 → 기존 대체. 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)\n'
+           f'// 엔딩 영상 아직 없음 (시트 ending 칸 빈칸). 챕터 배경 ch_bg_{CHN} · ch_bg_pc_{CHN} (11/27 형님 Drive). 마나 재충전·중간 프리미엄 소환권은 형님 결정으로 안 씀 (11/26)\n'
            + (f'// PLACEHOLDER 대역 카드: {", ".join(sorted({f"{k}→{v}" for p in phases for k, v in (p.get("placeholders") or {}).items()}))} (형님 신규 카드 나오면 교체)\n' if any(p.get('placeholders') for p in phases) else ''))
     open(f'js/story-data-ch{CHN}.js', 'w', encoding='utf8').write(hdr + 'window.STORY_DATA.chapters.push(' + json.dumps(ch, ensure_ascii=False, indent=1) + ');\n')
     print(f'CH{CHN}', len(phases), 'start', len(start))
