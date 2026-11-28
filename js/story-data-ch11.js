@@ -1951,8 +1951,7 @@ window.STORY_DATA.chapters.push({
      "10311": 86,
      "10491": 86
     },
-    "noMale": true,
-    "maxGrade": "HIGH RARE"
+    "solo": true
    },
    "hero": [
     "10311"

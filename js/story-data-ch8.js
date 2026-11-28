@@ -1612,7 +1612,10 @@ window.STORY_DATA.chapters.push({
      "10493": 58
     },
     "noMale": true,
-    "maxGrade": "HIGH RARE"
+    "maxGrade": "HIGH RARE",
+    "exclude": [
+     "10231"
+    ]
    },
    "hero": [
     "10493"

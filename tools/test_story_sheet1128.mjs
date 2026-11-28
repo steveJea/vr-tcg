@@ -32,14 +32,18 @@ for (const r of sheet) {
   const [c, v] = VAR[r.C] || [+r.C, '']; if (c === 0) continue;
   const n = +r.P, ph = phase(c, v, n); if (!ph || ph.scene) continue;
   if (/^\d+$/.test(r['초기 지급마나']) && c <= 12) { nMana++; if (ph.mana !== +r['초기 지급마나']) badMana.push(`${r.C}-${r.P}`); }
-  if (c >= 3 && c <= 12) { nBan++; const w = ban(r), h = cban(ph.party || {}); if (!(w.solo ? h.solo : same(w, h))) badBan.push(`${r.C}-${r.P} ${JSON.stringify(h)} != ${JSON.stringify(w)}`); }
+  if (c >= 3 && c <= 12) { nBan++; const w = ban(r), h = cban(ph.party || {});
+    // 11/28b 형님 후속: 11-16 은 시트(SR이상·남성) 대신 추가편성 금지, 8-11 은 안지윤 금지를 다시 넣음
+    if (`${r.C}-${r.P}` === '11-16') { if (!h.solo) badBan.push('11-16'); }
+    else if (`${r.C}-${r.P}` === '8-11') { if (!(h.exclude||[]).includes('안지윤') || !same({...w}, {...h, exclude: undefined})) badBan.push('8-11 '+JSON.stringify(h)); }
+    else if (!(w.solo ? h.solo : same(w, h))) badBan.push(`${r.C}-${r.P} ${JSON.stringify(h)} != ${JSON.stringify(w)}`); }
 }
 ok(nMana >= 150 && badMana.length === 0, `CH1~12 초기 마나 = 시트 고정값 (${nMana}개)` + (badMana.length ? ' :: ' + badMana.join(',') : ''));
 ok(nBan >= 100 && badBan.length === 0, `CH3~12 출전 금지 = 시트 (${nBan}개)` + (badBan.length ? ' :: ' + badBan.slice(0, 5).join(' / ') : ''));
 ok([1, 2, 3, 4, 5].every(n => [ '10111', '10224', '10265'].every(v => phase(1, v, n).mana === 110)), 'CH1 세 시작 카드 전 페이즈 마나 110');
 ok([1, 2, 3, 4, 5, 6, 7, 8, 9].every(n => phase(2, '10298', n).mana === 110 && phase(2, '10081', n).mana === 110) && phase(2, '10298', 10).mana === 110 && phase(2, '10081', 10).mana === 120, 'CH2 마나 110 (2-2 의 10번만 120)');
 ok(phase(3, '', 7).party.solo && phase(3, '', 7).party.forced.length === 2 && phase(3, '', 3).party.solo, '3-3 · 3-7 추가편성 불가 (3-7 은 필수 2명)');
-ok(phase(11, '', 15).party.solo && !phase(11, '', 16).party.solo && phase(11, '', 16).party.maxGrade === 'HIGH RARE' && phase(11, '', 16).party.noMale, '11-15 추가편성 불가 · 11-16 SR 이상·남성 금지 (시트대로)');
+ok(phase(11, '', 15).party.solo && phase(11, '', 16).party.solo && !phase(11, '', 16).party.maxGrade && !phase(11, '', 16).party.noMale, '11-15·16 둘 다 추가편성 불가 (11/28b)');
 ok(!phase(20, '', 11).party.solo && phase(20, '', 11).party.noMale && phase(20, '', 11).party.maxGrade === 'HIGH RARE', '20-11 남성·SR 이상 금지');
 const p8 = phase(21, '', 8), p9 = phase(21, '', 9);
 ok(p8.party.forced.join() === '10297' && p8.party.mustLive.join() === '10297' && !p8.party.levels['10045'] && p8.party.maxGrade === 'RARE', '21-8 필수 이로하만 · 이로하 사망 패배');
@@ -83,6 +87,10 @@ try { await db.exec(stg.replace('7703759698107299042', '1')); ok(false, '가드:
 ok((await db.query(local(cs, '7703759698107299042'))).rows[0].ok === false, '적용 전 확인 SQL = false');
 await db.exec(local(stg, '7703759698107299042')); await db.exec(local(stg, '7703759698107299042'));
 ok((await db.query(local(cs, '7703759698107299042'))).rows[0].ok === true, '적용 2번(멱등) 후 확인 SQL = true');
+const stgB = rd('supabase/story_sheet1128b_staging.sql'), csB = rd('supabase/story_sheet1128b_check_staging.sql');
+ok((await db.query(local(csB, '7703759698107299042'))).rows[0].ok === false, '1128만 적용한 뒤 1128b 확인 SQL = false');
+await db.exec(local(stgB, '7703759698107299042')); await db.exec(local(stgB, '7703759698107299042'));
+ok((await db.query(local(csB, '7703759698107299042'))).rows[0].ok === true, '1128b 적용 2번(멱등) 후 확인 SQL = true');
 ok((await db.query(cs)).rows[0].ok === false, '확인 SQL: 스테이징 아니면 false');
 const sort = o => Array.isArray(o) ? o.map(sort) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map(k => [k, sort(o[k])])) : o;
 const res = (await db.query('select chapter,phase,variant,definition from public.battle_story_defs_v2')).rows;
