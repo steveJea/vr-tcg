@@ -526,7 +526,9 @@ insert into public.reward_card_catalog(card_id) values
   ('10530'),
   ('10531'),
   ('10532'),
-  ('10533')
+  ('10533'),
+  ('10546'),
+  ('10548')
 on conflict do nothing;
 
 create or replace function public._gallery_total() returns int

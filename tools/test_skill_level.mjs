@@ -1,7 +1,7 @@
 // 스킬 레벨 (E-6) 엔진 테스트: node tools/test_skill_level.mjs
 import './seed_rng.mjs';   // 고정 시드 난수 (치명타·회피·속성 패시브 등 확률 결과 고정)
 import { readFileSync } from 'fs';
-import { setSkillData, initPlayers, placeUnit, refreshAll, setEmitter, useSkill, skillsOf, skillLvOf, skillCd, skillCdAt, skillLvMult, SKILL_LV_MAX } from '../js/skills.js';
+import { setSkillData, initPlayers, placeUnit, refreshAll, setEmitter, useSkill, skillsOf, skillLvOf, skillCd, skillCdAt, skillLvMult, skillLvProb, SKILL_LV_MAX } from '../js/skills.js';
 import { RULES, makeUnit } from '../js/rules.js';
 const rd = p => readFileSync(new URL(p, import.meta.url), 'utf8');
 const DB = JSON.parse(rd('../data/skills.json'));
@@ -22,6 +22,7 @@ function run(name, lv, prep) {
 }
 // 공식
 ok(SKILL_LV_MAX === 10 && Math.abs(skillLvMult(10) - 1.27) < 1e-9 && skillLvMult(1) === 1 && Math.abs(skillLvMult(5) - 1.12) < 1e-9, '배율: Lv1 ×1, Lv5 ×1.12, Lv10 ×1.27');
+ok(Math.abs(skillLvProb(1)) < 1e-9 && Math.abs(skillLvProb(2) - 0.01) < 1e-9 && Math.abs(skillLvProb(10) - 0.09) < 1e-9, '확률: Lv1 +0, Lv2 +1%p, Lv10 +9%p');
 ok(skillCdAt(4, 4) === 4 && skillCdAt(4, 5) === 3 && skillCdAt(4, 10) === 2 && skillCdAt(2, 10) === 1 && skillCdAt(2, 5) === 1 && skillCdAt(3, 10) === 1 && skillCdAt(0, 10) === 0, '쿨타임: Lv5 −1, Lv10 −2, 최소 1');
 // 피해
 { const a = run('절망하라', 0, ({ t }) => { t.hp = t.maxHp; }), b = run('절망하라', 10);

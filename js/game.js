@@ -4,6 +4,7 @@ import { fieldCount, GUARD_GRADES, GUARD_SWAP_TURNS, guardOf, levelUpOnce, RULES
 import { autoNext, noteUsed } from './auto-ai.js';
 import { batchAttackReady, nextBatchAttack } from './battle-view-controls.js';
 import { initStatusFx, tickFx, statusApplyFx, paraSkipFx, confuseAllyFx, tauntPullFx, statusClasses, statusDecor, statusIconUrl, isStatusFxKind } from './status-fx.js';
+import { beginSkillKill, endSkillKill, skillKillKind, queueKillFx, takeKillFxWait, killFxWaitMs } from './kill-fx.js';
 import { skillCd, skillMp, setSpare, spareBlocked, setSkillData, setEmitter, setRng, initPlayers, placeUnit, turnStart, turnEnd, useSkill, forceSkill, skillState, aiPickSkill, skillLvOf, skillCdAt, skillLvMult, skillLvProb, SKILL_LV_MAX, refreshAll, statusIcons, skillsOf, combos, STATUS, SK, maleLure, checkDeath } from './skills.js';
 import { rngOf } from './direct-rng.js';
 import './enemy-mr.js';
@@ -425,6 +426,7 @@ function summon(who, card) {
   if (who === 'me' && S.story) S.log.played.add(String(card.id));   // 스토리: 참전 카드 기록 (EXP 지급용)
   const ownHold = !S.holdPassive; if (ownHold) S.holdPassive = [];   // 소환 패시브 컷인은 등장 컷인 뒤로 (등장 컷인이 패시브 스킬 이미지를 덮어 프로필이 보이던 문제)
   const u = placeUnit(p, card, makeUnit, true);   // 새로 소환한 카드는 필드 맨 앞
+  if (who === 'me' && S.story?.awaken && String(card.id) === String(S.story.awaken.on)) S.seenAwaken = true;   // 서버는 소환 직후 checkEnd 에서 봄 → 소환 즉시 '나왔음' 표시
   if (who === 'me' && p.manaPool) { storyMeInit(u, card); refreshAll(p); }
   if (who === 'me' && S.at) { atLevel(u); refreshAll(p); }
   if (who === 'me') TUT('summoned', { id: String(card.id) });   // 튜토리얼: 손패 소환
@@ -824,11 +826,20 @@ function tryBgArt(bg, keys) {
  *  한 번 들어가면 전투·로비가 바뀌어도 유지한다. 사용자가 제스처·Esc 로 직접 끌 때만 해제
  *  (판마다 끄면 크롬 하단 전체화면 안내가 다시 뜸). PC·iOS(전체화면 API 없음)는 기존처럼 시도하지 않음. */
 let bfxFs = false;
+const bfxIsApp = () => {
+  try {
+    return !!(navigator.standalone
+      || matchMedia('(display-mode: fullscreen)').matches
+      || matchMedia('(display-mode: standalone)').matches
+      || matchMedia('(display-mode: minimal-ui)').matches);
+  } catch { return false; }
+};
 function battleFullscreen(on) {
   try {
     const d = document, el = d.documentElement;
     if (on) {
-      if (!BFX() || bfxFs || d.fullscreenElement || !el.requestFullscreen || !matchMedia('(pointer: coarse) and (max-width: 767px)').matches) return;
+      // 홈 화면 앱(standalone/fullscreen)으로 이미 열린 경우 브라우저 전체화면을 다시 걸지 않음
+      if (!BFX() || bfxFs || bfxIsApp() || d.fullscreenElement || d.webkitFullscreenElement || !el.requestFullscreen || !matchMedia('(pointer: coarse) and (max-width: 767px)').matches) return;
       if (navigator.userActivation && !navigator.userActivation.isActive) return;
       const pr = el.requestFullscreen({ navigationUI: 'hide' }); bfxFs = true; pr?.catch?.(() => { bfxFs = false; });
     }
@@ -1066,7 +1077,7 @@ async function attack(who, unit, target, fromBatch = false) {
     renderHero(oWho); renderHero(who);
     await withTimeout(hit?.back?.() ?? Promise.resolve(), 750);
     await vidWait();
-    await withTimeout(fadeDying(), 750);
+    await withTimeout(fadeDying(), fadeDyingLimit());
   } catch (err) {
     reportError('attack', err);
   } finally {
@@ -1255,7 +1266,11 @@ function checkEnd() {
 /** 챕터 0 P3: story.awaken.on 카드가 필드에서 사라지면 각성 카드 난입 (한 번) — 전멸 판정보다 먼저 */
 function awakenCheck() {
   const A = S.story?.awaken;
-  if (!A || S.awakened || S.me.field.some(u => String(u.card.id) === String(A.on))) return;
+  if (!A || S.awakened) return;
+  // 서버 재계산(js/direct-battle-core.js awaken)과 같게: A.on 카드가 필드에 한 번이라도 살아 있었던 뒤에 사라져야 난입.
+  // 제한 마나 전투(CH17 P14 윤진아)처럼 A.on 이 손패에서 시작하면, 소환 전에 난입하던 문제 → 저장 때 '전투 기록이 맞지 않아요'
+  if (S.me.field.some(u => u.hp > 0 && String(u.card.id) === String(A.on))) { S.seenAwaken = true; return; }
+  if (!S.seenAwaken) return;
   const awakenCard = storyIntrusionCard(A);
   if (!awakenCard) return;
   S.awakened = true;
@@ -1275,9 +1290,9 @@ function awakenCheck() {
   const battle = S;
   fxQueue.push(async () => {
     try {
-      const t = document.createElement('div'); t.className = 'awaken-toast'; if (A.image) t.style.backgroundImage = `linear-gradient(rgba(30,0,50,.35),rgba(30,0,50,.75)),url(${A.image})`; t.innerHTML = `<b>⚡ 각성</b><span>${escHtml(A.line || awakenCard.name)}</span>`;
+      const t = document.createElement('div'); t.className = 'awaken-toast'; if (A.image) t.style.backgroundImage = `linear-gradient(rgba(30,0,50,.35),rgba(30,0,50,.75)),url(${A.image})`; t.innerHTML = `<b>⚡ ${escHtml(A.label || '각성')}</b><span>${escHtml(A.line || awakenCard.name)}</span>`;
       document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
-      await withTimeout(cutIn(u, '각성', null), 2500);
+      await withTimeout(cutIn(u, A.label || '각성', null), 2500);
       TUT('awaken', { id: awakenCard.id });
     } finally {
       if (A.pauseOnEntrance && S === battle) {
@@ -1438,11 +1453,19 @@ function deathShards(el) {
   for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.3, d = 26 + (i % 3) * 12; const b = document.createElement('i'); b.style.setProperty('--dx', `${Math.round(Math.cos(a) * d)}px`); b.style.setProperty('--dy', `${Math.round(Math.sin(a) * d + 14)}px`); b.style.setProperty('--rot', `${i * 47}deg`); box.appendChild(b); }
   document.body.appendChild(box); setTimeout(() => box.remove(), 700);
 }
+function dyingItem(x) { return x && x.el !== undefined ? x : { el: x, kind: null }; }
+const fadeDyingLimit = () => { const w = !FX_OFF() ? killFxWaitMs() : 0; return w ? Math.max(750, w + 250) : 750; };
 async function fadeDying() {
-  const els = pendingDying.filter(Boolean); pendingDying = [];
-  if (els.length && !FX_OFF()) {
-    els.forEach(el => { el.classList.add('fx-dying'); if (!REDUCED() && el.isConnected) deathShards(el); });   // #6 붉은 섬광 → 흑백 → 가라앉음 + 파편
-    await sleep(fxMs(300)); }   // fxMs 라서 FX_SPEED 따라 같이 빨라짐
+  const items = pendingDying.map(dyingItem).filter(x => x.el); pendingDying = [];
+  const specialWait = takeKillFxWait();
+  const normal = items.filter(x => !x.kind);
+  if (normal.length && !FX_OFF()) {
+    normal.forEach(({ el }) => { el.classList.add('fx-dying'); if (!REDUCED() && el.isConnected) deathShards(el); });   // #6 기본 사망: 붉은 섬광 → 흑백 → 가라앉음 + 파편
+  }
+  let wait = 0;
+  if (!FX_OFF() && specialWait) wait = REDUCED() ? 160 : specialWait;
+  else if (normal.length && !FX_OFF()) wait = fxMs(300);   // fxMs 라서 FX_SPEED 따라 같이 빨라짐
+  if (wait) await sleep(wait);
 }
 const TYPE_COLOR = { '공격': 'bg-red-600', '도발': 'bg-orange-500', '회복': 'bg-emerald-600', '버프': 'bg-sky-600', '디버프': 'bg-purple-600', '보호': 'bg-teal-600' };
 
@@ -1480,10 +1503,20 @@ function trimVoiceCache() {
     try { a.removeAttribute('src'); a.load(); } catch {}
   }
 }
+// 보이스 파일 경로: js/voice.js 의 VRVoice.path 하나로 (보이스 언어 설정 반영, 일본어 없으면 기본 파일)
+function voicePath(k) { return globalThis.VRVoice?.path ? globalThis.VRVoice.path(k) : `data/voice/${k}.mp3`; }
+// 언어를 바꾸면 받아 둔 보이스(다른 언어 파일)를 전부 버림 → 다음 재생부터 새 언어로
+function clearVoiceCache() {
+  try { if (voiceCur) voiceCur.pause(); } catch {}
+  voiceCur = null;
+  for (const a of voiceCache.values()) { try { a.pause(); a.removeAttribute('src'); a.load(); } catch {} }
+  voiceCache.clear();
+}
+globalThis.VRVoice?.onLang?.(() => { clearVoiceCache(); renderVoiceLang(); });
 function voiceAudio(k) {
   let a = voiceCache.get(k);
   if (a) voiceCache.delete(k);   // 맨 뒤(가장 최근)로 옮김
-  else { a = new Audio(); a.preload = 'auto'; a.src = `data/voice/${k}.mp3`; trackVoice(a); }
+  else { a = new Audio(); a.preload = 'auto'; a.src = voicePath(k); trackVoice(a); }
   a._vUsed = performance.now(); voiceCache.set(k, a); trimVoiceCache();
   return a;
 }
@@ -1521,11 +1554,17 @@ function renderVoiceBtn() {
   const m = document.getElementById('main-voice'), mr = document.getElementById('main-voice-vol');
   if (m) { m.textContent = voiceOn ? 'ON' : 'OFF'; m.setAttribute('aria-checked', String(voiceOn)); m.classList.toggle('on', voiceOn); }
   if (mr) { mr.value = String(Math.round(voiceVol * 100)); mr.disabled = !voiceOn; }
+  renderVoiceLang();
+}
+// 게임설정 → 설정 → 보이스 언어 (영어 = 지금 보이스 / 일본어). localStorage vrTcgVoiceLang
+function renderVoiceLang() {
+  const cur = window.VRVoice?.lang || 'en';
+  document.querySelectorAll('[data-voice-lang]').forEach(b => { const on = b.dataset.voiceLang === cur; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
 }
 // ===== 효과음 (SE 시트: 코드 → audio/se/00코드_0n.mp3, 변형 중 무작위) =====
-// 1 맞는 소리 · 2 카드 소환 · 3 본진 타격 · 4 버튼 클릭 · 5 UR 소환 · 6 MR 소환 · 7 공격하는 소리
-const SE_FILES = { 1: 4, 2: 2, 3: 4, 4: 3, 5: 1, 6: 1, 7: 3 };
-const SE_ON_KEY = 'vrTcgSe', SE_VOL = { 1: 0.1125, 2: 0.15, 3: 0.15, 4: 0.0875, 5: 0.1875, 6: 0.2, 7: 0.1125 };   // 효과음 음량: 다시 50% (2026-10-22 2차, 처음 값의 25%). 보이스·BGM 은 그대로
+// 1 맞는 소리 · 2 카드 소환 · 3 본진 타격 · 4 버튼 클릭 · 5 UR 소환 · 6 MR 소환 · 7 공격하는 소리 · 8 서걱 · 9 바사삭 · 10 얼음 · 11 불 · 12 감전
+const SE_FILES = { 1: 4, 2: 2, 3: 4, 4: 3, 5: 1, 6: 1, 7: 3, 8: 1, 9: 1, 10: 1, 11: 1, 12: 1 };
+const SE_ON_KEY = 'vrTcgSe', SE_VOL = { 1: 0.1125, 2: 0.15, 3: 0.15, 4: 0.0875, 5: 0.1875, 6: 0.2, 7: 0.1125, 8: 0.15, 9: 0.15, 10: 0.15, 11: 0.15, 12: 0.15 };   // 효과음 음량: 다시 50% (2026-10-22 2차, 처음 값의 25%). 보이스·BGM 은 그대로. 8서걱 9바사삭 10얼음 11불 12감전
 let seOn = localStorage.getItem(SE_ON_KEY) !== '0';
 const seCache = new Map(), seLast = {};
 function playSe(code) {
@@ -1906,15 +1945,18 @@ async function castSkill(who, u, s, force = false) {
     const targetWho = who === 'me' ? 'ai' : 'me';
     await peekBefore(!$(`${targetWho}-boss`).classList.contains('hidden') ? $(`${targetWho}-boss`) : $(`${targetWho}-field`));   // 상대 쪽 먼저 보이고 타격
     pendingDying = [];
+    beginSkillKill(u);
     S.arcade ? arcadeRun(who,{k:'skill',i:p.field.indexOf(u),s:s.name}) : force ? forceSkill(u, s) : useSkill(u, s);
     await vidWait();
     if (who === 'me') { if(!S.arcade) S.log.skills++; try { window.dispatchEvent(new CustomEvent('vr:daily', { detail: { k: 'skill' } })); } catch {} }
     renderHero('me'); renderHero('ai');
     await sleep(fxMs(450));
-    await withTimeout(fadeDying(), 750);
+    await withTimeout(fadeDying(), fadeDyingLimit());
+    endSkillKill();
   } catch (err) {
     reportError('skill', err);
   } finally {
+    endSkillKill();
     $('cutin').className = 'hidden'; resetAnim();
     S.busy = prevBusy;
     if (!prevBusy) fastForward = false;
@@ -1945,7 +1987,7 @@ function onEngine(e) {
       if (e.base) { const el = heroEl(whoOf(e.p)); shake(el, { dmg: e.dmg }); dmgNumber(el, `-${fmt(e.dmg)}`, '#fca5a5'); }
       log(`👑 ${e.p.name}: 리더 ${nm(e.unit)} 쓰러짐! 리더 스킬 해제 · ${e.base ? `진영 HP −${fmt(e.dmg)} (최대의 ${pc}%)` : `아군 진영 HP −${pc}% (남은 아군 ${e.n}장, 총 ${fmt(e.dmg)} 피해)`}`, 'text-red-400 font-bold');
       break; }
-    case 'destroy': log(`${nm(e.unit)} 파괴!`, 'text-zinc-400'); pendingDying.push(uEl(e.unit)); if (S.story?.rules) storyOnDeath(e.unit); break;
+    case 'destroy': { const el = uEl(e.unit), kind = (!FX_OFF() && skillKillKind()) || null; log(`${nm(e.unit)} 파괴!`, 'text-zinc-400'); pendingDying.push({ el, kind }); if (kind && el) queueKillFx(el, kind, { playSe, reduced: REDUCED() }); if (S.story?.rules) storyOnDeath(e.unit); break; }
     case 'block': if (S.story && S.log.blocks && S.me.field.includes(e.unit)) { const k = String(e.unit.swap?.base.id || e.unit.card.id); S.log.blocks[k] = (S.log.blocks[k] || 0) + 1; } break;
     case 'refund': if (S.story && e.owner === S.me && e.killer?.card) { const k = String(e.killer.swap?.base.id || e.killer.card.id); S.log.kills[k] = (S.log.kills[k] || 0) + 1; }
       log(`${nm(e.killer)} 처치 보상: 마나 +${e.refund}`, 'text-sky-300'); if (e.refund > 0 && !FX_OFF()) dmgNumber(heroEl(whoOf(e.owner)), `${ic('mana')} +${e.refund} 마나`, '#7dd3fc', true); renderHero(whoOf(e.owner)); break;
@@ -2774,6 +2816,7 @@ $('voice-vol').onclick = e => e.stopPropagation();
 // 게임설정 → 설정 창의 스킬 보이스·음량 (전투 설정과 같은 값)
 $('main-voice')?.addEventListener('click', e => { e.stopPropagation(); $('voice-toggle').click(); });
 $('main-voice-vol')?.addEventListener('input', e => { voiceVol = (+e.target.value || 0) / 100; localStorage.setItem(VOICE_VOL_KEY, String(voiceVol)); if (voiceCur) voiceCur.volume = voiceVol; renderVoiceBtn(); });
+document.querySelectorAll('[data-voice-lang]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); window.VRVoice?.setLang?.(b.dataset.voiceLang); renderVoiceLang(); }));
 renderVoiceBtn();
 $('fx-skip').onclick = e => { e.stopPropagation(); if (TUT_LOCK('skip')) return; skipFx = !skipFx; localStorage.setItem(SKIP_KEY, skipFx ? '1' : '0'); if (S?.busy) fastForward = true; renderSkipBtn(); };
 // 연출 중 화면을 누르면 현재 연출 빨리 감기
@@ -2989,7 +3032,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
         fastForward = false;   // 탭 빨리감기는 그 행동 하나만 (스토리처럼) — 안 풀면 한 번 탭 뒤 전투 전체가 연출 없이 순식간에 끝남
         if (a.k === 'turn' && !S.totalTurns) { $('me-order').textContent = who === 'me' ? '선공' : '후공'; $('ai-order').textContent = who === 'ai' ? '선공' : '후공'; }
         if (a.k === 'turn') { turnScroll(who); S.turn = who; S.totalTurns++; if (who === 'me') { S.myTurns++; S.meActed = false; } S.busy = true; render(); if (raid && who === 'me') floatText(`T${a.t}/${mt / 2}`, 'text-amber-200 text-2xl', 'me'); await play(evs, 160); if (raid) { bossNum(v.damage - (S.vDmg || 0)); S.vDmg = v.damage; raidPaint(v.damage, 1); } await sleep(AI_DELAY()); }
-        else if (a.k === 'skill') { S.busy = true; selected = null;   /* 컷인 전엔 다시 그리지 않음: 엔진은 이미 스킬 결과(처치 포함)를 반영 → 그리면 맞을 카드가 먼저 사라짐 */ if (!(await mrVideo(a.u, a.s))) await withTimeout(cutIn(a.u, a.s.name, a.s.fx), 3000); pendingDying = []; await play(evs, 160); if (raid) { bossNum(a.d, a.weak); S.vDmg = v.damage; raidPaint(v.damage, a.d); } if (who === 'me') S.log.skills++; render(); await sleep(fxMs(450)); await withTimeout(fadeDying(), 750); if (who === 'me') TUT('skill_used', { skill: a.s?.name }); }
+        else if (a.k === 'skill') { S.busy = true; selected = null;   /* 컷인 전엔 다시 그리지 않음: 엔진은 이미 스킬 결과(처치 포함)를 반영 → 그리면 맞을 카드가 먼저 사라짐 */ if (!(await mrVideo(a.u, a.s))) await withTimeout(cutIn(a.u, a.s.name, a.s.fx), 3000); pendingDying = []; beginSkillKill(a.u); try { await play(evs, 160); if (raid) { bossNum(a.d, a.weak); S.vDmg = v.damage; raidPaint(v.damage, a.d); } if (who === 'me') S.log.skills++; render(); await sleep(fxMs(450)); await withTimeout(fadeDying(), fadeDyingLimit()); } finally { endSkillKill(); } if (who === 'me') TUT('skill_used', { skill: a.s?.name }); }
         else if (a.k === 'atk') {
           S.busy = true; const oWho = who === 'me' ? 'ai' : 'me';
           const shown = (a.hits || []).find(e => e.type === 'hit' || e.type === 'evade')?.target || a.t;
@@ -3004,7 +3047,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
             else if (e.type === 'evade') dmgNumber(unitEl(oWho, e.target) || tEl, 'MISS', '#e0f2fe');
           }
           critSet.clear(); if (raid) { bossNum(a.d, a.weak); S.vDmg = v.damage; raidPaint(v.damage, a.d); }
-          await withTimeout(hit?.back?.() ?? Promise.resolve(), 750); resetAnim(aEl); await play(late, 220, false); render(); await withTimeout(fadeDying(), 750); if (who === 'me') TUT('attack_done'); await sleep(AI_DELAY()); await passiveWait();
+          await withTimeout(hit?.back?.() ?? Promise.resolve(), 750); resetAnim(aEl); await play(late, 220, false); render(); await withTimeout(fadeDying(), fadeDyingLimit()); if (who === 'me') TUT('attack_done'); await sleep(AI_DELAY()); await passiveWait();
         } else { if (a.k === 'swap') { log(`${who === 'me' ? '나' : aiName}: 수비대장 교체 ${a.t?.card?.name} → ${a.u?.card?.name} (턴 종료)`, 'text-amber-300'); playSe(4); } await play(evs, 160); if (raid && a.d) { bossNum(a.d); S.vDmg = v.damage; raidPaint(v.damage, a.d); } render(); }
         x = session.next(); continue;
       }

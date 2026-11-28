@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Violence Royale : The Abyss Gate | 어비스 게이트 - 웹 카드 배틀 TCG</title>
   <!-- SEO -->
   <meta name="description" content="VR 시리즈 캐릭터 카드로 덱을 꾸려 상대 진영을 무너뜨리는 웹 카드 배틀 TCG. 마나와 스킬, 시너지 조합, 등급별 카드로 전략 대결을 펼치세요. 설치 없이 PC·모바일에서 무료 플레이.">
@@ -30,6 +30,11 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VR 어비스게이트">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/main-screen.css">
@@ -317,19 +322,14 @@
       }
     } catch (e) {}
   </script>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NP3VPPBRKL"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-NP3VPPBRKL');
-  </script>
+  <!-- Google Analytics is loaded only after opt-in (ga-consent module). -->
+  <script type="module" src="js/ga-consent.js"></script>
   <link rel="stylesheet" href="css/gallery.css">
   <link rel="stylesheet" href="css/mypage.css">
   <link rel="stylesheet" href="css/pvp.css">
   <link rel="stylesheet" href="css/guild.css">
   <link rel="stylesheet" href="css/gem.css">
+  <link rel="stylesheet" href="css/memos.css">
   <link rel="stylesheet" href="css/shop.css">
   <link rel="stylesheet" href="css/trade.css">
   <link rel="stylesheet" href="css/hubs.css">
@@ -337,6 +337,7 @@
 <link rel="stylesheet" href="css/status-fx.css">
 <link rel="stylesheet" href="css/polish.css">
 <link rel="stylesheet" href="css/battle-polish.css">
+<link rel="stylesheet" href="css/kill-fx.css">
 <link rel="stylesheet" href="css/battle-fx2.css">
 <link rel="stylesheet" href="css/battle-fx3.css">
 <link rel="stylesheet" href="css/battle-fx4.css">
@@ -394,7 +395,7 @@
       <button id="intro-guest" class="intro-guest" type="button">게스트로 시작</button>
       <nav id="intro-legal-links" class="legal-links" aria-label="서비스 정책"><a href="/terms.html" target="_blank" rel="noopener noreferrer">이용약관</a><a href="/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="/about.html" target="_blank" rel="noopener noreferrer">서비스 소개</a><a href="/shop-info.html" target="_blank" rel="noopener noreferrer">상품 안내</a><a href="/age.html" target="_blank" rel="noopener noreferrer">연령 확인 (19+)</a></nav>
     </div>
-    <div id="intro-foot" class="intro-foot"></div>
+    <div id="intro-foot" class="intro-foot" role="contentinfo" aria-label="사업자 정보" data-static="1"><!-- company-info:start (tools/sync_company_info.mjs 가 생성. 직접 고치지 말 것) --><div class="mf-biz"><span>상호 엔터인코드</span><span>대표자 장윤석</span><span>사업자등록번호 738-44-01302</span><span>주소 서울시 성북구 보국문로 95, 303호</span><span>전화 <a href="tel:070-5275-5361">070-5275-5361</a></span><span>통신판매업신고번호 2026-서울성북-1401</span></div><div class="mf-copy">Copyright © 2026 <a href="https://www.entincode.co.kr" target="_blank" rel="noopener noreferrer">Ent.INCODE</a> All Rights Reserved.</div><!-- company-info:end --></div>
   </div>
 </section>
 <div id="vr-confirm" class="main-pop hidden" role="dialog" aria-modal="true"><div class="main-pop-card vc-card"><div id="vr-confirm-msg" class="vc-msg"></div><div class="vc-row"><button class="main-btn vc-y" type="button" data-yn="y">Y</button><button class="vc-n" type="button" data-yn="n">N</button></div></div></div>
@@ -473,6 +474,9 @@
         <button id="main-link-x" class="gm-btn" type="button" data-gm-nobattle hidden data-clarity-mask="true"><img src="img/ui/v2/icon_x.svg" alt=""><span>X 연결</span></button>
         <button id="main-link-naver" class="gm-btn" type="button" data-gm-nobattle hidden data-clarity-mask="true"><img src="img/ui/v2/icon_naver.svg" alt=""><span>네이버 연결</span></button>
         <button id="main-logout" class="gm-btn hidden" type="button" data-gm-nobattle data-clarity-mask="true"><img src="img/ui/login.webp" alt=""><span>로그아웃</span></button>
+        <button id="main-coupon-open" class="gm-btn" type="button" aria-haspopup="dialog"><b class="gm-q" aria-hidden="true">🎁</b><span>쿠폰 입력</span></button>
+        <button id="main-inquiry-open" class="gm-btn" type="button" aria-haspopup="dialog"><img src="img/ui/chat.webp" alt=""><span>문의하기</span></button>
+        <button id="main-pwa-install" class="gm-btn" type="button" hidden><b class="gm-q" aria-hidden="true">📲</b><span>홈 화면에 추가</span></button>
       </div>
       <nav id="settings-legal-links" class="legal-links" aria-label="서비스 정책"><a href="/terms.html" target="_blank" rel="noopener noreferrer">이용약관</a><a href="/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="/about.html" target="_blank" rel="noopener noreferrer">서비스 소개</a><a href="/shop-info.html" target="_blank" rel="noopener noreferrer">상품 안내</a><a href="/age.html" target="_blank" rel="noopener noreferrer">연령 확인 (19+)</a></nav>
       <div id="gm-foot" class="gm-foot"></div>
@@ -485,11 +489,13 @@
       <div class="set-row"><span class="set-label"><img src="img/ui/sound_on.webp" alt="" class="ui-ic" id="main-sound-ic"> 배경음악</span><button id="main-sound" class="set-toggle" type="button" role="switch" aria-checked="true" aria-label="배경음악">ON</button></div>
       <div class="set-row"><span class="set-label">🔔 효과음</span><button id="main-se" class="set-toggle" type="button" role="switch" aria-checked="true" aria-label="효과음">ON</button></div>
       <div class="set-row"><span class="set-label">🎙️ 스킬 보이스</span><button id="main-voice" class="set-toggle on" type="button" role="switch" aria-checked="true" aria-label="스킬 보이스">ON</button></div>
+      <div class="set-row"><span class="set-label">🗣️ 보이스 언어</span><div class="set-seg" role="radiogroup" aria-label="보이스 언어"><button class="set-toggle on" type="button" role="radio" aria-checked="true" data-voice-lang="en">영어</button><button class="set-toggle" type="button" role="radio" aria-checked="false" data-voice-lang="ja">일본어</button></div></div>
       <div class="set-row"><span class="set-label">🔉 보이스·효과음 음량</span><input id="main-voice-vol" class="set-range" type="range" min="0" max="100" step="5" aria-label="보이스·효과음 음량"></div>
       <div class="set-row"><span class="set-label">📳 진동</span><button id="main-haptic" class="set-toggle on" type="button" role="switch" aria-checked="true" aria-label="진동">ON</button></div>
       <div class="set-row set-assets"><span class="set-label">📦 전체 리소스 받기<small id="as-sum" class="as-sum"></small></span><button id="as-dl" class="set-toggle as-btn" type="button">받기</button></div>
       <div id="as-prog" class="as-prog" hidden><div class="as-bar"><i></i></div><div class="as-prog-row"><span class="as-txt">0%</span><button id="as-cancel" class="as-cancel" type="button">그만 받기</button></div></div>
       <div class="set-row"><span class="set-label">🧹 캐시 삭제<small id="as-have" class="as-sum"></small></span><button id="as-clear" class="set-toggle as-btn" type="button">삭제</button></div>
+      <div id="ga-consent-settings" data-clarity-mask="true"></div>
       <div id="consent-settings" class="hidden" data-clarity-mask="true"></div>
       <div id="withdraw-settings" data-clarity-mask="true"></div>
       <button class="main-btn w-full mt-4" type="button" data-close-settings>닫기</button>
@@ -726,6 +732,11 @@
 <script src="js/story-data-ch17.js"></script>
 <script src="js/story-data-ch18.js"></script>
 <script src="js/story-data-ch19.js"></script>
+<script src="js/story-data-ch20.js"></script>
+<script src="js/story-data-ch21.js"></script>
+<script src="js/story-data-ch22.js"></script>
+<script src="js/story-data-ch23.js"></script>
+<script src="js/story-data-ch24.js"></script>
 <script src="js/player.js"></script>
 <script src="js/unlock-policy.js"></script>
 <script src="js/unlocks.js"></script>
@@ -735,6 +746,7 @@
 <script src="js/achievements.js"></script>
 <script src="js/idle-box.js"></script>
 <script src="js/friends.js"></script>
+<script src="js/memos.js"></script>
 <script src="js/drink.js"></script>
 <script src="js/shop.js"></script>
 <script src="js/special-summon.js"></script>
@@ -742,6 +754,8 @@
 <script src="js/trade.js"></script>
 <script src="js/notice-global.js"></script>
 <script src="js/maintenance.js"></script>
+<script src="js/inquiry.js"></script>
+<script src="js/coupon.js"></script>
 <script type="module" src="js/gear-core.js"></script>
 <script src="js/gear.js"></script>
 <script src="js/story.js"></script>
@@ -756,6 +770,7 @@
 <script src="js/mypage.js"></script>
 <script src="js/guild.js"></script>
 <script src="js/main-menu.js"></script>
+<script src="js/pwa-install.js"></script>
 <script src="js/gnb.js"></script>
 <script src="js/topnav.js"></script>
 <script src="js/polish.js"></script>

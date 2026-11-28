@@ -9,7 +9,7 @@ await buildMediaManifest();
 const out = path.join(root, '.staging-dist');
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-for (const name of ['index.html', 'admin.html', 'terms.html', 'privacy.html', 'about.html', 'age.html', 'shop-info.html', 'payment-return.html', 'age-verify-return.html', 'admin-payments.html', 'favicon.ico', 'js', 'css', 'data', 'img', 'audio', 'video']) {
+for (const name of ['index.html', 'admin.html', 'terms.html', 'privacy.html', 'about.html', 'age.html', 'shop-info.html', 'payment-return.html', 'age-verify-return.html', 'admin-payments.html', 'favicon.ico', 'manifest.webmanifest', 'js', 'css', 'data', 'img', 'audio', 'video']) {
   await cp(path.join(root, name), path.join(out, name), { recursive: true });
 }
 await writeFile(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
@@ -23,5 +23,6 @@ const MEDIA_CACHE = 'public, max-age=600, stale-while-revalidate=86400';
 const mediaRules = ['/data/fx/*', '/data/event/*', '/data/voice/*', '/img/*'].map(p => `${p}\n  Cache-Control: ${MEDIA_CACHE}\n`).join('');
 // sw.js·자산 목록은 매번 서버에 확인 (바뀐 배포를 바로 알아차리게)
 const swRules = ['/sw.js', '/asset-manifest.json'].map(p => `${p}\n  Cache-Control: no-cache\n`).join('');
-await writeFile(path.join(out, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n' + mediaRules + swRules);
+const manifestRules = '/manifest.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: no-cache\n';
+await writeFile(path.join(out, '_headers'), '/*\n  X-Robots-Tag: noindex, nofollow\n' + mediaRules + swRules + manifestRules);
 console.log('테스트용 웹 자산 준비 완료 (.staging-dist). 운영 Pages에는 영향 없음.');

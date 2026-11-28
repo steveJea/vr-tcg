@@ -1,4 +1,4 @@
--- ⚠ 테스트 전용 10/14. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
+-- ⚠ 테스트 전용 10/15. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
 -- 대상 프로젝트: cuyqchmdcnsgzkwyclji; 운영 htarwisgkkphutxxnuak 금지.
 -- 완료한 파일은 다시 실행해도 건너뜀. 중간 오류는 해당 파일만 되돌아감.
 -- 실제 project_ref는 SQL Editor가 보장해서 제공하지 않음: DB 고유번호를 대조.
@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 10) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 10 and part_hash = '0da5d7fb51f7b8693fabeffe4de02914e249ee20d3bc91b932f60c598fd84da0') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 10 and part_hash = 'e7b835d72902c5517f7acc53b566556b1a4a17e0e64c0241320f25e3b82a1d4a') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '10_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,29 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public.cosmetics_status() returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'login required'; end if;
+  perform pg_advisory_xact_lock(hashtext('cosmo:' || uid::text));
+  insert into profiles (id) values (uid) on conflict do nothing;
+  return _cosmo_json(uid);
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public.cosmetics_lookup(p_ids uuid[]) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  return coalesce((select jsonb_object_agg(id::text, jsonb_build_object(
+      'title', coalesce(cosmo_title, 'recruit'),
+      'frame', coalesce(cosmo_frame, 'frame_basic'),
+      'board', coalesce(cosmo_board, 'board_basic'),
+      'border', coalesce(cosmo_border, 'border_basic'),
+      'title_name', coalesce((select d->>'name' from jsonb_array_elements(_cosmo_title_defs()) d where d->>'id' = coalesce(p.cosmo_title, 'recruit')), ''),
+      'frame_name', coalesce((select d->>'name' from jsonb_array_elements(_cosmo_frame_defs()) d where d->>'id' = coalesce(p.cosmo_frame, 'frame_basic')), '')))
+    from profiles p where p.id = any(coalesce(p_ids, '{}'::uuid[]))), '{}'::jsonb);
+end $$;$vr_statement$;
+  execute $vr_statement$revoke all on function public.cosmetics_status(), public.cosmetics_equip(text, text, text, text), public.cosmetics_buy(text, text), public.cosmetics_lookup(uuid[]) from public, anon;$vr_statement$;
+  execute $vr_statement$grant execute on function public.cosmetics_status(), public.cosmetics_equip(text, text, text, text), public.cosmetics_buy(text, text) to authenticated;$vr_statement$;
+  execute $vr_statement$grant execute on function public.cosmetics_lookup(uuid[]) to anon, authenticated;$vr_statement$;
   execute $vr_statement$-- ===== SOURCE: batch_ui_bugs.sql =====
 -- 2026-11-05 batch UI bugs: 방치 빠른보상 · 파견 같은 인재 · 거래소 닉네임 · 스토리 소탕 미션
 -- 선행: idle_box.sql · dispatch.sql · trade_direct.sql · gear_sigil.sql(story_sweep) · daily.sql · daily_social.sql
@@ -1019,7 +1042,9 @@ create table if not exists public.reward_card_catalog (
   ('10530'),
   ('10531'),
   ('10532'),
-  ('10533')
+  ('10533'),
+  ('10546'),
+  ('10548')
 on conflict do nothing;$vr_statement$;
   execute $vr_statement$create or replace function public._gallery_total() returns int
 language sql stable security definer set search_path = pg_catalog, public, pg_temp as $$
@@ -1769,7 +1794,7 @@ on conflict (chapter,phase,variant) do update set definition=excluded.definition
 on conflict (chapter,phase,variant) do update set definition=excluded.definition;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (10, '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67', '0da5d7fb51f7b8693fabeffe4de02914e249ee20d3bc91b932f60c598fd84da0', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (10, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', 'e7b835d72902c5517f7acc53b566556b1a4a17e0e64c0241320f25e3b82a1d4a', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
-select '10_install.sql: 완료 또는 이미 완료 (10/14)' as result;
+select '10_install.sql: 완료 또는 이미 완료 (10/15)' as result;

@@ -1,4 +1,4 @@
--- ⚠ 테스트 전용 5/14. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
+-- ⚠ 테스트 전용 5/15. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
 -- 대상 프로젝트: cuyqchmdcnsgzkwyclji; 운영 htarwisgkkphutxxnuak 금지.
 -- 완료한 파일은 다시 실행해도 건너뜀. 중간 오류는 해당 파일만 되돌아감.
 -- 실제 project_ref는 SQL Editor가 보장해서 제공하지 않음: DB 고유번호를 대조.
@@ -40,7 +40,7 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 5) then
@@ -1566,7 +1566,7 @@ where jsonb_typeof(sp.data->'owned') = 'array'
                  or (z->>'src' = 'story' and not (z ? 'got_at') and z->>'id' = sp.data->>'starter'));$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (5, '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67', 'a76fd1f8e73c144cb17b7ab191f735e7a2a7e9e101d52f5719ba02c5097b4036', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (5, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', 'a76fd1f8e73c144cb17b7ab191f735e7a2a7e9e101d52f5719ba02c5097b4036', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
-select '05_install.sql: 완료 또는 이미 완료 (5/14)' as result;
+select '05_install.sql: 완료 또는 이미 완료 (5/15)' as result;

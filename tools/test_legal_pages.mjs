@@ -4,6 +4,7 @@ import {existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {parseHTML} from 'linkedom';
 import {addLegalLinks} from './add_legal_links.mjs';
+import {COMPANY,ADDRESSES,ACTIVE_ADDRESS} from './company_info.mjs';
 const root=new URL('../',import.meta.url),read=p=>readFile(new URL(p,root),'utf8');
 const pages=await Promise.all(['terms.html','privacy.html'].map(read));
 for(const [i,html]of pages.entries()) {
@@ -11,9 +12,12 @@ for(const [i,html]of pages.entries()) {
  assert.match(d.querySelector('.legal-draft').textContent,/검토용 초안/);assert.match(d.querySelector('.legal-draft').textContent,/동의한 것으로 보지/);
  assert(d.querySelectorAll('h2').length>=10);assert(d.querySelector('main'));assert(d.querySelector('[href="/css/legal.css"]'));assert(!d.querySelector('script,iframe,form,input'));
  assert.match(d.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/default-src 'none'/);assert.equal(d.querySelector('meta[name="referrer"]').getAttribute('content'),'no-referrer');
- for(const p of ['연령 확인 방식·절차 확정 필요'])assert(html.includes('['+p+']'));
- for(const p of ['시행일 입력 필요','사업장 주소 입력 필요','통신판매업 신고번호·신고기관 입력 필요','고객문의 전화번호 입력 필요'])assert(!html.includes('['+p+']'));
- for(const v of ['서울시 성북구 보국문로 95, 303호','2026년 11월 16일','070-5275-5361'])assert(html.includes(v),v);
+ assert(html.includes('[출시일 확정 시 기재]'));
+ assert(!html.includes('2026년 11월 16일'));
+ for(const p of ['시행일 입력 필요','사업장 주소 입력 필요','통신판매업 신고번호·신고기관 입력 필요','고객문의 전화번호 입력 필요','연령 확인 방식·절차 확정 필요','결제사업자·상품별 판매/환불정책 확정 필요','확률형 아이템 정보공개 위치·내용 확정 필요','제재·이의제기 처리 기준 확정 필요','목적별 처리근거·선택 동의사항 확정 필요','기록별 보유기간·파기 일정 확정 필요','백업 보유·삭제 반영기간 확정 필요','백업 보관 일수 확정 필요','업체별 계약법인·개인정보 연락처 확인 필요','Supabase 프로젝트 리전·처리국가 확인 필요','업체별 로그·처리정보 보유기간 확인 필요','업체별 실제 처리·이전국가 확인 필요','Kakao 국외 처리·재위탁 여부 확인 필요','Naver 국외 처리·재위탁 여부 확인 필요','유형별 국외이전 근거·고지/동의 요건 확정 필요','이전 거부·철회 접수절차와 제한 범위 확정 필요','GA4 보유기간·법적근거·동의/거부 방식 확정 필요','운영 보안·파기·사고대응 절차 확인 필요'])assert(!html.includes('['+p+']'),p);
+ for(const v of [COMPANY.address,'070-5275-5361'])assert(html.includes(v),v);
+ const allowed=new Set(['출시일 확정 시 기재','게임물 이용등급·등급분류번호 입력 필요']);
+ for(const m of html.matchAll(/class="legal-placeholder">\[([^\[\]]+)\]/g))assert(allowed.has(m[1]),'unexpected placeholder '+m[1]);
 
  for(const a of d.querySelectorAll('a[target="_blank"]'))assert(a.rel.includes('noopener')&&a.rel.includes('noreferrer'));
  for(const a of d.querySelectorAll('a')){if(a.getAttribute('href').startsWith('mailto:'))assert.equal(a.getAttribute('href'),'mailto:contact@entincode.co.kr');assert(!/javascript:/i.test(a.href));}
@@ -25,10 +29,14 @@ for(const [i,html]of pages.entries()) {
  assert(d.querySelector('a[href="https://www.entincode.co.kr"]'));
 }
 assert.match(pages[0],/2026-서울성북-1401 \(서울특별시 성북구\)/);assert.match(pages[1],/장윤석 \(대표,/);
-assert.match(pages[0],/7일/);assert.match(pages[0],/3영업일/);assert.match(pages[0],/가분적/);assert.match(pages[0],/법정대리인/);assert.match(pages[0],/청약철회를 이유로 위약금/);assert.match(pages[0],/현금 결제·심연석 충전은 준비 중/);
-for(const name of ['Supabase','Cloudflare','Google','Kakao','X','Naver','Google Analytics','jsDelivr','GitHub Pages','localStorage','sessionStorage','법정대리인','국외','처리정지','계정삭제 버튼','공유 이미지','카카오에 업로드'])assert(pages[1].includes(name),name);
-assert.match(pages[1],/동의 배너·거부 스위치는 구현되어 있지/);assert.match(pages[1],/백업 보유·삭제 반영기간 확정 필요/);
+assert.match(pages[0],/7일/);assert.match(pages[0],/3영업일/);assert.match(pages[0],/가분적/);assert.match(pages[0],/법정대리인/);assert.match(pages[0],/청약철회를 이유로 위약금/);assert.match(pages[0],/토스페이먼츠 주식회사/);assert.match(pages[0],/다날/);assert.match(pages[0],/PortOne|포트원/);
+assert.match(pages[0],/경고/);assert.match(pages[0],/14일 이내에 회신/);
+assert.match(pages[0],/\[게임물 이용등급·등급분류번호 입력 필요\]/);
+for(const name of ['Supabase','Cloudflare','Google','Kakao','X','Naver','Google Analytics','jsDelivr','GitHub Pages','localStorage','sessionStorage','법정대리인','국외','처리정지','계정삭제 버튼','공유 이미지','카카오에 업로드','토스페이먼츠','PortOne','다날','ap-northeast-2','7일간 보관','동의 배너'])assert(pages[1].includes(name),name);
+assert.match(pages[1],/선택 동의/);assert.match(pages[1],/분석 태그를 불러오지/);assert.doesNotMatch(pages[1],/동의 배너·거부 스위치는 구현되어 있지/);
 const index=await read('index.html'),{document:d}=parseHTML(index);
+assert.match(index,/src="js\/ga-consent\.js"/);assert.doesNotMatch(index,/googletagmanager\.com\/gtag/);
+assert(d.getElementById('ga-consent-settings'));
 for(const id of ['intro-legal-links','settings-legal-links']){const nav=d.getElementById(id);assert(nav);assert.deepEqual([...nav.querySelectorAll('a')].map(a=>[a.textContent,a.getAttribute('href')]),[['이용약관','/terms.html'],['개인정보처리방침','/privacy.html'],['서비스 소개','/about.html'],['상품 안내','/shop-info.html'],['연령 확인 (19+)','/age.html']]);assert(!nav.querySelector('small'));}
 assert.equal(addLegalLinks(index),index,'overlay idempotent');
 const stripped=index.replace('  <link rel="stylesheet" href="css/legal.css">\n','').replace(/\s*<nav id="(?:intro|settings)-legal-links"[^>]*>[\s\S]*?<\/nav>/g,'');
@@ -54,11 +62,12 @@ if(process.argv.includes('--production-build')) {
  assert.match(h,/^https:\/\/vr-tcg-prod\.notcold\.workers\.dev\/\*\n  X-Robots-Tag: noindex, nofollow\n/,'only workers.dev host noindex');
  for(const r of ['/data/fx/*','/data/event/*','/data/voice/*','/img/*'])assert(h.includes(r+'\n  Cache-Control: public, max-age=600, stale-while-revalidate=86400\n'),'media cache '+r);
  for(const r of ['/sw.js','/asset-manifest.json'])assert(h.includes(r+'\n  Cache-Control: no-cache\n'),'no-cache '+r);
+ assert(h.includes('/manifest.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: no-cache\n'),'manifest headers');
  assert(!/^\/\*\n  X-Robots-Tag/m.test(h),'production domain stays indexable');
  for(const p of ['payment-return.html','admin-payments.html','age-verify-return.html'])assert(!existsSync(new URL('.production-dist/'+p,root)),'no payment pages in production');
 }
 
-const COMPANY={name:'엔터인코드',ceo:'장윤석',brn:'738-44-01302',address:'서울시 성북구 보국문로 95, 303호',phone:'070-5275-5361',mailOrderNo:'2026-서울성북-1401'};
+assert(Object.keys(ADDRESSES).includes(ACTIVE_ADDRESS));
 const footerJs=await read('js/footer.js');
 assert.match(footerJs,/mailOrderNo:\s*'2026-서울성북-1401'/);
 assert.match(footerJs,/https:\/\/www\.entincode\.co\.kr/);
@@ -88,13 +97,20 @@ assert.match(age,/휴대폰 본인인증/);
 assert.match(age,/다날/);
 assert.match(age,/포트원|PortOne/);
 assert.match(age,/id="age-verify-btn"/);
-assert.match(age,/연동은 준비 중/);
+for(const id of ['idv-start','idv-pending','idv-success','idv-fail','idv-cancel','idv-minor','idv-preview'])assert.match(age,new RegExp('id="'+id+'"'),'age.html '+id);
+assert.match(age,/다날 휴대폰 본인인증 창\(PC 팝업 · 모바일 새 화면\)이 열립니다/);
+assert(!/호출 예정/.test(age));
+assert.match(age,/id="idv-preview"[^>]*hidden/,'preview banner hidden unless ?demo');
+assert(!/<script(?![^>]*src="\/js\/age-page\.js")/.test(age),'age.html only loads age-page.js');
 assert.match(age,/src="\/js\/age-page.js"/);
 const ageJs=await read('js/age-page.js');
 assert.match(ageJs,/age-verify-btn/);
-assert(!/portone|PortOne|cdn\.portone|requestIdentityVerification/i.test(ageJs));
+assert(!/portone|PortOne|cdn\.portone|requestIdentityVerification|localStorage|sessionStorage|fetch\(|supabase|cookie/i.test(ageJs),'age page preview never calls SDK/server/storage');
 const indexHtml=await read('index.html');
 assert.match(indexHtml,/id="intro-foot"/);
+for(const v of [COMPANY.name,COMPANY.ceo,COMPANY.brn,COMPANY.address,COMPANY.phone,COMPANY.mailOrderNo])assert(indexHtml.match(/<div id="intro-foot"[\s\S]*?<!-- company-info:end -->/)[0].includes(v),'index.html static business info '+v);
+for(const a of Object.values(ADDRESSES))if(a!==COMPANY.address)assert(!indexHtml.includes(a)&&!footerJs.includes(a),'inactive address not shown');
+assert(footerJs.includes("address: '"+COMPANY.address+"'"),'footer.js address from company_info');
 assert(!/id="lobby-foot"/.test(indexHtml),'no lobby-foot on the game lobby');
 assert(!footerJs.includes('lobby-foot'),'footer.js does not render a lobby footer');
 assert(!footerJs.includes('gm-foot')&&!footerJs.includes('mbbs-footer'),'settings popup does not get the business footer');

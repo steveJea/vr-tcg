@@ -964,7 +964,13 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   // 11/17 그림순이 CH18·19: 임예리 · 장초롱 · 민지은 · 신아은 · 신예은 · 이예지(예리 엄마) · 우승찬 · 김신현 · 민왕표(홍기·유연 아버지, 옛 이름 민정훈) · 이미연(어머니, 옛 이름 한서아)
   // 유연 아버지·어머니(CH7)도 같은 인물이라 새 표정 초상화로 (옛 min_father/min_mother_base 는 파일만 남김)
   '임예리': 'im_yeri', '장초롱': 'jang_chorong', '민지은': 'min_jieun', '신아은': 'shin_aeun', '신예은': 'shin_yeeun', '이예지': 'lee_yeji', '우승찬': 'woo_seungchan', '김신현': 'kim_sinhyeon',
-  '민왕표': 'min_wangpyo', '아버지 민왕표': 'min_wangpyo', '이미연': 'lee_miyeon', '어머니 이미연': 'lee_miyeon' };
+  '민왕표': 'min_wangpyo', '아버지 민왕표': 'min_wangpyo', '이미연': 'lee_miyeon', '어머니 이미연': 'lee_miyeon',
+  // 11/26 림순이 4차 (CH20~24): 같은 이름 = 같은 인물 → 공용. 나이 변형·[각성]·조윤이 교복·송지아는 아래 챕터 전용
+  '문유선': 'mun_yuseon', '정치성': 'jeong_chiseong', '정치욱': 'jeong_chiuk', '정치환': 'jeong_chihwan', '김대욱': 'kim_daeuk', '금어진': 'geum_eojin', '이로하': 'iroha', '황경민': 'hwang_gyeongmin',
+  '고세연': 'go_seyeon', '정연아': 'jeong_yeona', '남다윤': 'nam_dayun', '송지은': 'song_jieun', '김준기': 'kim_jungi', '윤정호': 'yun_jeongho',
+  '임나리': 'im_nari', '장아유': 'jang_ayu', '장세유': 'jang_seyu', '최지연': 'choi_jiyeon', '강나빛': 'kang_nabit',
+  // 11/27 림순이 5차 6표정: CH2 김후·이명진·박오류·이영아(CH3 1줄 포함) · CH5 정아영·정서영 (김후 환영 10082 는 카드 그림 유지)
+  '김후': 'kim_hu', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
@@ -986,7 +992,7 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   13: { '안지수': 'an_jisu', '강보람': 'kang_boram', '관장 안태호': 'an_taeho', '안태호': 'an_taeho', '김지우': 'kim_jiwoo', '김지수': 'kim_jisu', '한서린': 'han_seorin', '황보예': 'hwangbo_ye_c0' },
   // 챕터 14 「작은 아씨들」 (lee_hyegyeong_school = 이혜경 교복, 아직 대사에 안 씀)
   14: { '이혜경': 'lee_hyegyeong', '이진경': 'lee_jingyeong', '김성진': 'kim_seongjin', '설달': 'seol_dal', '서오성': 'seo_oseong', '추나리': 'chu_nari', '윤우람': 'yun_uram', '백천주': 'baek_cheonju', '서진성': 'seo_jinseong', '풍건': 'pung_geon', '문재': 'mun_jae', '강철훈': 'kang_cheolhun', '강철진': 'kang_cheoljin', '김동욱': 'kim_dongwook' },
-  // 챕터 15 「검은 늪」 전용: 조윤이 교복(학교 장면 · 챕터 3 조윤이는 카드 그림 그대로) · 할머니/아빠 = 윤진아 할머니·아버지 (챕터 14 '아빠'는 다른 인물)
+  // 챕터 15 「검은 늪」 전용: 조윤이 교복(학교 장면 · 챕터 3 조윤이도 11/27부터 같은 교복 표정) · 할머니/아빠 = 윤진아 할머니·아버지 (챕터 14 '아빠'는 다른 인물)
   15: { '조윤이': 'jo_yuni_school', '할머니': 'yun_jina_grandma', '아빠': 'yun_jina_father', '윤진아 할머니': 'yun_jina_grandma', '윤진아 아버지': 'yun_jina_father' },
   // 챕터 16 「젊은 베르테르의 슬픔」: 표정 초상화만 연결 (스토리 데이터 아직 없음).
   // 조윤이 복장은 시트에 명시 없어 교복 지정 안 함. 국선 엄마/아빠 초상화 아직 없음. '아빠'는 국선 아버지라 15장 윤진아 아버지 맵을 쓰지 않음.
@@ -996,7 +1002,31 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   // 최윤희 복장(교복/일상/홈웨어) 시트에 명시 없음. 영순 이모 초상화 아직 없음. 엔딩 영상 URL 빈칸.
   17: { '이영하': 'lee_youngha', '고정태': 'go_jeongtae', '이세라': 'lee_sera', '주예린': 'ju_yerin', '최윤희': 'choi_yunhee_school' },
   // 챕터 18 「BITTERSWEET」: 어린 임예리(9살)·어린 장초롱·어린 민지은(7살)은 챕터 전용 (나이 변형). 외삼촌·익명의 제보자 초상화 없음
-  18: { '어린 임예리': 'im_yeri_child', '어린 장초롱': 'jang_chorong_child', '어린 민지은': 'min_jieun_child' } };
+  18: { '어린 임예리': 'im_yeri_child', '어린 장초롱': 'jang_chorong_child', '어린 민지은': 'min_jieun_child'  },
+  // 11/26 림순이 4차: 21 젊은 금어진 = (과거)금어진 · 22 어린 고세린·어린 고세연·[각성] 고세연·조윤이(새 교복) · 23 어린 정연아·송지아(기존 song_jia_c0 그림)
+  // 11/27 형님 '스토리에서는 표정이미지': 챕터 3 조윤이 카드 그림 → 새 교복 표정 (CH15·16·22 와 같은 jo_yuni_school)
+  3: { '조윤이': 'jo_yuni_school' },
+  // 11/27 림순이 5차: 어린 이로하(CH21 3줄) = iroha_child (9세 디자인 시트 기준)
+  21: { '젊은 금어진': 'geum_eojin_past', '어린 이로하': 'iroha_child' },
+  22: { '어린 고세린': 'go_serin_child', '어린 고세연': 'go_seyeon_child', '[각성] 고세연': 'go_seyeon_awaken', '조윤이': 'jo_yuni_school' },
+  23: { '어린 정연아': 'jeong_yeona_child', '송지아': 'song_jia_c0' } };
+// 11/27 림순이 5차 조연 (normal 1장 → <slug>_base, 다른 표정은 base 로 대체). 같은 이름 다른 인물이 있어 챕터별로만 추가 (기존 챕터 맵에 합침)
+//  · CH15·16 할머니/CH15 아빠 = 기존 yun_jina_grandma·yun_jina_father 6표정 그대로 (새 grandmother·yun_jina_father 1장은 같은 인물이라 미등록)
+//  · CH23 할머니(연아 할머니)·CH14/16 아빠·CH12 담임 선생님(teacher) 은 다른 인물이라 연결 안 함
+for (const [c, m] of Object.entries({
+  0: { '불량배L': 'thug_l', '불량배K': 'thug_k' },
+  10: { '몽마': 'nightmare' },
+  13: { '심판': 'referee' },
+  14: { '상인': 'merchant', '원장': 'director' },
+  15: { '담임 선생님': 'homeroom_teacher' },
+  17: { '영순 이모': 'yeongsun_aunt' },
+  18: { '외삼촌': 'uncle', '익명의 제보자': 'anonymous_tipster' },
+  19: { '변호사': 'lawyer' },
+  20: { '유선 엄마': 'yuseon_mother', '귓골목 정보원': 'informant' },
+  21: { '신부님': 'priest', '신자': 'believer', '성당 아이': 'church_child', '코치': 'coach' },
+  22: { '심판': 'referee', '뉴스 앵커': 'news_anchor', '아버지': 'go_serin_father' },   // 아버지 = 고세린 아버지 고형석 ('우리 세린이, 아빠가…')
+  23: { '연아 어머니': 'yeona_mother', '연아 아버지': 'yeona_father', '할아버지': 'grandfather' } }))
+  Object.assign(window.STORY_DATA.chapterPortraits[c] ||= {}, m);
 // 페이즈별 화자 초상화 덮어쓰기 (임포트 스크립트가 대사 줄 slug 로 넣음): phaseSlug[챕터][페이즈][화자]
 window.STORY_DATA.phaseSlug = { 13: { 1: { '안지수': 'an_jisu_7' }, 2: { '안지수': 'an_jisu_12' } } };
 window.STORY_DATA.exprAlt = { smile: 'playful', playful: 'smile', crazy: 'playful', cold: 'angry', sneer: 'playful', yawn: 'base', hurt: 'sad' };
