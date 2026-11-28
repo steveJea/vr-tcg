@@ -1017,10 +1017,12 @@
     // party.solo: 필수 카드만 단독 출전 (CH8~11 공용) · party.exclude: 특정 인물 출전 금지 (조건 창에도 표시)
     if (pt?.solo) rules.push({ ok: () => false, note: '단독 출전' });
     const banNotes = (pt?.exclude || []).map(String).filter(id => !(pt?.forced || []).map(String).includes(id)).map(id => card(id)?.name).filter(Boolean).map(n => `${esc(n)} 출전 금지`);
-    // party.guests: 고를 수 있는 게스트(보유 안 해도 출전 후보, 필수 아님). 보유 중이면 내 카드로
+    // party.guests: 고를 수 있는 게스트(보유 안 해도 출전 후보, 필수 아님). 보유 중이면 내 카드로. 서버와 같이 출전 조건 예외
     // chapter.loan: 그 챕터에서만 빌려 쓰는 인재 (보유 X, 게스트로 출전 후보 · 챕터 끝나면 회수 = 저장 안 함). 보유 중이면 내 카드. 출전 금지·필수와 겹치면 제외
+    // 보유 중인 loan도 loan:true 를 달아 두어야 고르기·출전 검사가 maxMor 등 조건을 적용함 (서버는 chapter.loan 을 party.guests 예외로 보지 않음)
     const loanLv = id => ch.loanLevel?.[id] ?? pt?.levels?.[id];
-    const loans = (ch.loan || []).filter(id => !(pt?.guests || []).map(String).includes(String(id))).map(id => floorLv(repOf(id), loanLv(id)) || (g => ({ ...g, loan: true, ...(loanLv(id) ? { level: guestLv(loanLv(id)), overCap: (loanLv(id) | 0) > lvCap(g) } : {}) }))(guestOf(id)));
+    const asLoan = o => o ? { ...o, loan: true } : o;
+    const loans = (ch.loan || []).filter(id => !(pt?.guests || []).map(String).includes(String(id))).map(id => asLoan(floorLv(repOf(id), loanLv(id)) || (g => ({ ...g, ...(loanLv(id) ? { level: guestLv(loanLv(id)), overCap: (loanLv(id) | 0) > lvCap(g) } : {}) }))(guestOf(id))));
     const guests = [...(pt?.guests || []).map(id => repOf(id) || guestOf(id)), ...loans].filter(o => card(o.id));
     return { forced, guests, exclude: new Set([...(pt?.exclude || []), ...(pt?.forced || [])].map(String)), allow, notes: [...rules.map(r => r.note), ...banNotes], max: pt?.solo ? Math.max(1, forced.length) : pt?.max };
   }
@@ -1108,7 +1110,8 @@
     { const pp = partyOf(ch, ph);
       const illegal = partyList.filter(o => {
         if (pp.forced.some(f => uidEq(f.uid, o.uid) || String(f.id) === String(o.id))) return false;
-        if ((pp.guests || []).some(g => uidEq(g.uid, o.uid) || String(g.id) === String(o.id))) return false;
+        // party.guests 만 조건 예외 (서버와 동일). chapter.loan 은 예외가 아님
+        if ((pp.guests || []).some(g => !g.loan && (uidEq(g.uid, o.uid) || String(g.id) === String(o.id)))) return false;
         return !pp.allow(o);
       });
       if (illegal.length) { const nm = card(illegal[0].id)?.name || '인재'; toast(`⚠️ ${nm}은(는) 이번 페이즈 출전 조건에 맞지 않아요.`); return renderMap(); } }
