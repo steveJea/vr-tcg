@@ -1,4 +1,4 @@
--- ⚠ 테스트 전용 13/14. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
+-- ⚠ 테스트 전용 13/15. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
 -- 대상 프로젝트: cuyqchmdcnsgzkwyclji; 운영 htarwisgkkphutxxnuak 금지.
 -- 완료한 파일은 다시 실행해도 건너뜀. 중간 오류는 해당 파일만 되돌아감.
 -- 실제 project_ref는 SQL Editor가 보장해서 제공하지 않음: DB 고유번호를 대조.
@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 13) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 13 and part_hash = 'b3567c036a666f025b1da98950377404ce59e9857915c04e3dfcae1446e18952') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 13 and part_hash = '9666c085f2910774c7ba9f8f72b9059f1f8b987d4c5d86ab21517c7b9da43b48') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '13_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,237 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10135','{"class":"DARK","gender":"FEMALE","MOR":77,"cost":25,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10206','{"class":"ICE","gender":"FEMALE","MOR":80,"cost":11,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10240','{"class":"WIND","gender":"FEMALE","MOR":72,"cost":32,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10238','{"class":"WIND","gender":"FEMALE","MOR":45,"cost":12,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10230','{"class":"WIND","gender":"FEMALE","MOR":78,"cost":22,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10227','{"class":"WIND","gender":"FEMALE","MOR":87,"cost":24,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10387','{"class":"WIND","gender":"FEMALE","MOR":25,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10281','{"class":"WIND","gender":"FEMALE","MOR":80,"cost":41,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10472','{"class":"WIND","gender":"FEMALE","MOR":78,"cost":8,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10455','{"class":"FIRE","gender":"FEMALE","MOR":80,"cost":24,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10423','{"class":"FIRE","gender":"FEMALE","MOR":21,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10456','{"class":"ICE","gender":"FEMALE","MOR":85,"cost":7,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10457','{"class":"WIND","gender":"FEMALE","MOR":83,"cost":33,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10224','{"class":"WIND","gender":"FEMALE","MOR":79,"cost":24,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10382','{"class":"WIND","gender":"FEMALE","MOR":30,"cost":6,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10393','{"class":"ICE","gender":"FEMALE","MOR":89,"cost":33,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10030','{"class":"WIND","gender":"FEMALE","MOR":72,"cost":9,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10391','{"class":"WIND","gender":"FEMALE","MOR":21,"cost":19,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10392','{"class":"WIND","gender":"FEMALE","MOR":88,"cost":42,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10311','{"class":"ABYSS","gender":"FEMALE","MOR":100,"cost":65,"grade":"MYTHIC RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10397','{"class":"ICE","gender":"FEMALE","MOR":88,"cost":21,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10242','{"class":"WIND","gender":"FEMALE","MOR":55,"cost":15,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10356','{"class":"ICE","gender":"FEMALE","MOR":21,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10274','{"class":"WIND","gender":"FEMALE","MOR":21,"cost":6,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10192','{"class":"FIRE","gender":"FEMALE","MOR":78,"cost":15,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10093','{"class":"WIND","gender":"FEMALE","MOR":85,"cost":8,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10312','{"class":"DARK","gender":"FEMALE","MOR":22,"cost":47,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10243','{"class":"ICE","gender":"FEMALE","MOR":40,"cost":14,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10231','{"class":"LIGHT","gender":"FEMALE","MOR":88,"cost":35,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10399','{"class":"WIND","gender":"FEMALE","MOR":90,"cost":43,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10050','{"class":"FIRE","gender":"MALE","MOR":28,"cost":9,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10073','{"class":"LIGHT","gender":"FEMALE","MOR":88,"cost":33,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10229','{"class":"FIRE","gender":"FEMALE","MOR":65,"cost":34,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10012','{"class":"WIND","gender":"FEMALE","MOR":45,"cost":12,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10219','{"class":"DARK","gender":"FEMALE","MOR":55,"cost":8,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10305','{"class":"FIRE","gender":"FEMALE","MOR":66,"cost":9,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10443','{"class":"ICE","gender":"FEMALE","MOR":75,"cost":8,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10024','{"class":"ICE","gender":"FEMALE","MOR":88,"cost":41,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10446','{"class":"FIRE","gender":"FEMALE","MOR":10,"cost":13,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10427','{"class":"FIRE","gender":"FEMALE","MOR":80,"cost":14,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10411','{"class":"ICE","gender":"FEMALE","MOR":80,"cost":9,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10058','{"class":"FIRE","gender":"FEMALE","MOR":75,"cost":54,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10395','{"class":"WIND","gender":"FEMALE","MOR":87,"cost":15,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10213','{"class":"FIRE","gender":"FEMALE","MOR":52,"cost":44,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10175','{"class":"WIND","gender":"FEMALE","MOR":41,"cost":19,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10007','{"class":"WIND","gender":"FEMALE","MOR":44,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10257','{"class":"ICE","gender":"FEMALE","MOR":31,"cost":31,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10291','{"class":"DARK","gender":"FEMALE","MOR":78,"cost":54,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10326','{"class":"DARK","gender":"FEMALE","MOR":1,"cost":55,"grade":"MYTHIC RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10288','{"class":"FIRE","gender":"FEMALE","MOR":6,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10282','{"class":"ICE","gender":"FEMALE","MOR":12,"cost":11,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10405','{"class":"LIGHT","gender":"FEMALE","MOR":89,"cost":18,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10452','{"class":"ICE","gender":"FEMALE","MOR":70,"cost":34,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10370','{"class":"ICE","gender":"MALE","MOR":12,"cost":19,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10368','{"class":"WIND","gender":"MALE","MOR":11,"cost":19,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10369','{"class":"ICE","gender":"MALE","MOR":1,"cost":36,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10358','{"class":"WIND","gender":"MALE","MOR":92,"cost":55,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10351','{"class":"WIND","gender":"MALE","MOR":16,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10449','{"class":"WIND","gender":"MALE","MOR":12,"cost":6,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10422','{"class":"WIND","gender":"MALE","MOR":20,"cost":8,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10421','{"class":"WIND","gender":"MALE","MOR":9,"cost":13,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10396','{"class":"ICE","gender":"MALE","MOR":77,"cost":15,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10435','{"class":"FIRE","gender":"MALE","MOR":55,"cost":50,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10127','{"class":"LIGHT","gender":"FEMALE","MOR":80,"cost":44,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10439','{"class":"WIND","gender":"FEMALE","MOR":75,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10355','{"class":"ICE","gender":"FEMALE","MOR":78,"cost":14,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10367','{"class":"ICE","gender":"FEMALE","MOR":80,"cost":25,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10440','{"class":"WIND","gender":"FEMALE","MOR":8,"cost":51,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10267','{"class":"ICE","gender":"FEMALE","MOR":80,"cost":35,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10509','{"class":"WIND","gender":"FEMALE","MOR":55,"cost":33,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10511','{"class":"FIRE","gender":"FEMALE","MOR":85,"cost":42,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10512','{"class":"WIND","gender":"FEMALE","MOR":80,"cost":27,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10513','{"class":"WIND","gender":"FEMALE","MOR":80,"cost":53,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10520','{"class":"FIRE","gender":"MALE","MOR":12,"cost":18,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10521','{"class":"ICE","gender":"FEMALE","MOR":80,"cost":44,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10522','{"class":"WIND","gender":"FEMALE","MOR":75,"cost":54,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10523','{"class":"DARK","gender":"FEMALE","MOR":80,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10524','{"class":"ICE","gender":"MALE","MOR":65,"cost":53,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10525','{"class":"FIRE","gender":"FEMALE","MOR":55,"cost":49,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10526','{"class":"FIRE","gender":"MALE","MOR":76,"cost":41,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10527','{"class":"ICE","gender":"MALE","MOR":78,"cost":46,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10528','{"class":"FIRE","gender":"MALE","MOR":65,"cost":53,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10529','{"class":"WIND","gender":"FEMALE","MOR":80,"cost":43,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10530','{"class":"WIND","gender":"MALE","MOR":68,"cost":37,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10531','{"class":"WIND","gender":"MALE","MOR":25,"cost":35,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10532','{"class":"ICE","gender":"MALE","MOR":77,"cost":35,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10533','{"class":"ICE","gender":"MALE","MOR":65,"cost":25,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10546','{"class":"ABYSS","gender":"FEMALE","MOR":50,"cost":62,"grade":"MYTHIC RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10548','{"class":"WIND","gender":"MALE","MOR":14,"cost":16,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10301','{"class":"DARK","gender":"FEMALE","MOR":75,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10210','{"class":"WIND","gender":"MALE","MOR":55,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10143','{"class":"FIRE","gender":"MALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10144','{"class":"WIND","gender":"MALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10145','{"class":"ICE","gender":"MALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10146','{"class":"FIRE","gender":"MALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10147','{"class":"WIND","gender":"MALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10148','{"class":"ICE","gender":"MALE","MOR":10,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10149','{"class":"FIRE","gender":"MALE","MOR":10,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10150','{"class":"WIND","gender":"MALE","MOR":10,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10151','{"class":"ICE","gender":"MALE","MOR":10,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10152','{"class":"FIRE","gender":"MALE","MOR":10,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10153','{"class":"WIND","gender":"FEMALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10154','{"class":"ICE","gender":"FEMALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10155','{"class":"FIRE","gender":"FEMALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10156','{"class":"WIND","gender":"FEMALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10157','{"class":"ICE","gender":"FEMALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10158','{"class":"FIRE","gender":"FEMALE","MOR":10,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10159','{"class":"WIND","gender":"FEMALE","MOR":10,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10160','{"class":"ICE","gender":"FEMALE","MOR":10,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10161','{"class":"FIRE","gender":"FEMALE","MOR":10,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10162','{"class":"WIND","gender":"FEMALE","MOR":10,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10163','{"class":"ICE","gender":"FEMALE","MOR":10,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10164','{"class":"FIRE","gender":"FEMALE","MOR":10,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10165','{"class":"WIND","gender":"FEMALE","MOR":10,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10166','{"class":"DARK","gender":"FEMALE","MOR":10,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10167','{"class":"DARK","gender":"FEMALE","MOR":10,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10168','{"class":"DARK","gender":"FEMALE","MOR":10,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10082','{"class":"WIND","gender":"MALE","MOR":80,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10302','{"class":"WIND","gender":"FEMALE","MOR":10,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10196','{"class":"WIND","gender":"FEMALE","MOR":70,"cost":12,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10197','{"class":"WIND","gender":"FEMALE","MOR":70,"cost":12,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10198','{"class":"WIND","gender":"FEMALE","MOR":70,"cost":12,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10199','{"class":"WIND","gender":"FEMALE","MOR":70,"cost":16,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10116','{"class":"FIRE","gender":"FEMALE","MOR":80,"cost":35,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10335','{"class":"ABYSS","gender":"FEMALE","MOR":99,"cost":100,"grade":"MYTHIC RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10334','{"class":"VOID","gender":"FEMALE","MOR":100,"cost":185,"grade":"LEGENDARY RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10475','{"class":"DARK","gender":"MALE","MOR":10,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10476','{"class":"WIND","gender":"MALE","MOR":55,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10477','{"class":"WIND","gender":"MALE","MOR":55,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10478','{"class":"WIND","gender":"MALE","MOR":55,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10479','{"class":"ICE","gender":"MALE","MOR":55,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10480','{"class":"ICE","gender":"MALE","MOR":12,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10481','{"class":"ICE","gender":"MALE","MOR":12,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10482','{"class":"FIRE","gender":"MALE","MOR":3,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10483','{"class":"FIRE","gender":"MALE","MOR":7,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10484','{"class":"FIRE","gender":"MALE","MOR":4,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10485','{"class":"FIRE","gender":"FEMALE","MOR":24,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10486','{"class":"FIRE","gender":"FEMALE","MOR":54,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10487','{"class":"WIND","gender":"MALE","MOR":70,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10488','{"class":"ICE","gender":"MALE","MOR":3,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10489','{"class":"FIRE","gender":"MALE","MOR":13,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10490','{"class":"WIND","gender":"FEMALE","MOR":80,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10491','{"class":"ICE","gender":"FEMALE","MOR":80,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10492','{"class":"LIGHT","gender":"MALE","MOR":80,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10493','{"class":"LIGHT","gender":"FEMALE","MOR":82,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10494','{"class":"WIND","gender":"MALE","MOR":21,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10495','{"class":"ICE","gender":"MALE","MOR":18,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10496','{"class":"FIRE","gender":"MALE","MOR":6,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10497','{"class":"WIND","gender":"FEMALE","MOR":33,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10498','{"class":"ICE","gender":"FEMALE","MOR":24,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10499','{"class":"FIRE","gender":"FEMALE","MOR":27,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10500','{"class":"DARK","gender":"FEMALE","MOR":0,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10501','{"class":"DARK","gender":"FEMALE","MOR":0,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10502','{"class":"DARK","gender":"FEMALE","MOR":50,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10503','{"class":"DARK","gender":"FEMALE","MOR":99,"cost":55,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10504','{"class":"LIGHT","gender":"FEMALE","MOR":99,"cost":55,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10505','{"class":"ICE","gender":"FEMALE","MOR":42,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10506','{"class":"ICE","gender":"FEMALE","MOR":23,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10507','{"class":"ICE","gender":"FEMALE","MOR":16,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10508','{"class":"FIRE","gender":"MALE","MOR":76,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10510','{"class":"FIRE","gender":"FEMALE","MOR":34,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10514','{"class":"FIRE","gender":"MALE","MOR":20,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10515','{"class":"FIRE","gender":"FEMALE","MOR":77,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10516','{"class":"ICE","gender":"FEMALE","MOR":80,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10517','{"class":"DARK","gender":"MALE","MOR":3,"cost":55,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10518','{"class":"DARK","gender":"MALE","MOR":21,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10519','{"class":"WIND","gender":"MALE","MOR":16,"cost":10,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10534','{"class":"FIRE","gender":"MALE","MOR":1,"cost":45,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10535','{"class":"DARK","gender":"FEMALE","MOR":75,"cost":50,"grade":"ULTRA RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10536','{"class":"ICE","gender":"MALE","MOR":70,"cost":30,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10537','{"class":"FIRE","gender":"FEMALE","MOR":82,"cost":35,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10538','{"class":"ICE","gender":"FEMALE","MOR":82,"cost":35,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10539','{"class":"FIRE","gender":"MALE","MOR":40,"cost":28,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10540','{"class":"WIND","gender":"MALE","MOR":40,"cost":28,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10541','{"class":"FIRE","gender":"FEMALE","MOR":55,"cost":31,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10542','{"class":"WIND","gender":"FEMALE","MOR":55,"cost":32,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10543','{"class":"ICE","gender":"MALE","MOR":15,"cost":37,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10544','{"class":"FIRE","gender":"MALE","MOR":30,"cost":19,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10545','{"class":"FIRE","gender":"MALE","MOR":20,"cost":19,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10547','{"class":"ICE","gender":"FEMALE","MOR":60,"cost":39,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10549','{"class":"WIND","gender":"FEMALE","MOR":99,"cost":34,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10550','{"class":"ICE","gender":"MALE","MOR":75,"cost":40,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10551','{"class":"DARK","gender":"MALE","MOR":50,"cost":20,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10552','{"class":"DARK","gender":"FEMALE","MOR":50,"cost":21,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10553','{"class":"ICE","gender":"FEMALE","MOR":90,"cost":37,"grade":"SUPER RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10554','{"class":"WIND","gender":"FEMALE","MOR":90,"cost":35,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10555','{"class":"DARK","gender":"FEMALE","MOR":80,"cost":31,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
+  execute $vr_statement$-- END GENERATED PHASE2 STORY
+
+create or replace function public._clear_enabled_v2(m text) returns boolean language sql stable security definer
+set search_path=pg_catalog,public,pg_temp as $$ select coalesce((select enabled from public.battle_policy_v2 where mode=case when m='tower_sweep' then 'tower' else m end),false) $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._clear_access_v2(u uuid,m text,t text) returns boolean language sql stable security definer
+set search_path=pg_catalog,public,pg_temp as $$
+ select exists(select 1 from public.battle_clear_receipts_v2 where user_id=u and mode=m and target=t)
+ or case when m='story' then coalesce((select cleared->split_part(t,':',1) @> to_jsonb(split_part(t,':',2)::int) from public.battle_legacy_access_v2 where user_id=u),false)
+ when m='tower' then coalesce((select (tower_best->>split_part(t,':',1))::int >= split_part(t,':',2)::int from public.battle_legacy_access_v2 where user_id=u),false)
+ else exists(select 1 from public.arcade_tut_claims where user_id=u and stage=t::int) end
+$$;$vr_statement$;
+  execute $vr_statement$create or replace function public._clear_grant_v2(u uuid,rw jsonb,kind text,ref_ text) returns jsonb language plpgsql security definer
+set search_path=pg_catalog,public,pg_temp as $$
+declare prior public.reward_claims; res jsonb:='{}'; k text; v jsonb; w jsonb; tk int; g jsonb;
+begin
+ if kind not in ('tutorial_v2','chapter_v2','star_v2','tower_v2') then raise exception 'invalid grant kind'; end if;
+ for k,v in select * from jsonb_each(rw) loop
+  if k not in ('gold','blood','shard','soul','gem','tickets') or jsonb_typeof(v)<>'number' or v::text !~ '^[0-9]+$' or v::numeric>2147483647 then raise exception 'invalid reward'; end if;
+ end loop;
+ perform pg_advisory_xact_lock(hashtext('gem:'||u::text));
+ select * into prior from public.reward_claims where user_id=u and reward_kind=kind and source_or_period=ref_;
+ if found then return prior.result; end if;
+ insert into public.reward_claims(user_id,reward_kind,source_or_period,reward,rule_version) values(u,kind,ref_,rw,3);
+ w:=rw-'gem'-'tickets'; if w<>'{}' then res:=res||jsonb_build_object('wallet',public._wallet_add(u,w,kind)); end if;
+ if coalesce((rw->>'gem')::int,0)>0 then
+  g:=public._gem_add(u,(rw->>'gem')::int,0,kind,'p2:'||ref_,jsonb_build_object('validation','plausibility-v3'));
+  res:=res||jsonb_build_object('gem',g->'gem');
+ end if;
+ if coalesce((rw->>'tickets')::int,0)>0 then
+  insert into public.story_gacha(user_id,last_draw) values(u,public._gem_day()-1) on conflict do nothing;
+  update public.story_gacha set tickets=tickets+(rw->>'tickets')::int,updated_at=now() where user_id=u returning tickets into tk;
+  res:=res||jsonb_build_object('tickets',tk);
+ end if;
+ res:=res||jsonb_build_object('gave',rw);
+ update public.reward_claims set result=res where user_id=u and reward_kind=kind and source_or_period=ref_;
+ return res;
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._clear_session_v2(s public.battle_sessions_v2) returns jsonb language sql stable security definer
+set search_path=pg_catalog,public,pg_temp as $$
+ select jsonb_build_object('ok',true,'session',s.id,'mode',s.mode,'target',s.target,'seed',s.seed,
+ 'rule_version',3,'validation','plausibility-v3','issued_at',s.issued_at,'expires_at',s.expires_at,
+ 'status',s.status,'min_seconds',(s.snapshot->>'min_seconds')::numeric,'snapshot',s.snapshot,
+ 'data',case when s.mode='story' then (select data from public.story_progress where user_id=s.user_id) else null end)
+$$;$vr_statement$;
   execute $vr_statement$create or replace function public._clear_close_v2(s public.battle_sessions_v2,st text) returns void language plpgsql security definer
 set search_path=pg_catalog,public,pg_temp as $$
 declare d jsonb;
@@ -512,7 +743,7 @@ end $acl$;$vr_statement$;
 
 create table if not exists public.pvp_policy_v3(
  singleton boolean primary key default true check(singleton), engine_hash text not null check(length(engine_hash)=64), enabled boolean not null default true);$vr_statement$;
-  execute $vr_statement$insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'c5b478a735b1798bd7b9c51902ae85efe5ed861e9ab2936cecf753b4e250a648')
+  execute $vr_statement$insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'3a138362f32c65a7737516cca2494aee2b4f8d91b5e73dee21b4b4fcad84bf62')
  on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$-- A clean, verified ladder. Legacy rows remain intact, NOT copied as proof.
 create table if not exists public.pvp_ratings_v3(
@@ -851,7 +1082,7 @@ end $acl$;$vr_statement$;
 -- Phase4 cluster guard is enforced by installer outer guard.
 set local check_function_bodies=off;$vr_statement$;
   execute $vr_statement$create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);$vr_statement$;
-  execute $vr_statement$insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'c87d5a678229e2bbc3bcd92ff3f9f4b8e32291df874a9919c4295b14831d7d07') on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
+  execute $vr_statement$insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'0ddd7f3431ba4c7b639c8dad6c1086b13748405d4ce665e03023f88c320a94e7') on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$do $$ begin
  if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
 end $$;$vr_statement$;
@@ -860,496 +1091,9 @@ end $$;$vr_statement$;
   execute $vr_statement$create or replace function public._guildbattle_now_v4() returns timestamptz language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select coalesce((select at+(clock_timestamp()-set_at) from guildbattle_test_clock_v4 where singleton and expires_at>clock_timestamp()),now()) $$;$vr_statement$;
   execute $vr_statement$create or replace function public._raid_day_v4() returns date language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select (_guildbattle_now_v4() at time zone 'Asia/Seoul')::date $$;$vr_statement$;
   execute $vr_statement$create or replace function public._raid_week_v4() returns date language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select date_trunc('week',_raid_day_v4()::timestamp)::date $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._guildbattle_guard_v4() returns void language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$ begin if not exists(select 1 from guildbattle_policy_v4 where singleton and enabled) then raise exception 'reward verification pending'; end if; end $$;$vr_statement$;
-  execute $vr_statement$create table if not exists public.guildbattle_sessions_v4(
- id bigint generated always as identity primary key,user_id uuid not null references auth.users(id),kind text not null check(kind in('raid','war')),attempt_id bigint not null,
- request_id uuid not null,control text not null check(control in('auto','actions')),engine_hash text not null,payload jsonb not null,snapshot jsonb not null,
- issued_at timestamptz not null default clock_timestamp(),expires_at timestamptz not null,status text not null default 'issued' check(status in('issued','settled')),
- submission jsonb,result jsonb,verified boolean not null default false,unique(user_id,kind,request_id),unique(kind,attempt_id));$vr_statement$;
-  execute $vr_statement$create table if not exists public.guildbattle_events_v4(session_id bigint primary key references public.guildbattle_sessions_v4(id),user_id uuid not null,guild_id bigint not null,kind text not null,day date not null,metrics jsonb not null,at timestamptz not null default clock_timestamp());$vr_statement$;
-  execute $vr_statement$create table if not exists public.guildbattle_sweeps_v4(user_id uuid not null,request_id uuid not null,result jsonb not null,guild_id bigint not null,day date not null,primary key(user_id,request_id));$vr_statement$;
-  execute $vr_statement$-- Server-owned snapshot refresh; guest/loan cards remain disallowed, as before.
-create or replace function public._war_refresh_v4(u uuid,s jsonb) returns jsonb language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$ declare ids jsonb; begin
- if s is null or jsonb_array_length(s)=0 then return null; end if;
- select jsonb_agg(c->>'uid' order by ord) into ids from jsonb_array_elements(s) with ordinality x(c,ord);
- return _pvp_snap(u,ids,'open')->'cards'; exception when others then return null; end $$;$vr_statement$;
-  execute $vr_statement$-- ISOLATED VERIFIED TABLES: legacy rows remain untouched.
-create table if not exists public.guild_raids_v4 (
-  guild_id bigint not null references public.guilds(id) on delete cascade, week date not null,
-  difficulty text not null default 'normal' check (difficulty in ('normal', 'hard', 'abyss')),
-  members int not null, stage int not null default 1, hp_max bigint not null, hp_left bigint not null,
-  total_damage bigint not null default 0, created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
-  primary key (guild_id, week));$vr_statement$;
-  execute $vr_statement$create table if not exists public.guild_raid_stages_v4 (
-  guild_id bigint not null, week date not null, stage int not null, boss_id text, hp bigint not null,
-  cleared_at timestamptz, last_hit uuid references auth.users(id) on delete set null,
-  primary key (guild_id, week, stage), foreign key (guild_id, week) references public.guild_raids_v4(guild_id, week) on delete cascade);$vr_statement$;
-  execute $vr_statement$create table if not exists public.guild_raid_attempts_v4 (
-  id bigint generated always as identity primary key,
-  user_id uuid not null references auth.users(id) on delete cascade, guild_id bigint not null, week date not null, day date not null,
-  kind text not null check (kind in ('fight', 'sweep')), stage int not null, difficulty text not null,
-  seed bigint, snap jsonb, reported bigint, damage bigint not null default 0, flagged boolean not null default false, voided boolean not null default false,
-  started_at timestamptz not null default now(), finished_at timestamptz);$vr_statement$;
-  execute $vr_statement$create table if not exists public.guild_raid_damage_v4 (
-  guild_id bigint not null, week date not null, user_id uuid not null references auth.users(id) on delete cascade,
-  damage bigint not null default 0, attempts int not null default 0, updated_at timestamptz not null default now(),
-  primary key (guild_id, week, user_id));$vr_statement$;
-  execute $vr_statement$create table if not exists public.war_decks_v4 (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  def1 jsonb, def2 jsonb, atk1 jsonb, atk2 jsonb, updated_at timestamptz not null default now());$vr_statement$;
-  execute $vr_statement$create table if not exists public.war_entries_v4 (
-  season date not null, guild_id bigint not null references public.guilds(id) on delete cascade,
-  status text not null default 'in' check (status in ('in', 'out')), locked boolean not null default false, scale numeric not null default 1,
-  points int not null default 0, wins int not null default 0, draws int not null default 0, losses int not null default 0, boss_kills int not null default 0, score_total int not null default 0,
-  entered_at timestamptz not null default now(), primary key (season, guild_id));$vr_statement$;
-  execute $vr_statement$create table if not exists public.war_roster_v4 (
-  season date not null, guild_id bigint not null, slot int not null check (slot between 1 and 21), user_id uuid references auth.users(id) on delete set null,
-  def_snap jsonb, primary key (season, guild_id, slot), foreign key (season, guild_id) references public.war_entries_v4(season, guild_id) on delete cascade);$vr_statement$;
-  execute $vr_statement$create table if not exists public.war_matches_v4 (
-  id bigint generated always as identity primary key, season date not null, day int not null check (day between 1 and 5),
-  guild_a bigint not null, guild_b bigint, score_a int not null default 0, score_b int not null default 0,
-  winner bigint, draw boolean not null default false, boss_kill boolean not null default false, ended_at timestamptz, settled boolean not null default false,
-  unique (season, day, guild_a));$vr_statement$;
-  execute $vr_statement$create table if not exists public.war_ajits_v4 (
-  match_id bigint not null references public.war_matches_v4(id) on delete cascade, side int not null check (side in (0, 1)), slot int not null,
-  role text not null, user_id uuid, npc boolean not null default false, snaps jsonb not null default '[]'::jsonb,
-  deck int not null default 1, state jsonb, destroyed_at timestamptz, destroyed_by uuid, locked_by uuid, locked_until timestamptz,
-  primary key (match_id, side, slot));$vr_statement$;
-  execute $vr_statement$create table if not exists public.war_atk_state_v4 (
-  match_id bigint not null references public.war_matches_v4(id) on delete cascade, user_id uuid not null, deck int not null check (deck in (1, 2)),
-  snap jsonb not null, state jsonb, primary key (match_id, user_id, deck));$vr_statement$;
-  execute $vr_statement$create table if not exists public.war_attacks_v4 (
-  id bigint generated always as identity primary key, match_id bigint not null references public.war_matches_v4(id) on delete cascade,
-  user_id uuid not null references auth.users(id) on delete cascade, side int not null, target_slot int not null, atk_deck int not null, def_deck int not null,
-  seed bigint not null, atk_snap jsonb not null, def_snap jsonb not null, atk_buff jsonb not null, def_buff jsonb not null,
-  before jsonb not null, reported jsonb, win boolean, points int not null default 0, flagged boolean not null default false, voided boolean not null default false,
-  started_at timestamptz not null default now(), finished_at timestamptz);$vr_statement$;
-  execute $vr_statement$alter table guild_raid_attempts_v4 add column if not exists actions jsonb;$vr_statement$;
-  execute $vr_statement$alter table war_attacks_v4 add column if not exists actions jsonb;$vr_statement$;
-  execute $vr_statement$create unique index if not exists war_roster_user_v4 on war_roster_v4(season,user_id) where user_id is not null;$vr_statement$;
-  execute $vr_statement$insert into war_decks_v4 select * from war_decks on conflict do nothing;$vr_statement$;
-  execute $vr_statement$create or replace function public._guild_reward_v4(p_uid uuid, p_gid bigint, p_rw jsonb, p_reason text, p_ref text) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare ok boolean; w jsonb;
-begin
-  perform _guildbattle_guard_v4();
-  p_ref := p_ref || ':v4';
-  if p_reason not in('raid_attempt','raid_last_hit','raid_stage','raid_rank','war_reward','guild_daily','guild_weekly') then raise exception 'invalid reward reason'; end if;
-  insert into reward_claims(user_id,reward_kind,source_or_period,reward,rule_version) values(p_uid,'guild_'||p_reason||'_v4',p_ref,p_rw,4);
-  insert into guild_claims (user_id, ref, guild_id, reward) values (p_uid, p_ref, p_gid, p_rw) on conflict do nothing returning true into ok;
-  if not coalesce(ok, false) then raise exception 'already claimed'; end if;
-  if coalesce((p_rw->>'loyalty')::int, 0) > 0 then perform _loyalty_add(p_uid, (p_rw->>'loyalty')::int, p_reason, null, jsonb_build_object('ref', p_ref)); end if;
-  if coalesce((p_rw->>'gold')::int, 0) > 0 then w := _wallet_add(p_uid, jsonb_build_object('gold', (p_rw->>'gold')::int), p_reason); end if;
-  if coalesce((p_rw->>'gem')::int, 0) > 0 then perform _gem_add(p_uid, (p_rw->>'gem')::int, 0, p_reason, 'guild:' || p_ref, jsonb_build_object('guild', p_gid)); end if;
-  if coalesce((p_rw->>'tickets')::int, 0) > 0 then
-    insert into story_gacha (user_id, last_draw) values (p_uid, _raid_day_v4() - 1) on conflict (user_id) do nothing;
-    update story_gacha set tickets = tickets + (p_rw->>'tickets')::int, updated_at = now() where user_id = p_uid;
-  end if;
-  if coalesce((p_rw->>'exp')::int, 0) > 0 and p_gid is not null then perform _guild_exp(p_gid, p_uid, (p_rw->>'exp')::int, p_reason, 'u:' || p_uid || ':' || p_ref); end if;
-  update reward_claims set result=jsonb_build_object('reward',p_rw,'wallet',w) where user_id=p_uid and reward_kind='guild_'||p_reason||'_v4' and source_or_period=p_ref;
-  return jsonb_build_object('reward', p_rw, 'wallet', w);
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_numbers_v4() returns jsonb language sql immutable as $$ select '{
-  "attempts_per_day": 3, "sweep_pct": 90, "min_secs": 3, "open_minutes": 20,
-  "hp_per_member": {"normal": 500000, "hard": 1250000, "abyss": 3000000}, "hp_min_members": 5, "hp_growth": 1.35,
-  "diff_level": {"normal": 1, "hard": 3, "abyss": 5}, "diff_mult": {"normal": 1, "hard": 1.6, "abyss": 2.5},
-  "hit_cap": 6000, "hit_cap_growth": 1.1, "attempt_hits": 200,
-  "attempt": {"loyalty": 5, "gold_base": 200, "gold_per_damage": 200, "gold_max": 2000, "exp": 5},
-  "stage": {"loyalty": 20, "gold": 2000, "gem": 30, "gem_every3": 150, "tickets_every5": 1, "exp_per_stage": 30},
-  "last_hit": {"loyalty": 10},
-  "rank": [{"from": 1, "to": 1, "reward": {"gem": 1000, "loyalty": 100}}, {"from": 2, "to": 3, "reward": {"gem": 500, "loyalty": 70}}, {"from": 4, "to": 10, "reward": {"gem": 200, "loyalty": 40}}],
-  "member": {"gem": 100, "loyalty": 20},
-  "join_hours": 24
-}'::jsonb $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_boss_v4(p_stage int) returns jsonb language sql immutable as $$
-  select (array['{"id":"10325","name":"임유리","weak":"CHARGE"}', '{"id":"10326","name":"[각성] 임유리","weak":"DEFENSE"}',
-                '{"id":"10062","name":"김신현","weak":"CRUSH"}', '{"id":"10060","name":"김성진","weak":"SUPPORT"}',
-                '{"id":"10311","name":"이지영","weak":"DISTURB"}'])[((greatest(p_stage, 1) - 1) % 5) + 1]::jsonb $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_now_v4() returns timestamptz language sql stable as $$ select public._guildbattle_now_v4() $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_end_v4(p_week date) returns timestamptz language sql stable as $$ select ((p_week + 6)::timestamp + interval '22 hours') at time zone 'Asia/Seoul' $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_hp_v4(p_diff text, p_members int, p_stage int) returns bigint language sql immutable as $$
-  select round((_raid_numbers_v4()->'hp_per_member'->>p_diff)::numeric * greatest(p_members, (_raid_numbers_v4()->>'hp_min_members')::int)
-               * power((_raid_numbers_v4()->>'hp_growth')::numeric, greatest(p_stage, 1) - 1))::bigint $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_attempt_cap_v4(p_stage int) returns bigint language sql immutable as $$
-  select round((_raid_numbers_v4()->>'hit_cap')::numeric * power((_raid_numbers_v4()->>'hit_cap_growth')::numeric, greatest(p_stage, 1) - 1)) * (_raid_numbers_v4()->>'attempt_hits')::int $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_stage_reward_v4(p_diff text, p_stage int) returns jsonb language sql immutable as $$
-  with n as (select _raid_numbers_v4() j), x as (select j->'stage' s, (j->'diff_mult'->>p_diff)::numeric m from n)
-  select jsonb_strip_nulls(jsonb_build_object('loyalty', round((s->>'loyalty')::int * m)::int, 'gold', round((s->>'gold')::int * m)::int,
-    'gem', round(((s->>'gem')::int + case when p_stage % 3 = 0 then (s->>'gem_every3')::int else 0 end) * m)::int,
-    'tickets', case when p_stage % 5 = 0 then (s->>'tickets_every5')::int end)) from x $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_rank_reward_v4(p_rank int) returns jsonb language sql immutable as $$
-  select coalesce((select r->'reward' from jsonb_array_elements(_raid_numbers_v4()->'rank') r where p_rank between (r->>'from')::int and (r->>'to')::int), '{}'::jsonb) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_get_v4(p_gid bigint, p_week date) returns guild_raids_v4 language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare r guild_raids_v4; n int;
-begin
-  select * into r from guild_raids_v4 where guild_id = p_gid and week = p_week;
-  if r.guild_id is not null then return r; end if;
-  select count(*) into n from guild_members where guild_id = p_gid;
-  insert into guild_raids_v4 (guild_id, week, members, hp_max, hp_left) values (p_gid, p_week, n, _raid_hp_v4('normal', n, 1), _raid_hp_v4('normal', n, 1)) on conflict do nothing;
-  insert into guild_raid_stages_v4 (guild_id, week, stage, boss_id, hp) values (p_gid, p_week, 1, _raid_boss_v4(1)->>'id', _raid_hp_v4('normal', n, 1)) on conflict do nothing;
-  select * into r from guild_raids_v4 where guild_id = p_gid and week = p_week;
-  return r;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_hit_v4(p_gid bigint, p_week date, p_uid uuid, p_dmg bigint) returns int language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare r guild_raids_v4; d bigint := greatest(p_dmg, 0); k int := 0; nhp bigint;
-begin
-  select * into r from guild_raids_v4 where guild_id = p_gid and week = p_week for update;
-  update guild_raids_v4 set total_damage = total_damage + d, updated_at = now() where guild_id = p_gid and week = p_week;
-  while d > 0 and k < 100 loop
-    if d < r.hp_left then r.hp_left := r.hp_left - d; d := 0;
-    else
-      d := d - r.hp_left; k := k + 1;
-      update guild_raid_stages_v4 set cleared_at = now(), last_hit = p_uid where guild_id = p_gid and week = p_week and stage = r.stage;
-      perform _guild_exp(p_gid, null, r.stage * (_raid_numbers_v4()->'stage'->>'exp_per_stage')::int, 'raid_stage', 'raid:v4:' || p_week || ':' || r.stage);
-      perform _guild_reward_v4(p_uid, p_gid, _raid_numbers_v4()->'last_hit', 'raid_last_hit', 'raidlh:' || p_gid || ':' || p_week || ':' || r.stage);
-      r.stage := r.stage + 1; nhp := _raid_hp_v4(r.difficulty, r.members, r.stage); r.hp_max := nhp; r.hp_left := nhp;
-      insert into guild_raid_stages_v4 (guild_id, week, stage, boss_id, hp) values (p_gid, p_week, r.stage, _raid_boss_v4(r.stage)->>'id', nhp) on conflict do nothing;
-    end if;
-  end loop;
-  update guild_raids_v4 set stage = r.stage, hp_max = r.hp_max, hp_left = r.hp_left where guild_id = p_gid and week = p_week;
-  return k;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_close_v4(a guild_raid_attempts_v4, p_dmg bigint) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare N jsonb := _raid_numbers_v4(); k int; rw jsonb;
-begin
-  update guild_raid_attempts_v4 set damage = p_dmg, finished_at = now() where id = a.id;
-  insert into guild_raid_damage_v4 (guild_id, week, user_id, damage, attempts) values (a.guild_id, a.week, a.user_id, p_dmg, 1)
-    on conflict (guild_id, week, user_id) do update set damage = guild_raid_damage_v4.damage + p_dmg, attempts = guild_raid_damage_v4.attempts + 1, updated_at = now();
-  k := _raid_hit_v4(a.guild_id, a.week, a.user_id, p_dmg);
-  rw := jsonb_build_object('loyalty', (N->'attempt'->>'loyalty')::int,
-    'gold', least((N->'attempt'->>'gold_max')::int, (N->'attempt'->>'gold_base')::int + (p_dmg / (N->'attempt'->>'gold_per_damage')::int)::int), 'exp', (N->'attempt'->>'exp')::int);
-  perform _guild_reward_v4(a.user_id, a.guild_id, rw, 'raid_attempt', 'raida:' || a.id);
-  if to_regprocedure('public._guild_event(uuid,text,integer)') is not null then perform _guild_event(a.user_id, 'raid', 1); end if;
-  return jsonb_build_object('damage', p_dmg, 'cleared', k, 'got', rw - 'exp');
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_status_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); m guild_members; g guilds; w date := _raid_week_v4(); r guild_raids_v4; N jsonb := _raid_numbers_v4(); used int; best bigint; fought boolean; open_id bigint;
-begin
-  m := _guild_me(uid);
-  if m.user_id is null then raise exception 'not in guild'; end if;
-  select * into g from guilds where id = m.guild_id;
-  r := _raid_get_v4(m.guild_id, w);
-  select count(*), coalesce(max(damage) filter (where kind = 'fight' and finished_at is not null and not voided and guild_id=m.guild_id and week=w), 0), bool_or(kind = 'fight' and finished_at is not null and not voided and guild_id=m.guild_id and week=w)
-    into used, best, fought from guild_raid_attempts_v4 where user_id = uid and day = _raid_day_v4();
-  return jsonb_build_object('ok', true, 'week', w, 'ends_at', _raid_end_v4(w), 'ended', _raid_now_v4() >= _raid_end_v4(w),
-    'difficulty', r.difficulty, 'guild_level', g.level, 'diff_level', N->'diff_level', 'diff_mult', N->'diff_mult',
-    'can_set_diff', m.role in ('boss', 'officer') and r.total_damage = 0 and not exists(select 1 from guild_raid_attempts_v4 where guild_id=m.guild_id and week=w),
-    'stage', r.stage, 'hp_max', r.hp_max, 'hp_left', r.hp_left, 'total_damage', r.total_damage, 'boss', _raid_boss_v4(r.stage), 'next_boss', _raid_boss_v4(r.stage + 1),
-    'attempts_left', greatest(0, (N->>'attempts_per_day')::int - _guildbattle_used_v4(uid,'raid')), 'best_today', best, 'can_sweep', coalesce(fought, false) and best > 0,
-    'sweep_damage', best * (N->>'sweep_pct')::int / 100,
-    'ranking', (select coalesce(jsonb_agg(jsonb_build_object('user_id', d.user_id, 'name', coalesce(p.nickname, '조직원'), 'damage', d.damage, 'attempts', d.attempts, 'me', d.user_id = uid) order by d.damage desc, d.user_id), '[]'::jsonb)
-                from guild_raid_damage_v4 d left join profiles p on p.id = d.user_id where d.guild_id = m.guild_id and d.week = w and d.damage > 0),
-    'stages', (select coalesce(jsonb_agg(jsonb_build_object('stage', s.stage, 'boss', _raid_boss_v4(s.stage), 'cleared', s.cleared_at is not null,
-                 'reward', _raid_stage_reward_v4(r.difficulty, s.stage), 'claimed', exists (select 1 from guild_claims c where c.user_id = uid and c.ref = 'raidst:' || w || ':' || s.stage || ':v4')) order by s.stage), '[]'::jsonb)
-               from guild_raid_stages_v4 s where s.guild_id = m.guild_id and s.week = w),
-    'rank_rewards', N->'rank', 'member_reward', N->'member', 'claimable', _raid_claimable_v4());
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_claimable_v4() returns int language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); m guild_members; w date; n int := 0;
-begin
-  m := _guild_me(uid);
-  if m.user_id is null then return 0; end if;
-  foreach w in array array[_raid_week_v4(), _raid_week_v4() - 7] loop
-    n := n + (select count(*) from guild_raid_stages_v4 s join guild_raids_v4 r using (guild_id, week) where s.guild_id = m.guild_id and s.week = w and s.cleared_at is not null and m.joined_at <= s.cleared_at
-              and not exists (select 1 from guild_claims c where c.user_id = uid and c.ref = 'raidst:' || w || ':' || s.stage || ':v4'));
-    if exists(select 1 from guild_raid_damage_v4 where guild_id=m.guild_id and week=w and damage>0) and _raid_now_v4() >= _raid_end_v4(w) and m.joined_at <= _raid_end_v4(w) - make_interval(hours => (_raid_numbers_v4()->>'join_hours')::int)
-       and exists (select 1 from guild_raids_v4 where guild_id = m.guild_id and week = w)
-       and not exists (select 1 from guild_claims c where c.user_id = uid and c.ref = 'raidrk:' || w || ':v4') then n := n + 1; end if;
-  end loop;
-  return n;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_set_difficulty_v4(p_diff text) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); m guild_members; r guild_raids_v4; lv int; w date := _raid_week_v4(); nhp bigint;
-begin
-  m := _guild_me(uid);
-  if m.user_id is null then raise exception 'not in guild'; end if;
-  if m.role not in ('boss', 'officer') then raise exception 'not allowed'; end if;
-  if p_diff not in ('normal', 'hard', 'abyss') then raise exception 'bad difficulty'; end if;
-  select level into lv from guilds where id = m.guild_id;
-  if lv < (_raid_numbers_v4()->'diff_level'->>p_diff)::int then raise exception 'guild level'; end if;
-  r := _raid_get_v4(m.guild_id, w);
-  select * into r from guild_raids_v4 where guild_id = m.guild_id and week = w for update;
-  if exists(select 1 from guild_raid_attempts_v4 where guild_id=m.guild_id and week=w) or r.total_damage > 0 then raise exception 'raid started'; end if;
-  nhp := _raid_hp_v4(p_diff, r.members, 1);
-  update guild_raids_v4 set difficulty = p_diff, stage = 1, hp_max = nhp, hp_left = nhp, updated_at = now() where guild_id = m.guild_id and week = w;
-  update guild_raid_stages_v4 set hp = nhp where guild_id = m.guild_id and week = w and stage = 1;
-  return _raid_status_v4();
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_claim_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); m guild_members; w date; s record; rr guild_raids_v4; got jsonb := '{}'::jsonb; rw jsonb; k text; rk int;
-begin
-  m := _guild_me(uid);
-  if m.user_id is null then raise exception 'not in guild'; end if;
-  foreach w in array array[_raid_week_v4() - 7, _raid_week_v4()] loop
-    select * into rr from guild_raids_v4 where guild_id = m.guild_id and week = w;
-    if rr.guild_id is null then continue; end if;
-    for s in select * from guild_raid_stages_v4 where guild_id = m.guild_id and week = w and cleared_at is not null and m.joined_at <= cleared_at order by stage loop
-      if exists (select 1 from guild_claims where user_id = uid and ref = 'raidst:' || w || ':' || s.stage || ':v4') then continue; end if;
-      rw := _raid_stage_reward_v4(rr.difficulty, s.stage);
-      perform _guild_reward_v4(uid, m.guild_id, rw, 'raid_stage', 'raidst:' || w || ':' || s.stage);
-      for k in select jsonb_object_keys(rw) loop got := jsonb_set(got, array[k], to_jsonb(coalesce((got->>k)::int, 0) + (rw->>k)::int)); end loop;
-    end loop;
-    if exists(select 1 from guild_raid_damage_v4 where guild_id=m.guild_id and week=w and damage>0) and _raid_now_v4() >= _raid_end_v4(w) and m.joined_at <= _raid_end_v4(w) - make_interval(hours => (_raid_numbers_v4()->>'join_hours')::int)
-       and not exists (select 1 from guild_claims where user_id = uid and ref = 'raidrk:' || w || ':v4') then
-      select x.rk into rk from (select user_id, row_number() over (order by damage desc, user_id) rk from guild_raid_damage_v4 where guild_id = m.guild_id and week = w and damage > 0) x where x.user_id = uid;
-      rw := _raid_numbers_v4()->'member';
-      if rk is not null then
-        for k in select jsonb_object_keys(_raid_rank_reward_v4(rk)) loop rw := jsonb_set(rw, array[k], to_jsonb(coalesce((rw->>k)::int, 0) + (_raid_rank_reward_v4(rk)->>k)::int)); end loop;
-      end if;
-      perform _guild_reward_v4(uid, m.guild_id, rw || jsonb_build_object('rank', rk), 'raid_rank', 'raidrk:' || w);
-      for k in select jsonb_object_keys(rw) loop got := jsonb_set(got, array[k], to_jsonb(coalesce((got->>k)::int, 0) + (rw->>k)::int)); end loop;
-      got := got || jsonb_build_object('rank', rk);
-    end if;
-  end loop;
-  if got = '{}'::jsonb then raise exception 'nothing to claim'; end if;
-  return _raid_status_v4() || jsonb_build_object('got', got);
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_numbers_v4() returns jsonb language sql immutable as $$ select '{
-  "min_members": 10, "attacks_per_day": 5, "open_hour": 9, "close_hour": 23, "min_secs": 3, "open_minutes": 20, "lock_minutes": 3, "hp_cap": 60000,
-  "layout": {"def": [1,2,3,4,5], "atk": [6,7,8,9,10], "mid": [11,12,13], "boss": [14], "etc": [15,16,17,18,19,20,21]},
-  "roles": {"def": {"atk": 1, "def": 1.2}, "atk": {"atk": 1.2, "def": 1}, "mid": {"atk": 1.15, "def": 1.15}, "boss": {"atk": 1.25, "def": 1.25}, "etc": {"atk": 1, "def": 1}},
-  "points": {"def": 200, "atk": 150, "etc": 150, "mid": 250, "boss": 400},
-  "standings": {"win": 3, "draw": 2, "loss": 0, "boss_bonus": 1},
-  "npc_level": 10, "npc_scale": 1, "signup_days_before": 3,
-  "match_win": {"loyalty": 60, "gold": 5000}, "match_boss_kill": {"loyalty": 20, "gold": 2000}, "match_draw": {"loyalty": 20, "gold": 1500}, "match_loss": {"loyalty": 10}, "match_exp_win": 300,
-  "season_rank": [{"from": 1, "to": 1, "reward": {"gem": 1000, "loyalty": 300}}, {"from": 2, "to": 2, "reward": {"gem": 700, "loyalty": 200}}, {"from": 3, "to": 3, "reward": {"gem": 500, "loyalty": 150}},
-                  {"from": 4, "to": 10, "reward": {"gem": 300, "loyalty": 100}}, {"from": 11, "to": 30, "reward": {"gem": 150, "loyalty": 50}}],
-  "season_member": {"gem": 100, "loyalty": 30}
-}'::jsonb $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_role_v4(p_slot int) returns text language sql immutable as $$
-  select case when p_slot <= 5 then 'def' when p_slot <= 10 then 'atk' when p_slot <= 13 then 'mid' when p_slot = 14 then 'boss' else 'etc' end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_now_v4() returns timestamptz language sql stable as $$ select public._guildbattle_now_v4() $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_kst_v4() returns timestamp language sql stable as $$ select _war_now_v4() at time zone 'Asia/Seoul' $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_third_wed_v4(p_d date) returns date language sql immutable as $$
-  select (date_trunc('month', p_d)::date + ((3 - extract(isodow from date_trunc('month', p_d))::int + 7) % 7) + 14) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_season_v4() returns date language sql stable as $$
-  select case when _war_kst_v4()::date <= _war_third_wed_v4(_war_kst_v4()::date) + 4 then _war_third_wed_v4(_war_kst_v4()::date)
-              else _war_third_wed_v4((date_trunc('month', _war_kst_v4()) + interval '1 month')::date) end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_at_v4(p_season date, p_day int, p_hour int) returns timestamptz language sql immutable as $$
-  select ((p_season + p_day - 1)::timestamp + make_interval(hours => p_hour)) at time zone 'Asia/Seoul' $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_day_v4(p_season date) returns int language sql stable as $$
-  select case when _war_kst_v4()::date between p_season and p_season + 4 then (_war_kst_v4()::date - p_season) + 1 end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_phase_v4(p_season date) returns text language sql stable as $$
-  select case when _war_now_v4() < _war_at_v4(p_season, 1 - (_war_numbers_v4()->>'signup_days_before')::int, 0) then 'soon'
-              when _war_now_v4() < _war_at_v4(p_season, 1, (_war_numbers_v4()->>'open_hour')::int) then 'signup'
-              when _war_now_v4() >= _war_at_v4(p_season, 5, (_war_numbers_v4()->>'close_hour')::int) then 'ended'
-              when extract(hour from _war_kst_v4()) >= (_war_numbers_v4()->>'open_hour')::int and extract(hour from _war_kst_v4()) < (_war_numbers_v4()->>'close_hour')::int then 'live'
-              else 'rest' end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_npc_deck_v4(p_seed text, p_scale numeric) returns jsonb language plpgsql stable as $$
-declare hr text[] := array['10151','10152','10163','10164','10165','10166','10167','10168'];
-        r text[] := array['10148','10149','10150','10159','10160','10161','10162'];
-        male text[] := array['10148','10149','10150','10151','10152'];   -- 성별은 ID 첫 자리가 아니라 카드 데이터(gender)로 (ID 변경 후에도 맞게)
-        a text[]; b text[]; ids text[]; alt text; out jsonb := '[]'::jsonb; i int;
-begin
-  select array_agg(x order by md5(p_seed || ':h:' || x)) into a from unnest(hr) x;
-  select array_agg(x order by md5(p_seed || ':r:' || x)) into b from unnest(r) x;
-  ids := a[1:2] || b[1:3];
-  if (select count(distinct (x = any(male))) from unnest(ids) x) < 2 then
-    select x into alt from unnest(b[4:7]) x where (x = any(male)) <> (ids[1] = any(male)) limit 1;
-    ids[5] := alt;
-  end if;
-  for i in 1..5 loop out := out || jsonb_build_object('uid', 'n' || i, 'id', ids[i], 'level', (_war_numbers_v4()->>'npc_level')::int, 'scale', p_scale); end loop;
-  return out;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_scale_v4(p_season date, p_gid bigint) returns numeric language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$
-  select coalesce((_war_numbers_v4()->>'npc_scale')::numeric, 1) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_lock_v4(p_season date) returns void language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare e record; u record; s int; sc numeric;
-begin
-  for e in select * from war_entries_v4 where season = p_season and not locked loop
-    for u in select gm.user_id from guild_members gm where gm.guild_id = e.guild_id
-               and not exists (select 1 from war_roster_v4 r where r.season = p_season and r.user_id = gm.user_id) order by _war_power_v4(gm.user_id) desc, gm.joined_at loop
-      select x into s from unnest(array[14,1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,20,21]) with ordinality t(x, o)
-        where not exists (select 1 from war_roster_v4 r where r.season = p_season and r.guild_id = e.guild_id and r.slot = x and r.user_id is not null) order by o limit 1;
-      exit when s is null;
-      insert into war_roster_v4 (season, guild_id, slot, user_id) values (p_season, e.guild_id, s, u.user_id) on conflict (season, guild_id, slot) do update set user_id = excluded.user_id;
-    end loop;
-    update war_roster_v4 r set user_id = null where r.season = p_season and r.guild_id = e.guild_id and r.user_id is not null
-      and not exists (select 1 from guild_members gm where gm.user_id = r.user_id and gm.guild_id = e.guild_id);
-    for u in select r.user_id from war_roster_v4 r where r.season = p_season and r.guild_id = e.guild_id and r.user_id is not null loop perform _war_auto_deck_v4(u.user_id); end loop;
-    update war_roster_v4 r set def_snap = (select case when _war_refresh_v4(r.user_id,d.def1) is null then null else jsonb_build_array(_war_refresh_v4(r.user_id,d.def1),coalesce(_war_refresh_v4(r.user_id,d.def2),'[]'::jsonb)) end from war_decks_v4 d where d.user_id = r.user_id)
-      where r.season = p_season and r.guild_id = e.guild_id and r.user_id is not null;
-    sc := _war_scale_v4(p_season, e.guild_id);
-    update war_entries_v4 set locked = true, scale = sc, status = 'in' where season = p_season and guild_id = e.guild_id;
-  end loop;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_build_side_v4(p_mid bigint, p_side int, p_season date, p_gid bigint, p_scale numeric) returns void language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare i int; r war_roster_v4; sn jsonb;
-begin
-  for i in 1..21 loop
-    r := null;
-    if p_gid is not null then select * into r from war_roster_v4 where season = p_season and guild_id = p_gid and slot = i; end if;
-    sn := case when r.def_snap is not null and jsonb_array_length(coalesce(r.def_snap->0, '[]'::jsonb)) > 0 then r.def_snap
-               else jsonb_build_array(_war_npc_deck_v4(p_mid || ':' || p_side || ':' || i || ':1', p_scale), _war_npc_deck_v4(p_mid || ':' || p_side || ':' || i || ':2', p_scale)) end;
-    insert into war_ajits_v4 (match_id, side, slot, role, user_id, npc, snaps) values (p_mid, p_side, i, _war_role_v4(i), r.user_id, r.def_snap is null or jsonb_array_length(coalesce(r.def_snap->0, '[]'::jsonb)) = 0, sn)
-      on conflict do nothing;
-  end loop;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_pair_v4(p_season date, p_day int) returns void language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare ids bigint[]; used bigint[] := '{}'; a bigint; b bigint; mid bigint; i int; j int; sa numeric; sb numeric;
-begin
-  if exists (select 1 from war_matches_v4 where season = p_season and day = p_day) then return; end if;
-  if p_day = 1 then
-    select array_agg(e.guild_id order by g.exp desc, g.level desc, e.guild_id) into ids from war_entries_v4 e join guilds g on g.id = e.guild_id where e.season = p_season and e.status = 'in';
-  else
-    select array_agg(e.guild_id order by e.points desc, e.score_total desc, e.guild_id) into ids from war_entries_v4 e where e.season = p_season and e.status = 'in';
-  end if;
-  if ids is null then return; end if;
-  for i in 1..array_length(ids, 1) loop
-    a := ids[i]; if a = any(used) then continue; end if;
-    b := null;
-    for j in i + 1..array_length(ids, 1) loop   -- 가장 가까운, 아직 안 붙은 상대
-      continue when ids[j] = any(used);
-      if not exists (select 1 from war_matches_v4 m where m.season = p_season and ((m.guild_a = a and m.guild_b = ids[j]) or (m.guild_a = ids[j] and m.guild_b = a))) then b := ids[j]; exit; end if;
-    end loop;
-    if b is null then select x into b from unnest(ids[i + 1:]) x where not x = any(used) limit 1; end if;   -- 다 붙었으면 가장 가까운 조직
-    used := used || a || coalesce(b, a);
-    insert into war_matches_v4 (season, day, guild_a, guild_b) values (p_season, p_day, a, b) returning id into mid;
-    select scale into sa from war_entries_v4 where season = p_season and guild_id = a;
-    select scale into sb from war_entries_v4 where season = p_season and guild_id = b;
-    perform _war_build_side_v4(mid, 0, p_season, a, sa);
-    perform _war_build_side_v4(mid, 1, p_season, b, coalesce(sb, sa));   -- NPC 조직 = 상대 배율
-  end loop;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_settle_v4(p_mid bigint) returns void language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare m war_matches_v4; N jsonb := _war_numbers_v4(); win bigint; dr boolean := false; side int;
-begin
-  select * into m from war_matches_v4 where id = p_mid for update;
-  if m.settled then return; end if;
-  if m.winner is null then
-    if m.score_a > m.score_b then win := m.guild_a; elsif m.score_b > m.score_a then win := coalesce(m.guild_b, -1); else dr := true; end if;
-  else win := m.winner; end if;
-  update war_matches_v4 set winner = win, draw = dr, settled = true, ended_at = coalesce(ended_at, _war_now_v4()) where id = p_mid;
-  for side in 0..1 loop
-    continue when (case side when 0 then m.guild_a else m.guild_b end) is null;
-    update war_entries_v4 e set
-      points = points + case when dr then (N->'standings'->>'draw')::int when win = e.guild_id then (N->'standings'->>'win')::int + case when m.boss_kill then (N->'standings'->>'boss_bonus')::int else 0 end else (N->'standings'->>'loss')::int end,
-      wins = wins + (not dr and win = e.guild_id)::int, draws = draws + dr::int, losses = losses + (not dr and win is distinct from e.guild_id)::int,
-      boss_kills = boss_kills + (m.boss_kill and win = e.guild_id)::int, score_total = score_total + case side when 0 then m.score_a else m.score_b end
-      where season = m.season and guild_id = case side when 0 then m.guild_a else m.guild_b end;
-  end loop;
-  if win > 0 then perform _guild_exp(win, null, (N->>'match_exp_win')::int, 'war_win', 'war:v4:' || p_mid); end if;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_tick_v4() returns date language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare s date := _war_season_v4(); d int; m record;
-begin
-  if _war_now_v4() < _war_at_v4(s, 1, (_war_numbers_v4()->>'open_hour')::int) then perform _war_auto_enter_v4(s); return s; end if;
-  perform pg_advisory_xact_lock(hashtext('war:' || s));
-  perform _war_auto_enter_v4(s);   -- 잠금 직전에 레벨 3 된 조직도 포함 (_war_lock_v4 이 잠금)
-  perform _war_lock_v4(s);
-  for d in 1..5 loop
-    exit when _war_now_v4() < _war_at_v4(s, d, (_war_numbers_v4()->>'open_hour')::int);
-    perform _war_pair_v4(s, d);
-    if _war_now_v4() >= _war_at_v4(s, d, (_war_numbers_v4()->>'close_hour')::int) then
-      for m in select id from war_matches_v4 where season = s and day = d and not settled loop perform _war_settle_v4(m.id); end loop;
-    end if;
-  end loop;
-  return s;
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_set_deck_v4(p_kind text, p_uids jsonb) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); sn jsonb := null; other jsonb; s date;
-begin
-  if uid is null then raise exception 'login required'; end if;
-  if p_kind not in ('def1', 'def2', 'atk1', 'atk2') then raise exception 'bad deck'; end if;
-  s := _war_tick_v4();
-  if p_kind like 'def%' and _war_phase_v4(s) not in ('soon', 'signup', 'ended') and exists (select 1 from war_roster_v4 where season = s and user_id = uid) then raise exception 'defense locked'; end if;
-  if jsonb_array_length(coalesce(p_uids, '[]'::jsonb)) > 0 then sn := _pvp_snap(uid, p_uids, 'open')->'cards'; end if;
-  insert into war_decks_v4 (user_id) values (uid) on conflict do nothing;
-  select case p_kind when 'def1' then def2 when 'def2' then def1 when 'atk1' then atk2 else atk1 end into other from war_decks_v4 where user_id = uid;
-  if sn is not null and other is not null and exists (select 1 from jsonb_array_elements(sn) a, jsonb_array_elements(other) b where a->>'id' = b->>'id') then raise exception 'same card in both decks'; end if;
-  execute format('update war_decks_v4 set %I = $1, updated_at = now() where user_id = $2', p_kind) using sn, uid;
-  return jsonb_build_object('ok', true, 'decks', (select to_jsonb(d) - 'user_id' from war_decks_v4 d where user_id = uid));
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_enter_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); m guild_members; s date := _war_tick_v4();
-begin
-  m := _guild_me(uid);
-  if m.user_id is null then raise exception 'not in guild'; end if;
-  if m.role not in ('boss', 'officer') then raise exception 'not allowed'; end if;
-  if _war_phase_v4(s) <> 'signup' then raise exception 'signup closed'; end if;
-  if (select count(*) from guild_members where guild_id = m.guild_id) < (_war_numbers_v4()->>'min_members')::int then raise exception 'need members'; end if;
-  insert into war_entries_v4 (season, guild_id) values (s, m.guild_id) on conflict do nothing;
-  return _war_status_v4();
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_withdraw_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); m guild_members; s date := _war_tick_v4();
-begin
-  m := _guild_me(uid);
-  if m.user_id is null or m.role <> 'boss' then raise exception 'not allowed'; end if;
-  if _war_phase_v4(s) <> 'signup' then raise exception 'signup closed'; end if;
-  delete from war_entries_v4 where season = s and guild_id = m.guild_id;
-  return _war_status_v4();
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_set_slot_v4(p_slot int, p_user uuid) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); m guild_members; s date := _war_tick_v4(); e war_entries_v4;
-begin
-  m := _guild_me(uid);
-  if m.user_id is null or m.role <> 'boss' then raise exception 'not allowed'; end if;
-  if p_slot not between 1 and 21 then raise exception 'bad slot'; end if;
-  select * into e from war_entries_v4 where season = s and guild_id = m.guild_id;
-  if e.guild_id is null then raise exception 'not entered'; end if;
-  if e.locked then
-    if p_slot <> 14 then raise exception 'roster locked'; end if;
-    if _war_phase_v4(s) = 'live' then raise exception 'battle hours'; end if;
-  end if;
-  if p_user is not null and not exists (select 1 from guild_members where user_id = p_user and guild_id = m.guild_id) then raise exception 'not member'; end if;
-  if p_user is not null then delete from war_roster_v4 where season = s and guild_id = m.guild_id and user_id = p_user; end if;
-  insert into war_roster_v4 (season, guild_id, slot, user_id) values (s, m.guild_id, p_slot, p_user) on conflict (season, guild_id, slot) do update set user_id = excluded.user_id;
-  if p_user is not null then perform _war_auto_deck_v4(p_user); end if;
-  if e.locked then   -- 잠금 뒤: 방어 덱 스냅 즉시 (다음 경기에 반영)
-    update war_roster_v4 r set def_snap = (select case when _war_refresh_v4(r.user_id,d.def1) is null then null else jsonb_build_array(_war_refresh_v4(r.user_id,d.def1),coalesce(_war_refresh_v4(r.user_id,d.def2),'[]'::jsonb)) end from war_decks_v4 d where d.user_id = r.user_id)
-      where r.season = s and r.guild_id = m.guild_id and r.slot = 14;
-    if p_user is null then update war_roster_v4 set def_snap = null where season = s and guild_id = m.guild_id and slot = 14; end if;
-  end if;
-  return _war_status_v4();
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_side_json_v4(p_mid bigint, p_side int) returns jsonb language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$
-  select coalesce(jsonb_agg(jsonb_build_object('slot', a.slot, 'role', a.role, 'npc', a.npc, 'user_id', a.user_id,
-      'name', case when a.npc and a.user_id is null then '동네 불량배' else coalesce(p.nickname, '조직원') end, 'deck', a.deck, 'decks', jsonb_array_length(a.snaps) - (case when jsonb_array_length(coalesce(a.snaps->1, '[]'::jsonb)) = 0 then 1 else 0 end),
-      'cards', (select coalesce(jsonb_agg(jsonb_build_object('id', c->>'id', 'level', c->'level', 'scale', c->'scale', 'snapshot', jsonb_build_object('id',c->'id','level',c->'level','ex',c->'ex','exb',c->'exb','boost',c->'boost','skillLv',c->'skillLv','gear',c->'gear','sigil',c->'sigil','scale',c->'scale'), 'hp', a.state->(c->>'uid'))), '[]'::jsonb) from jsonb_array_elements(a.snaps->(a.deck - 1)) c),
-      'destroyed', a.destroyed_at is not null, 'locked', a.locked_until > _war_now_v4()) order by a.slot), '[]'::jsonb)
-  from war_ajits_v4 a left join profiles p on p.id = a.user_id where a.match_id = p_mid and a.side = p_side $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._war_status_v4() returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
-declare uid uuid := auth.uid(); m guild_members; s date; e war_entries_v4; mt war_matches_v4; my int; d int; res jsonb; me_slot int; used int := 0;
-begin
-  if uid is null then raise exception 'login required'; end if;
-  s := _war_tick_v4(); d := _war_day_v4(s); m := _guild_me(uid);
-  res := jsonb_build_object('ok', true, 'season', s, 'season_end', s + 4, 'phase', _war_phase_v4(s), 'day', d,
-    'opens_at', _war_at_v4(s, coalesce(d, 1) + case when d is not null and _war_now_v4() >= _war_at_v4(s, d, (_war_numbers_v4()->>'close_hour')::int) then 1 else 0 end, (_war_numbers_v4()->>'open_hour')::int),
-    'closes_at', case when d is not null then _war_at_v4(s, d, (_war_numbers_v4()->>'close_hour')::int) end,
-    'numbers', _war_numbers_v4() - 'npc_scale' - 'layout',
-    'decks', (select to_jsonb(x) - 'user_id' from war_decks_v4 x where user_id = uid),
-    'standings', (select coalesce(jsonb_agg(jsonb_build_object('rank', rk, 'guild_id', guild_id, 'name', name, 'emblem', emblem, 'points', points, 'wins', wins, 'draws', draws, 'losses', losses, 'boss_kills', boss_kills, 'score', score_total, 'me', guild_id = m.guild_id) order by rk), '[]'::jsonb)
-                  from (select e2.*, g.name, g.emblem, row_number() over (order by e2.points desc, e2.boss_kills desc, e2.score_total desc, e2.guild_id) rk from war_entries_v4 e2 join guilds g on g.id = e2.guild_id where e2.season = s and e2.status = 'in') t where rk <= 30 or guild_id = m.guild_id),
-    'claimable', _war_claimable_v4());
-  if m.user_id is null then return res || jsonb_build_object('guild', null); end if;
-  select * into e from war_entries_v4 where season = s and guild_id = m.guild_id;
-  res := res || jsonb_build_object('guild', jsonb_build_object('id', m.guild_id, 'role', m.role, 'members', (select count(*) from guild_members where guild_id = m.guild_id)),
-    'entry', to_jsonb(e) - 'season',
-    'roster', (select coalesce(jsonb_agg(jsonb_build_object('slot', x, 'role', _war_role_v4(x), 'user_id', r.user_id, 'name', p.nickname,
-                 'ready', (select dd.def1 is not null from war_decks_v4 dd where dd.user_id = r.user_id)) order by x), '[]'::jsonb)
-               from generate_series(1, 21) x left join war_roster_v4 r on r.season = s and r.guild_id = m.guild_id and r.slot = x left join profiles p on p.id = r.user_id),
-    'members', (select coalesce(jsonb_agg(jsonb_build_object('user_id', gm.user_id, 'name', coalesce(p.nickname, '조직원'), 'role', gm.role,
-                  'ready', (select dd.def1 is not null from war_decks_v4 dd where dd.user_id = gm.user_id))), '[]'::jsonb) from guild_members gm left join profiles p on p.id = gm.user_id where gm.guild_id = m.guild_id));
-  if d is null then return res; end if;
-  select * into mt from war_matches_v4 where season = s and day = d and (guild_a = m.guild_id or guild_b = m.guild_id);
-  if mt.id is null then return res; end if;
-  my := case when mt.guild_a = m.guild_id then 0 else 1 end;
-  select slot into me_slot from war_ajits_v4 where match_id = mt.id and side = my and user_id = uid;
-  used := _guildbattle_used_v4(uid,'war',mt.id);
-  return res || jsonb_build_object('match', jsonb_build_object('id', mt.id, 'day', mt.day, 'side', my,
-    'opponent', case when (case my when 0 then mt.guild_b else mt.guild_a end) is null then jsonb_build_object('name', '동네 불량배파', 'npc', true, 'emblem', 0)
-                else (select jsonb_build_object('id', g.id, 'name', g.name, 'emblem', g.emblem, 'level', g.level, 'npc', false) from guilds g where g.id = case my when 0 then mt.guild_b else mt.guild_a end) end,
-    'score_me', case my when 0 then mt.score_a else mt.score_b end, 'score_opp', case my when 0 then mt.score_b else mt.score_a end,
-    'ended', mt.ended_at is not null or mt.settled, 'winner_me', mt.winner = m.guild_id, 'draw', mt.draw, 'boss_kill', mt.boss_kill,
-    'gate_open', not exists (select 1 from war_ajits_v4 where match_id = mt.id and side = 1 - my and role = 'def' and destroyed_at is null),
-    'me', jsonb_build_object('slot', me_slot, 'alive', me_slot is not null and exists (select 1 from war_ajits_v4 where match_id = mt.id and side = my and slot = me_slot and destroyed_at is null),
-      'attacks_left', greatest(0, (_war_numbers_v4()->>'attacks_per_day')::int - used),
-      'atk', (select coalesce(jsonb_object_agg(deck, jsonb_build_object('alive', (select count(*) from jsonb_array_elements(snap) c where coalesce((state->>(c->>'uid'))::int, 1) > 0))), '{}'::jsonb) from war_atk_state_v4 where match_id = mt.id and user_id = uid)),
-    'mine', _war_side_json_v4(mt.id, my), 'enemy', _war_side_json_v4(mt.id, 1 - my)));
-end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (13, '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67', 'b3567c036a666f025b1da98950377404ce59e9857915c04e3dfcae1446e18952', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (13, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', '9666c085f2910774c7ba9f8f72b9059f1f8b987d4c5d86ab21517c7b9da43b48', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
-select '13_install.sql: 완료 또는 이미 완료 (13/14)' as result;
+select '13_install.sql: 완료 또는 이미 완료 (13/15)' as result;

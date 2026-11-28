@@ -1,4 +1,4 @@
--- ⚠ 테스트 전용 2/14. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
+-- ⚠ 테스트 전용 2/15. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
 -- 대상 프로젝트: cuyqchmdcnsgzkwyclji; 운영 htarwisgkkphutxxnuak 금지.
 -- 완료한 파일은 다시 실행해도 건너뜀. 중간 오류는 해당 파일만 되돌아감.
 -- 실제 project_ref는 SQL Editor가 보장해서 제공하지 않음: DB 고유번호를 대조.
@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 2) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 2 and part_hash = 'b2e3e0fc765b0a028e5ce9d64cb1bf5cd0e4ffef54946e0f5f6ed75fea633c6e') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 2 and part_hash = '2bb11d80d8bddfc2ca20b80d9e01b8b74101db218a03abfaba12afbb605cd98a') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '02_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -1155,7 +1155,7 @@ on conflict (chapter, phase) do update set type = excluded.type, points = exclud
 --
 -- 규칙
 --   액티브 스킬만 Lv1~10 (패시브 제외). 저장: story_progress.data.owned[i].skillLv = {"1":3,"2":1} (키 = 카드 스킬 순번 1부터, 없으면 Lv1)
---   효과(클라이언트 js/skills.js): 레벨당 +3% (Lv10 +27%) 스킬 피해·회복·버프/디버프 ATK/DEF 수치 + 확률 레벨당 +0.3%p (Lv10 +2.7%p). 지속·MP 그대로
+--   효과(클라이언트 js/skills.js): 레벨당 +3% (Lv10 +27%) 스킬 피해·회복·버프/디버프 ATK/DEF 수치 + 확률 레벨당 +1%p (Lv10 +9%p). 지속·MP 그대로
 --   쿨타임: Lv5 −1, Lv10 −1 더 (최소 1)
 --   비용 Lv L → L+1: 혼 = 등급 기본 × ceil(L/2),  골드 = 등급 값 × L × 100  (피 없음)
 --     혼 기본  N1 · R2 · HR3 · SR5 · UR8 · MR12      골드 값 = 카드 레벨업과 같은 N1 R1.5 HR2 SR3 UR4 MR6
@@ -1695,7 +1695,7 @@ begin
 end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (2, '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67', 'b2e3e0fc765b0a028e5ce9d64cb1bf5cd0e4ffef54946e0f5f6ed75fea633c6e', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (2, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', '2bb11d80d8bddfc2ca20b80d9e01b8b74101db218a03abfaba12afbb605cd98a', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
-select '02_install.sql: 완료 또는 이미 완료 (2/14)' as result;
+select '02_install.sql: 완료 또는 이미 완료 (2/15)' as result;

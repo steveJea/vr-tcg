@@ -10,7 +10,7 @@ const out = path.join(root, '.production-dist');
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 // robots.txt·sitemap.xml·네이버 소유확인 파일: ag 운영 도메인 검색 등록용 (운영 robots는 Allow)
-for (const name of ['index.html', 'admin.html', 'terms.html', 'privacy.html', 'about.html', 'age.html', 'shop-info.html', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'naver34493a6b3ecfab810dabeb7bd30674d1.html', 'naver3f65526c87e433092cebf702df729832.html', 'js', 'css', 'data', 'img', 'audio', 'video']) {
+for (const name of ['index.html', 'admin.html', 'terms.html', 'privacy.html', 'about.html', 'age.html', 'shop-info.html', 'favicon.ico', 'manifest.webmanifest', 'robots.txt', 'sitemap.xml', 'naver34493a6b3ecfab810dabeb7bd30674d1.html', 'naver3f65526c87e433092cebf702df729832.html', 'js', 'css', 'data', 'img', 'audio', 'video']) {
   await cp(path.join(root, name), path.join(out, name), { recursive: true });
 }
 // 기기 캐시 (#593·#595~#597, 스테이징과 같은 규칙): 서비스 워커는 루트에서만 전체 범위 + 자산 목록(내용 해시)
@@ -21,7 +21,8 @@ console.log(`기기 캐시 목록: ${Object.keys(assets.files).length}개 · ${(
 const MEDIA_CACHE = 'public, max-age=600, stale-while-revalidate=86400';
 const mediaRules = ['/data/fx/*', '/data/event/*', '/data/voice/*', '/img/*'].map(p => `${p}\n  Cache-Control: ${MEDIA_CACHE}\n`).join('');
 const swRules = ['/sw.js', '/asset-manifest.json'].map(p => `${p}\n  Cache-Control: no-cache\n`).join('');
+const manifestRules = '/manifest.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: no-cache\n';
 // Only the candidate workers.dev host is noindex. This is not a TEST badge,
 // staging robots.txt, or a global production-domain search exclusion.
-await writeFile(path.join(out, '_headers'), 'https://vr-tcg-prod.notcold.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n' + mediaRules + swRules);
+await writeFile(path.join(out, '_headers'), 'https://vr-tcg-prod.notcold.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n' + mediaRules + swRules + manifestRules);
 console.log('운영 콘텐츠 후보 준비 완료 (.production-dist). DNS/Pages/DB 변경 없음.');

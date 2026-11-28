@@ -23,7 +23,7 @@
   }
   const SHORT = { 'NORMAL': 'N', 'RARE': 'R', 'HIGH RARE': 'HR', 'SUPER RARE': 'SR', 'ULTRA RARE': 'UR', 'MYTHIC RARE': 'MR', 'LEGENDARY RARE': 'LR' };
   const CUR = [['gold', '🪙', '골드'], ['blood', '🩸', '순수한 피'], ['shard', '💠', '이상한 조각'], ['soul', '🔥', '각성자의 혼']];
-  const ACT = { reset_account: '계정 초기화', trade_void_listing: '거래 글 강제 내림', trade_refund_offer: '거래 제안 강제 환불', grant_drink: '드링크 지급', grant_tickets: '소환권 지급', grant_gold: '골드 지급', grant_blood: '순수한 피 지급', grant_shard: '이상한 조각 지급', grant_soul: '각성자의 혼 지급', mail_send: '📮 우편 보내기', mail_broadcast: '📮 전체 우편', maintenance_set: '점검/곧 오픈 설정' };
+  const ACT = { reset_account: '계정 초기화', trade_void_listing: '거래 글 강제 내림', trade_refund_offer: '거래 제안 강제 환불', grant_drink: '드링크 지급', grant_tickets: '소환권 지급', grant_gold: '골드 지급', grant_blood: '순수한 피 지급', grant_shard: '이상한 조각 지급', grant_soul: '각성자의 혼 지급', mail_send: '📮 우편 보내기', mail_broadcast: '📮 전체 우편', flag_set: '기능 플래그', memo_hide: '쪽지 숨김', memo_delete: '쪽지 삭제', chat_mute: '쪽지 뮤트', chat_suspend: '쪽지 정지', chat_lift: '쪽지 제재 해제', inquiry_update: '💬 문의 처리', coupon_create: '🎁 쿠폰 발급', coupon_active: '🎁 쿠폰 사용 중지/재개', maintenance_set: '점검/곧 오픈 설정' };
   const cname = id => names.get(String(id))?.name || id;
 
   async function waitCloud() {
@@ -42,15 +42,20 @@
     }
     $('ad-who').textContent = u.email || '';
     let chk = null; try { chk = await rpc('admin_check'); } catch (e) { return denied(/admin_check/.test(e?.message || '') ? '서버에 관리자 함수(supabase/admin.sql)가 아직 없어요.' : '권한을 확인하지 못했어요.'); }
+    if (chk?.need_google) {
+      root().innerHTML = `<div class="ad-denied" id="ad-denied"><b>접근 거부 (Access denied)</b>관리자는 구글 로그인으로 접속해주세요.<br><small>관리자 명단에 있는 계정이지만, 지금은 구글이 아닌 방법으로 로그인되어 있어요. 로그아웃한 뒤 구글로 다시 로그인하세요.</small><br><br><button class="ad-btn" id="ad-relogin">로그아웃 후 구글 로그인</button></div>`;
+      $('ad-relogin').onclick = async () => { try { await c.logout?.(); } catch {} c.login?.('google'); };
+      return;
+    }
     if (!chk?.admin) return denied();
     await loadNames();
     render();
   }
 
   function render() {
-    root().innerHTML = `<div class="ad-tabs"><button class="ad-btn sub ${tab === 'users' ? 'on' : ''}" data-tab="users">가입 유저</button><button class="ad-btn sub ${tab === 'logs' ? 'on' : ''}" data-tab="logs">관리자 기록</button><button class="ad-btn sub ${tab === 'notices' ? 'on' : ''}" data-tab="notices">공지</button><button class="ad-btn sub ${tab === 'trade' ? 'on' : ''}" data-tab="trade">거래</button><button class="ad-btn sub ${tab === 'mail' ? 'on' : ''}" data-tab="mail">📮 전체 우편</button><button class="ad-btn sub ${tab === 'maint' ? 'on' : ''}" data-tab="maint">점검</button></div><div id="ad-view"></div>`;
+    root().innerHTML = `<div class="ad-tabs"><button class="ad-btn sub ${tab === 'users' ? 'on' : ''}" data-tab="users">가입 유저</button><button class="ad-btn sub ${tab === 'logs' ? 'on' : ''}" data-tab="logs">관리자 기록</button><button class="ad-btn sub ${tab === 'notices' ? 'on' : ''}" data-tab="notices">공지</button><button class="ad-btn sub ${tab === 'trade' ? 'on' : ''}" data-tab="trade">거래</button><button class="ad-btn sub ${tab === 'mail' ? 'on' : ''}" data-tab="mail">📮 전체 우편</button><button class="ad-btn sub ${tab === 'coupon' ? 'on' : ''}" data-tab="coupon">🎁 쿠폰</button><button class="ad-btn sub ${tab === 'memos' ? 'on' : ''}" data-tab="memos">✉️ 쪽지</button><button class="ad-btn sub ${tab === 'maint' ? 'on' : ''}" data-tab="maint">점검</button><button class="ad-btn sub ${tab === 'inq' ? 'on' : ''}" data-tab="inq">💬 문의</button></div><div id="ad-view"></div>`;
     root().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
-    tab === 'users' ? renderUsers() : tab === 'mail' ? renderMail() : tab === 'notices' ? renderNotices() : tab === 'trade' ? renderTrade() : tab === 'maint' ? renderMaint() : renderLogs();
+    tab === 'users' ? renderUsers() : tab === 'mail' ? renderMail() : tab === 'coupon' ? renderCoupons() : tab === 'notices' ? renderNotices() : tab === 'trade' ? renderTrade() : tab === 'memos' ? renderMemos() : tab === 'maint' ? renderMaint() : tab === 'inq' ? renderInquiries() : renderLogs();
   }
   async function renderUsers(q = '') {
     const v = $('ad-view');
@@ -225,6 +230,72 @@
       $('ad-bl').outerHTML = `<div class="ad-wrap"><table class="ad-table"><thead><tr><th>보낸 시각</th><th>제목</th><th>첨부</th><th>만료</th><th>받은 수</th></tr></thead><tbody>${rows.map(r => `<tr><td>${fmt(r.created_at)}</td><td>${esc(r.title)}${r.existing_only ? ' <small>(기존 가입자만)</small>' : ''}</td><td><small>${esc(JSON.stringify(r.payload))}</small></td><td>${fmt(r.expires_at)}</td><td>${r.claimed}</td></tr>`).join('') || '<tr><td colspan="5">없음</td></tr>'}</tbody></table></div>`; }
     catch (e) { $('ad-bl').innerHTML = `<span class="ad-err">${esc(e?.message)}</span>`; }
   }
+  // --- 🎁 쿠폰 (supabase/coupon_staging.sql): 발급 · 목록(사용 수) · 사용 중지. 유저가 코드를 넣으면 보상이 우편으로 감 ---
+  const CP_ST = { on: ['사용 중', 'ad-iq-2'], off: ['중지됨', ''], expired: ['기간 끝', 'ad-iq-1'], exhausted: ['수량 소진', 'ad-iq-1'] };
+  const cpReward = p => { p = p || {}; const a = [];
+    if (p.gem) a.push(`🔮 심연석 ${p.gem}`); if (p.tickets) a.push(`🎟️ 소환권 ${p.tickets}`); if (p.special_tickets) a.push(`✨ 스페셜 소환권 ${p.special_tickets}`); if (p.ur_tickets) a.push(`🎫 UR 확정권 ${p.ur_tickets}`);
+    if (p.stamina) a.push(`⚡ 행동력 ${p.stamina}`); if (p.drink_bound) a.push(`🥤 무료 드링크 ${p.drink_bound}`);
+    CUR.forEach(([k, ic, nm]) => { if (p.cur?.[k]) a.push(`${ic} ${nm} ${Number(p.cur[k]).toLocaleString('ko-KR')}`); });
+    if (p.card) { const c = names.get(String(p.card)); a.push(`🎴 ${c ? `${c.name} (${SHORT[c.grade] || c.grade})` : p.card}`); }
+    if (p.gear) a.push(`🛡️ 장비 ${p.gear}`); return a.join(' · ') || '-'; };
+  const cpErr = m => /admin_coupon|PGRST202|Could not find/.test(m) ? '서버에 쿠폰 함수(supabase/coupon_staging.sql)가 아직 없어요.' : /forbidden/.test(m) ? '접근 거부 (Access denied)'
+    : /duplicate code/.test(m) ? '이미 있는 코드예요. 다른 코드를 써 주세요.' : /invalid code/.test(m) ? '코드는 4~30자 · 영문/숫자/한글/_ 만 쓸 수 있어요 (공백·하이픈은 자동으로 빠져요).'
+    : /empty reward/.test(m) ? '보상을 하나 이상 넣어 주세요.' : /invalid card/.test(m) ? '없는 인재 ID 예요.' : /invalid gear/.test(m) ? '장비는 영웅 이하 일반 장비 def_id 만 돼요.'
+    : /expires_at must be future/.test(m) ? '만료 시각은 지금보다 뒤여야 해요.' : /title/.test(m) ? '우편 제목은 1~60자예요.' : m;
+  async function renderCoupons() {
+    const v = $('ad-view');
+    v.innerHTML = `<div class="ad-sec ad-cpform"><h3>🎁 쿠폰 발급</h3><div style="font-size:12px;opacity:.75;margin-bottom:6px">유저가 설정 · 게임 메뉴 · 우편함의 '쿠폰 입력'에 코드를 넣으면, 아래 보상이 우편으로 한 통 가요 (계정당 1번, 대소문자·공백 무시). 우편 보관은 30일.</div>
+      <div class="ad-grant" style="flex-wrap:wrap"><input type="text" id="ad-cp-code" maxlength="40" placeholder="코드 (비우면 12자 자동 발급)" style="text-transform:uppercase"><button class="ad-btn sub" id="ad-cp-gen" type="button">자동 코드 넣기</button></div>
+      <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px"><input type="text" id="ad-cp-title" maxlength="60" value="🎁 쿠폰 보상" placeholder="우편 제목 (필수)" style="flex:1 1 100%"></div>
+      <textarea id="ad-cp-body" maxlength="500" rows="2" placeholder="우편 메시지 (선택 · 비우면 '쿠폰 코드 보상이에요.')" style="width:100%;box-sizing:border-box;margin:4px 0"></textarea>
+      <div class="ad-grant" style="flex-wrap:wrap">🔮<input type="number" id="ad-cp-gem" min="0" max="1000000" value="0" title="심연석(무료)">🎟️<input type="number" id="ad-cp-tk" min="0" max="1000" value="0" title="소환권">✨<input type="number" id="ad-cp-sp" min="0" max="1000" value="0" title="스페셜 소환권">🎫<input type="number" id="ad-cp-ur" min="0" max="10" value="0" title="UR 확정권">
+        ⚡<input type="number" id="ad-cp-st" min="0" max="10000" value="0" title="행동력">🥤<input type="number" id="ad-cp-dr" min="0" max="1000" value="0" title="무료 드링크(귀속)">
+        ${CUR.map(([k, ic, nm]) => `${ic}<input type="number" id="ad-cp-${k}" min="0" max="1000000" value="0" title="${nm}">`).join('')}</div>
+      <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px"><input type="text" id="ad-cp-card" placeholder="인재 ID 1장 (선택, 예: 10118)" style="max-width:220px"><span id="ad-cp-cardname" style="align-self:center;font-size:12px;opacity:.85"></span><input type="text" id="ad-cp-gear" placeholder="장비 def_id (선택, 영웅 이하)"></div>
+      <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px;align-items:center">총 사용 횟수<input type="number" id="ad-cp-max" min="1" max="1000000" placeholder="무제한" title="비우면 무제한">
+        만료<input type="datetime-local" id="ad-cp-exp" style="color-scheme:dark" title="비우면 기한 없음 (KST)"><input type="text" id="ad-cp-memo" maxlength="200" placeholder="관리자 메모 (유저에게 안 보임)">
+        <button class="ad-btn" id="ad-cp-go">발급</button></div><div id="ad-cp-msg" style="margin-top:6px"></div></div>
+      <div class="ad-sec"><h3>발급한 쿠폰</h3><div id="ad-cp-list" class="ad-msg">불러오는 중...</div></div>`;
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $('ad-cp-gen').onclick = () => { const b = new Uint8Array(12); crypto.getRandomValues(b); $('ad-cp-code').value = Array.from(b, x => A[x % A.length]).join(''); };
+    $('ad-cp-card').oninput = () => { const c = names.get($('ad-cp-card').value.trim()); $('ad-cp-cardname').textContent = $('ad-cp-card').value.trim() ? (c ? `${c.name} · ${SHORT[c.grade] || c.grade}` : '없는 ID') : ''; };
+    $('ad-cp-go').onclick = async () => {
+      const n = id => Math.trunc(+$(id).value || 0), msg = $('ad-cp-msg'), btn = $('ad-cp-go');
+      const code = $('ad-cp-code').value.replace(/[\s-]+/g, '').toUpperCase(), title = $('ad-cp-title').value.trim();
+      const cur = {}; CUR.forEach(([k]) => { if (n(`ad-cp-${k}`) > 0) cur[k] = n(`ad-cp-${k}`); });
+      const payload = { gem: n('ad-cp-gem'), tickets: n('ad-cp-tk'), special_tickets: n('ad-cp-sp'), ur_tickets: n('ad-cp-ur'), stamina: n('ad-cp-st'), drink_bound: n('ad-cp-dr'), cur, card: $('ad-cp-card').value.trim() || null, gear: $('ad-cp-gear').value.trim() || null };
+      Object.keys(payload).forEach(k => { if (!payload[k] || (k === 'cur' && !Object.keys(cur).length)) delete payload[k]; });
+      const maxV = $('ad-cp-max').value.trim(), max = maxV ? Math.trunc(+maxV) : null, expV = $('ad-cp-exp').value, exp = expV ? new Date(expV) : null;
+      if (!title) { msg.innerHTML = '<span class="ad-err">우편 제목을 적어 주세요</span>'; return; }
+      if (!Object.keys(payload).length) { msg.innerHTML = '<span class="ad-err">보상을 하나 이상 넣어 주세요</span>'; return; }
+      if (code && (code.length < 4 || code.length > 30 || !/^[0-9A-Z가-힣_]+$/.test(code))) { msg.innerHTML = `<span class="ad-err">${esc(cpErr('invalid code'))}</span>`; return; }
+      if (max != null && !(max >= 1 && max <= 1000000)) { msg.innerHTML = '<span class="ad-err">총 사용 횟수는 1~1,000,000 (비우면 무제한)</span>'; return; }
+      if (exp && !(exp.getTime() > Date.now())) { msg.innerHTML = '<span class="ad-err">만료 시각은 지금보다 뒤여야 해요</span>'; return; }
+      if (!confirm(`쿠폰 ${code || '(자동 코드)'} 을 발급할까요?\n보상: ${cpReward(payload)}\n총 ${max ?? '무제한'}회 · 만료 ${exp ? fmt(exp) : '없음'}`)) return;
+      btn.disabled = true;
+      try { const r = await rpc('admin_coupon_create', { p_code: code || null, p_title: title, p_body: $('ad-cp-body').value.trim() || null, p_payload: payload, p_max_uses: max, p_expires_at: exp ? exp.toISOString() : null, p_memo: $('ad-cp-memo').value.trim() || null });
+        msg.innerHTML = `<span class="ad-ok">발급했어요: <b id="ad-cp-new">${esc(r?.code)}</b></span>`; $('ad-cp-code').value = ''; loadCoupons(); }
+      catch (e) { msg.innerHTML = `<span class="ad-err">${esc(cpErr(e?.message || ''))}</span>`; }
+      finally { btn.disabled = false; }
+    };
+    loadCoupons();
+  }
+  async function loadCoupons() {
+    const w = $('ad-cp-list'); if (!w) return;
+    let rows; try { rows = await rpc('admin_coupon_list', { p_limit: 200 }) || []; }
+    catch (e) { w.className = 'ad-msg'; w.innerHTML = `<span class="ad-err">${esc(cpErr(e?.message || ''))}</span>`; return; }
+    w.className = 'ad-wrap';
+    w.innerHTML = `<table class="ad-table ad-cptable"><thead><tr><th>코드</th><th>상태</th><th>사용 / 한도</th><th>보상</th><th>우편 제목</th><th>만료</th><th>메모</th><th>발급</th><th></th></tr></thead><tbody>
+      ${rows.map(r => { const [lab, cls] = CP_ST[r.status] || [r.status, '']; return `<tr><td><b class="ad-cpcode">${esc(r.code)}</b> <button class="ad-btn sub" data-cpcopy="${esc(r.code)}" title="복사">📋</button></td><td><span class="ad-iq-st ${cls}">${lab}</span></td>
+        <td>${r.used} / ${r.max_uses ?? '∞'}</td><td>${esc(cpReward(r.payload))}</td><td>${esc(r.title)}</td><td>${r.expires_at ? fmt(r.expires_at) : '없음'}</td><td>${esc(r.memo || '')}</td><td><small>${fmt(r.created_at)}<br>${esc(r.created_by || '')}</small></td>
+        <td>${r.active ? `<button class="ad-btn sub ad-del" data-cpoff="${r.id}">중지</button>` : `<button class="ad-btn sub" data-cpon="${r.id}">다시 켜기</button>`}</td></tr>`; }).join('') || '<tr><td colspan="9">발급한 쿠폰이 없어요</td></tr>'}</tbody></table>`;
+    w.querySelectorAll('[data-cpcopy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.cpcopy); b.textContent = '✔'; } catch { prompt('코드 복사', b.dataset.cpcopy); } });
+    const set = async (id, on, b) => { const r = rows.find(x => String(x.id) === String(id));
+      if (!confirm(`쿠폰 ${r?.code} 을 ${on ? '다시 켤까요?' : '사용 중지할까요? (이미 보낸 우편은 그대로예요)'}`)) return;
+      b.disabled = true; try { await rpc('admin_coupon_set_active', { p_id: +id, p_active: on }); loadCoupons(); } catch (e) { alert(cpErr(e?.message || '')); b.disabled = false; } };
+    w.querySelectorAll('[data-cpoff]').forEach(b => b.onclick = () => set(b.dataset.cpoff, false, b));
+    w.querySelectorAll('[data-cpon]').forEach(b => b.onclick = () => set(b.dataset.cpon, true, b));
+  }
   function bindGem(id, d) {
     const btn = $('ad-ggive'); if (!btn) return;
     btn.onclick = async () => {
@@ -370,7 +441,128 @@
     };
   }
 
-  function closeModal() { $('ad-modal').classList.add('hidden'); if (tab === 'users') renderUsers($('ad-q')?.value.trim() || ''); }
+
+  // --- 쪽지 검열 (supabase/friend_memos_staging.sql). 플래그 friend_memos 기본 OFF. 꺼져 있어도 관리자 계정은 테스트 가능.
+  async function renderMemos() {
+    const v = $('ad-view');
+    v.innerHTML = '<div class="ad-msg">불러오는 중...</div>';
+    const fail = e => { v.innerHTML = `<div class="ad-err">${/admin_feature_flag|admin_chat_reports|Could not find|schema cache/.test(e?.message || '') ? '서버에 쪽지 관리 함수(supabase/friend_memos_staging.sql)가 아직 없어요.' : /forbidden/.test(e?.message || '') ? '접근 거부 (Access denied)' : esc(e?.message)}</div>`; };
+    let flags, items, st = v.dataset.memoSt || 'open';
+    try {
+      flags = await rpc('admin_feature_flag_get');
+      items = (await rpc('admin_chat_reports', { p_status: st, p_limit: 100 }))?.items || [];
+    } catch (e) { return fail(e); }
+    const flag = (flags?.flags || []).find(f => f.key === 'friend_memos') || { enabled: false };
+    const nm = x => esc(x?.name || x?.user_id || '-');
+    const ask = t => { const r = prompt(`${t}\n사유 (필수):`); return r && r.trim() ? r.trim() : null; };
+    v.innerHTML = `<div class="ad-danger" style="margin-bottom:12px">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+          <b>기능 플래그 friend_memos</b>
+          <span class="${flag.enabled ? 'ad-ok' : 'ad-err'}">${flag.enabled ? '일반 유저에게 열려 있음' : '꺼짐 (기본). 관리자만 테스트 가능'}</span>
+          <button class="ad-btn ${flag.enabled ? 'ad-del' : ''}" id="ad-flag">${flag.enabled ? '일반 유저에게 끄기' : '일반 유저에게 열기'}</button>
+        </div>
+        <p style="margin:8px 0 0;font-size:13px;opacity:.85">본인인증(포트원)과 약관·개인정보 문구가 준비되기 전에는 열지 마세요. 꺼져 있어도 stevejean77@gmail.com 계정은 쪽지를 시험할 수 있습니다. SQL: <code>select public.admin_feature_flag_set('friend_memos', true);</code></p>
+      </div>
+      <div class="ad-bar">
+        ${[['open','접수'],['reviewed','검토 완료'],['dismissed','기각'],['all','전체']].map(([k,l]) => `<button class="ad-btn sub ${st===k?'on':''}" data-st="${k}">${l}</button>`).join('')}
+      </div>
+      <div class="ad-wrap"><table class="ad-table"><thead><tr><th>시각</th><th>신고자</th><th>보낸 이</th><th>받는 이</th><th>본문</th><th>사유</th><th>상태</th><th>조치</th></tr></thead><tbody>
+        ${items.length ? items.map(r => `<tr data-rid="${r.id}" data-mid="${r.memo_id}" data-from="${esc(r.from?.user_id || '')}">
+          <td>${fmt(r.created_at)}</td><td>${nm(r.reporter)}</td><td>${nm(r.from)}</td><td>${nm(r.to)}</td>
+          <td style="white-space:normal;max-width:220px">${esc(r.body)}${r.hidden?' <small>숨김</small>':''}${r.deleted?' <small>삭제</small>':''}</td>
+          <td style="white-space:normal">${esc(r.reason)}</td><td>${esc(r.status)}</td>
+          <td style="white-space:normal">
+            <button class="ad-btn sub" data-hide="${r.memo_id}">숨김</button>
+            <button class="ad-btn sub ad-del" data-del="${r.memo_id}">삭제</button>
+            <button class="ad-btn sub" data-mute="${esc(r.from?.user_id || '')}">뮤트</button>
+            <button class="ad-btn sub ad-del" data-sus="${esc(r.from?.user_id || '')}">정지</button>
+            <button class="ad-btn sub" data-lift="${esc(r.from?.user_id || '')}">해제</button>
+            ${r.status==='open' ? `<button class="ad-btn sub" data-rv="${r.id}">검토</button><button class="ad-btn sub" data-ds="${r.id}">기각</button>` : ''}
+          </td></tr>`).join('') : '<tr><td colspan="8">신고 없음</td></tr>'}
+      </tbody></table></div>
+      <div class="ad-bar" style="margin-top:14px">
+        <input id="ad-mu" placeholder="제재/해제할 유저 UUID">
+        <button class="ad-btn sub" id="ad-mu-mute">뮤트 24시간</button>
+        <button class="ad-btn sub ad-del" id="ad-mu-sus">정지 7일</button>
+        <button class="ad-btn sub" id="ad-mu-lift">제재 해제</button>
+      </div>`;
+    v.dataset.memoSt = st;
+    v.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { v.dataset.memoSt = b.dataset.st; renderMemos(); });
+    $('ad-flag').onclick = async () => {
+      const turnOn = !flag.enabled;
+      if (turnOn && !confirm('본인인증·약관이 준비되기 전에 일반 유저에게 열면 안 됩니다. 정말 열까요?')) return;
+      try { await rpc('admin_feature_flag_set', { p_key: 'friend_memos', p_enabled: turnOn }); renderMemos(); }
+      catch (e) { alert(e.message); }
+    };
+    const hoursPick = () => {
+      const h = prompt('기간(시간). 비우면 무기한. 예: 1, 24, 168', '24');
+      if (h === null) return undefined;
+      const t = h.trim(); if (!t) return null;
+      const n = +t; if (!Number.isFinite(n) || n < 1) { alert('시간을 확인해 주세요'); return undefined; }
+      return n;
+    };
+    v.querySelectorAll('[data-hide]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const r = ask('이 쪽지를 숨길까요?'); if (!r) return; try { await rpc('admin_memo_hide', { p_id: +b.dataset.hide, p_reason: r }); renderMemos(); } catch (e) { alert(e.message); } });
+    v.querySelectorAll('[data-del]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const r = ask('이 쪽지를 삭제(소프트)할까요? 신고 기록은 남습니다.'); if (!r) return; try { await rpc('admin_memo_delete', { p_id: +b.dataset.del, p_reason: r }); renderMemos(); } catch (e) { alert(e.message); } });
+    const sanction = async (uid, kind) => {
+      if (!uid) return; const hours = hoursPick(); if (hours === undefined) return;
+      const r = ask(kind === 'suspend' ? '쪽지 이용을 정지할까요?' : '쪽지를 뮤트할까요?'); if (!r) return;
+      try { await rpc('admin_chat_mute', { p_user: uid, p_kind: kind, p_hours: hours, p_reason: r }); renderMemos(); }
+      catch (e) { alert(e.message); }
+    };
+    v.querySelectorAll('[data-mute]').forEach(b => b.onclick = ev => { ev.stopPropagation(); sanction(b.dataset.mute, 'mute'); });
+    v.querySelectorAll('[data-sus]').forEach(b => b.onclick = ev => { ev.stopPropagation(); sanction(b.dataset.sus, 'suspend'); });
+    v.querySelectorAll('[data-lift]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const uid = b.dataset.lift; if (!uid) return; const r = ask('제재를 해제할까요?'); if (!r) return; try { await rpc('admin_chat_lift', { p_user: uid, p_reason: r }); renderMemos(); } catch (e) { alert(e.message); } });
+    v.querySelectorAll('[data-rv]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); try { await rpc('admin_chat_report_review', { p_id: +b.dataset.rv, p_status: 'reviewed' }); renderMemos(); } catch (e) { alert(e.message); } });
+    v.querySelectorAll('[data-ds]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); try { await rpc('admin_chat_report_review', { p_id: +b.dataset.ds, p_status: 'dismissed' }); renderMemos(); } catch (e) { alert(e.message); } });
+    $('ad-mu-mute').onclick = () => sanction($('ad-mu').value.trim(), 'mute');
+    $('ad-mu-sus').onclick = () => { const uid = $('ad-mu').value.trim(); if (!uid) return; const r = ask('쪽지 이용을 7일 정지할까요?'); if (!r) return; rpc('admin_chat_mute', { p_user: uid, p_kind: 'suspend', p_hours: 168, p_reason: r }).then(renderMemos).catch(e => alert(e.message)); };
+    $('ad-mu-lift').onclick = async () => { const uid = $('ad-mu').value.trim(); if (!uid) return; const r = ask('제재를 해제할까요?'); if (!r) return; try { await rpc('admin_chat_lift', { p_user: uid, p_reason: r }); renderMemos(); } catch (e) { alert(e.message); } };
+  }
+
+
+  // --- 문의 (supabase/support_inquiry_admin2fa_*.sql): 최신순 · 분류/상태 필터 · 상세 · 상태+메모 ---
+  const INQ_CAT = ['결제관련', '게임관련', '제휴관련', '기타'], INQ_ST = ['접수', '처리중', '완료'];
+  let inqCat = '', inqSt = '', inqRows = [];
+  async function renderInquiries() {
+    const v = $('ad-view');
+    const opt = (list, cur, all) => `<option value="">${all}</option>` + list.map(x => `<option ${x === cur ? 'selected' : ''}>${x}</option>`).join('');
+    v.innerHTML = `<div class="ad-bar"><select id="ad-iq-cat" class="ad-in">${opt(INQ_CAT, inqCat, '분류 전체')}</select><select id="ad-iq-st" class="ad-in">${opt(INQ_ST, inqSt, '상태 전체')}</select><button class="ad-btn" id="ad-iq-go">새로고침</button></div><div id="ad-iq" class="ad-msg">불러오는 중...</div>`;
+    $('ad-iq-cat').onchange = e => { inqCat = e.target.value; renderInquiries(); };
+    $('ad-iq-st').onchange = e => { inqSt = e.target.value; renderInquiries(); };
+    $('ad-iq-go').onclick = () => renderInquiries();
+    const w = $('ad-iq');
+    try { inqRows = await rpc('admin_inquiry_list', { p_category: inqCat || null, p_status: inqSt || null, p_limit: 200, p_offset: 0 }) || []; }
+    catch (e) { w.innerHTML = `<span class="ad-err">${/admin_inquiry|Could not find/.test(e?.message || '') ? '서버에 문의 함수(supabase/support_inquiry_admin2fa_staging.sql)가 아직 없어요.' : /forbidden/.test(e?.message || '') ? '접근 거부 (Access denied)' : esc(e?.message)}</span>`; return; }
+    w.className = 'ad-wrap';
+    const badge = s => `<span class="ad-iq-st ad-iq-${INQ_ST.indexOf(s)}">${esc(s)}</span>`;
+    w.innerHTML = `<div style="margin-bottom:6px;opacity:.75">${inqRows.length}건 · 줄을 누르면 상세</div><table class="ad-table"><thead><tr><th>#</th><th>접수 (한국시간)</th><th>분류</th><th>상태</th><th>이름</th><th>계정</th><th>내용</th></tr></thead><tbody>
+      ${inqRows.map(r => `<tr data-iq="${r.id}"><td>${r.id}</td><td>${fmt(r.created_at)}</td><td>${esc(r.category)}</td><td>${badge(r.status)}</td><td>${esc(r.name)}</td><td>${esc(r.account_email || r.user_id)}</td><td>${esc(String(r.body || '').slice(0, 40))}${String(r.body || '').length > 40 ? '…' : ''}</td></tr>`).join('') || '<tr><td colspan="7">문의가 없어요</td></tr>'}</tbody></table>`;
+    w.querySelectorAll('[data-iq]').forEach(tr => tr.onclick = () => openInquiry(+tr.dataset.iq));
+  }
+  function openInquiry(id) {
+    const r = inqRows.find(x => +x.id === id); if (!r) return;
+    $('ad-detail').innerHTML = `<h2 style="margin:0 0 10px">💬 문의 #${r.id} · ${esc(r.category)}</h2>
+      <table class="ad-table"><tbody>
+        <tr><th>접수</th><td>${fmt(r.created_at)}</td></tr><tr><th>마지막 변경</th><td>${fmt(r.updated_at)}${r.handled_by ? ` · ${esc(r.handled_by)}` : ''}</td></tr>
+        <tr><th>이름</th><td>${esc(r.name)}</td></tr><tr><th>연락처</th><td>${esc(r.phone)}</td></tr><tr><th>메일</th><td>${esc(r.email)}</td></tr>
+        <tr><th>계정</th><td>${esc(r.account_email)}${r.nickname ? ` (${esc(r.nickname)})` : ''}<br><small>${esc(r.user_id)}</small></td></tr>
+      </tbody></table>
+      <div class="ad-iq-body">${esc(r.body)}</div>
+      <label class="ad-iq-lab">상태</label><div class="ad-tabs" id="ad-iq-sts">${INQ_ST.map(s => `<button class="ad-btn sub ${s === r.status ? 'on' : ''}" data-s="${s}">${s}</button>`).join('')}</div>
+      <label class="ad-iq-lab" for="ad-iq-memo">관리자 메모 <small>(유저에게는 안 보여요)</small></label><textarea id="ad-iq-memo" class="ad-in ad-iq-memo" maxlength="2000">${esc(r.admin_memo || '')}</textarea>
+      <div style="margin-top:8px"><button class="ad-btn" id="ad-iq-save">저장</button> <span id="ad-iq-msg"></span></div>`;
+    let st = r.status;
+    $('ad-iq-sts').querySelectorAll('[data-s]').forEach(b => b.onclick = () => { st = b.dataset.s; $('ad-iq-sts').querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b)); });
+    $('ad-iq-save').onclick = async () => {
+      const b = $('ad-iq-save'); b.disabled = true;
+      try { await rpc('admin_inquiry_update', { p_id: r.id, p_status: st, p_memo: $('ad-iq-memo').value }); r.status = st; r.admin_memo = $('ad-iq-memo').value; $('ad-iq-msg').textContent = '저장했어요'; }
+      catch (e) { $('ad-iq-msg').textContent = /forbidden/.test(e?.message || '') ? '접근 거부' : (e?.message || '저장 실패'); }
+      finally { b.disabled = false; }
+    };
+    $('ad-modal').classList.remove('hidden');
+  }
+
+  function closeModal() { $('ad-modal').classList.add('hidden'); if (tab === 'inq') renderInquiries(); if (tab === 'users') renderUsers($('ad-q')?.value.trim() || ''); }
   $('ad-modal').addEventListener('click', e => { if (e.target.id === 'ad-modal' || e.target.closest('#ad-close')) closeModal(); });   // 바깥 클릭 = 닫기
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ad-modal').classList.contains('hidden')) closeModal(); });
   window.VRAdmin = { boot, openUser };

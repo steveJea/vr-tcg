@@ -1162,8 +1162,7 @@ window.STORY_DATA.chapters.push({
     },
     "battleLevels": {
      "10307": 1
-    },
-    "maxGrade": "HIGH RARE"
+    }
    },
    "hero": [
     "10307"
@@ -1256,8 +1255,7 @@ window.STORY_DATA.chapters.push({
     },
     "battleLevels": {
      "10307": 1
-    },
-    "maxGrade": "HIGH RARE"
+    }
    },
    "hero": [
     "10307"
@@ -1497,7 +1495,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10307": 1
     },
-    "maxGrade": "SUPER RARE"
+    "noMale": true
    },
    "hero": [
     "10307"
@@ -1512,7 +1510,7 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "소민섭",
-     "text": "아..진짜..빨리 쫓아가!!!",
+     "text": "아..진짜..같잖은 거 때문에 시간만 날렸잖아!! 야야! 빨리 쫓아가!!!",
      "expr": "분노"
     }
    ],
@@ -1523,7 +1521,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 14,
-   "type": "normal",
+   "type": "boss",
    "enemyName": "소민섭",
    "title": "뜻밖의 조우",
    "enemies": {
@@ -1579,6 +1577,10 @@ window.STORY_DATA.chapters.push({
       "expr": "분노"
      },
      {
+      "speaker": "내레이션",
+      "text": "진아는 기절해 쓰러졌다."
+     },
+     {
       "speaker": "불량배-D",
       "text": "형님 이거 그냥 처리하면.."
      },
@@ -1593,7 +1595,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "소민섭",
-      "text": "야! 이거 다시 끌고와.",
+      "text": "야! 이거 다시 끌고 가자..아..진짜..",
       "expr": "분노"
      },
      {
@@ -1649,7 +1651,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "이지영",
-      "text": "아저씨..그러다 죽어...",
+      "text": "아저씨..그러다 죽어요..",
       "expr": "분노"
      },
      {
@@ -1681,21 +1683,21 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10307"
+     "10290"
     ],
     "mustLive": [
      "10311"
     ],
     "levels": {
-     "10307": 45
+     "10290": 45
     },
     "battleLevels": {
-     "10307": 1
+     "10290": 1
     },
     "solo": true
    },
    "hero": [
-    "10307"
+    "10290"
    ],
    "bossId": "10200",
    "enemyFirst": true,
@@ -1708,8 +1710,9 @@ window.STORY_DATA.chapters.push({
    ],
    "afterTitle": "전투 후",
    "awaken": {
-    "on": "10307",
+    "on": "10290",
     "id": "10311",
+    "label": "난입",
     "storyLevel": 50,
     "battleLevel": 1
    },

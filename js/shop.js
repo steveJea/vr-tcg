@@ -117,7 +117,7 @@
   async function refresh() {
     try { const r = await rpc('shop_status'); if (r?.ok) cache = r; return r; } catch (e) { toast(errText(e)); return null; }
   }
-  const after = r => { if (r?.ok) cache = r; window.VRGem?.status?.(true); window.VRGear?.unread?.(); };
+  const after = r => { if (r?.ok) cache = r; window.VRGem?.status?.(true); window.VRGear?.unread?.(true); };
   const MAILED = '📮 우편함으로 보냈어요';
   async function buy(sku) {
     const p = (cache?.products || []).find(x => x.sku === sku); if (!p || busy) return;

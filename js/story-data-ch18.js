@@ -290,12 +290,7 @@ window.STORY_DATA.chapters.push({
     "battleLevels": {
      "10535": 1
     },
-    "maxGrade": "SUPER RARE",
-    "exclude": [
-     "10324",
-     "10341",
-     "10117"
-    ]
+    "solo": true
    },
    "hero": [
     "10324"
@@ -389,12 +384,7 @@ window.STORY_DATA.chapters.push({
      "10535": 1,
      "10538": 1
     },
-    "maxGrade": "SUPER RARE",
-    "exclude": [
-     "10324",
-     "10341",
-     "10117"
-    ]
+    "solo": true
    },
    "hero": [
     "10324"
@@ -535,8 +525,7 @@ window.STORY_DATA.chapters.push({
      "10538": 1,
      "10537": 1
     },
-    "noMale": true,
-    "maxGrade": "SUPER RARE"
+    "solo": true
    },
    "hero": [
     "10324"
@@ -1451,10 +1440,6 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "내레이션",
       "text": "절대 가벼이 움직이지 않는 그가 몸을 일으켰다."
-     },
-     {
-      "speaker": "불량배-J",
-      "text": "으아악...제.제발 다가오지마!!!"
      }
     ]
    },

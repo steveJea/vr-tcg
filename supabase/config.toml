@@ -10,3 +10,7 @@ verify_jwt = true
 
 [functions.naver-userinfo]
 verify_jwt = false
+
+# 다날/포트원 DI 본인인증: 미배포, 기본 꺼짐. 대시보드 배포 시에도 JWT ON.
+[functions.identity-verify]
+verify_jwt = true

@@ -1,4 +1,4 @@
--- ⚠ 테스트 전용 8/14. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
+-- ⚠ 테스트 전용 8/15. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
 -- 대상 프로젝트: cuyqchmdcnsgzkwyclji; 운영 htarwisgkkphutxxnuak 금지.
 -- 완료한 파일은 다시 실행해도 건너뜀. 중간 오류는 해당 파일만 되돌아감.
 -- 실제 project_ref는 SQL Editor가 보장해서 제공하지 않음: DB 고유번호를 대조.
@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 8) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 8 and part_hash = '12b974d8c9c6dd6afe5acbe8907cce56008f87caa8c5461440fcc3adc8b0aa63') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 8 and part_hash = '1dc30ce8b6081e4aae4e65981699aa2b9033012620f0c325c80900bfb7756f36') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '08_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -1761,6 +1761,16 @@ on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$
   ('10531','SUPER RARE',35),
   ('10532','SUPER RARE',35)
 on conflict (id) do update set grade = excluded.grade, cost = excluded.cost;$vr_statement$;
+  execute $vr_statement$-- ===== SOURCE: sheet_skills1121_meta.sql =====
+-- 2026-11-21 시트: 새/변경 액티브 스킬 4개 해금 레벨 (스킬 레벨업). 패시브는 레벨업 대상 아님.
+-- data/skills.json 에서: 황보예(기존 사망 패시브 → 액티브), 왕유영·주슬기·허유리 (각 1개, Lv2).
+-- staging installer 에 포함. 운영 DB에는 sheet_skills1121_hash_staging.sql 로 같이 반영 (이 파일만 따로 실행할 필요 없음).
+insert into public.story_skill_meta (card_id, idx, unlock) values
+  ('10462',1,2),
+  ('10264',1,2),
+  ('10389',1,2),
+  ('10451',1,2)
+on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$;
   execute $vr_statement$-- ===== SOURCE: card_10533.sql =====
 -- =====================================================================
 -- 2026-11-17 신규 카드 우승찬(10533, RARE, 코스트 25): 카드 목록 · PVP 덱 검증 · 도감 카탈로그 FK
@@ -1774,6 +1784,34 @@ on conflict (id) do update set grade = excluded.grade, name = excluded.name;$vr_
   execute $vr_statement$insert into public.pvp_card_meta (id, grade, cost) values
   ('10533','RARE',25)
 on conflict (id) do update set grade = excluded.grade, cost = excluded.cost;$vr_statement$;
+  execute $vr_statement$-- ===== SOURCE: card_newcards_1126.sql =====
+-- =====================================================================
+-- 2026-11-26 신규 플레이어 카드 2장: [각성] 임나리 10546 (MYTHIC RARE, 스킬 4개) · 윤정호 10548 (RARE, 스킬 없음)
+-- 캐릭터 시트 NPC 칸이 비어 있어 플레이어 카드 (우승찬 10533 과 같음). 뽑기 풀에는 넣지 않음 (gacha = false).
+-- 카드 목록 · 스킬 해금 레벨 · PVP 덱 검증. staging_install.sql 에 포함 (reward_card_catalog 보다 먼저). 여러 번 실행해도 안전. 삭제 없음.
+-- 생성: python3 tools/build_newcards1126_sql.py (직접 고치지 말 것)
+-- =====================================================================
+insert into public.story_card_pool (id, grade, name, gacha) values
+  ('10546','MYTHIC RARE','[각성] 임나리',false),
+  ('10548','RARE','윤정호',false)
+on conflict (id) do update set grade = excluded.grade, name = excluded.name;$vr_statement$;
+  execute $vr_statement$insert into public.story_skill_meta (card_id, idx, unlock) values
+  ('10546',1,2),
+  ('10546',2,5),
+  ('10546',3,7),
+  ('10546',4,10)
+on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$;
+  execute $vr_statement$insert into public.pvp_card_meta (id, grade, cost) values
+  ('10546','MYTHIC RARE',62),
+  ('10548','RARE',16)
+on conflict (id) do update set grade = excluded.grade, cost = excluded.cost;$vr_statement$;
+  execute $vr_statement$-- ===== SOURCE: sheet_skills1126_meta.sql =====
+-- 2026-11-26 스킬 탭 300행: 정연아 10362 새 액티브 '내가 그렇게 만만하니?' 해금 Lv2 (스킬 레벨업). 민유연 10115 '이젠 안녕' 은 패시브라 레벨업 대상 아님.
+-- staging installer 에 포함. 기존 staging DB 에는 sheet_skills1126_staging.sql 로 같이 반영 (이 파일만 따로 실행할 필요 없음).
+-- 생성: python3 tools/build_sheet1126_skills_sql.py (직접 고치지 말 것)
+insert into public.story_skill_meta (card_id, idx, unlock) values
+  ('10362',1,2)
+on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$;
   execute $vr_statement$-- ===== SOURCE: gacha_premium_ur.sql =====
 -- =====================================================================
 -- 고급 소환(소환권 뽑기) UR 고정 목록. 새 UR 카드는 자동으로 들어가지 않음 (이 표에 넣어야 나옴)
@@ -1859,36 +1897,9 @@ begin
   insert into story_gacha_log (user_id, card_id, grade) values (uid, cid, g);
   return jsonb_build_object('ok', true, 'card_id', cid, 'uid', e->>'uid', 'grade', g, 'count', cnt, 'day', today);
 end $$;$vr_statement$;
-  execute $vr_statement$grant execute on function public.story_daily_draw() to authenticated;$vr_statement$;
-  execute $vr_statement$-- 확인용: 고급 소환에서 나올 수 있는 UR (11명)
-select w.id, w.name, p.grade from public.story_premium_ur w left join public.story_card_pool p on p.id = w.id order by w.id;$vr_statement$;
-  execute $vr_statement$-- ===== SOURCE: story_star_rewards.sql =====
--- 스토리 별 보상 (챕터별 ★9 · ★18 · 전부) — 선행: story_stars.sql. 여러 번 실행해도 안전 (함수만, 데이터 삭제 없음)
--- 마나 전투 페이즈만 셈: 챕터 1~ 전부 · 챕터 0 은 P4 만. 최대 = 3 × 그 페이즈 수
--- 별은 story_progress.data.stars 의 최고 별 중 실제로 클리어한(data.cleared) 페이즈만 합산
--- 받은 기록: data.starClaims = { "<챕터>": ["9", "18", "all"] } · 보상: 소환권(story_gacha.tickets) + 골드(_wallet_add)
-create or replace function public._star_milestones() returns jsonb language sql immutable as $$
-  select '[{"key":"9","need":9,"tickets":1,"gold":3000},{"key":"18","need":18,"tickets":1,"gold":5000},{"key":"all","need":null,"tickets":2,"gold":10000}]'::jsonb $$;$vr_statement$;
-  execute $vr_statement$-- 챕터 별 현황: { total, max, milestones:[{key, need, tickets, gold, claimed, ready}] }
-create or replace function public._star_chapter(d jsonb, p_chapter int) returns jsonb language plpgsql stable security definer set search_path = public as $$
-declare mx int; tot int; cl jsonb := coalesce(d->'cleared'->(p_chapter::text), '[]'::jsonb); got jsonb := coalesce(d->'starClaims'->(p_chapter::text), '[]'::jsonb); ms jsonb := '[]'::jsonb; m jsonb; need int;
-begin
-  select 3 * count(*) into mx from story_phase_config where chapter = p_chapter and (p_chapter >= 1 or phase = 4);
-  select coalesce(sum(least(3, greatest(0, (s.value)::int))), 0) into tot
-    from jsonb_each_text(case when jsonb_typeof(d->'stars'->(p_chapter::text)) = 'object' then d->'stars'->(p_chapter::text) else '{}'::jsonb end) s
-    where s.key ~ '^\d+$' and cl @> to_jsonb(s.key::int)
-      and exists (select 1 from story_phase_config c where c.chapter = p_chapter and c.phase = s.key::int and (p_chapter >= 1 or c.phase = 4));
-  tot := least(tot, mx);
-  for m in select * from jsonb_array_elements(_star_milestones()) loop
-    need := coalesce((m->>'need')::int, mx);
-    if mx = 0 or need > mx or (m->>'key' <> 'all' and need >= mx) then continue; end if;   -- 최대보다 크거나 '전부'와 같으면 생략
-    ms := ms || (m || jsonb_build_object('need', need, 'claimed', got @> to_jsonb(m->>'key'), 'ready', tot >= need));
-  end loop;
-  return jsonb_build_object('chapter', p_chapter, 'total', tot, 'max', mx, 'milestones', ms);
-end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (8, '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67', '12b974d8c9c6dd6afe5acbe8907cce56008f87caa8c5461440fcc3adc8b0aa63', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (8, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', '1dc30ce8b6081e4aae4e65981699aa2b9033012620f0c325c80900bfb7756f36', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
-select '08_install.sql: 완료 또는 이미 완료 (8/14)' as result;
+select '08_install.sql: 완료 또는 이미 완료 (8/15)' as result;

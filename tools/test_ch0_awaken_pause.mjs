@@ -13,7 +13,7 @@ assert.equal(storyData.chapters[0].phases.find(p => p.no === 3).awaken.pauseOnEn
 const makeContext = () => {
   const c = {
     S: { story: { awaken: { on: 'yuri', card: { id: 'awake', name: 'Yuri' }, pauseOnEntrance: true } },
-      me: { field: [] }, turn: 'ai', log: { played: new Set() }, meActed: true },
+      me: { field: [] }, turn: 'ai', log: { played: new Set() }, meActed: true, seenAwaken: true },   // 유리가 필드에 나왔다가 쓰러진 뒤 (서버 seenAwaken 과 같음)
     autoOn: true, autoLocked: () => false, autoHeld: () => false,
     selected: null, fastForward: true, autoEndTimer: 1, fxQueue: [],
     makeUnit() {}, RULES: { LEVEL_MAX: 10 }, clearTimeout() {}, setTimeout() {},

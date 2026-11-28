@@ -42,6 +42,11 @@ ok(!js16.includes('B-43의 노란머리') && js16.includes('그 지역의 노란
 ok(P(ch16, 1).party.noFemale && P(ch16, 1).party.maxGrade === 'SUPER RARE' && P(ch16, 1).mana === 100, '16-1 여성 금지 · SR 이하 · 마나 100');
 ok(ch16.phases.some(p => (p.lines.default || []).some(L => L.slug === 'jo_yuni_school')), '조윤이 ch16 교복 slug');
 ok(P(ch17, 1).party.noMale && P(ch17, 1).party.maxGrade === 'SUPER RARE' && P(ch17, 14).enemyFirst && P(ch17, 14).awaken?.id === '10311' && P(ch17, 14).party.mustLive[0] === '10311', '17-1 남성 금지 · 17-14 적 선공 · 이지영 난입/생존');
+ok(P(ch17, 14).type === 'boss' && P(ch17, 14).bossId === '10200' && P(ch17, 14).enemies.ids[0] === '10200' && P(ch17, 14).awaken?.on === '10290' && P(ch17, 14).awaken?.label === '난입' && !P(ch17, 14).awaken?.pauseOnEntrance && !P(ch17, 14).awaken?.lines && P(ch17, 14).party.forced.join() === '10290' && P(ch17, 14).party.levels['10290'] === 45 && !P(ch17, 14).party.levels['10307'] && P(ch17, 14).lines.default.some(l => l.text === '진아는 기절해 쓰러졌다.') && P(ch17, 14).lines.default.some(l => l.speaker === '이지영') && P(ch17, 14).lines.default.at(-1).text === '이 꼬맹이가 죽고싶니?' && P(ch17, 14).after.length === 1 && P(ch17, 14).after[0].text === '제...제발...살려주세요.', '17-14 소민섭 진영 보스전 · 필수 윤진아 · 윤진아 쓰러지면 이지영 난입 · 대사 전부 전투 전 (후 = D 한 줄)');
+{ const g = readFileSync(new URL('../js/game.js', import.meta.url), 'utf8'), a = g.slice(g.indexOf('function awakenCheck'), g.indexOf('function joinAllyCheck'));
+  ok(/S\.seenAwaken = true/.test(a) && /if \(!S\.seenAwaken\) return/.test(a) && /S\.story\?\.awaken && String\(card\.id\) === String\(S\.story\.awaken\.on\)\) S\.seenAwaken = true/.test(g), '각성/난입: 대상 카드가 필드에 나온 뒤 쓰러져야 발동 (서버 direct-battle-core 와 같음)'); }
+ok(!P(ch17, 10).party.maxGrade && P(ch17, 9).party.maxGrade === 'HIGH RARE', '17-10 출전금지 없음 · 17-9 HR 제한 유지');
+ok(!P(ch17, 11).party.maxGrade && !P(ch17, 11).party.noMale && P(ch17, 13).party.noMale && !P(ch17, 13).party.maxGrade, '17-11 출전금지 없음 · 17-13 남성만');
 ok(P(ch17, 7).scene && P(ch17, 12).scene && P(ch17, 15).scene && P(ch17, 15).final, '17-7·12·15 스토리 페이즈 · 15가 마지막');
 ok(ch17.phases.some(p => (p.lines.default || []).some(L => L.slug === 'choi_yunhee_school')), '최윤희 ch17 교복 slug');
 ok([1, 6, 11].every(n => P(ch16, n).mana === (n === 6 || n === 11 ? 200 : 100)), 'CH16 마나 100/200');
@@ -84,5 +89,64 @@ const bossRow = (await db.query("select definition->>'type' typ, definition->>'b
 ok(bossRow.typ === 'boss' && bossRow.bid === '10406' && bossRow.mk == null && bossRow.bec === '10291' && (await db.query('select type from public.story_phase_config where chapter=16 and phase=11')).rows[0].type === 'boss', 'boss SQL: type=boss · mustKill 제거 · revive 유지 · 멱등');
 const bossCheck = readFileSync(new URL('../supabase/fix_16_11_boss_check_staging.sql', import.meta.url), 'utf8');
 ok(/^select \($/m.test(bossCheck) && bossCheck.includes('ok') && !/^\s*update /im.test(bossCheck), 'boss 확인 SQL은 단일 SELECT');
+const banFix = readFileSync(new URL('../supabase/fix_17_10_ban_staging.sql', import.meta.url), 'utf8');
+ok(banFix.includes('7703759698107299042') && banFix.includes('{party,maxGrade}') && !/engine_hash/.test(banFix), '17-10 ban SQL 가드 · maxGrade 제거 · 해시 회전 없음');
+ok(!/create\s+or\s+replace\s+function/i.test(banFix), '17-10 ban SQL은 함수 재정의 없음');
+await db.exec(`insert into public.battle_story_defs_v2 values (17,10,'','{"type":"normal","bossId":"10025","party":{"forced":["10307"],"mustLive":["10307"],"levels":{"10307":45},"battleLevels":{"10307":1},"maxGrade":"HIGH RARE"}}'::jsonb),
+(17,11,'','{"type":"normal","bossId":"10025","party":{"forced":["10307"],"maxGrade":"HIGH RARE"}}'::jsonb);`);
+try { await db.exec(banFix); ok(false, '17-10 ban SQL 가드는 스테이징이 아니면 거부'); } catch (e) { ok(/STOP: 17-10 ban clear/.test(String(e.message||e)), '17-10 ban SQL 가드는 스테이징이 아니면 거부'); }
+const banLocal = banFix.replace("is distinct from '7703759698107299042'", "is distinct from (select system_identifier::text from pg_catalog.pg_control_system())");
+await db.exec(banLocal); await db.exec(banLocal);
+const banRow = (await db.query("select definition#>'{party,maxGrade}' mg, definition#>>'{party,forced,0}' forced, definition->>'bossId' bid from public.battle_story_defs_v2 where chapter=17 and phase=10 and variant=''")).rows[0];
+const ban11 = (await db.query("select definition#>>'{party,maxGrade}' v from public.battle_story_defs_v2 where chapter=17 and phase=11 and variant=''")).rows[0].v;
+ok(banRow.mg == null && banRow.forced === '10307' && banRow.bid === '10025' && ban11 === 'HIGH RARE', '17-10 ban SQL: maxGrade 제거 · 필수/보스 유지 · 17-11 유지 · 멱등');
+const banCheck = readFileSync(new URL('../supabase/fix_17_10_ban_check_staging.sql', import.meta.url), 'utf8');
+ok(/^select \($/m.test(banCheck) && banCheck.includes('ok') && !/^\s*update /im.test(banCheck) && !banCheck.includes('phase = 11'), '17-10 확인 SQL은 단일 SELECT · 17-11 단정 없음');
+const ban1113 = readFileSync(new URL('../supabase/fix_17_11_13_ban_staging.sql', import.meta.url), 'utf8');
+ok(ban1113.includes('7703759698107299042') && ban1113.includes('{party,maxGrade}') && ban1113.includes('{party,noMale}') && !/engine_hash/.test(ban1113), '17-11/13 ban SQL 가드 · maxGrade/noMale · 해시 회전 없음');
+ok(!/create\s+or\s+replace\s+function/i.test(ban1113), '17-11/13 ban SQL은 함수 재정의 없음');
+await db.exec(`insert into public.battle_story_defs_v2 values (17,13,'','{"type":"normal","bossId":"10200","party":{"forced":["10307"],"mustLive":["10307"],"levels":{"10307":45},"battleLevels":{"10307":1},"maxGrade":"SUPER RARE"}}'::jsonb),
+(17,9,'','{"type":"normal","bossId":"10166","party":{"forced":["10307"],"maxGrade":"HIGH RARE"}}'::jsonb)
+on conflict (chapter,phase,variant) do update set definition=excluded.definition;`);
+try { await db.exec(ban1113); ok(false, '17-11/13 ban SQL 가드는 스테이징이 아니면 거부'); } catch (e) { ok(/STOP: 17-11\/13 ban update/.test(String(e.message||e)), '17-11/13 ban SQL 가드는 스테이징이 아니면 거부'); }
+const ban1113Local = ban1113.replace("is distinct from '7703759698107299042'", "is distinct from (select system_identifier::text from pg_catalog.pg_control_system())");
+await db.exec(ban1113Local); await db.exec(ban1113Local);
+const r11 = (await db.query("select definition#>'{party,maxGrade}' mg, definition#>'{party,noMale}' nm, definition#>>'{party,forced,0}' forced, definition->>'bossId' bid from public.battle_story_defs_v2 where chapter=17 and phase=11 and variant=''")).rows[0];
+const r13 = (await db.query("select definition#>'{party,maxGrade}' mg, definition#>'{party,noMale}' nm, definition#>>'{party,forced,0}' forced, definition->>'bossId' bid from public.battle_story_defs_v2 where chapter=17 and phase=13 and variant=''")).rows[0];
+const r9 = (await db.query("select definition#>>'{party,maxGrade}' v from public.battle_story_defs_v2 where chapter=17 and phase=9 and variant=''")).rows[0].v;
+ok(r11.mg == null && r11.nm == null && r11.forced === '10307' && r11.bid === '10025' && r13.mg == null && String(r13.nm) === 'true' && r13.forced === '10307' && r13.bid === '10200' && r9 === 'HIGH RARE', '17-11/13 ban SQL: 11 해제 · 13 남성만 · 9 유지 · 멱등');
+const ban1113Check = readFileSync(new URL('../supabase/fix_17_11_13_ban_check_staging.sql', import.meta.url), 'utf8');
+ok(/^select \($/m.test(ban1113Check) && ban1113Check.includes('ok') && !/^\s*update /im.test(ban1113Check), '17-11/13 확인 SQL은 단일 SELECT');
+const b1714 = readFileSync(new URL('../supabase/fix_17_14_boss_staging.sql', import.meta.url), 'utf8');
+ok(b1714.includes('7703759698107299042') && b1714.includes("'boss'") && !/engine_hash/.test(b1714) && !/create\s+or\s+replace\s+function/i.test(b1714), '17-14 boss SQL 가드 · type=boss · 해시 회전/함수 재정의 없음');
+await db.exec(`insert into public.battle_story_defs_v2 values (17,14,'','{"no":14,"type":"normal","enemies":{"ids":["10200","10025","10151"]},"party":{"forced":["10307"],"mustLive":["10311"],"solo":true},"bossId":"10200","enemyFirst":true,"mana":200,"awaken":{"on":"10307","id":"10311","storyLevel":50,"battleLevel":1}}'::jsonb)
+on conflict (chapter,phase,variant) do update set definition=excluded.definition;
+update public.story_phase_config set type='normal' where chapter=17 and phase=14;`);
+try { await db.exec(b1714); ok(false, '17-14 boss SQL 가드는 스테이징이 아니면 거부'); } catch (e) { ok(/STOP: 17-14 boss conversion/.test(String(e.message||e)), '17-14 boss SQL 가드는 스테이징이 아니면 거부'); }
+const b1714Local = b1714.replace("is distinct from '7703759698107299042'", "is distinct from (select system_identifier::text from pg_catalog.pg_control_system())");
+await db.exec(b1714Local); await db.exec(b1714Local);
+const r14 = (await db.query("select d.definition->>'type' t, d.definition#>>'{awaken,label}' lb, d.definition#>>'{awaken,on}' aon, d.definition->>'bossId' bid, d.definition#>>'{party,mustLive,0}' ml, (select type from public.story_phase_config where chapter=17 and phase=14) ct, (select type from public.story_phase_config where chapter=17 and phase=13) c13 from public.battle_story_defs_v2 d where chapter=17 and phase=14 and variant=''")).rows[0];
+ok(r14.t === 'boss' && r14.lb === '난입' && r14.aon === '10307' && r14.bid === '10200' && r14.ml === '10311' && r14.ct === 'boss' && r14.c13 === 'normal', '17-14 boss SQL: type=boss · 난입 label · 보스/생존 유지 · 17-13 그대로 · 멱등');
+const b1714Check = readFileSync(new URL('../supabase/fix_17_14_boss_check_staging.sql', import.meta.url), 'utf8');
+ok(/^select \($/m.test(b1714Check) && b1714Check.includes('ok') && !/^\s*(update|insert|delete) /im.test(b1714Check), '17-14 확인 SQL은 단일 SELECT');
+const j1714 = readFileSync(new URL('../supabase/fix_17_14_jina_required_staging.sql', import.meta.url), 'utf8');
+ok(j1714.includes('7703759698107299042') && !/engine_hash/.test(j1714) && !/create\s+or\s+replace\s+function/i.test(j1714), '17-14 윤진아 SQL 가드 · 해시 회전/함수 재정의 없음');
+try { await db.exec(j1714); ok(false, '17-14 윤진아 SQL 가드는 스테이징이 아니면 거부'); } catch (e) { ok(/STOP: 17-14 jina required/.test(String(e.message||e)), '17-14 윤진아 SQL 가드는 스테이징이 아니면 거부'); }
+const j1714Local = j1714.replace("is distinct from '7703759698107299042'", "is distinct from (select system_identifier::text from pg_catalog.pg_control_system())");
+const j1714Check = readFileSync(new URL('../supabase/fix_17_14_jina_required_check_staging.sql', import.meta.url), 'utf8').replace("= '7703759698107299042'", "= (select system_identifier::text from pg_catalog.pg_control_system())");
+const seed1714 = pause => db.exec(`insert into public.battle_story_defs_v2 values (17,14,'','{"no":14,"type":"normal","enemies":{"ids":["10200","10025","10151"]},"party":{"forced":["10307"],"mustLive":["10311"],"levels":{"10307":45},"battleLevels":{"10307":1},"solo":true},"bossId":"10200","enemyFirst":true,"mana":200,"awaken":{"on":"10307","id":"10311","storyLevel":50,"battleLevel":1${pause ? ',"label":"난입","pauseOnEntrance":true' : ''}}}'::jsonb)
+on conflict (chapter,phase,variant) do update set definition=excluded.definition;
+update public.story_phase_config set type='${pause ? 'boss' : 'normal'}' where chapter=17 and phase=14;`);
+const toStaging = ['', (await db.query("select definition from public.battle_story_defs_v2 where chapter=17 and phase=13 and variant=''")).rows[0]?.definition];
+for (const pause of [false, true]) {   // 이전 fix_17_14_boss 를 안 돌린 상태 / 돌린 상태 (pauseOnEntrance 포함)
+  await seed1714(pause); await db.exec(j1714Local); await db.exec(j1714Local);
+  const d = (await db.query("select definition d from public.battle_story_defs_v2 where chapter=17 and phase=14 and variant=''")).rows[0].d;
+  ok(d.type === 'boss' && d.party.forced.join() === '10290' && d.party.levels['10290'] === 45 && !d.party.levels['10307'] && d.party.battleLevels['10290'] === 1 && d.party.solo === true && d.party.mustLive.join() === '10311' && d.awaken.on === '10290' && d.awaken.id === '10311' && d.awaken.pauseOnEntrance == null && d.bossId === '10200' && d.enemyFirst === true && d.mana === 200 && d.enemies.ids[0] === '10200', `17-14 윤진아 SQL: 필수 윤진아 · 윤진아 사망 시 이지영 · pause 없음 · 멱등 (이전 SQL ${pause ? '돌림' : '안 돌림'})`);
+  ok((await db.query(j1714Check)).rows[0].ok === true, `17-14 윤진아 확인 SQL ok (이전 SQL ${pause ? '돌림' : '안 돌림'})`);
+}
+const b1714Again = readFileSync(new URL('../supabase/fix_17_14_boss_staging.sql', import.meta.url), 'utf8').replace("is distinct from '7703759698107299042'", "is distinct from (select system_identifier::text from pg_catalog.pg_control_system())");
+await db.exec(b1714Again);
+ok((await db.query(j1714Check)).rows[0].ok === true, '이전 fix_17_14_boss 를 나중에 다시 돌려도 윤진아 설정 유지');
+ok(/^select \($/m.test(j1714Check) && !/^\s*(update|insert|delete) /im.test(j1714Check), '17-14 윤진아 확인 SQL은 단일 SELECT');
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);
 

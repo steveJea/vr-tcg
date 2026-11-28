@@ -20,11 +20,58 @@
     <h1>연령 확인 (만 19세 미만 이용 불가)</h1>
     <p><strong>Violence Royale : The Abyss Gate</strong>는 폭력·범죄 등 성인 대상 서사를 포함한 스토리 카드 RPG/TCG로, <strong>만 19세 미만은 이용할 수 없습니다.</strong></p>
     <p>서비스 이용을 위해 <strong>휴대폰 본인인증</strong>이 필요합니다. 본인인증은 <strong>포트원(PortOne)</strong>을 통해 <strong>다날</strong> 휴대폰 본인인증으로 진행되며, 생년월일로 만 19세 이상인지 확인합니다.</p>
-    <p>아래 버튼으로 본인인증 절차를 시작할 수 있습니다. 지금은 연동 준비 중이라 실제 인증창은 열리지 않으며, 계약이 완료되면 같은 자리에서 인증이 진행됩니다.</p>
-    <p class="age-actions">
-      <button type="button" id="age-verify-btn" class="age-btn">휴대폰 본인인증</button>
-    </p>
-    <p id="age-verify-msg" class="age-msg" hidden role="status">휴대폰 본인인증(다날·포트원) 연동은 준비 중입니다. 계약이 완료되면 이 버튼으로 인증을 진행할 수 있습니다.</p>
+    <p id="idv-preview" class="idv-preview" hidden role="note"><strong>미리보기 화면</strong> · 다날 계약 제출용 화면입니다. 실제 본인인증이 아니며, 성인 인증이 되거나 어떤 정보도 저장되지 않습니다.</p>
+    <section id="idv-start" class="idv-step" aria-labelledby="idv-start-title" tabindex="-1">
+      <h2 id="idv-start-title" class="idv-title">1. 휴대폰 본인인증 시작</h2>
+      <p>아래 버튼을 누르면 <strong>다날 휴대폰 본인인증 창</strong>이 열립니다. 본인 명의 휴대폰으로 인증을 마치면 만 19세 이상인지 서버에서 확인합니다.</p>
+      <p class="age-actions"><button type="button" id="age-verify-btn" class="age-btn" aria-controls="idv-pending" aria-expanded="false">휴대폰 본인인증</button></p>
+    </section>
+    <section id="idv-pending" class="idv-step" hidden aria-labelledby="idv-pending-title" tabindex="-1">
+      <h2 id="idv-pending-title" class="idv-title">2. 다날 본인인증 창</h2>
+      <div class="idv-window" role="group" aria-label="다날 휴대폰 본인인증 진행 안내">
+        <p class="idv-window-label">다날 휴대폰 본인인증 창(PC 팝업 · 모바일 새 화면)이 열립니다.</p>
+        <p>열린 창에서 아래 순서로 본인인증을 진행해 주세요.</p>
+        <ol class="idv-flow">
+          <li>통신사 선택 및 약관 동의</li>
+          <li>본인 정보 입력 (이름 · 생년월일 · 휴대폰 번호)</li>
+          <li>문자(SMS) 인증번호 확인</li>
+        </ol>
+        <p class="idv-small">인증을 마치면 이 화면으로 돌아오며, 결과는 <strong>서버</strong>가 포트원(PortOne) API로 직접 조회해 확인합니다. 창이 열리지 않으면 팝업 차단을 해제해 주세요.</p>
+      </div>
+      <p class="idv-demo-only idv-demo-links" hidden>결과 화면 미리보기: <a href="?demo=success">인증 완료</a> · <a href="?demo=minor">만 19세 미만</a> · <a href="?demo=fail">인증 실패</a> · <a href="?demo=cancel">인증 취소</a></p>
+      <p class="age-actions"><button type="button" id="idv-cancel-btn" class="age-btn age-btn-sub">인증 취소</button></p>
+    </section>
+    <section id="idv-success" class="idv-step idv-result idv-ok" hidden aria-labelledby="idv-success-title" tabindex="-1" role="status">
+      <p class="idv-icon" aria-hidden="true">✓</p>
+      <h2 id="idv-success-title" class="idv-title">본인인증 완료</h2>
+      <p><strong>만 19세 이상</strong>으로 확인되었습니다. 이제 게임을 이용할 수 있습니다.</p>
+      <p class="idv-small">인증 결과는 서버에서 다시 확인했습니다. 중복 가입 확인 정보(DI)는 되돌릴 수 없는 형태로만 보관하며, 이름·생년월일·휴대폰 번호는 저장하지 않습니다.</p>
+      <p class="age-actions"><a class="age-btn" href="/">게임 시작하기</a></p>
+    </section>
+    <section id="idv-minor" class="idv-step idv-result idv-ng" hidden aria-labelledby="idv-minor-title" tabindex="-1" role="alert">
+      <p class="idv-icon" aria-hidden="true">19</p>
+      <h2 id="idv-minor-title" class="idv-title">이용할 수 없습니다 (만 19세 미만)</h2>
+      <p>본인인증 결과 <strong>만 19세 미만</strong>으로 확인되어 서비스를 이용할 수 없습니다.</p>
+      <p class="idv-small">이 게임은 청소년 이용불가 게임입니다. 인증 정보는 저장하지 않습니다.</p>
+      <p class="age-actions"><a class="age-btn age-btn-sub" href="/about.html">서비스 소개로</a></p>
+    </section>
+    <section id="idv-fail" class="idv-step idv-result idv-ng" hidden aria-labelledby="idv-fail-title" tabindex="-1" role="alert">
+      <p class="idv-icon" aria-hidden="true">!</p>
+      <h2 id="idv-fail-title" class="idv-title">본인인증 실패</h2>
+      <p>본인인증을 완료하지 못했습니다. 입력한 정보나 인증번호를 확인한 뒤 다시 시도해 주세요.</p>
+      <ul class="idv-small">
+        <li>본인 명의 휴대폰으로만 인증할 수 있습니다.</li>
+        <li>이미 다른 계정에서 인증된 본인 정보는 다시 쓸 수 없습니다.</li>
+        <li>한 번 사용한 인증 요청은 다시 쓸 수 없어 새로 인증해야 합니다.</li>
+      </ul>
+      <p class="age-actions"><button type="button" class="age-btn idv-retry">다시 인증하기</button></p>
+    </section>
+    <section id="idv-cancel" class="idv-step idv-result idv-ng" hidden aria-labelledby="idv-cancel-title" tabindex="-1" role="alert">
+      <p class="idv-icon" aria-hidden="true">×</p>
+      <h2 id="idv-cancel-title" class="idv-title">본인인증 취소</h2>
+      <p>본인인증을 취소했습니다. 본인인증을 마쳐야 서비스를 이용할 수 있습니다.</p>
+      <p class="age-actions"><button type="button" class="age-btn idv-retry">다시 인증하기</button></p>
+    </section>
     <section aria-labelledby="age-note">
       <h2 id="age-note">안내</h2>
       <ul>

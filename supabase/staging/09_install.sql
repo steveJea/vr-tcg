@@ -1,4 +1,4 @@
--- ⚠ 테스트 전용 9/14. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
+-- ⚠ 테스트 전용 9/15. 운영 실행 금지. 파일 전체를 번호 순서대로 실행.
 -- 대상 프로젝트: cuyqchmdcnsgzkwyclji; 운영 htarwisgkkphutxxnuak 금지.
 -- 완료한 파일은 다시 실행해도 건너뜀. 중간 오류는 해당 파일만 되돌아감.
 -- 실제 project_ref는 SQL Editor가 보장해서 제공하지 않음: DB 고유번호를 대조.
@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 9) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 9 and part_hash = '9f3b138898b629af4439d0dc9bbc472c9704e70cb11c4432864bde3dceb612ae') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 9 and part_hash = 'e59a6b739883030e872e3f1e0f4b40fe9fca1750301ec4183c03c8ad0dc1f977') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '09_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,33 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$grant execute on function public.story_daily_draw() to authenticated;$vr_statement$;
+  execute $vr_statement$-- 확인용: 고급 소환에서 나올 수 있는 UR (11명)
+select w.id, w.name, p.grade from public.story_premium_ur w left join public.story_card_pool p on p.id = w.id order by w.id;$vr_statement$;
+  execute $vr_statement$-- ===== SOURCE: story_star_rewards.sql =====
+-- 스토리 별 보상 (챕터별 ★9 · ★18 · 전부) — 선행: story_stars.sql. 여러 번 실행해도 안전 (함수만, 데이터 삭제 없음)
+-- 마나 전투 페이즈만 셈: 챕터 1~ 전부 · 챕터 0 은 P4 만. 최대 = 3 × 그 페이즈 수
+-- 별은 story_progress.data.stars 의 최고 별 중 실제로 클리어한(data.cleared) 페이즈만 합산
+-- 받은 기록: data.starClaims = { "<챕터>": ["9", "18", "all"] } · 보상: 소환권(story_gacha.tickets) + 골드(_wallet_add)
+create or replace function public._star_milestones() returns jsonb language sql immutable as $$
+  select '[{"key":"9","need":9,"tickets":1,"gold":3000},{"key":"18","need":18,"tickets":1,"gold":5000},{"key":"all","need":null,"tickets":2,"gold":10000}]'::jsonb $$;$vr_statement$;
+  execute $vr_statement$-- 챕터 별 현황: { total, max, milestones:[{key, need, tickets, gold, claimed, ready}] }
+create or replace function public._star_chapter(d jsonb, p_chapter int) returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare mx int; tot int; cl jsonb := coalesce(d->'cleared'->(p_chapter::text), '[]'::jsonb); got jsonb := coalesce(d->'starClaims'->(p_chapter::text), '[]'::jsonb); ms jsonb := '[]'::jsonb; m jsonb; need int;
+begin
+  select 3 * count(*) into mx from story_phase_config where chapter = p_chapter and (p_chapter >= 1 or phase = 4);
+  select coalesce(sum(least(3, greatest(0, (s.value)::int))), 0) into tot
+    from jsonb_each_text(case when jsonb_typeof(d->'stars'->(p_chapter::text)) = 'object' then d->'stars'->(p_chapter::text) else '{}'::jsonb end) s
+    where s.key ~ '^\d+$' and cl @> to_jsonb(s.key::int)
+      and exists (select 1 from story_phase_config c where c.chapter = p_chapter and c.phase = s.key::int and (p_chapter >= 1 or c.phase = 4));
+  tot := least(tot, mx);
+  for m in select * from jsonb_array_elements(_star_milestones()) loop
+    need := coalesce((m->>'need')::int, mx);
+    if mx = 0 or need > mx or (m->>'key' <> 'all' and need >= mx) then continue; end if;   -- 최대보다 크거나 '전부'와 같으면 생략
+    ms := ms || (m || jsonb_build_object('need', need, 'claimed', got @> to_jsonb(m->>'key'), 'ready', tot >= need));
+  end loop;
+  return jsonb_build_object('chapter', p_chapter, 'total', tot, 'max', mx, 'milestones', ms);
+end $$;$vr_statement$;
   execute $vr_statement$-- 전체 챕터 현황 (지도 표시용)
 create or replace function public.story_star_status() returns jsonb language plpgsql stable security definer set search_path = public as $$
 declare me uuid := auth.uid(); d jsonb; r jsonb := '[]'::jsonb; c int;
@@ -1679,32 +1706,9 @@ begin
   if not coalesce(ok, false) then raise exception 'already owned'; end if;
   return _cosmo_json(uid) || jsonb_build_object('bought', p_id, 'kind', p_kind, 'price', price);
 end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.cosmetics_status() returns jsonb language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid();
-begin
-  if uid is null then raise exception 'login required'; end if;
-  perform pg_advisory_xact_lock(hashtext('cosmo:' || uid::text));
-  insert into profiles (id) values (uid) on conflict do nothing;
-  return _cosmo_json(uid);
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.cosmetics_lookup(p_ids uuid[]) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
-begin
-  return coalesce((select jsonb_object_agg(id::text, jsonb_build_object(
-      'title', coalesce(cosmo_title, 'recruit'),
-      'frame', coalesce(cosmo_frame, 'frame_basic'),
-      'board', coalesce(cosmo_board, 'board_basic'),
-      'border', coalesce(cosmo_border, 'border_basic'),
-      'title_name', coalesce((select d->>'name' from jsonb_array_elements(_cosmo_title_defs()) d where d->>'id' = coalesce(p.cosmo_title, 'recruit')), ''),
-      'frame_name', coalesce((select d->>'name' from jsonb_array_elements(_cosmo_frame_defs()) d where d->>'id' = coalesce(p.cosmo_frame, 'frame_basic')), '')))
-    from profiles p where p.id = any(coalesce(p_ids, '{}'::uuid[]))), '{}'::jsonb);
-end $$;$vr_statement$;
-  execute $vr_statement$revoke all on function public.cosmetics_status(), public.cosmetics_equip(text, text, text, text), public.cosmetics_buy(text, text), public.cosmetics_lookup(uuid[]) from public, anon;$vr_statement$;
-  execute $vr_statement$grant execute on function public.cosmetics_status(), public.cosmetics_equip(text, text, text, text), public.cosmetics_buy(text, text) to authenticated;$vr_statement$;
-  execute $vr_statement$grant execute on function public.cosmetics_lookup(uuid[]) to anon, authenticated;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (9, '14de29035b6a378d364aa94d3034704eebd4f8dd3f90b779efc5eb160bf48e67', '9f3b138898b629af4439d0dc9bbc472c9704e70cb11c4432864bde3dceb612ae', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (9, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', 'e59a6b739883030e872e3f1e0f4b40fe9fca1750301ec4183c03c8ad0dc1f977', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
-select '09_install.sql: 완료 또는 이미 완료 (9/14)' as result;
+select '09_install.sql: 완료 또는 이미 완료 (9/15)' as result;
