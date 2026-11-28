@@ -11,6 +11,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-B",
    "title": "끝나지 않던 겨울",
@@ -158,6 +159,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-C",
    "title": "괴물 신인",
@@ -295,6 +297,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 150,
    "type": "normal",
    "enemyName": "남궁현",
    "title": "초대장",
@@ -429,6 +432,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-E",
    "title": "하지 말자",
@@ -546,16 +550,17 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10414"
     ],
-    "exclude": [
-     "10413"
-    ],
     "mustLive": [
      "10414"
     ],
     "levels": {
      "10414": 49
     },
-    "maxGrade": "SUPER RARE"
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
+    "exclude": [
+     "10413"
+    ]
    },
    "hero": [
     "10414"
@@ -572,6 +577,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 150,
    "type": "normal",
    "enemyName": "마동철",
    "title": "위험인물",
@@ -705,6 +711,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 150,
    "type": "normal",
    "enemyName": "구태만",
    "title": "보이는 감시",
@@ -833,6 +840,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 150,
    "type": "normal",
    "enemyName": "백시훈",
    "title": "보복의 실",
@@ -958,6 +966,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 150,
    "type": "normal",
    "enemyName": "독곰",
    "title": "흙투성이",
@@ -1082,6 +1091,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 150,
    "type": "normal",
    "enemyName": "마동철",
    "title": "차가운 창구",
@@ -1217,6 +1227,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 150,
    "type": "normal",
    "enemyName": "백시훈",
    "title": "멈추지 않는 카운트다운",
@@ -1336,6 +1347,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 11,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-J",
    "title": "마지막 저녁",
@@ -1465,6 +1477,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 12,
+   "mana": 150,
    "type": "normal",
    "enemyName": "독곰",
    "title": "소리 없는 손님",
@@ -1634,6 +1647,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 13,
+   "mana": 150,
    "type": "normal",
    "enemyName": "상급 몽마",
    "title": "악몽",
@@ -1752,6 +1766,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 14,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-G",
    "title": "거실",
@@ -1866,6 +1881,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 15,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-C",
    "title": "맨발",
@@ -1987,6 +2003,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 16,
+   "mana": 150,
    "type": "normal",
    "enemyName": "[염원] 최윤아",
    "title": "떨리는 손",
@@ -2100,6 +2117,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 17,
+   "mana": 150,
    "type": "boss",
    "enemyName": "[염원] 최윤아",
    "title": "곁에 있는 그림자",
@@ -2192,7 +2210,8 @@ window.STORY_DATA.chapters.push({
     "levels": {
      "10413": 70
     },
-    "maxGrade": "SUPER RARE"
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10413"
