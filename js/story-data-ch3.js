@@ -4,6 +4,9 @@ window.STORY_DATA.chapters.push({
  "id": 3,
  "title": "CHAPTER 3",
  "subtitle": "Just For YOU",
+ "rewardCards": {
+  "10": "10100"
+ },
  "rewardCard": null,
  "hero": "10384",
  "loan": ["10384", "10383"],
@@ -11,6 +14,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-O",
    "title": "괴롭다",
@@ -75,7 +79,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10384"
     ],
-    "noMale": true
+    "noMale": true,
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10384"
@@ -84,6 +89,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 120,
    "type": "normal",
    "enemyName": "동지선",
    "title": "너희가 뭘 알아?",
@@ -154,7 +160,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10384"
     ],
-    "maxMor": 49
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10384"
@@ -163,6 +170,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 120,
    "type": "normal",
    "enemyName": "윤미리내",
    "title": "내 동생 건드리지 마!",
@@ -223,7 +231,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10383"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10383"
@@ -232,6 +241,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 120,
    "type": "normal",
    "enemyName": "주예서",
    "title": "나 좀 그만 괴롭힐래?",
@@ -323,9 +333,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10384"
     ],
-    "exclude": [
-     "10383"
-    ]
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10384"
@@ -334,6 +343,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 120,
    "type": "normal",
    "enemyName": "윤진아",
    "title": "착한 척하지 마!!",
@@ -404,9 +414,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10384"
     ],
-    "exclude": [
-     "10383"
-    ]
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10384"
@@ -415,6 +423,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 120,
    "type": "normal",
    "enemyName": "윤진아",
    "title": "너를 증오해",
@@ -487,9 +496,6 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10384"
     ],
-    "exclude": [
-     "10383"
-    ],
     "maxGrade": "HIGH RARE"
    },
    "hero": [
@@ -504,6 +510,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 120,
    "type": "normal",
    "enemyName": "안지수",
    "title": "다 괜찮아?",
@@ -577,7 +584,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10384",
      "10383"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10384",
@@ -588,6 +596,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 120,
    "type": "normal",
    "enemyName": "박성관",
    "title": "위험한 거래",
@@ -676,7 +685,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10384"
-    ]
+    ],
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10384"
@@ -701,6 +711,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 120,
    "type": "normal",
    "enemyName": "박성관",
    "title": "다 괜찮아",
@@ -775,7 +786,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10383"
     ],
-    "maxGrade": "SUPER RARE"
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10383"
@@ -820,6 +831,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 120,
    "type": "boss",
    "enemyName": "소민섭",
    "title": "속죄",
@@ -920,9 +932,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10384"
     ],
-    "exclude": [
-     "10383"
-    ]
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10384"

@@ -10,6 +10,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-T",
    "title": "아이돌의 딸",
@@ -120,14 +121,15 @@ window.STORY_DATA.chapters.push({
      "10115",
      "10267"
     ],
-    "noMale": true,
     "mustLive": [
      "10115"
     ],
     "levels": {
      "10115": 40,
      "10267": 40
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10115"
@@ -136,6 +138,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-U",
    "title": "검사의 딸",
@@ -259,7 +262,9 @@ window.STORY_DATA.chapters.push({
     "levels": {
      "10115": 40,
      "10267": 40
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10115"
@@ -268,6 +273,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-I",
    "title": "그녀의 오빠",
@@ -388,7 +394,9 @@ window.STORY_DATA.chapters.push({
     "levels": {
      "10115": 40,
      "10267": 40
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10115"
@@ -412,6 +420,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-W",
    "title": "나에게 봄이?",
@@ -529,14 +538,15 @@ window.STORY_DATA.chapters.push({
      "10115",
      "10267"
     ],
-    "noMale": true,
     "mustLive": [
      "10115"
     ],
     "levels": {
      "10115": 40,
      "10267": 40
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10115"
@@ -558,6 +568,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-V",
    "title": "분노",
@@ -670,13 +681,11 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10267"
     ],
-    "noMale": true,
-    "exclude": [
-     "10115"
-    ],
     "mustLive": [
      "10267"
-    ]
+    ],
+    "noMale": true,
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10267"
@@ -702,6 +711,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 150,
    "type": "normal",
    "enemyName": "유가을",
    "title": "균열",
@@ -864,12 +874,13 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10115"
     ],
+    "max": 3,
+    "mustLive": [],
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
     "exclude": [
      "10267"
-    ],
-    "max": 3,
-    "maxGrade": "SUPER RARE",
-    "mustLive": []
+    ]
    },
    "hero": [
     "10115"
@@ -895,6 +906,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 150,
    "type": "normal",
    "enemyName": "소녀3",
    "title": "과거",
@@ -1003,9 +1015,10 @@ window.STORY_DATA.chapters.push({
      "10074"
     ],
     "max": 5,
+    "mustLive": [],
     "noFemale": true,
     "maxMor": 39,
-    "mustLive": []
+    "maxGrade": "SUPER RARE"
    },
    "hero": [
     "10018"
@@ -1026,6 +1039,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-B",
    "title": "첫 데이트",
@@ -1124,13 +1138,11 @@ window.STORY_DATA.chapters.push({
      "10115",
      "10018"
     ],
-    "noFemale": true,
-    "exclude": [
-     "10118"
-    ],
     "mustLive": [
      "10115"
-    ]
+    ],
+    "noFemale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10115"
@@ -1159,6 +1171,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 150,
    "type": "normal",
    "enemyName": "이민수",
    "title": "그 날",
@@ -1368,12 +1381,13 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10115"
     ],
-    "exclude": [
-     "10267",
-     "10118"
-    ],
     "mustLive": [
      "10115"
+    ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
+    "exclude": [
+     "10267"
     ]
    },
    "hero": [
@@ -1383,6 +1397,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 150,
    "type": "boss",
    "enemyName": "[염원] 민유연",
    "title": "The Bell Jar",
@@ -1535,11 +1550,12 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10115"
     ],
-    "exclude": [
-     "10118"
-    ],
     "mustLive": [
      "10115"
+    ],
+    "maxGrade": "SUPER RARE",
+    "exclude": [
+     "10118"
     ]
    },
    "hero": [

@@ -7,6 +7,9 @@ window.STORY_DATA.chapters.push({
  "id": 2,
  "title": "CHAPTER 2",
  "subtitle": "검은 밴",
+ "rewardCards": {
+  "10": "10247"
+ },
  "rewardCard": null,
  "routeTitle": "챕터 2: 누구의 이야기를 따라갈까요?",
  "routeNote": "고른 루트의 주인공은 출전 카드에 자동으로 들어가요 (없으면 게스트). 페이즈를 하나라도 깨면 루트를 바꿀 수 없어요.",
@@ -47,6 +50,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -63,6 +67,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -79,6 +84,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -95,6 +101,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -111,6 +118,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -127,6 +135,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -143,6 +152,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -159,6 +169,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -175,6 +186,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 110,
    "type": "normal",
    "enemyName": "정치성",
    "title": "그리고 아무도 없었다",
@@ -268,6 +280,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 110,
    "type": "boss",
    "enemyName": "정치욱",
    "title": "잔상",
@@ -1639,6 +1652,7 @@ window.STORY_DATA.chapters.push({
     },
     "10": {
      "title": "몬테크리스토 백작",
+     "mana": 120,
      "enemyName": "정치욱",
      "enemies": {
       "ids": [

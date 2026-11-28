@@ -4,12 +4,16 @@ window.STORY_DATA.chapters.push({
  "id": 5,
  "title": "CHAPTER 5",
  "subtitle": "영원히 멈추지 않는 비",
+ "rewardCards": {
+  "10": "10110"
+ },
  "rewardCard": null,
  "hero": "10442",
  "single": true,
  "phases": [
   {
    "no": 1,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-O",
    "title": "부회장",
@@ -85,7 +89,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10442"
@@ -94,6 +99,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-Q",
    "title": "왜 이렇게 됐지",
@@ -162,7 +168,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10442"
@@ -171,6 +178,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 130,
    "type": "normal",
    "enemyName": "정아영",
    "title": "악마자매",
@@ -254,7 +262,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10442"
@@ -275,6 +284,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-U",
    "title": "작은 잘못",
@@ -356,7 +366,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -365,6 +376,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-W",
    "title": "뿌러버릴라",
@@ -444,7 +456,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -453,6 +466,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-D",
    "title": "왜 나에게 이런...",
@@ -531,7 +545,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -540,6 +555,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-H",
    "title": "제발..제발...",
@@ -622,9 +638,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10442"
     ],
-    "banClass": [
-     "DARK"
-    ]
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -633,6 +647,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-H",
    "title": "죽고싶어..아니, 살고싶어!",
@@ -709,9 +724,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10442"
     ],
-    "banClass": [
-     "LIGHT"
-    ]
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -720,6 +733,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-D",
    "title": "나는 영원히 멈춘다",
@@ -795,7 +809,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10442"
     ],
-    "maxGrade": "SUPER RARE"
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -842,6 +856,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 130,
    "type": "boss",
    "enemyName": "정아영",
    "title": "너의 몫까지",
@@ -943,7 +958,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10399"
     ],
-    "maxGrade": "SUPER RARE",
+    "maxGrade": "HIGH RARE",
     "exclude": [
      "10442"
     ]

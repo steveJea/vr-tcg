@@ -778,18 +778,15 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10045",
      "10297"
     ],
     "mustLive": [
-     "10045"
+     "10297"
     ],
     "levels": {
-     "10045": 50,
      "10297": 50
     },
     "battleLevels": {
-     "10045": 1,
      "10297": 1
     },
     "maxGrade": "RARE"
@@ -906,11 +903,11 @@ window.STORY_DATA.chapters.push({
    },
    "party": {
     "forced": [
-     "10045",
-     "10297"
+     "10297",
+     "10045"
     ],
     "mustLive": [
-     "10045"
+     "10297"
     ],
     "levels": {
      "10045": 50,

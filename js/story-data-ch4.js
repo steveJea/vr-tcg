@@ -4,12 +4,16 @@ window.STORY_DATA.chapters.push({
  "id": 4,
  "title": "CHAPTER 4",
  "subtitle": "카르밀라",
+ "rewardCards": {
+  "10": "10442"
+ },
  "rewardCard": null,
  "hero": "10300",
  "single": true,
  "phases": [
   {
    "no": 1,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-O",
    "title": "딴따라",
@@ -80,7 +84,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10300"
@@ -89,6 +94,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-P",
    "title": "나는 왜 여기에",
@@ -153,7 +159,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300"
@@ -173,6 +180,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-Q",
    "title": "행복하세요?",
@@ -241,7 +249,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300"
@@ -250,6 +259,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-V",
    "title": "태양",
@@ -324,7 +334,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10300",
      "10325"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300",
@@ -356,6 +367,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-Y",
    "title": "너만 있으면 돼",
@@ -426,7 +438,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10300",
      "10325"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300",
@@ -442,6 +455,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-Q",
    "title": "소원",
@@ -508,7 +522,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300"
@@ -531,6 +546,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 120,
    "type": "normal",
    "enemyName": "김지수",
    "title": "1%",
@@ -601,7 +617,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300"
@@ -616,6 +633,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 120,
    "type": "normal",
    "enemyName": "김지수",
    "title": "one of them",
@@ -686,7 +704,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10300"
@@ -705,6 +724,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 120,
    "type": "normal",
    "enemyName": "임유리",
    "title": "버리지 마",
@@ -772,7 +792,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10300"
@@ -808,6 +829,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 120,
    "type": "normal",
    "enemyName": "[각성] 이민채",
    "title": "카르밀라",
@@ -885,7 +907,8 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10325"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10325"

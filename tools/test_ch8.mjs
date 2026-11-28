@@ -34,7 +34,7 @@ ok(ch.phases.every((p, i) => p.no === i + 1) && P_(15).type === 'boss' && ch.pha
 ok(ch.phases.every(p => p.enemies.ids.length === 5 && p.enemies.ids.every(id => nm(id))) && P_(15).enemies.ids.every(id => id === '10502') && P_(1).enemies.ids[0] === '10494', '적: 모두 카드 · P1 가해자 부모1 · P15 [염원] 안지윤×5');
 ok(ch.phases.every(p => Object.values(p.enemies.boost).every(b => b.HP > 0 && b.storyLv >= 40 && b.storyLv <= 60)), '적 스토리 레벨 40~60');
 ok([1, 2, 9, 11].every(n => P_(n).party.forced.join() === SR && P_(n).party.mustLive.join() === SR) && P_(1).party.levels[SR] === 80, '안소라 페이즈 (게스트 Lv80)');
-ok([9, 11].every(n => P_(n).party.exclude.join() === JY && !P_(n).party.noMale) && [3, 4, 5, 15].every(n => P_(n).party.noMale && P_(n).party.forced.join() === JY), '출전 조건 (남성 불가 · 안지윤 출전 금지)');
+ok(P_(9).party.exclude.join() === JY && [9, 11].every(n => P_(n).party.noMale && P_(n).party.maxGrade === 'HIGH RARE') && [3, 4, 5, 15].every(n => P_(n).party.noMale && P_(n).party.forced.join() === JY), '출전 조건 (남성 불가 · 안지윤 출전 금지)');
 const all = [...ch.start, ...ch.phases.flatMap(p => [...p.lines.default, ...(p.after || [])])];
 ok(all.length > 250 && all.every(l => l.speaker && !/^(NA|JY\d?|SR|A\d|C\d|DV\d|[A-Z])$/.test(l.speaker)), `화자 실명 (${all.length}줄)`);
 ok(ch.endingVideo === 'hZVw28WEYHY', '엔딩 영상');

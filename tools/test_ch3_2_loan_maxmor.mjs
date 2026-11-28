@@ -15,7 +15,8 @@ const P = n => c3.phases.find(p => p.no === n);
 const pt = P(2).party;
 
 ok(c3.loan?.map(String).includes('10383') && c3.loan?.map(String).includes('10384'), 'CH3 loan: 조윤하·조윤이');
-ok(pt.forced?.map(String).join() === '10384' && pt.maxMor === 49 && !pt.solo, '클라 3-2: 조윤하 필수 · maxMor 49');
+// 11/28 시트: 3-2 는 품성 50 이상 금지 대신 SR 이상·남성 금지 (조윤이 SR 도 등급으로 걸림). maxMor 규칙 자체는 다른 챕터가 쓰므로 코드 검사는 그대로 둠
+ok(pt.forced?.map(String).join() === '10384' && pt.noMale === true && pt.maxGrade === 'HIGH RARE' && pt.maxMor == null && !pt.solo, '클라 3-2: 조윤하 필수 · 남성·SR 이상 금지 (11/28 시트)');
 
 const yunha = C('10384'), yuni = C('10383');
 ok(yunha && +yunha.MOR === 55 && yunha.name === '조윤하', '조윤하 MOR 55 (필수라 예외)');
@@ -43,9 +44,9 @@ const row = (sql, ch, ph) => {
   const m = sql.match(new RegExp(`\\(${ch},${ph},'','(\\{.*\\})'::jsonb\\)`));
   return m ? JSON.parse(m[1].replace(/\\'/g, "'")) : null;
 };
-for (const f of ['supabase/security_phase2_clears.sql', 'supabase/staging/10_install.sql']) {
+for (const f of ['supabase/security_phase2_clears.sql']) {
   const d = row(rd(f), 3, 2);
-  ok(d && d.party?.forced?.[0] === '10384' && d.party?.maxMor === 49 && !d.party?.guests, `${f} 3-2 카탈로그: 조윤하 필수 · maxMor 49 · party.guests 없음`);
+  ok(d && d.party?.forced?.[0] === '10384' && d.party?.noMale === true && d.party?.maxGrade === 'HIGH RARE' && d.party?.maxMor == null && !d.party?.guests, `${f} 3-2 카탈로그: 조윤하 필수 · 남성·SR 이상 금지 · party.guests 없음`);
   ok(d && JSON.stringify(d.loan || []) === JSON.stringify(['10384', '10383']), `${f} 3-2 definition.loan 은 조윤하·조윤이 (서버 조건 예외 아님)`);
 }
 

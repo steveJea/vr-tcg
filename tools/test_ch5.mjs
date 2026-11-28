@@ -30,7 +30,7 @@ ok(ch.phases.every(p => p.enemies.ids.length === 5 && p.enemies.ids.every(id => 
 const P_ = n => ch.phases[n - 1];
 const F = ch.phases.map(p => p.party.forced.map(nm).join('+'));
 ok(JSON.stringify(F) === JSON.stringify([...Array(9).fill('한겨울'), '진하린']), `강제 배정 ${F}`);
-ok(P_(7).party.banClass?.join() === 'DARK' && P_(8).party.banClass?.join() === 'LIGHT' && [9, 10].every(n => P_(n).party.maxGrade === 'SUPER RARE') && [1, 2, 3, 4, 5, 6].every(n => !P_(n).party.banClass && !P_(n).party.maxGrade), '7 어둠 불가 · 8 빛 불가 · 9~10 UR 불가');
+ok([7, 8].every(n => !P_(n).party.banClass) && [5, 6, 7, 8, 9].every(n => P_(n).party.maxGrade === 'NORMAL') && P_(10).party.maxGrade === 'HIGH RARE', '5~9 노멀만 · 10 SR 이상 불가 (11/28 시트: 속성 금지는 삭제)');
 ok(P_(10).type === 'boss' && P_(10).final && P_(10).bossId === AY && P_(10).rules.undying[0] === SY && ch.phases.slice(0, 9).every(p => p.type === 'normal'), '10 보스전(본진 파괴) 리더 정아영 · 정서영 불사');
 ok(P_(3).bossId === AY && P_(3).enemies.boost[AY].HP > 89 && P_(10).enemies.boost[AY].ATK > 12, '정아영 스토리 전용 능력치');
 ok(ch.phases.map(p => nm(p.bossId)).join() === '남다윤,허진서,정아영,노정아,오채원,황보재규,불량배-H,불량배-H,서오성,정아영', '리더(L)');
