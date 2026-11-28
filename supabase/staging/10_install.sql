@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 10) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 10 and part_hash = 'e7b835d72902c5517f7acc53b566556b1a4a17e0e64c0241320f25e3b82a1d4a') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 10 and part_hash = '64480c79eebb9f2b7f57eb52f925f1d3e108a4cffaab27c4415a093d85234302') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '10_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,43 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public.cosmetics_equip(p_title text, p_frame text, p_board text default null, p_border text default null) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); cur jsonb; t text; f text; b text; d text;
+begin
+  if uid is null then raise exception 'login required'; end if;
+  perform pg_advisory_xact_lock(hashtext('cosmo:' || uid::text));
+  cur := _cosmo_equip_get(uid);
+  t := coalesce(p_title, cur->>'title'); f := coalesce(p_frame, cur->>'frame');
+  b := coalesce(nullif(p_board, ''), cur->>'board'); d := coalesce(nullif(p_border, ''), cur->>'border');
+  if not _cosmo_owned(uid, 'title', t) then raise exception 'not owned'; end if;
+  if not _cosmo_owned(uid, 'frame', f) then raise exception 'not owned'; end if;
+  if not _cosmo_owned(uid, 'board', b) then raise exception 'not owned'; end if;
+  if not _cosmo_owned(uid, 'border', d) then raise exception 'not owned'; end if;
+  update profiles set cosmo_title = t, cosmo_frame = f, cosmo_board = b, cosmo_border = d, updated_at = now() where id = uid;
+  return _cosmo_json(uid);
+end $$;$vr_statement$;
+  execute $vr_statement$create or replace function public.cosmetics_buy(p_kind text, p_id text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); d jsonb; price int; ok boolean; defs jsonb;
+begin
+  if uid is null then raise exception 'login required'; end if;
+  if p_kind = 'frame' then defs := _cosmo_frame_defs();
+  elsif p_kind = 'board' then defs := _cosmo_board_defs();
+  elsif p_kind = 'border' then defs := _cosmo_border_defs();
+  else raise exception 'invalid'; end if;
+  select x into d from jsonb_array_elements(defs) x where x->>'id' = p_id;
+  if d is null then raise exception 'invalid'; end if;
+  if d->'shop' is null or jsonb_typeof(d->'shop') = 'null' then raise exception 'not for sale'; end if;
+  price := (d->>'shop')::int;
+  perform pg_advisory_xact_lock(hashtext('cosmo:' || uid::text));
+  perform pg_advisory_xact_lock(hashtext('gem:' || uid::text));
+  if _cosmo_owned(uid, p_kind, p_id) then raise exception 'already owned'; end if;
+  perform _gem_spend(uid, price, 'cosmo_buy', jsonb_build_object('kind', p_kind, 'id', p_id));
+  insert into cosmetic_purchases (user_id, kind, id) values (uid, p_kind, p_id) on conflict do nothing returning true into ok;
+  if not coalesce(ok, false) then raise exception 'already owned'; end if;
+  return _cosmo_json(uid) || jsonb_build_object('bought', p_id, 'kind', p_kind, 'price', price);
+end $$;$vr_statement$;
   execute $vr_statement$create or replace function public.cosmetics_status() returns jsonb language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid();
 begin
@@ -1794,7 +1831,7 @@ on conflict (chapter,phase,variant) do update set definition=excluded.definition
 on conflict (chapter,phase,variant) do update set definition=excluded.definition;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (10, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', 'e7b835d72902c5517f7acc53b566556b1a4a17e0e64c0241320f25e3b82a1d4a', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (10, 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577', '64480c79eebb9f2b7f57eb52f925f1d3e108a4cffaab27c4415a093d85234302', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '10_install.sql: 완료 또는 이미 완료 (10/15)' as result;

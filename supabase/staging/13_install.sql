@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 13) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 13 and part_hash = '9666c085f2910774c7ba9f8f72b9059f1f8b987d4c5d86ab21517c7b9da43b48') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 13 and part_hash = 'aaa062d33cc141c6511e5f5dbbfc7b7c4077929e21343edf2e31c0460b44ef5e') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '13_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,7 +55,6 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
-  execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10135','{"class":"DARK","gender":"FEMALE","MOR":77,"cost":25,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
   execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10206','{"class":"ICE","gender":"FEMALE","MOR":80,"cost":11,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
   execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10240','{"class":"WIND","gender":"FEMALE","MOR":72,"cost":32,"grade":"HIGH RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
   execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10238','{"class":"WIND","gender":"FEMALE","MOR":45,"cost":12,"grade":"NORMAL"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
@@ -255,17 +254,18 @@ set search_path=pg_catalog,public,pg_temp as $$
 $$;$vr_statement$;
   execute $vr_statement$create or replace function public._clear_grant_v2(u uuid,rw jsonb,kind text,ref_ text) returns jsonb language plpgsql security definer
 set search_path=pg_catalog,public,pg_temp as $$
-declare prior public.reward_claims; res jsonb:='{}'; k text; v jsonb; w jsonb; tk int; g jsonb;
+declare prior public.reward_claims; res jsonb:='{}'; k text; v jsonb; w jsonb; tk int; g jsonb; spt int;
 begin
- if kind not in ('tutorial_v2','chapter_v2','star_v2','tower_v2') then raise exception 'invalid grant kind'; end if;
+ if kind not in ('tutorial_v2','chapter_v2','star_v2','tower_v2','story_phase_v2') then raise exception 'invalid grant kind'; end if;
  for k,v in select * from jsonb_each(rw) loop
-  if k not in ('gold','blood','shard','soul','gem','tickets') or jsonb_typeof(v)<>'number' or v::text !~ '^[0-9]+$' or v::numeric>2147483647 then raise exception 'invalid reward'; end if;
+  if k not in ('gold','blood','shard','soul','gem','tickets','special_tickets') or jsonb_typeof(v)<>'number' or v::text !~ '^[0-9]+$' or v::numeric>2147483647 then raise exception 'invalid reward'; end if;
+  if k='special_tickets' and v::numeric>1000 then raise exception 'invalid reward'; end if;
  end loop;
  perform pg_advisory_xact_lock(hashtext('gem:'||u::text));
  select * into prior from public.reward_claims where user_id=u and reward_kind=kind and source_or_period=ref_;
  if found then return prior.result; end if;
  insert into public.reward_claims(user_id,reward_kind,source_or_period,reward,rule_version) values(u,kind,ref_,rw,3);
- w:=rw-'gem'-'tickets'; if w<>'{}' then res:=res||jsonb_build_object('wallet',public._wallet_add(u,w,kind)); end if;
+ w:=rw-'gem'-'tickets'-'special_tickets'; if w<>'{}' then res:=res||jsonb_build_object('wallet',public._wallet_add(u,w,kind)); end if;
  if coalesce((rw->>'gem')::int,0)>0 then
   g:=public._gem_add(u,(rw->>'gem')::int,0,kind,'p2:'||ref_,jsonb_build_object('validation','plausibility-v3'));
   res:=res||jsonb_build_object('gem',g->'gem');
@@ -274,6 +274,12 @@ begin
   insert into public.story_gacha(user_id,last_draw) values(u,public._gem_day()-1) on conflict do nothing;
   update public.story_gacha set tickets=tickets+(rw->>'tickets')::int,updated_at=now() where user_id=u returning tickets into tk;
   res:=res||jsonb_build_object('tickets',tk);
+ end if;
+ if coalesce((rw->>'special_tickets')::int,0)>0 then
+  if to_regclass('public.special_wallet') is null then raise exception 'special_wallet missing'; end if;
+  insert into public.special_wallet(user_id) values(u) on conflict do nothing;
+  update public.special_wallet set tickets=tickets+(rw->>'special_tickets')::int where user_id=u returning tickets into spt;
+  res:=res||jsonb_build_object('special_tickets',spt);
  end if;
  res:=res||jsonb_build_object('gave',rw);
  update public.reward_claims set result=res where user_id=u and reward_kind=kind and source_or_period=ref_;
@@ -440,6 +446,7 @@ begin
 end $$;$vr_statement$;
   execute $vr_statement$create or replace function public._story_ticket_sync(uid uuid) returns jsonb language plpgsql security definer set search_path=pg_catalog,public,pg_temp as $$
 declare ch int; got int[]; added int:=0; chapters jsonb:='[]'; rw jsonb; r jsonb; tk int;
+ rec record; special_added int:=0; special_phases jsonb:='[]'; spt int:=0;
 begin
  if uid is null then raise exception 'login required'; end if;
  perform pg_advisory_xact_lock(hashtext('gem:'||uid::text));
@@ -454,9 +461,32 @@ begin
   r:=public._clear_grant_v2(uid,rw,'chapter_v2','chapter:'||ch);
   if not ch=any(got) then got:=got||ch; end if;
   added:=added+(rw->>'tickets')::int; chapters:=chapters||to_jsonb(ch);
- end loop; end if;
+ end loop;
+ -- 페이즈 정의 specialTickets: 이번 트랜잭션에서 처음 생긴 스토리 영수증만 지급(재클리어·허브 동기화·이미 깬 계정 소급 없음)
+ for rec in
+  select d.chapter, d.phase, (d.chapter::text||':'||d.phase::text) as target, (d.definition->>'specialTickets')::int as n
+    from public.battle_clear_receipts_v2 v
+    join public.battle_story_defs_v2 d
+      on d.variant='' and v.mode='story' and v.target=d.chapter::text||':'||d.phase::text
+   where v.user_id=uid and v.settled_at >= now()
+     and (d.definition->>'specialTickets') ~ '^[0-9]+$'
+     and (d.definition->>'specialTickets')::int > 0
+ loop
+  if exists(select 1 from public.reward_claims where user_id=uid and reward_kind='story_phase_v2' and source_or_period='story:'||rec.target) then
+    continue;
+  end if;
+  r:=public._clear_grant_v2(uid,jsonb_build_object('special_tickets',rec.n),'story_phase_v2','story:'||rec.target);
+  special_added:=special_added+rec.n;
+  special_phases:=special_phases||to_jsonb(rec.target);
+ end loop;
+ end if;
  update public.story_gacha set ticket_chapters=got where user_id=uid returning tickets into tk;
- return jsonb_build_object('tickets',tk,'added',added,'chapters',chapters,'reward_held',not public._clear_enabled_v2('story'));
+ if to_regclass('public.special_wallet') is not null then
+  select tickets into spt from public.special_wallet where user_id=uid;
+ end if;
+ return jsonb_build_object('tickets',tk,'added',added,'chapters',chapters,
+  'special_tickets',coalesce(spt,0),'special_added',special_added,'special_phases',special_phases,
+  'reward_held',not public._clear_enabled_v2('story'));
 end $$;$vr_statement$;
   execute $vr_statement$create or replace function public.battle_session_finish_v2(p_session uuid,p_report jsonb) returns jsonb language plpgsql security definer
 set search_path=pg_catalog,public,pg_temp as $$
@@ -743,7 +773,7 @@ end $acl$;$vr_statement$;
 
 create table if not exists public.pvp_policy_v3(
  singleton boolean primary key default true check(singleton), engine_hash text not null check(length(engine_hash)=64), enabled boolean not null default true);$vr_statement$;
-  execute $vr_statement$insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'3a138362f32c65a7737516cca2494aee2b4f8d91b5e73dee21b4b4fcad84bf62')
+  execute $vr_statement$insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'a9ef1cec45b2265fa3bbfb579ab118a60b5dd1b618148678c04365ba38a39bad')
  on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$-- A clean, verified ladder. Legacy rows remain intact, NOT copied as proof.
 create table if not exists public.pvp_ratings_v3(
@@ -1082,18 +1112,9 @@ end $acl$;$vr_statement$;
 -- Phase4 cluster guard is enforced by installer outer guard.
 set local check_function_bodies=off;$vr_statement$;
   execute $vr_statement$create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);$vr_statement$;
-  execute $vr_statement$insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'0ddd7f3431ba4c7b639c8dad6c1086b13748405d4ce665e03023f88c320a94e7') on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
-  execute $vr_statement$do $$ begin
- if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
-end $$;$vr_statement$;
-  execute $vr_statement$create table if not exists public.guildbattle_test_clock_v4(singleton boolean primary key default true check(singleton),at timestamptz,set_at timestamptz not null default clock_timestamp(),expires_at timestamptz,run int not null default 0,guild_ids bigint[] not null default '{}');$vr_statement$;
-  execute $vr_statement$insert into public.guildbattle_test_clock_v4(singleton) values(true) on conflict do nothing;$vr_statement$;
-  execute $vr_statement$create or replace function public._guildbattle_now_v4() returns timestamptz language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select coalesce((select at+(clock_timestamp()-set_at) from guildbattle_test_clock_v4 where singleton and expires_at>clock_timestamp()),now()) $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_day_v4() returns date language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select (_guildbattle_now_v4() at time zone 'Asia/Seoul')::date $$;$vr_statement$;
-  execute $vr_statement$create or replace function public._raid_week_v4() returns date language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select date_trunc('week',_raid_day_v4()::timestamp)::date $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (13, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', '9666c085f2910774c7ba9f8f72b9059f1f8b987d4c5d86ab21517c7b9da43b48', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (13, 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577', 'aaa062d33cc141c6511e5f5dbbfc7b7c4077929e21343edf2e31c0460b44ef5e', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '13_install.sql: 완료 또는 이미 완료 (13/15)' as result;

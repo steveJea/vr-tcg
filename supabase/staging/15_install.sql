@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 15) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = '08c2a44872c4c3bfddfbaaee46988282188c29953a48a5b50c900319193fb28a') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = '61b71ef505c65e113eba30611132d435c87ed6e670f773f69eb846d7bae953a9') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '15_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,20 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$-- Facilities are account-Lv20 features, NOT training-building upgrades.
+-- Preserve every existing receipt, building level, EXP rate, price, material and job.
+do $facility_policy$
+declare levels jsonb:=public._unlock_levels(); intros jsonb:=public._unlock_intros(); e jsonb:='{"key":"facilities","level":20,"title":"연마소 · 도장","text":"⚒️ 연마소 · 🥋 도장 오픈","reward":{"gold":5000},"route":"camp","trigger":"","source_text":"연마소, 도장 설명"}'::jsonb;
+begin
+ levels:=levels||'{"forge":20,"dojo":20}'::jsonb;
+ if not exists(select 1 from jsonb_array_elements(intros) x where x->>'key'=e->>'key') then
+  intros:=intros||jsonb_build_array(e);
+  select jsonb_agg(x order by (x->>'level')::int,ord) into intros from jsonb_array_elements(intros) with ordinality a(x,ord);
+ end if;
+ -- CREATE OR REPLACE retains existing function OIDs and ACLs.
+ execute format('create or replace function public._unlock_levels() returns jsonb language sql immutable as %L','select '||quote_literal(levels::text)||'::jsonb');
+ execute format('create or replace function public._unlock_intros() returns jsonb language sql immutable as %L','select '||quote_literal(intros::text)||'::jsonb');
+end $facility_policy$;$vr_statement$;
   execute $vr_statement$do $facility_functions$
 declare f record; rule jsonb; body text;
 begin
@@ -86,7 +100,7 @@ notify pgrst,'reload schema';$vr_statement$;
 -- Phase5 cluster guard is enforced by installer outer guard.
 create table if not exists public.arcade_policy_v5 (
  singleton boolean primary key default true check(singleton), enabled boolean not null default true, engine_hash text not null check(engine_hash ~ '^[a-f0-9]{64}$'));$vr_statement$;
-  execute $vr_statement$insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'2eb1ba9c916e3736acc6e86284624ab27243861de0184e3d5b294b0c7d5f34f3')
+  execute $vr_statement$insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'f9047535d8e8386709880a0de85927260ee7f9ce8b1bfb67d254133647bd2fe3')
 on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$create table if not exists public.arcade_sessions_v5 (
  id bigint generated always as identity primary key,
@@ -318,7 +332,7 @@ create table if not exists public.battle_replay_policy_v6 (
  engine_hash text not null check (engine_hash ~ '^[a-f0-9]{64}$'));$vr_statement$;
   execute $vr_statement$-- Starts off. Re-running this file updates the engine hash only and does not turn enforcement on.
 insert into public.battle_replay_policy_v6(singleton, enabled, engine_hash)
- values (true, false, 'a1a8e16628fa406fa6a2de226d7fc8a481fa4205ba5b1719a7a3aac28c9cd336')
+ values (true, false, 'ef13382e57b896fbe5cf059363050ab1d421cc33998da9b7ecdceff3aae3b3da')
  on conflict (singleton) do update set engine_hash = excluded.engine_hash;$vr_statement$;
   execute $vr_statement$alter table public.battle_replay_policy_v6 enable row level security;$vr_statement$;
   execute $vr_statement$revoke all on public.battle_replay_policy_v6 from public, anon, authenticated;$vr_statement$;
@@ -466,7 +480,7 @@ end $staging_verify$;$vr_statement$;
 
   grant usage on schema public to public, anon, authenticated;
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (15, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', '08c2a44872c4c3bfddfbaaee46988282188c29953a48a5b50c900319193fb28a', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (15, 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577', '61b71ef505c65e113eba30611132d435c87ed6e670f773f69eb846d7bae953a9', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '15_install.sql: 완료 또는 이미 완료 (15/15)' as result;

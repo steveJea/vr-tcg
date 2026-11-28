@@ -5,13 +5,13 @@
 사용: python3 tools/build_sheet1126_skills_sql.py [--check]"""
 import json, re, sys
 G = '7703759698107299042'
-def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
+# 11/26 당시 엔진 해시로 고정 (이후 스킬 변경은 다음 파일이 이 값을 직전 해시로 사용)
 NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'),
-    'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'),
-    'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+    'pvp_policy_v3': '3a138362f32c65a7737516cca2494aee2b4f8d91b5e73dee21b4b4fcad84bf62',
+    'guildbattle_policy_v4': '0ddd7f3431ba4c7b639c8dad6c1086b13748405d4ce665e03023f88c320a94e7',
+    'arcade_policy_v5': '2eb1ba9c916e3736acc6e86284624ab27243861de0184e3d5b294b0c7d5f34f3',
+    'battle_replay_policy_v6': 'a1a8e16628fa406fa6a2de226d7fc8a481fa4205ba5b1719a7a3aac28c9cd336',
+    'battle_replay_policy_v7': '95c51573ffdd56167bcf8a0abc231ae3be87bd735f6e9febc1f976ea1cede557',
 }
 prev = open('supabase/new_cards_1126_staging.sql', encoding='utf8').read()
 OLD = {t: re.search(rf"update public\.{t} set engine_hash = '([0-9a-f]{{64}})'", prev).group(1) for t in NEWH}
