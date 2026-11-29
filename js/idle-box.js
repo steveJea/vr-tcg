@@ -12,14 +12,15 @@
     return data;
   }
   const n = v => Number(v || 0).toLocaleString('ko-KR');
+  const C = k => window.VRIcon?.cur?.(k) || '';
   const rwText = r => [
-    r?.gold && `🪙 ${n(r.gold)}`,
-    r?.shard && `💠 ${n(r.shard)}`,
-    r?.blood && `🩸 ${n(r.blood)}`,
-    r?.dust && `✨ ${n(r.dust)}`,
-    r?.drink && `🥤 무료 드링크 ${n(r.drink)}`,
+    r?.gold && `${C('gold') || '🪙'} ${n(r.gold)}`,
+    r?.shard && `${C('shard') || '💠'} ${n(r.shard)}`,
+    r?.blood && `${C('blood') || '🩸'} ${n(r.blood)}`,
+    r?.dust && `${C('dust') || '✨'} ${n(r.dust)}`,
+    r?.drink && `${window.VRIcon?.icon?.('drink_item') || '🥤'} 무료 드링크 ${n(r.drink)}`,
   ].filter(Boolean).join(' · ');
-  function toast(t) { const el = document.createElement('div'); el.className = 'gem-toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+  function toast(t) { const el = document.createElement('div'); el.className = 'gem-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
   const ERR = {
     'not done': '아직 쌓인 보상이 없어요', 'login required': '로그인이 필요해요',
     'daily limit': '오늘은 빠른 보상을 다 썼어요', 'not enough gem': '심연석이 부족해요 (빠른 보상은 유료예요)',

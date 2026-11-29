@@ -12,7 +12,7 @@
   const ART_DIR = 'img/ui/topnav/';
   // 그림순이 에셋 (img/ui/topnav/*_v1.webp). 그림이 안 뜨면 이모지·CSS로 대신 보여줌
   const ART = {
-    back: ['btn_back_normal_v1.webp', 'btn_back_pressed_v1.webp', '←'], home: ['btn_home_normal_v1.webp', 'btn_home_pressed_v1.webp', '⌂'],
+    back: ['btn_back_normal_v1.webp', 'btn_back_pressed_v1.webp', '←'], home: ['btn_home_normal_v1.webp', 'btn_home_pressed_v1.webp', '홈'],
     mail: ['btn_mail_normal_v1.webp', 'btn_mail_pressed_v1.webp', '📮'], settings: ['btn_settings_normal_v1.webp', 'btn_settings_pressed_v1.webp', '⚙️'],
     gem: ['cur_abyss_48_v1.webp', null, '🔮'], stamina: ['cur_stamina_48_v1.webp', null, '🔋'], plus: ['chip_plus_v1.webp', null, '+'],
     // CSS 에서 쓰는 것: topbar_bg_mobile / topbar_bg_pc_9slice / chip_frame_9slice / badge_number_9slice / badge_dot / lv_badge_frame / profile_ring (css/topnav.css)
@@ -61,7 +61,7 @@
   function title(w) {
     if (w === 'lobby') return '';   // 로비: 제목 없음 (왼쪽 계정 칩만)
     if (w === 'page') return document.querySelector('#vr-page .vr-page-title')?.textContent?.trim() || '';
-    if (w === 'hub') return SS()?.querySelector('.hub-title')?.textContent?.trim() || '📜 스토리';
+    if (w === 'hub') return SS()?.querySelector('.hub-title')?.textContent?.trim() || '스토리';
     if (w === 'gacha') return '🎴 인재 영입';
     const t = shown('#story-screen .story-top-title')?.textContent?.trim();
     if (t) return t;

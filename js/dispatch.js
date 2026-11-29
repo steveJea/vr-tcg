@@ -3,7 +3,7 @@
 (() => {
   const G = ['NORMAL', 'RARE', 'HIGH RARE', 'SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'];
   const GS = ['N', 'R', 'HR', 'SR', 'UR', 'MR', 'LR'], GC = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#ef4444'];
-  const RW = { gold: '💰 골드', blood: '🩸 순수한 피', shard: '🔹 이상한 조각', soul: '🔥 각성자의 혼', gem: '🔮 심연석', tickets: '🎫 소환권', drink: '🥤 무료 드링크' };
+  const RW = { gold: () => (window.VRIcon?.cur?.('gold') || '💰') + ' 골드', blood: () => (window.VRIcon?.cur?.('blood') || '') + ' 순수한 피', shard: () => (window.VRIcon?.cur?.('shard') || '🔹') + ' 이상한 조각', soul: () => (window.VRIcon?.cur?.('soul') || '') + ' 각성자의 혼', gem: () => (window.VRIcon?.cur?.('gem') || '🔮') + ' 심연석', tickets: () => (window.VRIcon?.cur?.('tickets') || '🎫') + ' 소환권', drink: () => (window.VRIcon?.icon?.('drink_item') || '🥤') + ' 무료 드링크' };
   const EL_IC = { WIND: 'el_wind', FIRE: 'el_fire', ICE: 'el_ice', DARK: 'el_dark', LIGHT: 'el_light', ABYSS: 'el_death' };
   const CLS_IC = { CHARGE: 'atk', CRUSH: 'critical', DEFENSE: 'def', SUPPORT: 'heal', DISTURB: 'st_disrupt', FASCINATION: 'dark_heart', OVERWHELMING: 'crown', FURIOUS: 'buff_up', PHENOMENAL: 'mr_star', EXTERMINATE: 'forbidden', BALANCE: 'balance', UNLIMITED: 'unlimited' };
   const CLS_ALT = { CHARGE: '돌격', CRUSH: '분쇄', DEFENSE: '방어', SUPPORT: '지원', DISTURB: '교란', FASCINATION: '매혹', OVERWHELMING: '압도', FURIOUS: '격노', PHENOMENAL: '경이', EXTERMINATE: '섬멸', BALANCE: '균형', UNLIMITED: '무한' };
@@ -11,7 +11,7 @@
   const ERR = { 'slots full': '파견 슬롯이 꽉 찼어요', 'daily cap': '오늘 파견 횟수(12번)를 다 썼어요', busy: '이미 파견 중인 인재가 있어요', 'duplicate card': '같은 인재는 한 명만 보낼 수 있어요', 'need grade': '필수 등급을 채우지 못했어요', 'banned grade': 'MR·LR 인재는 아직 파견할 수 없어요', 'not owned': '보유하지 않은 인재예요', taken: '이미 보낸 의뢰예요', 'no offer': '의뢰가 바뀌었어요. 다시 열어 주세요', 'not enough gem': '심연석이 부족해요', 'nothing to claim': '받을 보상이 없어요', 'bad cards': '인원 수가 맞지 않아요' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const errText = e => { const m = e?.message || String(e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return '⚠️ ' + m; };
-  const toast = t => { const el = document.createElement('div'); el.className = 'gem-toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
+  const toast = t => { const el = document.createElement('div'); el.className = 'gem-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
   let st = null, owned = [], off = false, hours = +(localStorage.getItem('vr:dsp_h') || 8), tick = 0;
 
   async function rpc(name, args) {
@@ -24,7 +24,7 @@
   const busy = () => new Set((st?.runs || []).flatMap(r => r.uids));
   const busyIds = () => { const out = new Set(); for (const r of st?.runs || []) for (const u of r.uids || []) { const o = owned.find(x => x.uid === u); if (o?.id) out.add(String(o.id)); } return out; };
   const meta = o => { const c = window.TCG?.cardById?.(o.id) || {}; return { ...o, g: Math.max(0, G.indexOf(c.grade || o.grade)), el: c.class, cls: c.attribute, name: o.name || c.name || o.id }; };
-  const rwText = (rw, f = 1) => Object.entries(rw || {}).map(([k, v]) => { const n = v * f; return `${RW[k] || k} ${n >= 1 ? '~' + Math.round(n) : Math.round(n * 100) + '%'}`; }).join(' · ');
+  const rwText = (rw, f = 1) => Object.entries(rw || {}).map(([k, v]) => { const n = v * f; return `${(typeof RW[k] === 'function' ? RW[k]() : RW[k]) || k} ${n >= 1 ? '~' + Math.round(n) : Math.round(n * 100) + '%'}`; }).join(' · ');
   const left = t => { const ms = new Date(t) - Date.now(); if (ms <= 0) return '완료'; const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 60000), s = Math.floor(ms % 60000 / 1000); return h ? `${h}시간 ${m}분` : `${m}분 ${s}초`; };
   // 보너스: 속성·클래스 맞는 카드 1장당 +15% (최대 60) + 필수보다 높은 등급 +10
   const bonusOf = (cards, o, z) => { const n = cards.filter(c => c.el === o.el).length + cards.filter(c => c.cls === o.cls).length, mx = Math.max(-1, ...cards.map(c => c.g)); return Math.min(60, 15 * n) + (mx > z.min_grade ? 10 : 0); };
@@ -114,7 +114,7 @@
     (document.getElementById('dsp-ov') || document.body).appendChild(m); }
   const runHTML = r => { const z = zone(r.zone) || { name: r.zone }; const names = r.uids.map(u => owned.find(o => o.uid === u)?.name || '?').join(', ');
     return `<div class="dsp-run ${r.done ? 'done' : ''}"><div class="grow"><b>${esc(z.name)}</b> <span class="dsp-tag">${r.hours}h</span>${r.bonus ? ` <span class="dsp-tag">+${r.bonus}%</span>` : ''}<small>${esc(names)}</small>
-      <small data-left="${r.ends_at}">${r.done ? `🎁 ${r.great ? '대성공! ' : ''}${Object.entries(r.reward || {}).map(([k, v]) => `${RW[k] || k} ${v}`).join(' · ')}` : '⏳ ' + left(r.ends_at)}</small></div>
+      <small data-left="${r.ends_at}">${r.done ? `🎁 ${r.great ? '대성공! ' : ''}${Object.entries(r.reward || {}).map(([k, v]) => `${(typeof RW[k] === 'function' ? RW[k]() : RW[k]) || k} ${v}`).join(' · ')}` : '⏳ ' + left(r.ends_at)}</small></div>
       ${r.done ? `<button class="go" data-claim="${r.id}">받기</button>` : `<button data-recall="${r.id}">귀환</button>`}</div>`; };
 
   async function load() { st = await rpc('dispatch_status'); try { const s = await window.VRStory?.summary?.(); owned = (s?.ok ? s.owned : []).map(meta); } catch { owned = []; } return st; }
@@ -152,7 +152,7 @@
 
   async function claim(id) {
     try { const r = await rpc('dispatch_claim', { p_run: id }); st = r;
-      toast(`🎁 ${Object.entries(r.got || {}).map(([k, v]) => `${RW[k] || k} ${v}`).join(' · ') || '받았어요'}`);
+      toast(`🎁 ${Object.entries(r.got || {}).map(([k, v]) => `${(typeof RW[k] === 'function' ? RW[k]() : RW[k]) || k} ${v}`).join(' · ') || '받았어요'}`);
       if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); if (r.got?.gem) window.VRGem?.status?.(true); window.VRPlayer?.status?.(true);
       draw(); } catch (e) { toast(errText(e)); }
   }
