@@ -293,7 +293,7 @@
 .main-tab:hover { opacity: 1; }
 .main-tab.guest-lock { opacity: .35; filter: grayscale(1); }
 /* 설정 팝업: 가이드(?) · 푸터 */
-.gm-q { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #f5c96a; color: #f5c96a; font-size: 1rem; }
+.gm-q { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #f5c96a; color: #f5c96a; font-size: 1rem; }.gm-q .ui-ic{width:18px;height:18px;margin:0}
 .gm-foot #mbbs-footer.mf-flow { background: none; border-top: 1px solid rgba(245,201,106,.2); margin-top: 12px; padding: 10px 0 0; }
 @media (min-width: 768px) {
   #start-screen .main-bg, #start-screen .main-video { inset: 0 0 22% 0; }

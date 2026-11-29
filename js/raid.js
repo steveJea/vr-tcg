@@ -45,7 +45,7 @@ async function decks() {
   const byUid = new Map(sum.owned.map(o => [o.uid, o]));
   const uniq = uids => { const seen = new Set(); return uids.map(u => byUid.get(u)).filter(o => o && !seen.has(o.id) && seen.add(o.id)).slice(0, 5); };
   const top = uniq(sum.owned.slice().sort((a, b) => b.power - a.power).map(o => o.uid));
-  return [{ key: 'top', name: '⚡ 전투력 상위', cards: top }, ...sum.decks.map((d, i) => ({ key: 'd' + i, name: d.name, cards: uniq(d.uids) })).filter(d => d.cards.length)];
+  return [{ key: 'top', name: '전투력 상위', cards: top }, ...sum.decks.map((d, i) => ({ key: 'd' + i, name: d.name, cards: uniq(d.uids) })).filter(d => d.cards.length)];
 }
 const pickDeck = list => list.find(d => d.key === localStorage.getItem(DECK_KEY)) || list[0];
 const thumbs = cards => cards.map(o => `<span class="rd-th"><img src="${cardThumb(o.id)}" alt="" loading="lazy" onerror="this.remove()"><small>Lv.${o.level}</small>${window.VRStory?.skBadge?.(o.id, 'sm') || ''}</span>`).join('');
@@ -71,7 +71,7 @@ function paint() {
       <span class="rd-time">${s.ended ? '정산 중' : left > 24 ? `${Math.floor(left / 24)}일 남음` : `${left}시간 남음`}</span></div>
     <div class="rd-hp"><i style="width:${pct}%"></i><span>${big(s.hp_left)} / ${big(s.hp_max)}</span></div>
     <div class="rd-next">다음: ${esc(s.next_boss.name)} · 이번 주 누적 ${big(s.total_damage)}</div>
-    <button class="rd-deck" data-deck>${dk ? `<b>${esc(dk.name)}</b><span class="rd-ths">${thumbs(dk.cards)}</span>` : '<b>덱 없음</b>'}<em>바꾸기 ›</em></button>
+    <button class="rd-deck" data-deck>${dk ? `<b>${dk.key === 'top' ? (window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡') + ' ' : ''}${esc(dk.name)}</b><span class="rd-ths">${thumbs(dk.cards)}</span>` : '<b>덱 없음</b>'}<em>바꾸기 ›</em></button>
     <div class="rd-mode">${modeToggle()}</div>
     <div class="rd-acts"><button class="gd-big rd-go" data-go ${s.attempts_left && !s.ended && dk ? '' : 'disabled'}>${gi('role_officer', '⚔️')} 토벌 <small>${s.attempts_left}/3</small></button>
       <button class="rd-sw" data-sweep ${s.can_sweep && s.attempts_left && !s.ended ? '' : 'disabled'}>${gi('ic_sweep', '⏩')} 소탕<small>${s.can_sweep ? big(s.sweep_damage) : '직접 1회 후'}</small></button></div>
@@ -89,7 +89,7 @@ function paint() {
   q('[data-diff]').onclick = diffPop;
 }
 function deckPop() {
-  const m = pop(`<div class="rd-pt">덱 고르기</div>${DL.map(d => `<button class="rd-dk ${pickDeck(DL)?.key === d.key ? 'on' : ''}" data-k="${d.key}"><b>${esc(d.name)}</b><span class="rd-ths">${thumbs(d.cards)}</span></button>`).join('') || '<div class="rd-empty">스토리 인재가 필요해요</div>'}`);
+  const m = pop(`<div class="rd-pt">덱 고르기</div>${DL.map(d => `<button class="rd-dk ${pickDeck(DL)?.key === d.key ? 'on' : ''}" data-k="${d.key}"><b>${d.key === 'top' ? (window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡') + ' ' : ''}${esc(d.name)}</b><span class="rd-ths">${thumbs(d.cards)}</span></button>`).join('') || '<div class="rd-empty">스토리 인재가 필요해요</div>'}`);
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { localStorage.setItem(DECK_KEY, b.dataset.k); m.remove(); paint(); });
 }
 function infoPop() {

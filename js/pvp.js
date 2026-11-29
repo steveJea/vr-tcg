@@ -235,8 +235,8 @@ function editDeck(slot, keep) {
     const slotTh = (u, lab) => { const o = u && oOf(u), c = o && card(o.id); return c ? `<button class="pvp-slot g-${GS[c.grade] || 'N'}" data-rm="${u}" title="빼기">${thumb({ ...c, level: o.level, leader: !!o.leader })}${lab ? `<b class="pvp-n">${lab}</b>` : ''}</button>` : `<span class="pvp-slot empty">${lab || '＋'}</span>`; };
     const slots = BOSS ? [slotTh(sel[0], '👑'), ...Array.from({ length: BOSS_MEMBERS[1] }, (_, i) => slotTh(sel[i + 1]))] : Array.from({ length: 5 }, (_, i) => slotTh(sel[i]));
     return `<div class="pvp-deckbar"><div class="pvp-slots">${slots.join('')}</div>
-      <div class="pvp-dstat"><span class="pvp-pw">⚡ ${pw.toLocaleString('ko-KR')}</span>${L.costCap ? `<span class="pvp-cst ${cost > L.costCap ? 'over' : ''}">💰 ${cost}/${L.costCap}</span>` : ''}
-        <button class="pvp-ghost" data-auto title="전투력 순 자동 채우기">⚡ 자동 채우기</button><button data-ok class="pvp-go" ${bad ? 'disabled' : ''}>${bad ? esc(bad) : '덱 설정 완료'}</button></div></div>`;
+      <div class="pvp-dstat"><span class="pvp-pw">${window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡'} ${pw.toLocaleString('ko-KR')}</span>${L.costCap ? `<span class="pvp-cst ${cost > L.costCap ? 'over' : ''}">💰 ${cost}/${L.costCap}</span>` : ''}
+        <button class="pvp-ghost" data-auto title="전투력 순 자동 채우기">${window.VRIcon?.icon('auto_fill', { alt: '자동 채우기', size: '32px' }) || '⚡'} 자동 채우기</button><button data-ok class="pvp-go" ${bad ? 'disabled' : ''}>${bad ? esc(bad) : '덱 설정 완료'}</button></div></div>`;
   };
   // 전투력 순 자동 채우기: 지금 고른 것 유지 · 리그 등급/코스트 · 보스는 리더(HR 이하) 먼저 + 멤버 최대 5장
   const autoFill = () => {
