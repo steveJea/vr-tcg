@@ -80,7 +80,7 @@
         ${s.drink ? `<div class="idle-drink-note">무료 드링크 (거래 불가) · ${s.full ? '가득 찼어요' : `다음 1개까지 ${hrsTxt(s.drink.next_in_h)}`} · 한 번에 최대 ${s.drink.max_per_claim}개</div>` : ''}
         <button class="daily-claim" data-claim ${s.ready ? '' : 'disabled'}>쌓인 보상 받기 (무료)</button>
         <div class="idle-boost">
-          <div class="idle-boost-h"><b>⚡ 빠른 보상 (심연석 사용)</b><small>오늘 ${b.left ?? 0}/${b.max ?? 2}</small></div>
+          <div class="idle-boost-h"><b>${window.VRIcon?.icon('quick_reward', { alt: '' }) || '⚡'} 빠른 보상 (심연석 사용)</b><small>오늘 ${b.left ?? 0}/${b.max ?? 2}</small></div>
           <div class="idle-boost-r">${rwText(b.reward)}</div>
           <button class="daily-claim idle-boost-btn" data-boost ${(b.left | 0) < 1 ? 'disabled' : ''}>심연석 ${n(b.cost ?? 30)}개로 ${b.hours ?? 4}시간분 받기</button>
         </div></div>`;

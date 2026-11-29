@@ -106,7 +106,7 @@
       const src = borderSrc(it.id);
       return src ? `<span class="cosmo-border-th"><img src="${src}" alt="" onerror="this.parentNode.classList.add('miss')"></span>` : `<span class="cosmo-border-th miss">기본</span>`;
     }
-    return `<span class="cosmo-ttl-ic t-${it.id}">🏷️</span>`;
+    return `<span class="cosmo-ttl-ic t-${it.id}"><img src="img/ui/title_badge.webp" alt="" class="ui-ic"></span>`;
   }
   function open() {
     document.querySelector('.cosmo-pop:not(.vr-in-page)')?.remove();

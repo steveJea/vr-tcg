@@ -60,7 +60,7 @@
 .mp-navbtn-wide{grid-column:1/-1}
 .mp-navlink{width:100%;cursor:pointer;font-size:22px}
 .mp-deck{margin-bottom:8px}.mp-deck-h{font-size:12px;font-weight:800;color:#e4e4e7;margin:0 0 4px}
-.mp-fav{position:absolute;right:3px;top:18px;color:#facc15;font-size:12px;text-shadow:0 0 3px #000}
+.mp-fav{position:absolute;right:3px;top:18px;color:#facc15;font-size:12px;text-shadow:0 0 3px #000;line-height:0}.mp-fav img,.mp-fav .ui-ic{width:14px;height:14px}
 
 /* 재화: 큰 아이콘 + 숫자만 */
 .mp-wallet{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}

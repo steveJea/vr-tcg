@@ -46,7 +46,7 @@
   }
   function html(s) {
     const L = s.lucky, M = s.monthly, mon = +String(M.month).slice(5, 7);
-    const lucky = luckyOn(s) ? `<section class="att-sec att-lucky"><div class="att-h"><b>🍀 7일 간의 행운</b><small>신규 가입 한정 · ${L.claims}/7 · ${esc(String(L.ends || '').slice(5).replace('-', '/'))}까지</small></div>
+    const lucky = luckyOn(s) ? `<section class="att-sec att-lucky"><div class="att-h"><b>${window.VRIcon?.icon('lucky7', { alt: '' }) || '🍀'} 7일 간의 행운</b><small>신규 가입 한정 · ${L.claims}/7 · ${esc(String(L.ends || '').slice(5).replace('-', '/'))}까지</small></div>
       ${grid(L.rewards, L.claims, s.today, L.open && !L.claimed_today, '7일 간의 행운')}
       <button type="button" class="att-claim" data-att-claim="lucky" ${L.open && !L.claimed_today ? '' : 'disabled'}>${L.claimed_today ? '오늘 받음 ✔' : `${L.claims + 1}일차 받기`}</button></section>` : '';
     const month = `<section class="att-sec"><div class="att-h"><b>📅 ${mon}월 접속 선물</b><small>이번 달 ${M.claims}회 출석 · 매달 1일 초기화</small></div>

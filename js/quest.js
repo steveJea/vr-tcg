@@ -208,7 +208,7 @@
     if (!unlocked(n)) return;
     const can = QUEST_HOOKS.canChallenge(n); if (!can.ok) { api.toast(can.reason || '지금은 도전할 수 없어요'); return; }
     if (!deckOk()) return;
-    api.pickDeck(g.enemies, list => battle(n, list), () => render(), `🗼 ${esc(tName())} ${n}층 · ${g.bossCard ? `👑 보스 ${esc(g.bossCard.name)} + 부하 5장 (진영 HP ${fmt(towerBossHp(n))})` : `적 5장 (리더 ⚡ ${fmt(g.leader?.power)})`}${tCls() ? `<br><b class="text-amber-300">${EL[tCls()]} 속성 인재만 출전할 수 있어요</b>` : ''}`, party(), { mode: 'tower' });
+    api.pickDeck(g.enemies, list => battle(n, list), () => render(), `🗼 ${esc(tName())} ${n}층 · ${g.bossCard ? `👑 보스 ${esc(g.bossCard.name)} + 부하 5장 (진영 HP ${fmt(towerBossHp(n))})` : `적 5장 (리더 ${window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡'} ${fmt(g.leader?.power)})`}${tCls() ? `<br><b class="text-amber-300">${EL[tCls()]} 속성 인재만 출전할 수 있어요</b>` : ''}`, party(), { mode: 'tower' });
   }
 // AUTO·X2 로 빨리 끝나도 서버 최소 전투 시간(_quest_min_secs 5초)을 채운 뒤 기록 → 'too fast' 방지. 서버 검사는 그대로
   const MIN_BATTLE_MS = 5600; let startedAt = 0, towerSession = null;

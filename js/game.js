@@ -2134,7 +2134,7 @@ function cardTags(c, extra = []) {
 }
 /** ATK/DEF/HP: 아이콘 + 숫자 */
 function cardStats(c, hp = null, power = false, hideHp = false) {
-  return `${power ? `<div class="ci-power" title="전투력 (레벨 반영)">⚡ <span>POWER</span> <b>${fmt(c.power)}</b></div>` : ''}<div class="ci-stats"><span class="ci-st atk" title="ATK">${ic('atk', { alt: 'ATK' })}<b>${fmt(c.ATK)}</b></span><span class="ci-st def" title="DEF">${ic('def', { alt: 'DEF' })}<b>${fmt(c.DEF)}</b></span>${hideHp ? '' : `<span class="ci-st hp" title="HP">${ic('hp', { alt: 'HP' })}<b>${hp != null ? fmt(+hp) + '/' : ''}${fmt(c.HP)}</b></span>`}</div>`;
+  return `${power ? `<div class="ci-power" title="전투력 (레벨 반영)">${ic('power', { alt: '전투력' })} <span>POWER</span> <b>${fmt(c.power)}</b></div>` : ''}<div class="ci-stats"><span class="ci-st atk" title="ATK">${ic('atk', { alt: 'ATK' })}<b>${fmt(c.ATK)}</b></span><span class="ci-st def" title="DEF">${ic('def', { alt: 'DEF' })}<b>${fmt(c.DEF)}</b></span>${hideHp ? '' : `<span class="ci-st hp" title="HP">${ic('hp', { alt: 'HP' })}<b>${hp != null ? fmt(+hp) + '/' : ''}${fmt(c.HP)}</b></span>`}</div>`;
 }
 function cardHTML(c, { hp, size = 'md', dim = false, mine = false, uid } = {}) {
   const e = ELEMENTS[c.class] || ELEMENTS.WIND;
@@ -2151,7 +2151,7 @@ function cardHTML(c, { hp, size = 'md', dim = false, mine = false, uid } = {}) {
     ${nSk ? `<div class="sk-count absolute right-1 top-6 md:top-8" title="스킬 ${nSk}개">✦${nSk}</div>` : ''}
     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-1 pt-4 pb-1">
       <div class="text-[10px] md:text-xs font-bold truncate">${c.name}</div>
-      <div class="text-[9px] md:text-[10px] text-amber-400 font-bold">⚡${fmt(c.power)}</div>
+      <div class="text-[9px] md:text-[10px] text-amber-400 font-bold">${ic('power', { alt: '', cls: 'ui-ic-sm' })}${fmt(c.power)}</div>
       <div class="flex justify-between whitespace-nowrap tracking-tighter ${small ? 'text-[8px]' : 'text-[9px]'} md:text-[11px] font-bold">
         <span class="text-orange-400">${ic('atk', { cls: 'ui-ic-sm' })}${fmt(c.ATK)}</span><span class="st-hp text-red-400">${ic('hp', { cls: 'ui-ic-sm' })}${fmt(hp ?? c.HP)}</span><span class="text-sky-400">${ic('def', { cls: 'ui-ic-sm' })}${fmt(c.DEF)}</span>
       </div>
@@ -2598,7 +2598,7 @@ function showDetail(c, { fromHand = false, hp, unit = null, view = null, power =
       <div class="relative shrink-0"><img src="${cardThumb(live.id)}" data-id="${live.id}" class="card-img w-32 md:w-40 aspect-[3/4] object-cover rounded-xl ring-2 ${e.ring}">${window.rarityStars?.(live, S?.story || live.ex ? 'story' : 'base', 'rstars-over', live.ex) || ''}<button type="button" class="zoom-btn absolute bottom-1 right-1" data-zoom="${live.id}"${uInfo ? ` data-uid="${uInfo.uid}"` : ''}${S?.story || live.ex ? ' data-st="1"' : ''}${live.ex ? ` data-ex="${live.ex}" data-name="${String(live.name).replace(/[&"<>]/g, ch => `&#${ch.charCodeAt(0)};`)}"` : ''}${hp != null ? ` data-hp="${hp}"` : ''} title="크게 보기" aria-label="크게 보기">🔍</button></div>
       <div class="flex-1 min-w-0">
         <div class="text-xl font-black leading-tight ci-head">${cardTitle(live, '', true)}</div>
-        ${cardTags(live, [power ? '' : `⚡${fmt(live.power)}`])}
+        ${cardTags(live, [power ? '' : `${ic('power', { alt: '전투력' })}${fmt(live.power)}`])}
         ${cardStatRow(live, hp, power, uInfo)}
       </div>
     </div>
@@ -2614,11 +2614,11 @@ function showDetail(c, { fromHand = false, hp, unit = null, view = null, power =
       ${arcadeUi ? `<div class="grid grid-cols-2 gap-2 mt-3">${Object.entries(ITEMS).map(([type, it]) => { const ce = canEquip(type, unit, S.me); return `
         <button data-equip="${type}" ${ce.ok && myTurn ? '' : 'disabled'} class="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-black text-sm font-bold">${icOf(it)} ${it.label} ${it.desc()} <span class="text-sky-900">${ic('mana')}${it.cost()}</span><div class="text-[10px] font-normal h-3">${unit.items?.[type] ? '장착됨' : (!myTurn || ce.ok ? '' : ce.reason)}</div></button>`; }).join('')}</div>` : ''}` : ''}
     ${unit && !view && canUndoSummon(unit) ? `
-      <button id="undo-btn" class="mt-4 w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 text-black font-bold">↩ 회수 (무료 · 마나 ${S.undo.cost} 환불)</button>
+      <button id="undo-btn" class="mt-4 w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 text-black font-bold">${ic('recall_card', { alt: '회수' })} 회수 (무료 · 마나 ${S.undo.cost} 환불)</button>
       ` : ''}
     ${unit && arcadeUi ? (() => { const rc = canRecall(unit, S.me); return `
       ${rc.ok || !myTurn ? '' : `<div id="recall-reason" class="mt-3 text-sm text-red-400">${rc.reason}</div>`}
-      <button id="recall-btn" ${rc.ok && myTurn ? '' : 'disabled'} class="mt-4 w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-black font-bold">회수 (마나 ${rc.cost})</button>
+      <button id="recall-btn" ${rc.ok && myTurn ? '' : 'disabled'} class="mt-4 w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-black font-bold">${ic('recall_card', { alt: '회수' })} 회수 (마나 ${rc.cost})</button>
       <div class="text-[11px] text-zinc-500 mt-1 text-center">HP 회복 · Lv·XP·아이템 초기화</div>`; })() : ''}
     ${unit && arcadeUi ? (() => { const sc = canSacrifice(unit, S.me); return `
       <button id="sacrifice-btn" ${sc.ok && myTurn ? '' : 'disabled'} class="mt-2 w-full py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-bold">${ic('bleed', { alt: '' })} 희생 (마나 +${sc.gain})${sc.ok || !myTurn ? '' : ` — ${sc.reason}`}</button>
@@ -2940,7 +2940,7 @@ function zoomFromBtn(b) {
   const hp = unit ? unit.hp : (b.dataset.hp != null && b.dataset.hp !== '' ? +b.dataset.hp : null);
   openZoom({ src: `${IMG}${c.id}.webp`, stars: window.rarityStars?.(c, b.dataset.st || b.dataset.ex ? 'story' : 'base', 'rstars-lg', +b.dataset.ex || 0) || '',   // 스토리 EX 카드: 빨간 별
     title: cardTitle(c, '', true),
-    sub: cardTags(c, [`⚡${fmt(c.power)}`]),
+    sub: cardTags(c, [`${ic('power', { alt: '전투력' })}${fmt(c.power)}`]),
     stats: cardStatRow(c, hp, false, unit) });
 }
 // 캡처 단계에서 가로채서 카드 선택/드래그/상세창이 같이 동작하지 않게 함

@@ -78,7 +78,7 @@
     .fx-dmg { position: fixed; z-index: 40; pointer-events: none; font-weight: 900; font-size: 1.35rem; color: #f87171; text-shadow: 0 2px 4px #000, 0 0 8px #7f1d1d; transform: translate(-50%, -50%); animation: fxDmg 1.3s cubic-bezier(.22,.8,.3,1) forwards; }
     @keyframes fxDmg { 0% { opacity: 0; translate: 0 0; scale: .5; } 6% { opacity: 1; scale: 1.6; } 14% { scale: .92; } 20% { scale: 1.05; } 26% { scale: 1; } 55% { opacity: 1; translate: 0 -26px; } 100% { opacity: 0; translate: 0 -58px; } }   /* 천천히 떠오르며 사라짐 */
     /* UI 아이콘 (js/icons.js): 글자 크기에 맞춤 */
-    .log-fab{position:absolute;right:8px;bottom:calc(100% + 6px);z-index:6;width:34px;height:34px;border-radius:999px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);font-size:16px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+    .log-fab{position:absolute;right:8px;bottom:calc(100% + 6px);z-index:6;width:34px;height:34px;border-radius:999px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);font-size:16px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}.log-fab .ui-ic{width:20px;height:20px;margin:0}
     .log-fab:hover{border-color:#fbbf24}
     .log-modal{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
     .log-modal.hidden{display:none}
@@ -270,7 +270,7 @@
     .ci-tag img.ui-ic-skill_count, .story-detail-skills img.ui-ic-skill_count { width: 20px; height: 20px; margin: -3px 0; }   /* 16px 이하는 흐림 */
     .ci-el { font-size: 15px; line-height: 1; display: inline-flex; } .ci-el img { width: 18px; height: 18px; }
     .ci-stats { display: flex; gap: 10px; margin-top: 6px; font-size: 14px; flex-wrap: wrap; justify-content: inherit; }
-    .ci-power { margin-top: 6px; font-size: 15px; color: #fcd34d; font-weight: 800; } .ci-power span { font-size: 11px; color: #a1a1aa; letter-spacing: .05em; } .ci-power b { font-weight: 900; }
+    .ci-power { margin-top: 6px; font-size: 15px; color: #fcd34d; font-weight: 800; display:flex;align-items:center;gap:4px; } .ci-power span { font-size: 11px; color: #a1a1aa; letter-spacing: .05em; } .ci-power b { font-weight: 900; } .ci-power .ui-ic{width:18px;height:18px}
     .ci-st { display: inline-flex; align-items: center; gap: 3px; font-weight: 900; } .ci-st img { width: 18px; height: 18px; }
     .ci-st.atk b { color: #fb923c; } .ci-st.def b { color: #38bdf8; } .ci-st.hp b { color: #f87171; }
     .ci-sk > summary { cursor: pointer; list-style: none; } .ci-sk > summary::-webkit-details-marker { display: none; }
@@ -475,7 +475,7 @@
         <button id="main-logout" class="gm-btn hidden" type="button" data-gm-nobattle data-clarity-mask="true"><img src="img/ui/login.webp" alt=""><span>로그아웃</span></button>
         <button id="main-coupon-open" class="gm-btn" type="button" aria-haspopup="dialog"><b class="gm-q" aria-hidden="true">🎁</b><span>쿠폰 입력</span></button>
         <button id="main-inquiry-open" class="gm-btn" type="button" aria-haspopup="dialog"><img src="img/ui/chat.webp" alt=""><span>문의하기</span></button>
-        <button id="main-pwa-install" class="gm-btn" type="button" hidden><b class="gm-q" aria-hidden="true">📲</b><span>홈 화면에 추가</span></button>
+        <button id="main-pwa-install" class="gm-btn" type="button" hidden><b class="gm-q" aria-hidden="true"><img src="img/ui/add_home.webp" alt="" class="ui-ic"></b><span>홈 화면에 추가</span></button>
       </div>
       <nav id="settings-legal-links" class="legal-links" aria-label="서비스 정책"><a href="/terms.html" target="_blank" rel="noopener noreferrer">이용약관</a><a href="/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="/about.html" target="_blank" rel="noopener noreferrer">서비스 소개</a><a href="/shop-info.html" target="_blank" rel="noopener noreferrer">상품 안내</a><a href="/age.html" target="_blank" rel="noopener noreferrer">연령 확인 (19+)</a></nav>
       <div id="gm-foot" class="gm-foot"></div>
@@ -487,13 +487,13 @@
       <div class="set-row"><span class="set-label"><img src="img/ui/opening.webp" alt="" class="ui-ic"> 공격 연출 스킵</span><button id="main-skip" class="set-toggle" type="button" role="switch" aria-checked="false" aria-label="공격 연출 스킵">OFF</button></div>
       <div class="set-row"><span class="set-label"><img src="img/ui/sound_on.webp" alt="" class="ui-ic" id="main-sound-ic"> 배경음악</span><button id="main-sound" class="set-toggle" type="button" role="switch" aria-checked="true" aria-label="배경음악">ON</button></div>
       <div class="set-row"><span class="set-label">🔔 효과음</span><button id="main-se" class="set-toggle" type="button" role="switch" aria-checked="true" aria-label="효과음">ON</button></div>
-      <div class="set-row"><span class="set-label">🎙️ 스킬 보이스</span><button id="main-voice" class="set-toggle on" type="button" role="switch" aria-checked="true" aria-label="스킬 보이스">ON</button></div>
-      <div class="set-row"><span class="set-label">🗣️ 보이스 언어</span><div class="set-seg" role="radiogroup" aria-label="보이스 언어"><button class="set-toggle on" type="button" role="radio" aria-checked="true" data-voice-lang="en">영어</button><button class="set-toggle" type="button" role="radio" aria-checked="false" data-voice-lang="ja">일본어</button></div></div>
+      <div class="set-row"><span class="set-label"><img src="img/ui/voice_mic.webp" alt="" class="ui-ic"> 스킬 보이스</span><button id="main-voice" class="set-toggle on" type="button" role="switch" aria-checked="true" aria-label="스킬 보이스">ON</button></div>
+      <div class="set-row"><span class="set-label"><img src="img/ui/voice_lang.webp" alt="" class="ui-ic"> 보이스 언어</span><div class="set-seg" role="radiogroup" aria-label="보이스 언어"><button class="set-toggle on" type="button" role="radio" aria-checked="true" data-voice-lang="en">영어</button><button class="set-toggle" type="button" role="radio" aria-checked="false" data-voice-lang="ja">일본어</button></div></div>
       <div class="set-row"><span class="set-label"><img src="img/ui/sound_on.webp" alt="" class="ui-ic"> 보이스·효과음 음량</span><input id="main-voice-vol" class="set-range" type="range" min="0" max="100" step="5" aria-label="보이스·효과음 음량"></div>
       <div class="set-row"><span class="set-label">📳 진동</span><button id="main-haptic" class="set-toggle on" type="button" role="switch" aria-checked="true" aria-label="진동">ON</button></div>
       <div class="set-row set-assets"><span class="set-label">📦 전체 리소스 받기<small id="as-sum" class="as-sum"></small></span><button id="as-dl" class="set-toggle as-btn" type="button">받기</button></div>
       <div id="as-prog" class="as-prog" hidden><div class="as-bar"><i></i></div><div class="as-prog-row"><span class="as-txt">0%</span><button id="as-cancel" class="as-cancel" type="button">그만 받기</button></div></div>
-      <div class="set-row"><span class="set-label">🧹 캐시 삭제<small id="as-have" class="as-sum"></small></span><button id="as-clear" class="set-toggle as-btn" type="button">삭제</button></div>
+      <div class="set-row"><span class="set-label"><img src="img/ui/cache_clear.webp" alt="" class="ui-ic"> 캐시 삭제<small id="as-have" class="as-sum"></small></span><button id="as-clear" class="set-toggle as-btn" type="button">삭제</button></div>
       <div id="ga-consent-settings" data-clarity-mask="true"></div>
       <div id="consent-settings" class="hidden" data-clarity-mask="true"></div>
       <div id="withdraw-settings" data-clarity-mask="true"></div>
@@ -586,7 +586,7 @@
   <div id="me-hand" class="flex gap-2 overflow-x-auto pb-1 pt-3 px-1"></div>
     <button type="button" id="hand-arr-r" class="hand-arr hand-arr-r" aria-label="손패 오른쪽" disabled>›</button>
   </div>
-  <button id="log-toggle" class="log-fab" type="button" title="전투 기록" aria-label="전투 기록" aria-haspopup="dialog" aria-controls="log-modal">📜</button>
+  <button id="log-toggle" class="log-fab" type="button" title="전투 기록" aria-label="전투 기록" aria-haspopup="dialog" aria-controls="log-modal"><img src="img/ui/battle_log.webp" alt="" class="ui-ic"></button>
   </div>
 
 </section>
@@ -595,7 +595,7 @@
 <div id="log-modal" class="log-modal hidden" role="dialog" aria-modal="true" aria-label="전투 기록">
   <div class="log-panel">
     <button id="log-close" aria-label="닫기" class="modal-x w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700">✕</button>
-    <div class="text-lg font-black">📜 전투 기록</div>
+    <div class="text-lg font-black"><img src="img/ui/battle_log.webp" alt="" class="ui-ic"> 전투 기록</div>
     <div id="log" class="log-body text-xs"></div>
   </div>
 </div>
