@@ -1403,6 +1403,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "임나리",
+      "slug": "im_nari_awaken",
       "text": "왜...이렇게 아프지?",
       "expr": "보통"
      },
@@ -1487,6 +1488,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "임나리",
+      "slug": "im_nari_awaken",
       "text": "(...언니...)",
       "expr": "슬픔"
      },
@@ -1496,6 +1498,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "임나리",
+      "slug": "im_nari_awaken",
       "text": "(...너...)",
       "expr": "분노"
      },
@@ -1509,6 +1512,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "임나리",
+      "slug": "im_nari_awaken",
       "text": "이게...뭐지?",
       "expr": "슬픔"
      },
@@ -1531,6 +1535,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "임나리",
+      "slug": "im_nari_awaken",
       "text": "(...유리...)",
       "expr": "보통"
      },
@@ -1557,6 +1562,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "임나리",
+      "slug": "im_nari_awaken",
       "text": "찾아야 해요.",
       "expr": "보통"
      },
