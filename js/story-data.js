@@ -972,8 +972,13 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   // 11/27 림순이 5차 6표정: CH2 김후·이명진·박오류·이영아(CH3 1줄 포함) · CH5 정아영·정서영 (김후 환영 10082 는 카드 그림 유지)
   '김후': 'kim_hu', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong',
   // 11/29 불량배 K·L: 모든 챕터 공용. 챕터 0과 같은 대화 초상화(thug_k_base / thug_l_base, .story-portrait.sp).
-  // 화자 '불량배K'·'불량배-K' → thug_k, '불량배L'·'불량배-L' → thug_l. A–J·M–Z 는 카드 그림 유지.
-  '불량배K': 'thug_k', '불량배-K': 'thug_k', '불량배L': 'thug_l', '불량배-L': 'thug_l' };
+  // 화자 '불량배K'·'불량배-K' → thug_k, '불량배L'·'불량배-L' → thug_l. A–J·M–Z 도 같은 대화 초상화(thug_*_base, .story-portrait.sp)를 쓴다.
+  '불량배A': 'thug_a', '불량배-A': 'thug_a', '불량배B': 'thug_b', '불량배-B': 'thug_b', '불량배C': 'thug_c', '불량배-C': 'thug_c', '불량배D': 'thug_d', '불량배-D': 'thug_d', '불량배E': 'thug_e', '불량배-E': 'thug_e',
+  '불량배F': 'thug_f', '불량배-F': 'thug_f', '불량배G': 'thug_g', '불량배-G': 'thug_g', '불량배H': 'thug_h', '불량배-H': 'thug_h', '불량배I': 'thug_i', '불량배-I': 'thug_i', '불량배J': 'thug_j', '불량배-J': 'thug_j',
+  '불량배K': 'thug_k', '불량배-K': 'thug_k', '불량배L': 'thug_l', '불량배-L': 'thug_l',
+  '불량배M': 'thug_m', '불량배-M': 'thug_m', '불량배N': 'thug_n', '불량배-N': 'thug_n', '불량배O': 'thug_o', '불량배-O': 'thug_o', '불량배P': 'thug_p', '불량배-P': 'thug_p', '불량배Q': 'thug_q', '불량배-Q': 'thug_q',
+  '불량배R': 'thug_r', '불량배-R': 'thug_r', '불량배S': 'thug_s', '불량배-S': 'thug_s', '불량배T': 'thug_t', '불량배-T': 'thug_t', '불량배U': 'thug_u', '불량배-U': 'thug_u', '불량배V': 'thug_v', '불량배-V': 'thug_v',
+  '불량배W': 'thug_w', '불량배-W': 'thug_w', '불량배X': 'thug_x', '불량배-X': 'thug_x', '불량배Y': 'thug_y', '불량배-Y': 'thug_y', '불량배Z': 'thug_z', '불량배-Z': 'thug_z' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
