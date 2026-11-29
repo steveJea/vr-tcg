@@ -43,27 +43,14 @@
     save = clampPoints({ ...fresh(), ...(serverMode ? cdata : local || {}) });
     if (serverMode || save.statRefunded) cacheLocal();
   }
-  // 반복 클리어 악용 방지: (보유 + 분배한) 포인트는 첫 클리어로 얻을 수 있는 총량을 넘을 수 없음
-  function earnedPoints(sv) {
-    let n = 0;
-    for (const ch of D.chapters) for (const no of sv.cleared?.[ch.id] || []) { const ph = ch.phases.find(p => p.no === no); if (ph) n += D.statPoints[ph.type] || 0; }
-    return n;
-  }
-  /** 스탯 규칙이 바뀌면 예전 분배를 전부 돌려줌: 카드 전용 포인트로 쓴 만큼은 그 카드 전용으로, 나머지는 공용 포인트로 (서버는 story_statpt.sql) */
-  function refundStats(sv) {
-    if ((sv.statV | 0) >= (D.statRuleV || 1)) return;
-    let any = 0;
-    for (const o of sv.owned || []) {
-      const used = Object.values(o.boost || {}).reduce((x, y) => x + (+y || 0), 0), card = Math.min(used, o.spentCard | 0);
-      sv.points = (sv.points | 0) + used - card; o.cpts = (o.cpts | 0) + card; o.spentCard = 0; o.boost = {}; any += used;
-    }
-    sv.statV = D.statRuleV || 1; if (any) sv.statRefunded = true;   // 돌려준 게 있을 때만 안내
-  }
+  // 스토리 클리어 스탯 포인트는 폐지됨. 예전 분배·보유 포인트는 서버 SQL이 회수하고, 클라이언트는 다시 채워 넣지 않음.
+  function earnedPoints() { return 0; }
+  function refundStats() {}
   function clampPoints(sv) {
     migrate(sv);
-    if (!serverMode) refundStats(sv);   // 서버 모드는 서버(SQL)가 돌려줌
-    const used = (sv.owned || []).reduce((a, o) => a + Object.values(o.boost || {}).reduce((x, y) => x + (+y || 0), 0) - (o.spentCard | 0), 0);   // 카드 전용 포인트로 쓴 양은 제외
-    sv.points = Math.max(0, Math.min(sv.points | 0, earnedPoints(sv) - used));
+    sv.points = 0;
+    for (const o of sv.owned || []) { o.boost = {}; o.cpts = 0; o.spentCard = 0; }
+    sv.statV = Math.max(sv.statV | 0, 4);
     return sv;
   }
   // ----- 보유 카드 = 카드 1장씩(인스턴스). 예전 형식(count)은 서버 story_merge.sql 과 같은 방식으로 분리 -----
@@ -488,16 +475,6 @@
     if (mode === 'quiet') return;   // 소환 등 목적 화면만 열 때 허브를 먼저 그리지 않음 (PvP→소환에 스토리 허브가 잠깐 비치던 것)
     renderHub();
     if (mode === 'go' && nextPlay()) goContinue();
-    // 스탯 규칙 변경 안내 (한 번만)
-    const RF = `vrTcgStatRefundSeen:${user()?.id || 'guest'}:${D.statRuleV || 1}`;
-    if (save.statRefunded && !localStorage.getItem(RF)) {
-      try { localStorage.setItem(RF, '1'); } catch {}
-      const k = D.statPerPoint;
-      popup(`<div class="text-lg font-black mb-2">📈 규칙 변경 · 포인트 반환됨</div>
-        <details class="vr-tip"><summary>ⓘ 규칙</summary><div class="vr-tip-b">· 포인트 1당 ATK +${k.ATK}, HP +${k.HP}, DEF +${k.DEF}<br>· 같은 스탯 ${D.statFull + 1}번째 포인트부터는 절반만 올라요<br>· 한 스탯에는 그 인재 포인트 합계의 절반(올림)까지만 넣을 수 있어요</div></details>
-        <div class="flex gap-2 mt-4"><button data-close-pop class="flex-1 py-2.5 rounded-xl bg-zinc-700 font-bold">나중에</button><button id="story-refund-go" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-black font-bold">📈 지금 분배</button></div>`);
-      $('story-refund-go').onclick = () => { $('story-pop')?.querySelector('[data-close-pop]')?.click(); openStats(() => renderHub()); };
-    }
   }
 
   // ----- 오프닝 영상 (처음 들어올 때 1회 + '오프닝 다시 보기') -----
@@ -832,12 +809,12 @@
       ${hubSlot(c + 1, 'small')}${hubSlot(c, 'big')}${hubSlot(c - 1, 'small')}
       <button class="hub-ch-arr" id="hub-down" ${c > 0 ? '' : 'disabled'} aria-label="이전 챕터 보기">▼</button></div>`;
     show(`<div class="story-hub-bg" aria-hidden="true"></div><div class="story-hub">
-      <div class="story-top hub-top"><div class="hub-top-r1"><button class="story-back" data-go="home">← 처음으로</button><b class="hub-title">${ic('story_mode', { alt: '' })} 스토리</b><span data-vr-player></span></div><div class="hub-top-r2">${document.body.classList.contains('gnb-on') ? `<button class="hub-chip" data-go="cards" title="내 인재 · 스탯 분배">🃏 내 인재${save.points ? `<i class="story-badge">${save.points}</i>` : ''}</button><button class="hub-chip" data-go="bonds" title="인연 조합">🤝 인연</button>` : ''}<span data-dailybtn></span><span data-mailbtn></span></div></div>
+      <div class="story-top hub-top"><div class="hub-top-r1"><button class="story-back" data-go="home">← 처음으로</button><b class="hub-title">${ic('story_mode', { alt: '' })} 스토리</b><span data-vr-player></span></div><div class="hub-top-r2">${document.body.classList.contains('gnb-on') ? `<button class="hub-chip" data-go="cards" title="내 인재">🃏 내 인재</button><button class="hub-chip" data-go="bonds" title="인연 조합">🤝 인연</button>` : ''}<span data-dailybtn></span><span data-mailbtn></span></div></div>
       ${HUB_SECTIONS.map(f => { try { return f() || ''; } catch { return ''; } }).join('')}${sel}
       <button class="story-hub-go main-btn" id="story-continue" ${nx ? '' : 'disabled'}><b>▶ 이어하기</b><small>${nx ? `${esc(nx.base.title)} · Phase.${nx.ph.no}${nx.ph.type === 'boss' ? ' · BOSS' : ''}` : '열린 챕터를 모두 클리어했어요'}</small></button>
       <button class="hub-gacha" data-go="gacha"><span class="hub-gacha-t"><b>🎴 인재영입</b><small>${canDraw() ? '오늘의 일반 영입 가능!' : '프리미엄 영입'}</small></span><span class="story-hub-tk">${tickets ? `🎟️ ${tickets}` : ''}</span>${canDraw() ? '<i class="story-badge">1</i>' : ''}</button>
       <div class="hub-menu">
-        <button data-go="cards" title="내 인재 · 스탯 분배"><span>🃏</span>내 인재${save.points ? `<i class="story-badge">${save.points}</i>` : ''}</button>
+        <button data-go="cards" title="내 인재"><span>🃏</span>내 인재</button>
         <button data-go="bonds" title="인연 조합"><span>🤝</span>인연</button>
         <button id="story-quest" type="button" onclick="window.VRQuest&&VRQuest.open()"><span>🗼</span>시련의 탑</button>
         <button id="story-mypage" type="button" onclick="window.VRMyPage&&VRMyPage.open()" data-friendbadge><span>👤</span>마이</button>
@@ -1313,6 +1290,11 @@
       let closed = false; goFull();
     });
   }
+  const rewardIdsOf = (ch, no) => {
+    const raw = ch.rewardCards?.[no] ?? D.chapters.find(c => c.id === ch.id)?.rewardCards?.[no];
+    if (raw == null || raw === '') return [];
+    return (Array.isArray(raw) ? raw : [raw]).map(String).filter(Boolean);
+  };
   async function result(ch, ph, win, reason, st = {}) {
     const previousStars = starsOf(ch.id, ph.no);
     // 페이즈 loseClears (CH12 P14 안지수 vs 임유리): 져도(포기 제외) 승리와 같은 길로 클리어 처리 + 별 3개. 이 플래그 없는 페이즈는 그대로
@@ -1341,12 +1323,19 @@
       }
       if (!first) return { exp };
       const have = new Set(save.owned.map(o => o.id));
-      const fixed = ch.rewardCards?.[ph.no] || D.chapters.find(c => c.id === ch.id)?.rewardCards?.[ph.no];   // 페이즈 고정 보상 (보유해도 한 장 더)
-      const rc = fixed ? card(fixed) : ch.rewardCard ? rand(pool().filter(c => c.grade === ch.rewardCard && !have.has(String(c.id)))) : null;
-      if (rc) save.owned.push(newCard(rc.id));
+      const fixed = rewardIdsOf(ch, ph.no);   // 페이즈 고정 보상 (보유해도 한 장 더, 2장까지)
+      const rids = [];
+      if (fixed.length) {
+        for (const id of fixed) { if (card(id)) { save.owned.push(newCard(id)); rids.push(String(id)); } }
+      } else if (ch.rewardCard) {
+        const rc = rand(pool().filter(c => c.grade === ch.rewardCard && !have.has(String(c.id))));
+        if (rc) { save.owned.push(newCard(rc.id)); rids.push(String(rc.id)); }
+      }
       save.cleared[ch.id] = [...clearedOf(ch), ph.no];
-      save.points += D.statPoints[ph.type];   // 스탯 포인트는 페이즈 첫 클리어 때만
-      return { first: true, points: D.statPoints[ph.type], reward_id: rc && String(rc.id), exp };
+      const g = (ch.clearGold || D.chapters.find(c => c.id === ch.id)?.clearGold || {})[ph.no] | 0;
+      const b = (ch.clearBlood || D.chapters.find(c => c.id === ch.id)?.clearBlood || {})[ph.no] | 0;
+      const drops = (g || b) ? { gold: g, blood: b } : undefined;
+      return { first: true, points: 0, reward_id: rids[0] || null, reward_ids: rids, drops, exp };
     }, r => r.data);
     if (!res.ok) {
       const m = String(res.error?.message || ''), why = /요$|주세요\.?$/.test(m) ? esc(m) : /too fast/.test(m) ? '전투가 너무 빨리 끝나서 기록이 인정되지 않았어요.' : /direct replay required/.test(m) ? '전투 결과를 서버가 확인하지 못했어요. 다시 도전해 주세요.' : /battle not started/.test(m) ? '전투 시작 기록이 없어요. (새로고침·다른 기기에서 전투를 시작했을 수 있어요)' : `결과를 서버에 저장하지 못했어요.${m ? ` (${esc(m)})` : ''}`;
@@ -1360,7 +1349,10 @@
     }
     const r = res.r || {};
     const pr = res.raw?.player || null; if (pr) window.VRPlayer?.set(pr);
-    first = !!r.first; pts = r.points | 0; reward = r.reward_id ? card(r.reward_id) : null;
+    first = !!r.first; pts = 0;
+    const rids = (Array.isArray(r.reward_ids) && r.reward_ids.length ? r.reward_ids : (r.reward_id ? [r.reward_id] : [])).map(String);
+    const rewards = rids.map(id => card(id)).filter(Boolean);
+    reward = rewards[0] || null;
     // 승리 후 대사: 페이즈 after(막간·루트 엔딩) → 보스면 챕터 엔딩. 첫 클리어 때만
     if (first && ph.after?.length) await new Promise(ok => {
       const go = () => playLines(ph.after, [], ok, /엔딩/.test(ph.afterTitle || '') ? 'ending' : 'story', ph.hero || ch.hero);
@@ -1383,15 +1375,14 @@
     const starRow = stars ? `<div class="story-star-res">${starHtml(stars, 'big')}<div class="text-xs text-zinc-300 mt-2 inline-flex flex-col items-start gap-0.5 text-left">${ph.loseClears ? '<div><b class="text-emerald-400">✔</b> 이겨도 져도 별 3개인 페이즈</div>' : ''}${ph.loseClears ? '' : (() => { const t = ph.starTurns || STAR_TURNS, k = ph.starMana ?? STAR_MANA, need = Math.ceil(st.maxMana * k), okT = (st.myTurns | 0) <= t, okM = st.mana >= need, ln = (ok, txt) => `<div><b class="${ok ? 'text-emerald-400' : 'text-red-400'}">${ok ? '✔' : '✖'}</b> ${txt}</div>`;
       return ln(true, `${ic('story_star_on', { alt: '' })} 클리어`) + ln(okT, `${ic('story_star_on', { alt: '' })} 내 턴 ${t}턴 이내 <span class="text-zinc-500">(${st.myTurns | 0}턴)</span>`) + ln(okM, `${ic('story_star_on', { alt: '' })} 남은 마나 ${Math.round(k * 100)}% 이상 <span class="text-zinc-500">(${st.mana}/${st.maxMana}, 필요 ${need})</span>`); })()}${stars > bestB && bestB ? '<div><b class="text-amber-300">최고 기록!</b></div>' : ''}</div></div>` : '';
     show(`<div class="story-battle-result text-center py-6"><div class="story-chapter-sub">Phase.${ph.no} CLEAR</div><div class="story-chapter-big text-emerald-300">${lostOk ? 'STORY CLEAR' : 'VICTORY'}</div>${lostOk ? '<div class="text-zinc-300 text-sm mt-1">졌지만 이야기는 계속돼요.</div>' : ''}${starRow}
-      ${reward ? `<div class="mt-4 text-amber-200 font-bold">🎁 보상 인재 획득!</div><div class="flex justify-center mt-2 story-reward">${tile(reward)}</div>` : ''}
+      ${rewards.length ? `<div class="mt-4 text-amber-200 font-bold">🎁 보상 인재 획득!</div><div class="flex justify-center gap-2 flex-wrap mt-2 story-reward">${rewards.map(c => tile(c)).join('')}</div>` : ''}
       ${tk?.added ? `<div class="mt-3 text-amber-200 font-bold">🎟️ 챕터 클리어 보상: 소환권 +${tk.added} <small class="text-zinc-400">(특수 뽑기에서 사용)</small></div>` : ''}
       ${tk?.special_added ? `<div class="mt-2 text-amber-200 font-bold">${SP_TK_IC} 스페셜 소환권 +${tk.special_added}</div>` : ''}
       ${r.drops ? `<div class="story-drops mt-3">${first ? '🎁 첫 클리어 ' : ''}획득 ${curTxt(r.drops)}</div>` : ''}
       ${playerResult(pr)}
       ${expList(r.exp)}
-      ${pts ? `<div class="mt-4 text-lg">스탯 포인트 <b class="text-emerald-300">+${pts}</b> (보유 ${save.points})</div>` : ''}
-      <div class="flex flex-col gap-2 max-w-xs mx-auto mt-5">${needVid ? '<button class="story-btn story-endvid" data-go="endvid">🎬 엔딩 보기</button>' : ''}<div class="story-split">${'<button class="story-btn" data-go="stats">📈 스탯업</button>'}${hasNext ? `<button class="story-btn story-next" ${needVid ? 'style="display:none"' : ''} data-go="nextch" ${nextOpen ? '' : 'disabled'} title="${nextPh ? `Phase.${nextPh.no}` : nextOpen ? esc(nextChB.title) : ''}">${nextOpen ? '▶' : '🔒'} NEXT</button>` : ''}</div><button class="story-back" data-go="map">챕터 지도로</button></div></div>`);
-    bind({ stats: () => openStats(renderMap), endvid: () => endingVideo(ch).then(() => { const n = root().querySelector('.story-next'); if (n) n.style.display = ''; }), nextch: () => { if (nextPh) startPhase(ch, nextPh, { fromNext: true }); else if (nextOpen) { hubC = nextI; chapterCard(nextChB).then(() => renderMap(nextI)); } } });
+      <div class="flex flex-col gap-2 max-w-xs mx-auto mt-5">${needVid ? '<button class="story-btn story-endvid" data-go="endvid">🎬 엔딩 보기</button>' : ''}${hasNext ? `<div class="story-split"><button class="story-btn story-next" ${needVid ? 'style="display:none"' : ''} data-go="nextch" ${nextOpen ? '' : 'disabled'} title="${nextPh ? `Phase.${nextPh.no}` : nextOpen ? esc(nextChB.title) : ''}">${nextOpen ? '▶' : '🔒'} NEXT</button></div>` : ''}<button class="story-back" data-go="map">챕터 지도로</button></div></div>`);
+    bind({ endvid: () => endingVideo(ch).then(() => { const n = root().querySelector('.story-next'); if (n) n.style.display = ''; }), nextch: () => { if (nextPh) startPhase(ch, nextPh, { fromNext: true }); else if (nextOpen) { hubC = nextI; chapterCard(nextChB).then(() => renderMap(nextI)); } } });
     if (pr?.levelups) levelUpFx('PLAYER LEVEL UP!'); else if ((r.exp || []).some(e => e.level > e.from)) levelUpFx();
   }
   // 다음 챕터 진입 타이틀 카드: CHAPTER N / 부제 — 페이드 인 → 1.7초 → 페이드 아웃. 탭하면 건너뜀
@@ -1418,7 +1409,9 @@
 
   // ----- 스탯 분배 (팝업) -----
   // 카드 전용 포인트(레벨업 보상, 그 카드에만)를 먼저 쓰고, 모자라면 전역 포인트(첫 클리어 보상)를 씀
-  function openStats(after, start = 0) {
+  function openStats(after) {
+    if (typeof after === 'function') after();
+    return;
     save.owned.forEach(norm);
     let sel = start, left = save.points, tabX = 0;
     const temp = save.owned.map(o => ({ ...(o.boost || {}) })), cleft = save.owned.map(o => o.cpts | 0), gUsed = save.owned.map(() => 0);
@@ -1558,7 +1551,7 @@
   for (const t of ['click', 'keydown']) document.addEventListener(t, e => { const b = e.target.closest?.('[data-skid]'); if (!b || (t === 'keydown' && e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); e.stopPropagation(); skillPop(b.dataset.skid, b); }, true);
   const exStars = (c, o, cls = 'rstars-over rstars-sm story-pick-stars') => window.rarityStars?.(c, 'story', cls, exOf(o)) || '';
   const pickStars = exStars;
-  const ownTile = (o, c, badges = '', after = '') => `<div class="story-card story-own-tile ${rcls(c)}"><div class="story-card-img"><img src="${cardThumb(c.id)}" alt="${esc(c.name)}" loading="lazy" onerror="this.style.visibility='hidden'">${exStars(c, o)}${isLeader(o) ? `<span class="story-own-leader" title="리더">${ic('crown', { alt: '리더' })}</span>` : ''}${o.cpts ? `<div class="story-cpts">+${o.cpts}</div>` : ''}${badges}${after ? `<div class="story-own-acts">${after}</div>` : ''}</div><div class="story-card-name">${esc(c.name.replace(/^\[EX\d+\] /, ''))}</div><div class="story-own-lv">Lv.${o.level}</div></div>`;
+  const ownTile = (o, c, badges = '', after = '') => `<div class="story-card story-own-tile ${rcls(c)}"><div class="story-card-img"><img src="${cardThumb(c.id)}" alt="${esc(c.name)}" loading="lazy" onerror="this.style.visibility='hidden'">${exStars(c, o)}${isLeader(o) ? `<span class="story-own-leader" title="리더">${ic('crown', { alt: '리더' })}</span>` : ''}${badges}${after ? `<div class="story-own-acts">${after}</div>` : ''}</div><div class="story-card-name">${esc(c.name.replace(/^\[EX\d+\] /, ''))}</div><div class="story-own-lv">Lv.${o.level}</div></div>`;
   /** 같은 인재 여러 장 (x2 배지): 작은 팝업 · 상세 / 합성 (합성은 기존 미리보기 → 레벨 MAX 아니면 임유리 확인 그대로) */
   function copiesPop(id) {
     const list = copiesOf(id).slice().sort((a, b) => isLeader(b) - isLeader(a) || exOf(b) - exOf(a) || b.level - a.level), c = card(id); if (!list.length || !c) return;
@@ -1572,8 +1565,8 @@
   }
   function renderCards() {
     const k = D.statPerPoint; save.owned.forEach(norm);
-    const anyPts = save.points || cptsTotal(), all = groups(), gs = all.filter(g => passFilter(g.id, g.list));
-    show(`${ext ? `<button class="story-extback" data-pvpback>← ${esc(ext.label || '돌아가기')}</button>` : ''}${topBar('🃏 보유 인재', rosterFrom === 'mypage' ? 'mypage' : 'hub')}<div class="story-cards-meta">${all.length}종 · ${save.owned.length}명 · P ${save.points}${cptsTotal() ? ` · 전용 ${cptsTotal()}` : ''}
+    const all = groups(), gs = all.filter(g => passFilter(g.id, g.list));
+    show(`${ext ? `<button class="story-extback" data-pvpback>← ${esc(ext.label || '돌아가기')}</button>` : ''}${topBar('🃏 보유 인재', rosterFrom === 'mypage' ? 'mypage' : 'hub')}<div class="story-cards-meta">${all.length}종 · ${save.owned.length}명
       <span class="story-cards-acts"><button class="story-mini" data-go="decks">🗂 덱</button>${serverMode && window.VRGear && !window.VRGear.off ? '<button class="story-mini" data-go="gearbag">🎒 장비</button>' : ''}${save.owned.length > 1 ? '<button class="story-mini story-mini-red" data-go="bulk">' + ic('discard', { alt: '' }) + ' 일괄 분해</button>' : ''}</span></div>
       ${(() => { const lo = byUid(save.leader), le = lo && leaderEff(lo.id); return le ? `<div class="story-leader-bar" title="${esc(le.text)}"><div class="min-w-0">${ic('crown', { alt: '' })} <b>${esc(exName(lo, card(lo.id)?.name))}</b> <small>${esc(le.label)}</small></div><button class="story-mini" data-go="leader" ${leaderUnlocked() ? '' : 'disabled title="챕터 1 클리어 후"'}>${leaderUnlocked() ? '변경' : '🔒 CH1'}</button></div>` : ''; })()}
       ${all.length > 1 ? sortBar() + filterBar() : ''}${gs.length ? '' : '<div class="story-empty">없음</div>'}<div class="story-grid">${gs.map(gr => { const o = gr.rep, c = shown(o); if (!c) return ''; const b = o.boost || {}, n = gr.list.length;
@@ -1581,8 +1574,8 @@
         const mergeable = gr.list.some(canMerge);
         return `<div class="story-group"><div data-uid="${o.uid}" class="story-owned">${ownTile(o, c, `${gr.list.some(x => (x.locked || inDeck(x)) && !isLeader(x)) ? '<div class="story-lockbadge" title="잠금">🔒</div>' : ''}${gr.list.some(isFav) ? `<div class="story-favbadge">${ic('fav_on', { alt: '' })}</div>` : ''}`, `${mergeable ? `<button class="story-merge-mini" data-merge="${(gr.list.find(canMerge)).uid}" title="합성" aria-label="합성">${ic('merge', { alt: '합성' }) || '✦'}</button>` : ''}${n > 1 ? `<button class="story-expand" data-expand="${gr.id}" title="${n}명 보기" aria-label="같은 인재 ${n}명 보기">x${n}</button>` : ''}`)}</div>
           </div>`; }).join('')}</div>
-      ${anyPts ? '<div class="text-center mt-4"><button class="story-btn" data-go="stats">📈 스탯 분배하기</button></div>' : ''}`);
-    bind({ gearbag: () => window.VRGear?.bag?.(), stats: () => openStats(renderCards), bulk: () => bulkDiscard(), leader: () => pickLeader(), decks: () => { rosterFrom = rosterFrom === 'mypage' ? 'mypage-deck' : null; renderDecks(); }, mypage: backMyPage });
+`);
+    bind({ gearbag: () => window.VRGear?.bag?.(), bulk: () => bulkDiscard(), leader: () => pickLeader(), decks: () => { rosterFrom = rosterFrom === 'mypage' ? 'mypage-deck' : null; renderDecks(); }, mypage: backMyPage });
     bindFilter(renderCards);
     root().querySelectorAll('[data-uid]').forEach(el => el.onclick = () => cardDetail(el.dataset.uid));
     root().querySelectorAll('[data-merge]').forEach(b => b.onclick = e => { e.stopPropagation(); mergePreview(b.dataset.merge); });
@@ -1679,12 +1672,11 @@
         <div class="cd-stats" role="button" tabindex="0" title="눌러서 기본 + 레벨 보기"><div class="cd-power"><span>${ic('power', { alt: '전투력' })} POWER</span><b>${fmt(c.power)}</b>${gDelta(c.power, dl?.power)}<small class="cd-brk">기본 ${fmt(card(o.id).power)}${c.power !== c0.power ? ` <i class="text-sky-300">+${fmt(c.power - c0.power)} 장비</i>` : ''}</small></div>${STATS.map(s => { const base = card(o.id)[s], exB = Math.round(base * (1 + exbOf(o) / 100)) - base, lvB = Math.round(base * (1 + exbOf(o) / 100) * (1 + lvPct(o) / 100)) - base - exB, pt = ptGain(s, o.boost?.[s]);
           return `<div><span>${STAT_LABEL[s]}</span><b>${fmt(c[s])}</b>${gDelta(c[s], dl?.[s])}<small class="cd-brk">기본 ${fmt(base)}${exB ? ` <i class="text-red-300">+${fmt(exB)} EX</i>` : ''}${lvB ? ` <i class="text-amber-300">+${fmt(lvB)} 레벨</i>` : ''}${pt ? ` <i class="text-emerald-300">+${fmt(pt)} 포인트</i>` : ''}${c[s] !== c0[s] ? ` <i class="text-sky-300">+${fmt(c[s] - c0[s])} 장비</i>` : ''}</small></div>`; }).join('')}<div><span>💠 COST</span><b>${+c.cost || 0}</b></div>
           <div class="cd-brk cd-more">최대 Lv.${cap} · 누적 EXP ${fmt(o.totalExp)}${exOf(o) ? ` · <span class="text-red-300">EX${exOf(o)} +${exbOf(o)}%</span> (${exOf(o)}/${maxEx(o)}${exOf(o) >= maxEx(o) ? ' 최대 합성' : ''})` : ''}${n > 1 ? `<br>같은 인재 ${n}명 중 1명${rep ? ' (⚔️ 전투 출전)' : ''} · 전투에는 1장만 나가요 (리더 · 없으면 레벨이 가장 높은 장)` : ''}</div></div>
-        ${o.cpts ? `<div class="text-xs mt-1">남은 인재 전용 포인트 <b class="text-sky-300">${o.cpts}</b></div>` : ''}</div></div>
+        </div></div>
       <div id="story-d-lvwrap">${lvUpBox(o)}</div>
       <div id="story-d-gear">${window.VRGear?.slotsHTML?.(o.id, c.grade) || ''}</div>
       ${(() => { const le = leaderEff(o.id); return le ? `<div class="cd-leader ${isLeader(o) ? 'on' : 'dim'}">${ic('crown', { alt: '리더 스킬' })} <span>${esc(le.text)}</span></div>` : ''; })()}
-      <div class="cd-acts"><button id="story-d-stats" class="cd-ic stats" title="스탯 분배" aria-label="스탯 분배" ${save.points || o.cpts ? '' : 'disabled'}>📈</button>
-      <button id="story-d-discard" class="cd-ic discard" title="분해" aria-label="분해" ${canDiscard(o) ? '' : 'disabled'}>${ic('discard', { alt: '분해' }) || '분해'}</button>
+      <div class="cd-acts"><button id="story-d-discard" class="cd-ic discard" title="분해" aria-label="분해" ${canDiscard(o) ? '' : 'disabled'}>${ic('discard', { alt: '분해' }) || '분해'}</button>
       ${canMerge(o) ? `<button id="story-d-merge" class="cd-sm merge" title="합성 (EX${exOf(o)} → EX${exOf(o) + 1})${serverMode ? ` · 이상한 조각 ${shardCost(o)}` : ''}">${ic('merge', { alt: '합성' })}</button>` : ''}
       <button id="story-d-fav" class="cd-sm fav ${isFav(o) ? 'on' : ''}" title="즐겨찾기" aria-pressed="${isFav(o)}">${ic(isFav(o) ? 'fav_on' : 'fav_off', { alt: '즐겨찾기' })}</button>
       <button id="story-d-lock" class="cd-sm" aria-label="잠금" title="${isLeader(o) ? '리더' : inDeck(o) ? '덱 인재' : '잠금'}" ${isLeader(o) || inDeck(o) ? 'disabled' : ''}>${o.locked && !isLeader(o) && !inDeck(o) ? '🔓' : '🔒'}</button>
@@ -1699,7 +1691,6 @@
     $('story-d-lock').onclick = () => askYN(o.locked ? '잠금을 풀까요?' : '잠글까요?', () => { p.close(true); setLock(o.uid, !o.locked); });
     $('story-d-fav').onclick = () => askYN(isFav(o) ? '즐겨찾기를 해제할까요?' : '즐겨찾기에 추가할까요?', () => { p.close(true); setFav(o.uid, !isFav(o)); });
     { const lb = $('story-d-leader'); if (lb) lb.onclick = () => { p.close(true); confirmLeader(o.uid, () => cardDetail(o.uid)); }; }
-    $('story-d-stats').onclick = () => askYN('스탯을 분배할까요?', () => { p.close(true); openStats(renderCards, idxOf(o)); });   // 분해·합성·리더는 원래 확인창이 있어 그대로
     $('story-d-discard').onclick = () => { p.close(true); pickTarget(o.uid); };
     const mb = $('story-d-merge'); if (mb) mb.onclick = () => { p.close(true); mergePreview(o.uid); };
     document.querySelectorAll('#story-pop [data-skup]').forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); p.close(true); skillUp(o.uid, +b.dataset.skup); });

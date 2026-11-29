@@ -1,0 +1,2762 @@
+{
+  "source": "전투정리2 '클리어 보상' (2026-11-29) + chapter-clear 일반 10 + 심연석 50는 이 표에 없음(기존 _story_ticket_sync 유지)",
+  "notes": [
+    "골드 1000 / 피 500 is additive on top of existing first-clear _story_drops",
+    "No 일반 소환권 in this sheet column",
+    "specialTickets only on 19-13,20-13,21-14,22-14,23-16,24-14",
+    "stat points removed entirely"
+  ],
+  "phases": [
+    {
+      "chapter": 0,
+      "phase": 1,
+      "rewardCards": [
+        "10256"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 0,
+      "phase": 2,
+      "rewardCards": [
+        "10462"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 0,
+      "phase": 3,
+      "rewardCards": [
+        "10207"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 0,
+      "phase": 4,
+      "rewardCards": [
+        "10208"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 0,
+      "phase": 5,
+      "rewardCards": [
+        "10392"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 1,
+      "phase": 1,
+      "rewardCards": [
+        "10248"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 1,
+      "phase": 2,
+      "rewardCards": [
+        "10093"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 1,
+      "phase": 3,
+      "rewardCards": [
+        "10298"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 1,
+      "phase": 4,
+      "rewardCards": [
+        "10081"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 1,
+      "phase": 5,
+      "rewardCards": [
+        "10308"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 2,
+      "phase": 10,
+      "rewardCards": [
+        "10384"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 3,
+      "phase": 10,
+      "rewardCards": [
+        "10300"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 4,
+      "phase": 10,
+      "rewardCards": [
+        "10442"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 5,
+      "phase": 10,
+      "rewardCards": [
+        "10110"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 6,
+      "phase": 10,
+      "rewardCards": [
+        "10267"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 7,
+      "phase": 10,
+      "rewardCards": [
+        "10231"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 8,
+      "phase": 15,
+      "rewardCards": [
+        "10415"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 15,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 16,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 17,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 9,
+      "phase": 18,
+      "rewardCards": [
+        "10413",
+        "10414"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 15,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 16,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 10,
+      "phase": 17,
+      "rewardCards": [
+        "10394"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 15,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 11,
+      "phase": 16,
+      "rewardCards": [
+        "10072"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 15,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 16,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 17,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 18,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 19,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 20,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 12,
+      "phase": 21,
+      "rewardCards": [
+        "10229"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 13,
+      "phase": 15,
+      "rewardCards": [
+        "10317"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 15,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 16,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 17,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 14,
+      "phase": 18,
+      "rewardCards": [
+        "10290"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 15,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 15,
+      "phase": 16,
+      "rewardCards": [
+        "10406"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 16,
+      "phase": 12,
+      "rewardCards": [
+        "10307"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 17,
+      "phase": 15,
+      "rewardCards": [
+        "10341",
+        "10117"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 15,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 18,
+      "phase": 16,
+      "rewardCards": [
+        "10118"
+      ],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 19,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 10
+    },
+    {
+      "chapter": 20,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 20,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 10
+    },
+    {
+      "chapter": 21,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 21,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 10
+    },
+    {
+      "chapter": 22,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 22,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 10
+    },
+    {
+      "chapter": 23,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 15,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 23,
+      "phase": 16,
+      "rewardCards": [],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 10
+    },
+    {
+      "chapter": 24,
+      "phase": 1,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 2,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 3,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 4,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 5,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 6,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 7,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 8,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 9,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 10,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 11,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 12,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 13,
+      "rewardCards": [],
+      "clearGold": 1000,
+      "clearBlood": 500,
+      "specialTickets": 0
+    },
+    {
+      "chapter": 24,
+      "phase": 14,
+      "rewardCards": [],
+      "clearGold": 0,
+      "clearBlood": 0,
+      "specialTickets": 10
+    }
+  ],
+  "cardNames": {
+    "10256": "오유나",
+    "10462": "황보예",
+    "10207": "송지아",
+    "10208": "송지은",
+    "10392": "주예린",
+    "10248": "예유진",
+    "10093": "남태은",
+    "10298": "이명진",
+    "10081": "김후",
+    "10308": "이윤이",
+    "10384": "조윤하",
+    "10300": "이민채",
+    "10442": "한겨울",
+    "10110": "문지아",
+    "10267": "유가을",
+    "10231": "안지윤",
+    "10415": "최윤희",
+    "10413": "최윤아",
+    "10414": "최윤정",
+    "10394": "지세련",
+    "10072": "김지수",
+    "10229": "안지수",
+    "10317": "이혜경",
+    "10290": "윤진아",
+    "10406": "최국선",
+    "10307": "이영하",
+    "10341": "장초롱",
+    "10117": "민지은",
+    "10118": "민홍기"
+  }
+}

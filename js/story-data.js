@@ -9,8 +9,8 @@ window.STORY_DATA = {
     { id: '10265', name: '용지혜', tagline: '🔒' },
     { id: '10224', name: '안리', tagline: '🔒' },
   ],
-  // 밸런스: 승리 시 스탯 포인트, 포인트 1당 상승량
-  statPoints: { normal: 3, boss: 5 },
+  // 스탯 포인트는 폐지 (2026-11-29). 포인트 1당 상승량 공식은 예전 강화 표시용으로만 남김
+  statPoints: { normal: 0, boss: 0 },
   statPerPoint: { ATK: 1, HP: 5, DEF: 1 },
   // 같은 스탯에 넣은 포인트: statFull 개까지는 위 상승량 그대로, 그 뒤로는 절반 (합계는 버림)
   // 한 스탯에는 그 카드에 넣은 포인트 합계의 절반(올림)까지만. 예) 합계 7 → 한 스탯 최대 4
@@ -41,9 +41,9 @@ window.STORY_DATA = {
   chapters: [
     {
       id: 1, title: 'CHAPTER 1', subtitle: 'THE BRUTAL CITY',
-      rewardCard: 'NORMAL',   // 페이즈 첫 클리어 시 무료 카드 등급. 없으면(챕터 2~) 스탯 포인트만
-      // 페이즈 첫 클리어 고정 보상 카드 (모든 루트 동일, 이미 있으면 한 장 더). 서버: supabase/story_ch1_reward.sql
-      rewardCards: { 1: '10248', 2: '10093', 3: '10185', 4: '10130', 5: '10308' },   // 예유진·남태은·선나영·반지아·이윤이
+      rewardCard: 'NORMAL',
+      // 페이즈 첫 클리어 고정 보상 카드 (모든 루트 동일, 이미 있으면 한 장 더). js/story-clear-rewards.js 가 최종 값을 덮어씀
+      rewardCards: { 1: '10248', 2: '10093', 3: '10298', 4: '10081', 5: '10308' },   // 예유진·남태은·이명진·김후·이윤이
       phases: [
         // enemyName: 전투 화면 상대 이름 / enemies: 노멀 카드 power 순위 구간 [from, to) 에서 count 장 / 또는 ids: ['카드id', ...] 로 직접 지정
         { no: 1, mana: 110, type: 'normal', enemyName: '적군', title: '(페이즈 1 제목)', tip: '출전 카드가 모두 필드에서 시작해요. 내 카드를 누르고 상대 카드를 눌러 공격해 보세요.', enemies: { count: 1, rank: [0, 30] },
