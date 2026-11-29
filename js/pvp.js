@@ -63,7 +63,7 @@ async function retryResult() {
 }
 const ERR = { 'PvP verifier unavailable': 'PvP 검증 서버 준비 중', 'rate limited': '잠시 후 다시 도전해 주세요', 'server settlement failed': '서버 정산 실패 · 다시 저장해 주세요', 'reward verification pending': '지급 보류', 'guard grade': '리더(수비대장)는 HR 이하', 'boss members': '멤버 1장 이상', 'no attempts left': '오늘 횟수 끝', 'not enough gem': '🔮 부족', 'deck required': '덱 필요', 'card not owned': '없는 인재', 'duplicate card': '중복', 'grade not allowed': 'HR 이하만', 'cost over 150': '코스트 150 초과', 'card used in another deck': '다른 덱에 있음', 'login required': '로그인 필요' };
 const errText = e => { const m = String(e?.message || e); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : m.slice(0, 40); };
-function toast(t) { const el = document.createElement('div'); el.className = 'pvp-toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 1800); }
+function toast(t) { const el = document.createElement('div'); el.className = 'pvp-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 1800); }
 
 // ---- 공통 창 (바깥 누르면 닫힘) ----
 // 페이지 시스템: PvP 로비 = 페이지 'pvp', 덱 편집·랭킹·시즌 보상 = 하위 페이지. 카드·상대 정보·확인·결과·재생은 작은 창 그대로
@@ -92,8 +92,8 @@ export const TIERS = [
 export const tierOf = r => [...TIERS].reverse().find(t => (r ?? 1000) >= t.min) || TIERS[0];
 const tierBy = k => TIERS.find(t => t.k === k) || null;
 const emb = (t, cls = '') => `<span class="pvp-emb t-${t.k} ${cls}" title="${t.label}"><i>${t.ic}</i><img src="img/ui/tier/${t.k}.webp" alt="" onerror="this.remove()"></span>`;
-const CUR = { gold: '🪙', soul: '🔥', shard: '💠', blood: '🩸', tickets: '🎟️', gem: '🔮' };
-const rwHtml = rw => Object.entries(rw || {}).filter(([k]) => CUR[k]).map(([k, v]) => `<span>${CUR[k]}${v}</span>`).join('') + (rw?.title === 'abyss' ? '<span class="pvp-ttl">🌌 칭호</span>' : '');
+const CUR = k => window.VRIcon?.cur?.(k) || { gold: '🪙', soul: '🔥', shard: '💠', blood: '🩸', tickets: '🎟️', gem: '🔮' }[k] || '';
+const rwHtml = rw => Object.entries(rw || {}).filter(([k]) => CUR(k)).map(([k, v]) => `<span>${CUR(k)}${v}</span>`).join('') + (rw?.title === 'abyss' ? '<span class="pvp-ttl">🌌 칭호</span>' : '');
 const fxOff = () => localStorage.getItem('vrTcgSkipFx') === '1' || !!window.TCG_FAST;
 const dleft = () => { const e = st?.season_end ? new Date(st.season_end) : null; if (!e) return ''; const d = Math.max(0, Math.ceil((e - Date.now()) / 864e5)); return `D-${d}`; };
 
@@ -152,7 +152,7 @@ function myRank() {
   const pct = nx ? Math.max(0, Math.min(100, (st.rating - t.min) / (nx.min - t.min) * 100)) : 100;
   return `<button class="pvp-me t-${t.k} ${st.abyss ? 'has-abyss' : ''}" data-tiers aria-label="티어 보상">
     ${emb(t, 'big')}
-    <span class="pvp-me-main"><span class="pvp-me-top"><b class="pvp-me-tier">${t.label}</b><b class="pvp-me-rt">${st.rating}</b>${st.streak >= 2 ? `<span class="pvp-streak">🔥${st.streak}</span>` : ''}</span>
+    <span class="pvp-me-main"><span class="pvp-me-top"><b class="pvp-me-tier">${t.label}</b><b class="pvp-me-rt">${st.rating}</b>${st.streak >= 2 ? `<span class="pvp-streak" data-noemoji>🔥${st.streak}</span>` : ''}</span>
       <span class="pvp-bar"><i style="width:${pct.toFixed(1)}%"></i></span>
       <span class="pvp-me-sub"><span>${st.wins}W ${st.losses}L</span><span>🛡${st.def_wins}/${st.def_losses}</span><span>🎫${st.left}/${st.max}</span><span>${nx ? `${nx.ic} ${nx.min - st.rating}` : 'MAX'}</span><span class="pvp-dd">${dleft()}</span></span></span></button>`;
 }
@@ -162,8 +162,8 @@ function tierTable() {
   modal('pvp-tiers', `<button class="pvp-x" data-x>✕</button><div class="pvp-h">🏆 시즌 보상 <small>${dleft()}</small></div>
     <div class="pvp-tt">${[...tiers].reverse().map(x => { const t = tierBy(x.tier) || TIERS[0]; return `<div class="pvp-tt-row t-${t.k} ${t.k === cur ? 'on' : ''}">${emb(t)}<b>${t.label}</b><small>${x.min}+</small><span class="pvp-rw">${rwHtml(x.reward)}</span></div>`; }).join('')}</div>
     <div class="pvp-empty">이번 시즌 검증 완료 ${st.games_verified || 0}경기 · 티어 보상 3경기 / 순위 보상 1경기 이상<details class="vr-tip"><summary>ⓘ</summary><p>포기·미완료는 보상 참여 횟수에서 제외돼요.</p></details></div>
-    <div class="pvp-h pvp-h2">🔥 연승</div>
-    <div class="pvp-tt">${(st.streaks || []).map(x => `<div class="pvp-tt-row ${st.streak >= x.n ? 'got' : ''}"><span class="pvp-streak">🔥${x.n}</span><span class="pvp-rw">${rwHtml(x.reward)}</span></div>`).join('')}</div>`, 'pvp-sub');
+    <div class="pvp-h pvp-h2" data-noemoji>🔥 연승</div>
+    <div class="pvp-tt">${(st.streaks || []).map(x => `<div class="pvp-tt-row ${st.streak >= x.n ? 'got' : ''}"><span class="pvp-streak" data-noemoji>🔥${x.n}</span><span class="pvp-rw">${rwHtml(x.reward)}</span></div>`).join('')}</div>`, 'pvp-sub');
 }
 /** 지난 시즌 티어 보상 자동 수령 (서버가 1회만 지급) */
 async function claimTier() {
@@ -227,7 +227,7 @@ function editDeck(slot, keep) {
   let step = BOSS ? (keep?.step && (keep.step === 'leader' || (sel.length && isGuard(sel[0]))) ? keep.step : sel.length && isGuard(sel[0]) ? (sel.length > 1 ? 'confirm' : 'members') : 'leader') : null;
   if (BOSS && !(sel.length && isGuard(sel[0]))) { sel = []; step = 'leader'; }
   const oOf = u => owned.find(o => o.uid === u);
-  const fire = u => window.VRStory?.canMergeUid?.(u) ? '<b class="pvp-fire" title="합성 가능">🔥</b>' : '';
+  const fire = u => window.VRStory?.canMergeUid?.(u) ? '<b class="pvp-fire" data-noemoji title="합성 가능">🔥</b>' : '';
   const pickBtn = (o, on, badge) => { const c = card(o.id); return c ? `<button data-u="${o.uid}" class="g-${GS[c.grade] || 'N'} ${on ? 'on' : ''}" ${usedElsewhere.has(o.id) ? 'disabled' : ''}>${thumb({ ...c, level: o.level, leader: !!o.leader }, (on ? badge : '') + fire(o.uid))}<span class="pvp-card-cost">💰 ${+c.cost || 0}</span><span class="pvp-card-name">${esc(c.name)}</span></button>` : ''; };
   // 맨 윗줄 (화면 위 고정): 현재 덱 칸 · 전투력 합 · HR 코스트 · 자동 채우기 · 덱 설정 완료
   const topRow = bad => {
@@ -462,7 +462,7 @@ function showResult(s, rep) {
   const m = modal('pvp-result', `<button class="pvp-x" data-x>✕</button>
     <div class="pvp-res ${rep.win ? 'win' : 'lose'}">${rep.win ? 'WIN' : 'LOSE'}</div>
     <div class="pvp-vs">${emb(tierOf(s.opp_rating))}<span>${esc(s.opp_name)}${s.bot ? ' 🤖' : ''}</span><small>🏆 ${s.opp_rating}</small></div>
-    ${rep.streak >= 2 ? `<div class="pvp-res-streak"><span class="pvp-streak big">🔥${rep.streak}</span>${rep.streak_reward ? `<span class="pvp-rw">${rwHtml(rep.streak_reward)}</span>` : ''}</div>` : ''}
+    ${rep.streak >= 2 ? `<div class="pvp-res-streak"><span class="pvp-streak big" data-noemoji>🔥${rep.streak}</span>${rep.streak_reward ? `<span class="pvp-rw">${rwHtml(rep.streak_reward)}</span>` : ''}</div>` : ''}
     ${rep.forfeit ? '<div class="pvp-empty">기한 만료/중단 · 보상 없는 패배</div>' : ''}
     ${rounds.map((r, i) => boss ? `<div class="pvp-round pvp-round-boss ${r.win ? 'win' : 'lose'}"><div class="pvp-result-side"><strong>상대${r.win ? ' · 진영 파괴' : ''}</strong><div class="pvp-side foe">${snapThumbs(s.opp[i])}</div></div><div class="pvp-result-side"><strong>나${r.win ? '' : ' · 패배'}</strong><div class="pvp-side">${snapThumbs(s.me[i])}</div></div></div>` : `<div class="pvp-round ${r.win ? 'win' : 'lose'}"><div class="pvp-side">${snapThumbs(s.me[i])}</div><b data-noemoji>${r.win ? '○' : '✕'}</b><div class="pvp-side foe">${snapThumbs(s.opp[i])}</div></div>`).join('')}
     <div class="pvp-delta ${delta >= 0 ? 'up' : 'down'}">${emb(tierOf(rep.rating))} ${rep.rating} <b>${delta >= 0 ? '+' : ''}${delta}</b></div>

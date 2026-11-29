@@ -55,9 +55,11 @@
     login:   { src: 'login.webp',   alt: '로그인' },
     // set3 (128px)
     cur_gold: { src: 'cur_gold.webp', alt: '골드' },
+    cur_abyss: { src: 'topnav/cur_abyss_128_v1.webp', alt: '심연석' },
     cur_blood: { src: 'cur_blood.webp', alt: '순수한 피' },
     cur_shard: { src: 'cur_shard.webp', alt: '이상한 조각' },
     cur_soul: { src: 'cur_soul.webp', alt: '각성자의 혼' },
+    cur_dust: { src: 'cur_dust.webp', alt: '장비 가루' },
     stamina: { src: 'stamina.webp', alt: '행동력' },
     player_xp: { src: 'player_xp.webp', alt: '플레이어 경험치' },
     level_up: { src: 'level_up.webp', alt: '레벨업' },
@@ -143,9 +145,9 @@
     '🔀': 'shuffle', '🏰': 'base', '💚': 'heal', '⚙️': 'gear', '⚙': 'gear', '🏆': 'rank', '🖼️': 'gallery', '🖼': 'gallery', '🔑': 'login',
     // set3. ⚠ 🩸(출혈)·🔥(불 속성)·⚡(마비/소탕/전투력)·✨ 은 뜻이 여러 개라 swap 하지 않음 → 재화는 VRIcon.cur(), 소탕은 icon('sweep') 직접
     '🪙': 'cur_gold', '💠': 'cur_shard', '🔋': 'stamina', '🎟️': 'ticket', '🎟': 'ticket', '🎴': 'gacha', '🃏': 'my_cards', '🎁': 'reward', '📈': 'stat_point',
-    '🔒': 'lock', '🔓': 'unlock', '🗼': 'tower', '📜': 'story_mode', '📅': 'event_story', '👤': 'mypage_btn', '🎛️': 'arcade_opts', '🎛': 'arcade_opts', '🔔': 'se_on', '🔕': 'se_off',
+    '🔒': 'lock', '🔓': 'unlock', '🗼': 'tower', '📅': 'event_story', '👤': 'mypage_btn', '🎛️': 'arcade_opts', '🎛': 'arcade_opts', '🔔': 'se_on', '🔕': 'se_off',
     '📖': 'howto_book', '🎓': 'tutorial', '🔍': 'zoom', '📤': 'share', '📊': 'gacha_rates', '⚠️': 'warning', '💡': 'tip', '📡': 'offline', '🤝': 'bond', '🔗': 'synergy',
-    '⚔️': 'battle', '🏳️': 'give_up', '⏳': 'last_turn', '⏱️': 'last_turn', '🔺': 'buff_up', '🔻': 'buff_down', '🚻': 'gender', '🌟': 'mr_star', '🛡️': 'armor', '💎': 'element_note', '🏪': 'shop',
+    '⚔️': 'battle', '🏳️': 'give_up', '⏳': 'last_turn', '⏱️': 'last_turn', '🔺': 'buff_up', '🔻': 'buff_down', '🚻': 'gender', '🌟': 'mr_star', '🛡️': 'armor', '🏪': 'shop',
     '💫': 'st_confuse', '🌀': 'st_disrupt', '✳️': 'st_debuff_immune', '☠️': 'st_esoteric', '🩻': 'st_dot', '🚫': 'st_noheal', '🪞': 'st_decoy', '🌱': 'st_seed', '🌵': 'st_thorns', '💨': 'st_evade', '💢': 'st_endure', '👻': 'st_soulsteal', '🥀': 'st_curse', '😇': 'st_cry' };
   /** 이모지가 섞인 고정 UI 문구(HTML)에서 아는 이모지만 아이콘으로 바꿈. 대사·사용자 입력에는 쓰지 말 것 */
   const SWAP_RE = new RegExp(Object.keys(EMOJI).sort((a, b) => b.length - a.length).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gu');
@@ -158,8 +160,8 @@
     const style = opts.size ? ` style="width:${opts.size};height:${opts.size}"` : '';
     return `<img src="${BASE}${d.src}" alt="${escAttr(alt)}"${opts.title ? ` title="${escAttr(opts.title)}"` : ''} class="ui-ic ui-ic-${name}${opts.cls ? ' ' + opts.cls : ''}"${style} width="64" height="64" draggable="false" decoding="async">`;
   }
-  /** 재화 아이콘 (gold/blood/shard/soul/tickets). 그림이 없으면 이모지 */
-  const CUR = { gold: ['cur_gold', '🪙'], blood: ['cur_blood', '🩸'], shard: ['cur_shard', '💠'], soul: ['cur_soul', '🔥'], tickets: ['ticket', '🎟️'], stamina: ['stamina', '🔋'] };
+  /** 재화 아이콘 (gold/blood/shard/soul/tickets/stamina/gem/dust). 그림이 없으면 이모지 */
+  const CUR = { gold: ['cur_gold', '🪙'], blood: ['cur_blood', '🩸'], shard: ['cur_shard', '💠'], soul: ['cur_soul', '🔥'], tickets: ['ticket', '🎟️'], stamina: ['stamina', '🔋'], gem: ['cur_abyss', '🔮'], dust: ['cur_dust', '✨'] };
   function cur(k, opts = {}) { const d = CUR[k]; if (!d) return ''; return icon(d[0], opts) || d[1]; }
   /** 아이콘, 없으면 fb 문자 */
   const or = (name, fb, opts) => icon(name, opts) || fb || '';
@@ -258,7 +260,7 @@
     "❓": "help_q",
     "📦": "my_listings",
     "📳": "vibrate",
-    "🔮": "magic_orb_guild",
+    "🔮": "cur_abyss",   // 심연석. 조직 구슬(magic_orb_guild)과 분리
     "🥤": "drink_item",
     "⬆": "upgrade",
     "📮": "mailbox",
@@ -347,11 +349,14 @@
     "⚒": "camp_forge",
     "🥋": "camp_dojo",
     "ℹ": "info",
+    "ⓘ": "info",
     "✦": "skill_mark"
   };
   const norm = s => s.replace(/\uFE0F/g, '');
   // 자동 교체 표 = EMOJI(예전 표) + EMOJI2. 예전엔 EMOJI2 만 봐서 소환 제목 '🎴 인재 영입' 같은 글자가 이모지로 남았음 (2026-11-04)
   // 뜻이 여러 개라 일부러 이모지로 두는 것(⚡✨★⏩☆)은 빼고, 이름이 같으면 EMOJI2 우선
+  // 📜 스토리/전투기록/조직기록, 💎 등급안내/다이아티어/심연석 폴백도 자동교체하지 않음 (호출부에서 icon/cur로 연결)
+  // 🔥 불속성·🩸 출혈은 자동교체 유지. 각성자의 혼·순수한 피는 VRIcon.cur('soul'|'blood')
   const NO_AUTO = new Set(['⚡', '✨', '★', '⏩', '☆']);
   const AUTO = {};
   for (const [e, k] of Object.entries(EMOJI)) { const n = norm(e); if (!NO_AUTO.has(n)) AUTO[n] = k; }
@@ -389,5 +394,12 @@
       .observe(document.body, { childList: true, subtree: true, characterData: true });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startSwap); else startSwap();
-  window.VRIcon = { icon, register, swap, cur, or, ICONS, EMOJI, EMOJI2, BASE, swapTree };
+  /** 토스트 등: <img> 가 있으면 innerHTML, 아니면 textContent (사용자 입력은 넣지 말 것) */
+  function setHtml(el, t) {
+    if (!el) return;
+    const s = String(t ?? '');
+    if (s.includes('<img')) el.innerHTML = s; else el.textContent = s;
+  }
+  window.VRIcon = { icon, register, swap, cur, or, setHtml, ICONS, EMOJI, EMOJI2, BASE, swapTree };
+
 })();

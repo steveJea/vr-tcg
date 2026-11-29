@@ -192,7 +192,7 @@
         L.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => manage(+b.dataset.ml, () => draw(tab)));
         L.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => detail(inbox.find(x => x.id === +b.dataset.dl), () => draw(tab)));
         L.querySelectorAll('[data-oc]').forEach(b => b.onclick = async () => { if (!await ask('제안을 취소할까요?<br><small>보관된 인재·장비·재화가 바로 돌아와요</small>')) return;
-          if (await rpc('trade_offer_cancel', { p_offer: +b.dataset.oc })) { toast('↩️ 제안을 취소했어요'); refreshMine(); draw(tab); } });
+          if (await rpc('trade_offer_cancel', { p_offer: +b.dataset.oc })) { toast('제안을 취소했어요'); refreshMine(); draw(tab); } });
       }
     };
     draw(tab);
@@ -331,7 +331,7 @@
       if (r) { toast(`🤝 구매 완료!${r.mailed_buyer ? ' 장비 일부는 우편함으로 갔어요' : ''}`); refreshMine(); m.remove(); after?.(); } else e.target.disabled = false;
     });
     m.querySelector('[data-o]')?.addEventListener('click', () => { const inPage = m.classList.contains('vr-in-page'); if (!inPage) m.remove(); makeOffer(l, inPage ? () => { if (m.isConnected) m.remove(); after?.(); } : after); });   // 페이지: 제안 화면 뒤로 = 글 상세
-    m.querySelector('[data-c]')?.addEventListener('click', async () => { if (!await ask('제안을 취소할까요?')) return; if (await rpc('trade_offer_cancel', { p_offer: l.my_offer })) { toast('↩️ 제안을 취소했어요'); m.remove(); refreshMine(); after?.(); } });
+    m.querySelector('[data-c]')?.addEventListener('click', async () => { if (!await ask('제안을 취소할까요?')) return; if (await rpc('trade_offer_cancel', { p_offer: l.my_offer })) { toast('제안을 취소했어요'); m.remove(); refreshMine(); after?.(); } });
   }
 
   // ---- 고르기 목록: 못 올리는 이유 표시

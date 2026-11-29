@@ -2,8 +2,8 @@
 (() => {
   const H = [
     ['arcade', '🎴', '아케이드', ['랜덤 덱으로 바로 붙는 대전', '마나로 소환 → 공격 → 진영 HP 0이면 승리', '등급·턴 룰은 게임설정에서']],
-    ['story', '📜', '스토리', ['챕터 · 페이즈 진행, 클리어하면 인재와 스탯 포인트', '페이즈 1회 = 행동력 6 (패배·포기 시 반환) · 6분에 1 회복', '리더를 출전시켜야 리더 스킬이 켜져요']],
-    ['gacha', '✨', '인재영입', ['일반: 하루 1회 (한국 시간 자정 초기화)', '프리미엄: 소환권 1장 = 1회 · 10회는 HR 이상 1명 보장', '소환권은 챕터 첫 클리어 · 심연석으로']],
+    ['story', 'story_mode', '스토리', ['챕터 · 페이즈 진행, 클리어하면 인재와 스탯 포인트', '페이즈 1회 = 행동력 6 (패배·포기 시 반환) · 6분에 1 회복', '리더를 출전시켜야 리더 스킬이 켜져요']],
+    ['gacha', 'gacha', '인재영입', ['일반: 하루 1회 (한국 시간 자정 초기화)', '프리미엄: 소환권 1장 = 1회 · 10회는 HR 이상 1명 보장', '소환권은 챕터 첫 클리어 · 심연석으로']],
     ['cards', '🧑‍🤝‍🧑', '내 인재', ['같은 인재가 여러 명이면 합성(EX) 재료 · 분해하면 재화', '합성: 둘 다 최대 레벨이면 +10%', '레벨업: 순수한 피 + 골드']],
     ['tower', '🗼', '시련의 탑', ['보유 인재로 한 층씩 도전 · 행동력 없음', '보스층은 직접 도전, 나머지는 소탕 가능']],
     ['pvp', '⚔️', 'PvP', ['내 덱 vs 상대 방어 덱 자동 전투', '이기면 점수 · 티어 보상']],
@@ -15,12 +15,13 @@
       '<span class="vh-c" style="--c:#f59e0b"></span>방어조 <span class="vh-c" style="--c:#ef4444"></span>돌격조 <span class="vh-c" style="--c:#a855f7"></span>중간보스 <span class="vh-c" style="--c:#facc15"></span>보스 <span class="vh-c" style="--c:#3b82f6"></span>조직원']],
     ['mypage', '👤', '마이페이지', ['리더 · 재화 · 기록 · 덱', '스토리 카드를 누르면 바로 스토리 맵']],
   ];
+  const tabIc = ic => (ic.length > 2 && window.VRIcon?.icon(ic)) || ic;
   // 페이지 시스템 첫 적용: 도움말 = 페이지 (VRPages 없으면 예전 팝업)
   function renderPage(body, params) {
-    body.innerHTML = `<div class="vh-page"><div class="vh-tabs">${H.map(([k, ic, t]) => `<button data-k="${k}">${ic}<span>${t}</span></button>`).join('')}</div><div class="vh-body"></div></div>`;
+    body.innerHTML = `<div class="vh-page"><div class="vh-tabs">${H.map(([k, ic, t]) => `<button data-k="${k}">${tabIc(ic)}<span>${t}</span></button>`).join('')}</div><div class="vh-body"></div></div>`;
     const b = body.querySelector('.vh-body');
     const show = k => { const h = H.find(x => x[0] === k) || H[0]; body.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x.dataset.k === h[0]));
-      b.innerHTML = `<div class="vh-t">${h[1]} ${h[2]}</div><ul>${h[3].map(x => `<li>${x}</li>`).join('')}</ul>`; };
+      b.innerHTML = `<div class="vh-t">${tabIc(h[1])} ${h[2]}</div><ul>${h[3].map(x => `<li>${x}</li>`).join('')}</ul>`; };
     body.onclick = e => { const x = e.target.closest('[data-k]'); if (x) show(x.dataset.k); };
     show(params.key);
   }
@@ -29,10 +30,10 @@
     document.getElementById('vr-help')?.remove();
     const m = document.createElement('div'); m.id = 'vr-help'; m.className = 'vh-pop';
     m.innerHTML = `<div class="vh-panel" role="dialog" aria-label="도움말"><button class="vh-x" data-x aria-label="닫기">✕</button><div class="vh-h">도움말</div>
-      <div class="vh-tabs">${H.map(([k, ic, t]) => `<button data-k="${k}">${ic}<span>${t}</span></button>`).join('')}</div><div class="vh-body"></div></div>`;
+      <div class="vh-tabs">${H.map(([k, ic, t]) => `<button data-k="${k}">${tabIc(ic)}<span>${t}</span></button>`).join('')}</div><div class="vh-body"></div></div>`;
     const body = m.querySelector('.vh-body');
     const show = k => { const h = H.find(x => x[0] === k) || H[0]; m.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === h[0]));
-      body.innerHTML = `<div class="vh-t">${h[1]} ${h[2]}</div><ul>${h[3].map(x => `<li>${x}</li>`).join('')}</ul>`; };
+      body.innerHTML = `<div class="vh-t">${tabIc(h[1])} ${h[2]}</div><ul>${h[3].map(x => `<li>${x}</li>`).join('')}</ul>`; };
     m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) return m.remove(); const b = e.target.closest('[data-k]'); if (b) show(b.dataset.k); });
     document.body.appendChild(m); show(key);
   }

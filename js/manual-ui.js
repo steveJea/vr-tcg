@@ -39,11 +39,11 @@ export function playManual({ session, rec = [], title = '', maxTurns = 0, raid =
       const st = x.value || {}; if (!st.A0) return;
       const su = sel != null ? st.A0[sel] : null, tgs = su ? attackTargets(st.A, st.B, su).units : [];
       const sks = su ? su.sk.filter(s => s.mode === 'active' && su.level >= s.unlock) : [];
-      ov.innerHTML = `<div class="mb-top"><b>${esc(title)}</b><small>${round ? esc(round) + ' · ' : ''}T${Math.min(st.t || 1, maxTurns || 99)}${maxTurns ? '/' + maxTurns : ''}</small>${raid ? `<em>${n(x.done ? x.value.damage : st.damage)}</em>` : ''}<button type="button" class="mb-auto" data-auto>AUTO ⏩</button></div>
+      ov.innerHTML = `<div class="mb-top"><b>${esc(title)}</b><small>${round ? esc(round) + ' · ' : ''}T${Math.min(st.t || 1, maxTurns || 99)}${maxTurns ? '/' + maxTurns : ''}</small>${raid ? `<em>${n(x.done ? x.value.damage : st.damage)}</em>` : ''}<button type="button" class="mb-auto" data-auto>AUTO ${window.VRIcon?.icon?.('skip', { alt: '스킵' }) || '⏩'}</button></div>
         <div class="mb-side foe ${raid ? 'boss' : ''}">${(st.B0 || []).map((u, i) => unit(u, i, 'B', st, tgs.includes(u))).join('')}</div>
         <div class="mb-fx">${x.done ? (raid ? `<b>${n(x.value.damage)}</b>` : `<b class="${x.value.win ? 'win' : 'lose'}">${x.value.win ? 'WIN' : 'LOSE'}</b>`) : fx.join('<br>')}</div>
         <div class="mb-side me">${st.A0.map((u, i) => unit(u, i, 'A', st)).join('')}</div>
-        <div class="mb-bar">${su ? sks.map(s => { const ok = skillState(su, s).ok; return `<button type="button" class="mb-sk" data-sk="${esc(s.name)}" ${ok ? '' : 'disabled'}>✨${esc(s.label || s.name)}<small>${s.mp}</small></button>`; }).join('') + (raid && tgs.length ? '<button type="button" class="mb-sk atk" data-atk>⚔ 공격</button>' : '') : `<span class="mb-hint">${x.done ? '' : '내 카드를 누르세요'}</span>`}
+        <div class="mb-bar">${su ? sks.map(s => { const ok = skillState(su, s).ok; return `<button type="button" class="mb-sk" data-sk="${esc(s.name)}" ${ok ? '' : 'disabled'}>${window.VRIcon?.icon?.('skill') || '✨'}${esc(s.label || s.name)}<small>${s.mp}</small></button>`; }).join('') + (raid && tgs.length ? '<button type="button" class="mb-sk atk" data-atk>⚔ 공격</button>' : '') : `<span class="mb-hint">${x.done ? '' : '내 카드를 누르세요'}</span>`}
           <button type="button" class="mb-end" data-end ${x.done ? 'disabled' : ''}>턴 종료</button></div>`;
     };
     ov.addEventListener('click', e => {

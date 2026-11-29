@@ -591,7 +591,7 @@ function setStartLabel(t) { const b = $('start-btn'), l = b?.querySelector('.mai
 function renderSkipBtn() {
   const m = $('main-skip'); if (m) { m.textContent = skipFx ? 'ON' : 'OFF'; m.setAttribute('aria-checked', String(skipFx)); m.classList.toggle('on', skipFx); }
   const b = $('fx-skip');
-  b.innerHTML = skipFx ? '⏩ 스킵 ON' : `${ic('opening', { alt: '' })} 연출`;
+  b.innerHTML = skipFx ? `${ic('skip', { alt: '스킵' }) || '⏩'} 스킵 ON` : `${ic('opening', { alt: '' })} 연출`;
   b.classList.toggle('border-amber-400', skipFx); b.classList.toggle('text-amber-300', skipFx);
 }
 
@@ -1713,7 +1713,7 @@ function fillDetailPortrait(img, id) {
 function cutInHTML(u, name, fx, passive) {
   const media = fx ? (/\.(mp4|webm)$/i.test(fx) ? `<video src="data/fx/${fx}" autoplay muted playsinline class="cutin-media"></video>` : `<img src="data/fx/${fx}" class="cutin-media" alt="" onerror="this.remove()">`) : '';
   const bands = BFX() ? '<i class="cut-band cut-band-t" aria-hidden="true"></i><i class="cut-band cut-band-b" aria-hidden="true"></i><i class="cut-speed" aria-hidden="true"></i>' : '';
-  return `${bands}${media}<div class="cutin-text cutin-text-bottom"><div class="cutin-skill text-xl md:text-3xl font-black tracking-tight">${passive ? '✨ ' : ic('skill', { alt: '스킬' }) + ' '}${name}</div></div>`;
+  return `${bands}${media}<div class="cutin-text cutin-text-bottom"><div class="cutin-skill text-xl md:text-3xl font-black tracking-tight">${passive ? ic('skill', { alt: '패시브' }) + ' ' : ic('skill', { alt: '스킬' }) + ' '}${name}</div></div>`;
 }
 /** 슬래시 착지 순간(약 19%) 화면 살짝 흔들기 — 모션 줄이기 설정이면 생략 */
 let impactTimer;
