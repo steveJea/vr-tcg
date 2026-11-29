@@ -970,7 +970,10 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   '고세연': 'go_seyeon', '정연아': 'jeong_yeona', '남다윤': 'nam_dayun', '송지은': 'song_jieun', '김준기': 'kim_jungi', '윤정호': 'yun_jeongho',
   '임나리': 'im_nari', '장아유': 'jang_ayu', '장세유': 'jang_seyu', '최지연': 'choi_jiyeon', '강나빛': 'kang_nabit',
   // 11/27 림순이 5차 6표정: CH2 김후·이명진·박오류·이영아(CH3 1줄 포함) · CH5 정아영·정서영 (김후 환영 10082 는 카드 그림 유지)
-  '김후': 'kim_hu', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong' };
+  '김후': 'kim_hu', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong',
+  // 11/29 불량배 K·L: 모든 챕터 공용. 챕터 0과 같은 대화 초상화(thug_k_base / thug_l_base, .story-portrait.sp).
+  // 화자 '불량배K'·'불량배-K' → thug_k, '불량배L'·'불량배-L' → thug_l. A–J·M–Z 는 카드 그림 유지.
+  '불량배K': 'thug_k', '불량배-K': 'thug_k', '불량배L': 'thug_l', '불량배-L': 'thug_l' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
