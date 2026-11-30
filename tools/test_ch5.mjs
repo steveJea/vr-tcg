@@ -20,6 +20,8 @@ await run('phaseE_4.sql'); await run('phaseE_5.sql'); await run('story_ch3.sql')
 // --- 데이터 (js/story-data-ch5.js) ---
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 globalThis.window = { STORY_DATA: { chapters: [] } };
+eval(readFileSync(new URL('../js/story-data.js', import.meta.url), 'utf8'));
+window.STORY_DATA.chapters = [];
 eval(readFileSync(new URL('../js/story-data-ch5.js', import.meta.url), 'utf8'));
 const ch = window.STORY_DATA.chapters[0];
 const csv = f => Object.fromEntries(readFileSync(new URL('../data/' + f, import.meta.url), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/).slice(1).map(l => l.split(',')).map(v => [v[0], v]));
@@ -36,14 +38,17 @@ ok(P_(3).bossId === AY && P_(3).enemies.boost[AY].HP > 89 && P_(10).enemies.boos
 ok(ch.phases.map(p => nm(p.bossId)).join() === '남다윤,허진서,정아영,노정아,오채원,황보재규,불량배-H,불량배-H,서오성,정아영', '리더(L)');
 ok(P_(10).party.exclude?.includes(GW) && ch.warning && !ch.start.some(l => l.text === ch.tagline) && ch.phases.flatMap(p => [...p.lines.default, ...(p.after || [])]).every(l => l.speaker !== 'NA' && !/환락가|몸으로 떼|떼우/.test(l.text)), '10 한겨울 출전 불가 · 경고 문구 · NA→내레이션 · 수위 조정');
 const friend = (n, i, sp, ex, tx) => { const l = P_(n).lines.default[i]; return l && l.speaker === sp && l.expr === ex && l.text === tx; };
-ok(window.STORY_DATA.noPortrait.includes('겨울 친구 A') && window.STORY_DATA.noPortrait.includes('겨울 친구 B')
+ok(!window.STORY_DATA.noPortrait.includes('겨울 친구 A') && !window.STORY_DATA.noPortrait.includes('겨울 친구 B')
+  && window.STORY_DATA.noPortrait.includes('겨울 친구') && window.STORY_DATA.noPortrait.includes('엄마')
+  && window.STORY_DATA.chapterPortraits[5]['겨울 친구 A'] === 'gyeoul_friend_a'
+  && window.STORY_DATA.chapterPortraits[5]['겨울 친구 B'] === 'gyeoul_friend_b'
   && friend(1, 7, '겨울 친구 B', '분노', '야! 그만 좀 해. 겨울이가 뭘 잘못했는데?')
   && friend(2, 7, '겨울 친구 A', '보통', '겨울아, 뒤에 있어! 우리가 막을게!')
   && friend(3, 7, '겨울 친구 A', '다침', '크윽… 겨, 겨울아… 도망쳐…')
   && friend(4, 1, '겨울 친구 B', '기쁨', '얘들아, 저 가게 문 닫았는데 뭐 좀 털어갈까?')
   && friend(4, 3, '겨울 친구 A', '기쁨', '화장품 몇 개야. 아무도 몰라~')
   && !ch.phases.some(p => [...(p.lines.default || []), ...(p.after || [])].some(l => l.speaker === '겨울 친구'))
-  && !(ch.start || []).some(l => l.speaker === '겨울 친구'), '겨울 친구 A/B: 이름만');
+  && !(ch.start || []).some(l => l.speaker === '겨울 친구'), '겨울 친구 A/B: 챕터 5 초상화');
 ok([3, 9, 10].every(n => P_(n).after?.length) && ch.ending?.length && ch.start?.length && ch.tagline, '전투 후 대사 · 시작 · 엔딩');
 const EXPR_OK = ['보통', '기쁨', '슬픔', '분노', '놀람', '다침', '웃음'];
 const storyLines = c => [...(c.start || []), ...(c.ending || []), ...c.phases.flatMap(p => [...(p.lines?.default || []), ...(p.after || [])])];

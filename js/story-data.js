@@ -1023,7 +1023,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
 // 표정 파일: base(기본) · angry(화남/분노) · smile(웃음) · sad(슬픔/우울) · surprised(놀람) · playful(장난)
 // 대사 표정: "expr" 또는 "face" 키 (한글·영문 모두), 또는 speaker를 '문지예(화남)'처럼. 비우면 기본.
 // 그 표정 파일이 없으면 비슷한 표정(exprAlt: 웃음↔장난) → <slug>_base → 카드 그림 순으로 대체.
-window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia', '용지혜': 'yong_jihye', '안리': 'an_ri', '이민채': 'lee_minchae', '홍가영': 'gayoung', '오명준': 'myungjun', '송철순': 'cheolsun', '문희찬': 'heechan', '곽재준': 'kwak_jaejun', '한겨울': 'han_gyeoul', '임유리': 'im_yuri', '진하린': 'jin_harin', '민유연': 'min_yuyeon', '민홍기': 'min_honggi', '유가을': 'yu_gaeul', '강태안': 'kang_taean', '강태준': 'kang_taejun', '이민수': 'lee_minsu', '김철민': 'kim_cheolmin', '유연 아버지': 'min_wangpyo', '유연 어머니': 'lee_miyeon', '[각성] 임유리': 'im_yuri_awake', '[각성] 임나리': 'im_nari_awaken', '오유나': 'o_yuna' ,
+window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia', '용지혜': 'yong_jihye', '안리': 'an_ri', '이민채': 'lee_minchae', '홍가영': 'hong_gayeong', '오명준': 'oh_myeongjun', '송철순': 'cheolsun', '문희찬': 'heechan', '곽재준': 'kwak_jaejun', '한겨울': 'han_gyeoul', '임유리': 'im_yuri', '진하린': 'jin_harin', '민유연': 'min_yuyeon', '민홍기': 'min_honggi', '유가을': 'yu_gaeul', '강태안': 'kang_taean', '강태준': 'kang_taejun', '이민수': 'lee_minsu', '김철민': 'kim_cheolmin', '유연 아버지': 'min_wangpyo', '유연 어머니': 'lee_miyeon', '[각성] 임유리': 'im_yuri_awake', '[각성] 임나리': 'im_nari_awaken', '오유나': 'o_yuna' ,
+  // 11/30 형님 승인: 홍가영 hong_gayeong · 오명준 oh_myeongjun (옛 gayoung_* · myungjun_* 파일은 삭제하지 않음)
   // 10/31: 챕터 전용이던 표정 초상화를 모든 챕터 공용으로 (같은 이름 = 같은 인물만. 복장·나이 변형·[염원]·학부모·친구·선생님은 챕터 전용 유지, 챕터 전용 지정이 있으면 그쪽 우선)
   '서태우': 'seo_taeu', '윤진아': 'yun_jina', '고세린': 'go_serin', '소민섭': 'so_minseop', '박성관': 'park_seonggwan', '동지선': 'dong_jiseon', '박인아': 'park_ina', '최국선': 'choi_gukseon',   // 11/1 그림순이 (CH15 · CH3 에도 같은 인물)
   '안지윤': 'an_jiyun', '안소라': 'an_sora', '최윤아': 'choi_yuna', '최윤정': 'choi_yunjeong', '이지영': 'lee_jiyoung', '백시훈': 'baek_sihun', '한도겸': 'han_dogyeom', '오세찬': 'oh_sechan', '장민규': 'jang_mingyu', '배현오': 'bae_hyeono', '마동철': 'ma_dongcheol', '구태만': 'gu_taeman', '독곰': 'dokgom', '쇳덩이': 'soetdeongi', '바위': 'bawi', '서하늘': 'seo_haneul', '진다솜': 'jin_dasom', '권명호': 'kwon_myeongho', '남궁현': 'namgung_hyeon', '도강혁': 'do_ganghyeok', '김지수': 'kim_jisu', '김정란': 'kim_jeongran', '루비에르 회장 김정란': 'kim_jeongran', '김지우': 'kim_jiwoo', '안지수': 'an_jisu', '안혜진': 'an_hyejin', '한서린': 'han_seorin', '도예나': 'do_yena', '최태석': 'choi_taeseok', '강보람': 'kang_boram', '관장 안태호': 'an_taeho', '안태호': 'an_taeho', '이혜경': 'lee_hyegyeong', '이진경': 'lee_jingyeong', '김성진': 'kim_seongjin', '설달': 'seol_dal', '서오성': 'seo_oseong', '추나리': 'chu_nari', '윤우람': 'yun_uram', '백천주': 'baek_cheonju', '서진성': 'seo_jinseong', '풍건': 'pung_geon', '문재': 'mun_jae', '강철훈': 'kang_cheolhun', '강철진': 'kang_cheoljin', '김동욱': 'kim_dongwook',
@@ -1037,8 +1038,9 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   '문유선': 'mun_yuseon', '정치성': 'jeong_chiseong', '정치욱': 'jeong_chiuk', '정치환': 'jeong_chihwan', '김대욱': 'kim_daeuk', '금어진': 'geum_eojin', '이로하': 'iroha', '황경민': 'hwang_gyeongmin',
   '고세연': 'go_seyeon', '정연아': 'jeong_yeona', '남다윤': 'nam_dayun', '송지은': 'song_jieun', '김준기': 'kim_jungi', '윤정호': 'yun_jeongho',
   '임나리': 'im_nari', '장아유': 'jang_ayu', '장세유': 'jang_seyu', '최지연': 'choi_jiyeon', '강나빛': 'kang_nabit',
-  // 11/27 림순이 5차 6표정: CH2 김후·이명진·박오류·이영아(CH3 1줄 포함) · CH5 정아영·정서영 (김후 환영 10082 는 카드 그림 유지)
-  '김후': 'kim_hu', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong',
+  // 11/27 림순이 5차 6표정: CH2 김후·이명진·박오류·이영아(CH3 1줄 포함) · CH5 정아영·정서영
+  // 11/30 형님 승인: 김후 환영 10082 는 kim_hu_hwanyeong 6표정. 살아있는 김후는 kim_hu. 정아영·정서영 슬롯은 그대로(그림만 교체)
+  '김후': 'kim_hu', '김후 환영': 'kim_hu_hwanyeong', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong',
   // 11/29 불량배 K·L: 모든 챕터 공용. 챕터 0과 같은 대화 초상화(thug_k_base / thug_l_base, .story-portrait.sp).
   // 화자 '불량배K'·'불량배-K' → thug_k, '불량배L'·'불량배-L' → thug_l. A–J·M–Z 도 같은 대화 초상화(thug_*_base, .story-portrait.sp)를 쓴다.
   '불량배A': 'thug_a', '불량배-A': 'thug_a', '불량배B': 'thug_b', '불량배-B': 'thug_b', '불량배C': 'thug_c', '불량배-C': 'thug_c', '불량배D': 'thug_d', '불량배-D': 'thug_d', '불량배E': 'thug_e', '불량배-E': 'thug_e',
@@ -1082,8 +1084,12 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   18: { '어린 임예리': 'im_yeri_child', '어린 장초롱': 'jang_chorong_child', '어린 민지은': 'min_jieun_child'  },
   // 11/26 림순이 4차: 21 젊은 금어진 = (과거)금어진 · 22 어린 고세린·어린 고세연·[각성] 고세연·조윤이(새 교복) · 23 어린 정연아·송지아(기존 song_jia_c0 그림)
   // 11/27 형님 '스토리에서는 표정이미지': 챕터 3 조윤이 카드 그림 → 새 교복 표정 (CH15·16·22 와 같은 jo_yuni_school)
-  // 11/29 그림순이: 류하예·권예리 6표정은 챕터 3만. 윤미리내는 챕터 3·15. 권예강은 카드 그림 유지
-  3: { '조윤이': 'jo_yuni_school', '류하예': 'ryu_haye', '윤미리내': 'yun_mirinae', '권예리': 'kwon_yeri' },
+  // 11/29 그림순이: 류하예·권예리 6표정은 챕터 3만. 윤미리내는 챕터 3·15.
+  // 11/30 형님 승인: 권예강·안주연·표지아·최겨울·황예은은 조윤이 교복이라 챕터 3만 (공용 portraits 아님). 권예리는 kwon_yeri
+  3: { '조윤이': 'jo_yuni_school', '류하예': 'ryu_haye', '윤미리내': 'yun_mirinae', '권예리': 'kwon_yeri',
+    '권예강': 'kwon_yegang', '안주연': 'an_juyeon', '표지아': 'pyo_jia', '최겨울': 'choi_gyeoul', '황예은': 'hwang_yeeun' },
+  // 11/30 형님 승인: 겨울 친구 A·B 6표정은 챕터 5만. '겨울 친구'·엄마는 초상화 없음
+  5: { '겨울 친구 A': 'gyeoul_friend_a', '겨울 친구 B': 'gyeoul_friend_b' },
   // 11/29 그림순이: 인창수·곽진영 6표정은 챕터 6만 (공용 portraits 아님). playful 은 exprAlt → smile
   6: { '인창수': 'in_changsu', '곽진영': 'kwak_jinyeong' },
   // 11/27 림순이 5차: 어린 이로하(CH21 3줄) = iroha_child (9세 디자인 시트 기준)
