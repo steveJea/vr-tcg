@@ -1048,7 +1048,9 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   '불량배K': 'thug_k', '불량배-K': 'thug_k', '불량배L': 'thug_l', '불량배-L': 'thug_l',
   '불량배M': 'thug_m', '불량배-M': 'thug_m', '불량배N': 'thug_n', '불량배-N': 'thug_n', '불량배O': 'thug_o', '불량배-O': 'thug_o', '불량배P': 'thug_p', '불량배-P': 'thug_p', '불량배Q': 'thug_q', '불량배-Q': 'thug_q',
   '불량배R': 'thug_r', '불량배-R': 'thug_r', '불량배S': 'thug_s', '불량배-S': 'thug_s', '불량배T': 'thug_t', '불량배-T': 'thug_t', '불량배U': 'thug_u', '불량배-U': 'thug_u', '불량배V': 'thug_v', '불량배-V': 'thug_v',
-  '불량배W': 'thug_w', '불량배-W': 'thug_w', '불량배X': 'thug_x', '불량배-X': 'thug_x', '불량배Y': 'thug_y', '불량배-Y': 'thug_y', '불량배Z': 'thug_z', '불량배-Z': 'thug_z' };
+  '불량배W': 'thug_w', '불량배-W': 'thug_w', '불량배X': 'thug_x', '불량배-X': 'thug_x', '불량배Y': 'thug_y', '불량배-Y': 'thug_y', '불량배Z': 'thug_z', '불량배-Z': 'thug_z',
+  // 11/30 형님 승인: 최진규 10419 6표정 (CH6)
+  '최진규': 'choi_jingyu' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
