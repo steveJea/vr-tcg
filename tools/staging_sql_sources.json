@@ -167,6 +167,8 @@
     "ur_tickets_rpc_staging_20261127.sql": "Owner-pasted staging-only fix (11/27): installs only story_ur_tickets/story_ur_ticket_draw + story_gacha.ur_tickets that the staging DB was missing (summon screen 404). Leaves newer mail functions alone. Production already has them via 20261111b.",
     "fix_direct_v7_become.sql": "Owner-pasted staging-only phase7 engine_hash rotation for the 16-11 become fix. Fresh installs and production use the hash in security_phase7_direct_replay.sql.",
     "special_summon_end_20261130_staging.sql": "Owner-pasted staging-only one-row update: 하지혜(10440) special banner ends_at 2026-11-30 23:59:59 KST. Fresh installs get it from special_summon_staging.sql.",
+    "special_summon_ur_pool_20261130_staging.sql": "Owner-pasted staging-only 스페셜 그 외 UR 풀 확대 + 하지혜 배너 2026-12-30 23:59:59 KST 연장 (2026-11-30). Fresh installs get the same pool/end date from special_summon_staging.sql.",
+    "special_summon_ur_pool_20261130_production.sql": "PRODUCTION ONLY 스페셜 그 외 UR 풀 확대 + 하지혜 배너 2026-12-30 23:59:59 KST 연장 (2026-11-30). Run in the production SQL Editor; never part of staging_install.",
     "fix_direct_v7_settle_reasons_staging.sql": "Owner-pasted staging-only #563 settle fix (mustkill/mustlive/mustsummon). Fresh installs get the same reasons from security_phase7_direct_replay.sql.",
     "fix_direct_v7_settle_reasons_production.sql": "PRODUCTION ONLY (#563). Run in the production SQL Editor during the 20261113 release; never part of staging_install.",
     "consent_staging.sql": "Owner-pasted staging-only 첫 로그인 동의 (#578). Kept out of staging_install so release 20261111 stays frozen.",
