@@ -1067,4 +1067,4 @@ window.STORY_DATA.chapters.push({
  ],
  "warning": "이 챕터에는 괴롭힘, 자해·죽음을 암시하는 내용이 포함되어 있어요."
 });
-window.STORY_DATA.noPortrait = [...new Set([...(window.STORY_DATA.noPortrait || []), ...["겨울 친구", "겨울 친구 A", "겨울 친구 B", "엄마"]])];
+window.STORY_DATA.noPortrait = [...new Set([...(window.STORY_DATA.noPortrait || []), ...["겨울 친구", "엄마"]])];
