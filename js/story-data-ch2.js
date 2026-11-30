@@ -987,7 +987,7 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "내레이션",
-       "text": "세차게 내리는 빗속에 오류의 옅은 숨이 끊어졌다."
+       "text": "세차게 내리는 빗 속에 오류의 옅은 숨이 끊어졌다."
       },
       {
        "speaker": "이명진",
@@ -1541,7 +1541,7 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "내레이션",
-       "text": "김후와 명준은 어쩔 수 없이 집으로 돌아왔다."
+       "text": "김후와 명준은 어쩔수 없이 집으로 돌아왔다."
       },
       {
        "speaker": "김후",

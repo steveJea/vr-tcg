@@ -112,7 +112,7 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "이게 뭐죠?",
+          "text": "이게 뭐죠? ",
           "expr": "놀람"
         },
         {
@@ -191,7 +191,7 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "야!! 이 소매치기들아!!!!",
+          "text": "야!! 이 소매치기들아!!!! ",
           "expr": "분노"
         },
         {
@@ -243,7 +243,7 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
       "lines": [
         {
           "speaker": "불량배-K",
-          "text": "이거...사실 우리도 누가 가져오라고 했어"
+          "text": "이거...사실 우리도 누가 가져오라고 했어."
         },
         {
           "speaker": "내레이션",
@@ -293,7 +293,7 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
       "lines": [
         {
           "speaker": "문지예",
-          "text": "자, 이제 말씀해보세요.",
+          "text": "자, 이제 말씀해보세요. ",
           "expr": "보통"
         },
         {
@@ -371,12 +371,12 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "수상한 남자",
-      "text": "쳇...눈치 챘구나.",
+      "text": "쳇...눈치 챘구나. ",
       "expr": "분노"
     },
     {
       "speaker": "문지철",
-      "text": "저...선글래스...갖고싶다!",
+      "text": "!!! 저...선글래스...갖고...싶다!",
       "expr": "기쁨"
     }
   ],
