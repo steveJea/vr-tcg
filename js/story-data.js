@@ -1050,7 +1050,13 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   '불량배R': 'thug_r', '불량배-R': 'thug_r', '불량배S': 'thug_s', '불량배-S': 'thug_s', '불량배T': 'thug_t', '불량배-T': 'thug_t', '불량배U': 'thug_u', '불량배-U': 'thug_u', '불량배V': 'thug_v', '불량배-V': 'thug_v',
   '불량배W': 'thug_w', '불량배-W': 'thug_w', '불량배X': 'thug_x', '불량배-X': 'thug_x', '불량배Y': 'thug_y', '불량배-Y': 'thug_y', '불량배Z': 'thug_z', '불량배-Z': 'thug_z',
   // 11/30 형님 승인: 최진규 10419 6표정 (CH6)
-  '최진규': 'choi_jingyu' };
+  '최진규': 'choi_jingyu',
+  // 11/30 형님 승인: 대화창 초상 15명 (시트 6명 6표정 · 카드 참고 9명 base만)
+  '문지철': 'mun_jicheol', '용지효': 'yong_jihyo', '구정휘': 'gu_jeonghwi', '임재만': 'im_jaeman',
+  '폭도A': 'pokdo_a', '폭도B': 'pokdo_b',
+  '하급 몽마': 'mongma_low', '상급 몽마': 'mongma_high',
+  '소녀1': 'sonyeo_1', '소녀2': 'sonyeo_2', '소녀3': 'sonyeo_3', '소녀4': 'sonyeo_4',
+  '윤희 아버지': 'yunhee_father', '[염원] 이민채': 'yeomwon_lee_minchae', '평가관': 'pyeonggagwan' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
@@ -1058,11 +1064,11 @@ window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'an
 // 챕터 0 전용: 새 임유리 초상화 (im_yuri_c0_*). 챕터 4·6 은 기존 im_yuri_* 그대로
 // 황보예: 챕터 0 전용 (hwangbo_ye_c0_*). 챕터 4 는 기존대로 카드 그림
 // 송지아: 챕터 0 전용 (song_jia_c0_*). 다른 챕터는 그대로
-// 챕터 8 「주홍글씨」 전용: 안지윤 3버전(교복·10세·중딩) · [염원] 안지윤 · 안소라 · 학부모1~6(=가해자 부모, 주홍글씨1~6) · 친구1~2. 하급/상급 몽마는 카드 그림
+// 챕터 8 「주홍글씨」 전용: 안지윤 3버전(교복·10세·중딩) · [염원] 안지윤 · 안소라 · 학부모1~6(=가해자 부모, 주홍글씨1~6) · 친구1~2. 하급/상급 몽마는 공용 초상(mongma_low·mongma_high, base만)
 window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보예': 'hwangbo_ye_c0', '송지아': 'song_jia_c0' },
   8: { '안지윤': 'an_jiyun', '초등학생 안지윤': 'an_jiyun_c10', '중학생 안지윤': 'an_jiyun_ms', '[염원] 안지윤': 'an_jiyun_wish', '안소라': 'an_sora',
     ...Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap(i => [[`학부모${i}`, `scarlet${i}`], [`가해자 부모${i}`, `scarlet${i}`]])), '친구1': 'an_jiyun_friend1', '친구2': 'an_jiyun_friend2', '친구3': 'an_jiyun_friend3'  },
-  // 챕터 9~11: 최윤 세 자매 · [염원](유령) · 이지영 · 15인. 최윤희 복장은 대사 줄 slug (교복 기본 · 홈웨어 · 일상복 · 10장 1페이즈 딩초). 윤희 아버지·몽마는 카드 그림
+  // 챕터 9~11: 최윤 세 자매 · [염원](유령) · 이지영 · 15인. 최윤희 복장은 대사 줄 slug (교복 기본 · 홈웨어 · 일상복 · 10장 1페이즈 딩초). 윤희 아버지는 공용 초상(yunhee_father, base만). CH10 몽마는 nightmare
   ...Object.fromEntries([9, 10, 11].map(c => [c, { '최윤희': 'choi_yunhee_school', '최윤아': 'choi_yuna', '최윤정': 'choi_yunjeong', '[염원] 최윤아': 'choi_yuna_wish', '[염원] 최윤정': 'choi_yunjeong_wish', '이지영': 'lee_jiyoung',
     '백시훈': 'baek_sihun', '한도겸': 'han_dogyeom', '오세찬': 'oh_sechan', '장민규': 'jang_mingyu', '배현오': 'bae_hyeono', '마동철': 'ma_dongcheol', '구태만': 'gu_taeman', '독곰': 'dokgom',
     '쇳덩이': 'soetdeongi', '바위': 'bawi', '서하늘': 'seo_haneul', '진다솜': 'jin_dasom', '권명호': 'kwon_myeongho', '남궁현': 'namgung_hyeon', '도강혁': 'do_ganghyeok' }])),
