@@ -383,16 +383,19 @@
 
   // ----- 화면 -----
   const root = () => $('story-screen');
+  let cardsScroll = null;   // 보유 인재 상세를 열기 직전 목록 스크롤·정렬·필터. 다른 화면으로 가면 버림
+  let keepCardsScroll = false;
   function show(html, track = 'story') {
     if (!String(html).includes('id="story-dlg"')) storyMedia.cur?.dispose();   // 대사 화면을 떠나면 미디어 패널도 닫음
     bgm(track);
     const r = root(); r.innerHTML = `<div class="story-wrap">${UI(html)}</div>`;
     r.classList.remove('hidden'); $('start-screen').classList.add('hidden'); $('game').classList.add('hidden');
+    if (!keepCardsScroll) cardsScroll = null;   // 인재 목록을 다시 그릴 때는 renderCards 가 먼저 복사해 둠
     r.scrollTop = 0;
     // 대사·전투 결과로 바뀌는 즉시 메뉴를 숨김. 미디어 높이도 최종 레이아웃에서 잼.
     window.VRGnb?.paint?.(); window.VRTnb?.paint?.();
   }
-  function home() { if (ext) { const e = ext; ext = null; $('story-pop')?.classList.add('hidden'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); repaintNav(); e.done?.(); return; }
+  function home() { cardsScroll = null; if (ext) { const e = ext; ext = null; $('story-pop')?.classList.add('hidden'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); repaintNav(); e.done?.(); return; }
     bgm('main'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); mailBtn(); repaintNav(); }
   const repaintNav = () => { try { window.VRGnb?.paint?.(); window.VRTnb?.paint?.(true); } catch {} };   // 홈으로 돌아오면 상단·하단 메뉴 바로 다시 그림
   /** 바깥 화면에서 인재 육성 (레벨업·합성·장비): 보유 인재 + 상세 열기 → 돌아가기/처음으로 = done() */
@@ -1560,13 +1563,38 @@
       <div class="story-cp-list">${list.map(x => `<div class="story-cp-row"><button class="story-cp-info" data-cd="${x.uid}"><span class="font-bold">${isLeader(x) ? ic('crown', { alt: '리더' }) + ' ' : x === rep0 ? '⚔️ ' : ''}${(x.locked || inDeck(x)) && !isLeader(x) ? '🔒 ' : ''}${isFav(x) ? ic('fav_on', { alt: '' }) + ' ' : ''}Lv.${x.level}${exOf(x) ? ` <i class="text-red-300 not-italic">EX${exOf(x)}</i>` : ''}</span><small class="text-amber-300">${ic('power', { alt: '전투력' })}${fmt(powerCalc(x))}</small></button>
         ${canMerge(x) ? `<button class="story-cp-merge" data-mg="${x.uid}" title="이 인재에 합성">${ic('merge', { alt: '' }) || ''}합성</button>` : ''}</div>`).join('')}</div>
       <button class="story-btn ghost w-full mt-3" data-close-pop>닫기</button>`);
-    p.el.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { p.close(true); cardDetail(b.dataset.cd); });
+    p.el.querySelectorAll('[data-cd]').forEach(b => b.onclick = () => { p.close(true); cardDetail(b.dataset.cd, true); });
     p.el.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { p.close(true); mergePreview(b.dataset.mg); });
   }
+  /** 목록을 실제로 움직이는 요소 (창 또는 스크롤 상자). 다시 그린 뒤에도 같은 키로 찾음 */
+  const scrollKey = el => el === window ? 'window' : el === document.scrollingElement ? 'se' : el === document.documentElement ? 'html' : el === document.body ? 'body' : el?.id === 'story-screen' ? '#story-screen' : el?.classList?.contains('vr-page-body') ? '.vr-page-body' : el?.classList?.contains('story-wrap') ? '.story-wrap' : el?.classList?.contains('story-grid') ? '.story-grid' : el?.id ? '#' + el.id : (() => { const r = root(); if (!r || !el || !r.contains(el)) return ''; const idx = []; let n = el; while (n && n !== r) { const p = n.parentElement; if (!p) return ''; idx.push([...p.children].indexOf(n)); n = p; } return 'i:' + idx.reverse().join('.'); })();
+  const scrollEl = key => key === 'window' ? window : key === 'se' ? (document.scrollingElement || document.documentElement) : key === 'html' ? document.documentElement : key === 'body' ? document.body : key === '#story-screen' ? root() : key === '.vr-page-body' ? document.querySelector('.vr-page-body') : key === '.story-wrap' ? root()?.querySelector('.story-wrap') : key === '.story-grid' ? root()?.querySelector('.story-grid') : key?.startsWith?.('#') ? document.getElementById(key.slice(1)) : key?.startsWith?.('i:') ? key.slice(2).split('.').reduce((n, i) => n?.children?.[+i] || null, root()) : null;
+  const readScroll = el => el === window ? { top: window.scrollY || window.pageYOffset || document.documentElement?.scrollTop || document.body?.scrollTop || 0, left: window.scrollX || window.pageXOffset || document.documentElement?.scrollLeft || document.body?.scrollLeft || 0 } : { top: el?.scrollTop || 0, left: el?.scrollLeft || 0 };
+  const writeScroll = (el, p) => { if (!el || !p) return; if (el === window) { try { window.scrollTo(p.left || 0, p.top || 0); } catch {} if (document.documentElement) { document.documentElement.scrollTop = p.top || 0; document.documentElement.scrollLeft = p.left || 0; } if (document.body) { document.body.scrollTop = p.top || 0; document.body.scrollLeft = p.left || 0; } return; } el.scrollTop = p.top || 0; el.scrollLeft = p.left || 0; };
+  const canScroll = el => { if (!el || el === window || el.nodeType !== 1) return false; try { const s = getComputedStyle(el); return /auto|scroll|overlay/.test(`${s.overflow || ''}${s.overflowY || ''}${s.overflowX || ''}`); } catch { return false; } };
+  function captureCardsScroll(force) {
+    if (cardsScroll && !force) return;   // 레벨업·잠금처럼 상세만 다시 열면 처음 위치를 유지
+    const pos = [], seen = new Set(), put = el => { const key = scrollKey(el); if (!el || !key || seen.has(key)) return; seen.add(key); pos.push({ key, ...readScroll(el) }); };
+    const r = root(); if (r) put(r);
+    if ((window.scrollY || window.pageYOffset || 0) || (window.scrollX || window.pageXOffset || 0)) put(window);
+    let n = r?.querySelector('.story-grid') || r;
+    while (n) { if (n !== r && (n.scrollTop || n.scrollLeft || canScroll(n))) put(n); n = n.parentElement; }
+    cardsScroll = { pos, sort: { k: cardSort.k, desc: cardSort.desc !== false }, filter: { q: cardFilter.q, grade: cardFilter.grade, cls: cardFilter.cls, region: cardFilter.region, fav: !!cardFilter.fav, skill: !!cardFilter.skill } };
+  }
+  function restoreCardsScroll(snap) {
+    if (!snap) return;
+    const apply = () => { for (const p of snap.pos) { const el = scrollEl(p.key); if (el) writeScroll(el, p); } };
+    apply();
+    const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : fn => fn();
+    raf(() => { apply(); raf(apply); });
+  }
   function renderCards() {
+    const snap = cardsScroll;
+    if (snap?.sort && SORTS[snap.sort.k]) { const desc = snap.sort.desc !== false; if (cardSort.k !== snap.sort.k || cardSort.desc !== desc) { cardSort = { k: snap.sort.k, desc }; try { localStorage.setItem(SORT_KEY, JSON.stringify(cardSort)); } catch {} } }
+    if (snap?.filter) for (const fk of ['q', 'grade', 'cls', 'region', 'fav', 'skill']) if (fk in snap.filter) cardFilter[fk] = snap.filter[fk];
     const k = D.statPerPoint; save.owned.forEach(norm);
     const all = groups(), gs = all.filter(g => passFilter(g.id, g.list));
-    show(`${ext ? `<button class="story-extback" data-pvpback>← ${esc(ext.label || '돌아가기')}</button>` : ''}${topBar('🃏 보유 인재', rosterFrom === 'mypage' ? 'mypage' : 'hub')}<div class="story-cards-meta">${all.length}종 · ${save.owned.length}명
+    keepCardsScroll = true; try { show(`${ext ? `<button class="story-extback" data-pvpback>← ${esc(ext.label || '돌아가기')}</button>` : ''}${topBar('🃏 보유 인재', rosterFrom === 'mypage' ? 'mypage' : 'hub')}<div class="story-cards-meta">${all.length}종 · ${save.owned.length}명
       <span class="story-cards-acts"><button class="story-mini" data-go="decks">🗂 덱</button>${serverMode && window.VRGear && !window.VRGear.off ? '<button class="story-mini" data-go="gearbag">🎒 장비</button>' : ''}${save.owned.length > 1 ? '<button class="story-mini story-mini-red" data-go="bulk">' + ic('discard', { alt: '' }) + ' 일괄 분해</button>' : ''}</span></div>
       ${(() => { const lo = byUid(save.leader), le = lo && leaderEff(lo.id); return le ? `<div class="story-leader-bar" title="${esc(le.text)}"><div class="min-w-0">${ic('crown', { alt: '' })} <b>${esc(exName(lo, card(lo.id)?.name))}</b> <small>${esc(le.label)}</small></div><button class="story-mini" data-go="leader" ${leaderUnlocked() ? '' : 'disabled title="챕터 1 클리어 후"'}>${leaderUnlocked() ? '변경' : '🔒 CH1'}</button></div>` : ''; })()}
       ${all.length > 1 ? sortBar() + filterBar() : ''}${gs.length ? '' : '<div class="story-empty">없음</div>'}<div class="story-grid">${gs.map(gr => { const o = gr.rep, c = shown(o); if (!c) return ''; const b = o.boost || {}, n = gr.list.length;
@@ -1574,14 +1602,15 @@
         const mergeable = gr.list.some(canMerge);
         return `<div class="story-group"><div data-uid="${o.uid}" class="story-owned">${ownTile(o, c, `${gr.list.some(x => (x.locked || inDeck(x)) && !isLeader(x)) ? '<div class="story-lockbadge" title="잠금">🔒</div>' : ''}${gr.list.some(isFav) ? `<div class="story-favbadge">${ic('fav_on', { alt: '' })}</div>` : ''}`, `${mergeable ? `<button class="story-merge-mini" data-merge="${(gr.list.find(canMerge)).uid}" title="합성" aria-label="합성">${ic('merge', { alt: '합성' }) || '✦'}</button>` : ''}${n > 1 ? `<button class="story-expand" data-expand="${gr.id}" title="${n}명 보기" aria-label="같은 인재 ${n}명 보기">x${n}</button>` : ''}`)}</div>
           </div>`; }).join('')}</div>
-`);
+`); } finally { keepCardsScroll = false; }
     bind({ gearbag: () => window.VRGear?.bag?.(), bulk: () => bulkDiscard(), leader: () => pickLeader(), decks: () => { rosterFrom = rosterFrom === 'mypage' ? 'mypage-deck' : null; renderDecks(); }, mypage: backMyPage });
-    bindFilter(renderCards);
-    root().querySelectorAll('[data-uid]').forEach(el => el.onclick = () => cardDetail(el.dataset.uid));
+    bindFilter(() => { cardsScroll = null; renderCards(); });   // 필터를 바꾸면 목록은 맨 위 (상세에서 돌아올 때만 스크롤 유지)
+    root().querySelectorAll('[data-uid]').forEach(el => el.onclick = () => cardDetail(el.dataset.uid, true));
     root().querySelectorAll('[data-merge]').forEach(b => b.onclick = e => { e.stopPropagation(); mergePreview(b.dataset.merge); });
-    root().querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { setSort(b.dataset.sort); renderCards(); });
+    root().querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { cardsScroll = null; setSort(b.dataset.sort); renderCards(); });
     root().querySelectorAll('[data-expand]').forEach(b => b.onclick = e => { e.stopPropagation(); copiesPop(b.dataset.expand); });
     if (ext) { const pb = root().querySelector('[data-pvpback]'); if (pb) pb.onclick = () => home(); }
+    if (snap) restoreCardsScroll(snap);
   }
   // ----- 카드 레벨업 (단계 E-4, 서버 story_card_levelup): L → L+1 = 순수한 피 ceil(b×L×0.5), 골드 ceil(g×L×10×0.5) -----
   const LV_B = { 'NORMAL': 2, 'RARE': 3, 'HIGH RARE': 5, 'SUPER RARE': 8, 'ULTRA RARE': 12, 'MYTHIC RARE': 18, 'LEGENDARY RARE': 27 };
@@ -1662,10 +1691,11 @@
     ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', e => { pts.delete(e.pointerId); if (!pts.size) moved = false; });
     ov.addEventListener('wheel', e => { e.preventDefault(); sc = Math.min(5, Math.max(1, sc * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); if (sc === 1) tx = ty = 0; ap(); }, { passive: false });
   }
-  function cardDetail(u) {
+  function cardDetail(u, force) {
     const o = byUid(u); if (!o) return renderCards(); norm(o);
+    captureCardsScroll(force);   // 목록에서 새로 열 때만 다시 잼. 팝업이 스크롤을 밀기 전
     const c = shown(o), c0 = boosted(o), dl = gearPrev?.uid === u ? gearPrev : null, cap = lvCap(o), n = copiesOf(o.id).length, rep = repOf(o.id) === o;
-    const p = popup(`<div class="flex gap-3"><div class="cd-img relative shrink-0 self-start"><img src="${IMG}${c.id}.webp" class="w-full aspect-[3/4] object-cover rounded-xl" alt="">${exStars(c, o, 'rstars-over')}<button type="button" class="cd-zoom" aria-label="이미지 확대" title="이미지 확대"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><div class="flex-1 min-w-0">
+    const p = popup(`<button type="button" data-close-pop hidden aria-hidden="true" style="display:none"></button><div class="flex gap-3"><div class="cd-img relative shrink-0 self-start"><img src="${IMG}${c.id}.webp" class="w-full aspect-[3/4] object-cover rounded-xl" alt="">${exStars(c, o, 'rstars-over')}<button type="button" class="cd-zoom" aria-label="이미지 확대" title="이미지 확대"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button></div><div class="flex-1 min-w-0">
         <div class="text-lg font-black truncate">${window.TCG?.cardTitle ? TCG.cardTitle(c, isLeader(o) ? ic('crown', { alt: '리더' }) + ' ' : '') : `${isLeader(o) ? ic('crown', { alt: '리더' }) + ' ' : ''}${esc(c.name)} <span class="text-xs text-zinc-400">${RAR[c.grade] || 'N'}</span>`}</div>${window.TCG?.cardTags?.(c, [n > 1 ? `×${n}${rep ? ' ⚔️' : ''}` : '']) || ''}
         ${o.bound === true ? `<div class="text-[10px] font-bold text-amber-300/90" title="스토리 보상 인재는 거래할 수 없어요"><img class="ui-ic" src="img/ui/bound.webp" alt=""> 귀속</div>` : ""}
         ${lvBar(o)}
