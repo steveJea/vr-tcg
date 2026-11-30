@@ -98,11 +98,13 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
       "after": [
         {
           "speaker": "문지예",
-          "text": "오빠..그만. 그러다 진짜 죽어요."
+          "text": "오빠..그만. 그러다 진짜 죽어요.",
+          "expr": "놀람"
         },
         {
           "speaker": "문지철",
-          "text": "헤헤...알았어. 그만할게요."
+          "text": "헤헤...알...았어요. 그만...할게요.",
+          "expr": "기쁨"
         },
         {
           "speaker": "수상한 남자",
@@ -110,7 +112,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "이게 뭐죠?"
+          "text": "이게 뭐죠? ",
+          "expr": "놀람"
         },
         {
           "speaker": "내레이션",
@@ -134,7 +137,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "응? 여왕벌클럽 소속인데..왜요?"
+          "text": "응? 여왕벌클럽 소속인데..왜요?",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-B",
@@ -142,7 +146,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "움..근데 저희 언니 허락이 있어야 해요."
+          "text": "움..근데 저희 언니 허락이 있어야 해요.",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-B",
@@ -150,7 +155,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "에? 저랑 싸우자고요? 싫은데..."
+          "text": "에? 저랑 싸우자고요? 싫은데...",
+          "expr": "놀람"
         }
       ],
       "party": {
@@ -176,7 +182,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "응? 이렇게 쉽게 물러선다고???"
+          "text": "응? 이렇게 쉽게 물러선다고???",
+          "expr": "놀람"
         },
         {
           "speaker": "내레이션",
@@ -184,11 +191,12 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "야!! 이 소매치기들아!!!!"
+          "text": "야!! 이 소매치기들아!!!! ",
+          "expr": "분노"
         },
         {
           "speaker": "내레이션",
-          "text": "지혜는 불량배들을 급하게 쫓아갔다."
+          "text": "지혜는 불량배들을 급하게 쫓아갔고, 금방 그들을 찾았다."
         },
         {
           "speaker": "불량배-K",
@@ -200,7 +208,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "흥! 진짜로 한 번 들어와 보세요!"
+          "text": "흥! 진짜로 한 번 들어와 보세요!",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -215,7 +224,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "근데, 그걸 왜 가져가려고 했던 거죠?"
+          "text": "근데, 그걸 왜 가져가려고 했던 거죠?",
+          "expr": "보통"
         }
       ]
     },
@@ -233,7 +243,7 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
       "lines": [
         {
           "speaker": "불량배-K",
-          "text": "이거...사실 우리도 누가 가져오라고 했어"
+          "text": "이거...사실 우리도 누가 가져오라고 했어."
         },
         {
           "speaker": "내레이션",
@@ -241,7 +251,7 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "불량배-L",
-          "text": "이년아! 그걸 말하면 어떡해?"
+          "text": "이X아! 그걸 말하면 어떡해?"
         },
         {
           "speaker": "불량배-K",
@@ -249,7 +259,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "언니는 또 뭔가요?"
+          "text": "언니는 또 뭔가요?",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-L",
@@ -257,7 +268,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "그렇겐 안 되죠."
+          "text": "그렇겐 안 되죠.",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -281,7 +293,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
       "lines": [
         {
           "speaker": "문지예",
-          "text": "자, 이제 말씀해보세요."
+          "text": "자, 이제 말씀해보세요. ",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-L",
@@ -289,11 +302,12 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "내레이션",
-          "text": "누군가가 불량배 여성의 등에 칼을 꽂았고, 여성은 현장에서 사망했다."
+          "text": "누군가가 불량배 여성을 급습했고, 여성은 기절했다."
         },
         {
           "speaker": "문지예",
-          "text": "아악!! 이게 뭐 하는 짓이야!!"
+          "text": "아악!! 이게 뭐 하는 짓이야!!",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-D",
@@ -301,15 +315,15 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "불량배-K",
-          "text": "으으...언니..죽으면 안 돼"
+          "text": "아...왜 우리까지..."
         },
         {
           "speaker": "불량배-D",
-          "text": "시끄럽고 쟤나 잡아."
+          "text": "야야. 안 죽었어. 시끄럽고, 저 꼬마나 잡아!"
         },
         {
           "speaker": "불량배-K",
-          "text": "흑흑...네...."
+          "text": "...네..."
         }
       ],
       "party": {
@@ -332,31 +346,38 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "문지예",
-      "text": "오빠...누가 미행하는데요?"
+      "text": "오빠...누가 미행하는데요?",
+      "expr": "놀람"
     },
     {
       "speaker": "문지철",
-      "text": "응? 누가 우리 따라온다고요? 죽일까요?"
+      "text": "...응? 누가...우리...따라와요?...죽...여요?",
+      "expr": "분노"
     },
     {
       "speaker": "문지예",
-      "text": "오빠...사람 죽이는 거 아니랬잖아요!"
+      "text": "오빠...사람 죽이는 거 아니랬잖아요!",
+      "expr": "분노"
     },
     {
       "speaker": "문지철",
-      "text": "헤헤..그럼 안죽이고 살해할게요."
+      "text": "헤헤..그럼...깔...끔하게...살...해할게요.",
+      "expr": "기쁨"
     },
     {
       "speaker": "문지예",
-      "text": "하아...저기요. 저희 미행하지 마세요."
+      "text": "하아...저기요. 저희 미행하지 마세요.",
+      "expr": "보통"
     },
     {
       "speaker": "수상한 남자",
-      "text": "쳇...눈치 챘구나."
+      "text": "쳇...눈치 챘구나. ",
+      "expr": "분노"
     },
     {
       "speaker": "문지철",
-      "text": "저...선글래스...갖고싶다!"
+      "text": "!!! 저...선글래스...갖고...싶다!",
+      "expr": "기쁨"
     }
   ],
   "ending": [
@@ -366,7 +387,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "문지예",
-      "text": "귀족? 누구요?"
+      "text": "귀족? 누구요?",
+      "expr": "보통"
     },
     {
       "speaker": "불량배-D",
@@ -378,7 +400,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "문지예",
-      "text": "빨리 말 안해?"
+      "text": "빨리 말 안해?",
+      "expr": "분노"
     },
     {
       "speaker": "불량배-D",
@@ -386,7 +409,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "문지예",
-      "text": "임유리? 그 유명한 임유리가? 왜??"
+      "text": "임유리? 그 유명한 임유리가? 왜??",
+      "expr": "놀람"
     }
   ]
 } };
@@ -411,19 +435,23 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "안리",
-          "text": "아뇨..근데 넌 죽일 수 있어요"
+          "text": "아뇨..근데 넌 먼지나게 혼내줄 수 있어요.",
+          "expr": "보통"
         },
         {
           "speaker": "홍가영",
-          "text": "나랑 가위바위보로 하자."
+          "text": "나랑 가위바위보로 하자.",
+          "expr": "기쁨"
         },
         {
           "speaker": "안리",
-          "text": "아휴...가영아. 가위바위보!"
+          "text": "아휴...가영아. 가위바위보!",
+          "expr": "보통"
         },
         {
           "speaker": "홍가영",
-          "text": "힝 졌네..."
+          "text": "힝 졌네...",
+          "expr": "슬픔"
         },
         {
           "speaker": "불량배-A",
@@ -448,7 +476,7 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
       "lines": [
         {
           "speaker": "불량배-K",
-          "text": "어후..저 병신들은 여자한테 맞고 다니네"
+          "text": "어후..저 병X들은 여자한테 맞고 다니네"
         },
         {
           "speaker": "불량배-A",
@@ -460,7 +488,8 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "안리",
-          "text": "나도 받아야해요."
+          "text": "나도 받아야해요.",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-K",
@@ -468,7 +497,8 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "안리",
-          "text": "너희 때문에 짜증나서 깽값 좀 받겠다고!!"
+          "text": "너희 때문에 짜증나서 깽값 좀 받겠다고!!",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -489,19 +519,21 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
       "lines": [
         {
           "speaker": "불량배-C",
-          "text": "와...조그만 년들이 미쳐부럿네~"
+          "text": "와...조그만 X들이 미쳐부럿네~"
         },
         {
           "speaker": "불량배-B",
-          "text": "아따 형님. 진짜 저년들 패 죽여야겠슴둥~"
+          "text": "아따 형님. 진짜 저X들 참교육이 필요함둥~"
         },
         {
           "speaker": "안리",
-          "text": "뭐야 저 찐따들은..."
+          "text": "뭐야 저 찐따들은...",
+          "expr": "놀람"
         },
         {
           "speaker": "홍가영",
-          "text": "ㅋㅋㅋ 말투 되게 구려!"
+          "text": "ㅋㅋㅋ 말투 되게 구려!",
+          "expr": "기쁨"
         },
         {
           "speaker": "불량배-C",
@@ -531,7 +563,7 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
       "lines": [
         {
           "speaker": "불량배-L",
-          "text": "에휴..남자들..진짜...병신들의 합창이야?"
+          "text": "에휴..남자들..진짜...병X들의 합창이야?"
         },
         {
           "speaker": "불량배-K",
@@ -539,15 +571,18 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "안리",
-          "text": "하아..진짜 뭐 이렇게 계속 나와?"
+          "text": "하아..진짜 뭐 이렇게 계속 나와?",
+          "expr": "보통"
         },
         {
           "speaker": "홍가영",
-          "text": "진짜 좀비같아. 내가 도와줄까~"
+          "text": "진짜 좀비같아. 내가 도와줄까~",
+          "expr": "기쁨"
         },
         {
           "speaker": "안리",
-          "text": "아니아니..내가 할게. 저것들..에휴.."
+          "text": "아니아니..내가 할게. 저것들..에휴..",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-C",
@@ -578,23 +613,24 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "불량배-B",
-          "text": "아 성님요..저것들이 말잉교...(우드득) 윽"
+          "text": "아 성님요..저것들이 말잉교..."
         },
         {
-          "speaker": "내레이션",
-          "text": "불량배는 부하의 목을 꺽어버렸다. 부하는 즉사했다."
+          "speaker": "불량배-B",
+          "text": "뭔 혀가 그리 기냐? 성이 보여주꾸마.."
         },
         {
           "speaker": "안리",
-          "text": "아악!! 너희 지금 뭐하는거야? 죽었잖아!"
+          "text": "당신은, 좀 치나보네? 흥미 진진한데?",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-D",
-          "text": "여기서 사람 하나 죽는 게 뭐 대수라고?"
+          "text": "내가 한 주먹 하는디...꼬마들은 험한 것을 만난 거여!"
         },
         {
           "speaker": "안리",
-          "text": "으아아악! 진짜 넌 용서 못하겠다!"
+          "text": "흥...얼마나 잘 치나 한 번 보자."
         }
       ],
       "party": {
@@ -613,15 +649,18 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
     },
     {
       "speaker": "홍가영",
-      "text": "아..여기 진짜 안전지대 맞아?"
+      "text": "아..여기 진짜 안전지대 맞아?",
+      "expr": "보통"
     },
     {
       "speaker": "안리",
-      "text": "그러게말야...점점 더 척박해지는 거 같아."
+      "text": "그러게말야...점점 더 척박해지는 거 같아.",
+      "expr": "보통"
     },
     {
       "speaker": "홍가영",
-      "text": "정말...좀 무섭다."
+      "text": "정말...좀 무섭다.",
+      "expr": "보통"
     },
     {
       "speaker": "내레이션",
@@ -633,13 +672,15 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
     },
     {
       "speaker": "홍가영",
-      "text": "하아..미친놈들"
+      "text": "하아..미친X들",
+      "expr": "분노"
     }
   ],
   "ending": [
     {
       "speaker": "불량배-D",
-      "text": "크윽… 이, 이런 꼬맹이한테…."
+      "text": "크윽… 이, 이런 꼬맹이한테….",
+      "expr": "다침"
     },
     {
       "speaker": "내레이션",
@@ -647,15 +688,17 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
     },
     {
       "speaker": "불량배-D",
-      "text": "너… 후회할 거야."
+      "text": "너… 후회하게 될 거구마..."
     },
     {
       "speaker": "홍가영",
-      "text": "뭐래? 저 등신은...ㅋㅋ"
+      "text": "뭐래? 저 병X은...ㅋㅋ",
+      "expr": "기쁨"
     },
     {
       "speaker": "안리",
-      "text": "흠...앞으로 더 귀찮아질 거 같네.."
+      "text": "흠...앞으로 더 귀찮아질 거 같네..",
+      "expr": "보통"
     },
     {
       "speaker": "내레이션",
@@ -684,7 +727,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "우리 지효 어디 있나요?"
+          "text": "우리 지효 어디 있나요?",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-A",
@@ -692,11 +736,13 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "(무서워… 그래도 물러설 수 없어.)"
+          "text": "(무서워… 그래도 물러설 수 없어.)",
+          "expr": "슬픔"
         },
         {
           "speaker": "용지혜",
-          "text": "비켜요. 안 비키면…진짜 죽일겁니다."
+          "text": "비켜요. 안 비키면…진짜 혼납니다!",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -725,7 +771,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "지효가 빚을 질 애가 아니에요."
+          "text": "지효가 빚을 질 애가 아니에요.",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-K",
@@ -733,7 +780,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "위? 그게 누군데요?"
+          "text": "위? 그게 누군데요?",
+          "expr": "놀람"
         },
         {
           "speaker": "불량배-L",
@@ -741,7 +789,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "너희는 안 되겠다. 맞자."
+          "text": "너희는 안 되겠다. 그냥 맞자.",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -774,11 +823,12 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "불량배-A",
-          "text": "아까 그년이야! 조심해!"
+          "text": "아까 그X이야! 조심해!"
         },
         {
           "speaker": "용지혜",
-          "text": "이번엔 안 봐줘요. 돌격!"
+          "text": "이번엔 안 봐줘요!",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -804,7 +854,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "지효는…? 지효 어디 갔어!"
+          "text": "지효는…? 지효 어디 갔어!",
+          "expr": "슬픔"
         },
         {
           "speaker": "불량배-C",
@@ -812,11 +863,12 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "불량배-K",
-          "text": "히히히...지금쯤...대장한테 제대로 교육받고 있을걸~"
+          "text": "히히히...지금쯤...대장한테 참교육받고 있을걸~"
         },
         {
           "speaker": "용지혜",
-          "text": "...너희들 지금 장난해? 빨리 어디에 있는지 말 안 해?!"
+          "text": "...너희들 지금 장난해? 빨리 어디에 있는지 말 안 해?!",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-C",
@@ -844,11 +896,13 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
       "lines": [
         {
           "speaker": "용지효",
-          "text": "언니...나.....미안..."
+          "text": "언니...나.....미안...",
+          "expr": "다침"
         },
         {
           "speaker": "용지혜",
-          "text": "지효야!!!"
+          "text": "지효야!!!",
+          "expr": "슬픔"
         },
         {
           "speaker": "내레이션",
@@ -856,15 +910,17 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "비켜!!! 빨리 병원에!!!"
+          "text": "비켜!!! 빨리 병원에!!!",
+          "expr": "슬픔"
         },
         {
           "speaker": "불량배-D",
-          "text": "감동의 재회네. 근데 내가 비킬리가 없겠지?"
+          "text": "감동의 재회네. ㅋㅋㅋ"
         },
         {
           "speaker": "용지혜",
-          "text": "꺼져! 이러다 지효 죽는다고!!!"
+          "text": "꺼져! 이러다 지효 죽는다고!!!",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-D",
@@ -880,19 +936,23 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
       "after": [
         {
           "speaker": "용지혜",
-          "text": "아아...빨리..."
+          "text": "아아...빨리...",
+          "expr": "슬픔"
         },
         {
           "speaker": "용지효",
-          "text": "언니...미안..근데..나"
+          "text": "언니...미안..근데..나",
+          "expr": "다침"
         },
         {
           "speaker": "용지혜",
-          "text": "지효야 말 하지마. 괜찮아! 빨리 병원에 가자."
+          "text": "지효야 말 하지마. 괜찮아! 빨리 병원에 가자.",
+          "expr": "슬픔"
         },
         {
           "speaker": "용지효",
-          "text": "언니..진짜..나 돈 안 빌렸..."
+          "text": "언니..진짜..나 돈 안 빌렸...",
+          "expr": "다침"
         },
         {
           "speaker": "내레이션",
@@ -901,7 +961,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "안돼!!!!!!!!!!!!!!"
+          "text": "안돼!!!!!!!!!!!!!!",
+          "expr": "슬픔"
         }
       ]
     }
@@ -914,7 +975,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
     },
     {
       "speaker": "용지혜",
-      "text": "(지효가 왜 연락이 안 되지...)"
+      "text": "(지효가 왜 연락이 안 되지...)",
+      "expr": "슬픔"
     },
     {
       "speaker": "내레이션",
@@ -922,23 +984,28 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
     },
     {
       "speaker": "용지효",
-      "text": "살려주세요!!"
+      "text": "살려주세요!!",
+      "expr": "슬픔"
     },
     {
       "speaker": "용지혜",
-      "text": "지효야! 지효야!!!"
+      "text": "지효야! 지효야!!!",
+      "expr": "놀람"
     },
     {
       "speaker": "???",
-      "text": "야야...이거 이거...묻어버린다."
+      "text": "야야...시끄러!",
+      "expr": "기쁨"
     },
     {
       "speaker": "용지혜",
-      "text": "너 누구야!"
+      "text": "너 누구야!",
+      "expr": "분노"
     },
     {
       "speaker": "???",
-      "text": "느그 동생X 구하고 싶으면 배척지05 구역으로 와라. 혼자. ㅋㅋㅋ"
+      "text": "니 동생 구하고 싶으면 일루 혼자 온나. ",
+      "expr": "기쁨"
     },
     {
       "speaker": "내레이션",
@@ -946,7 +1013,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
     },
     {
       "speaker": "용지혜",
-      "text": "이...이 썩을놈들..!"
+      "text": "이...이 썩을...!",
+      "expr": "분노"
     }
   ]
 };

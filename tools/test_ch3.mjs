@@ -35,7 +35,9 @@ const P_ = n => ch.phases[n - 1];
 ok(P_(1).party.noMale && P_(2).party.maxMor == null && P_(2).party.noMale && P_(2).party.maxGrade === 'HIGH RARE' && P_(6).party.maxGrade === 'HIGH RARE' && P_(9).party.maxGrade === 'HIGH RARE', '추가 조건 (남성·MOR·조윤이·등급)');
 ok(P_(7).enemyFirst && P_(8).enemyFirst && ch.phases.filter(p => p.enemyFirst).length === 2, '7·8 적 선공');
 ok([8, 9, 10].every(n => P_(n).after?.length) && ch.phases.filter(p => p.after).length === 3 && ch.ending?.length && ch.start?.length && ch.tagline, '8·9·10 전투 후 대사 · 시작 · 엔딩');
-ok(ch.phases.flatMap(p => p.lines.default).filter(l => l.expr).length > 20 && ch.phases.flatMap(p => p.lines.default).every(l => !l.expr || ['화남', '웃음'].includes(l.expr)), '표정 태그');
+const EXPR_OK = ['보통', '기쁨', '슬픔', '분노', '놀람', '다침', '웃음'];
+const storyLines = c => [...(c.start || []), ...(c.ending || []), ...c.phases.flatMap(p => [...(p.lines?.default || []), ...(p.after || [])])];
+ok(ch.phases.flatMap(p => p.lines.default).filter(l => l.expr).length > 20 && storyLines(ch).every(l => !l.expr || EXPR_OK.includes(l.expr)), '표정 태그');
 // --- SQL ---
 async function as(role, claims, sql) {
   await db.exec(`reset role; select set_config('request.jwt.claims', '${JSON.stringify(claims || {})}', false); set role ${role};`);
