@@ -1,7 +1,8 @@
 -- STAGING ONLY (cuyqchmdcnsgzkwyclji). Single atomic DO block for SQL Editor; idempotent, no save/balance resets.
 -- Requires story gacha + premium UR. If shop BM exists, ticket_10/45/160/220 then grant special tickets. No SQL is executed automatically.
--- Production file is for the later approved release only. Initial banner 2026-11-13 00:00 KST ~ 2026-11-30 23:59:59 KST.
+-- Production file is for the later approved release only. Initial banner 2026-11-13 00:00 KST ~ 2026-12-30 23:59:59 KST.
 -- v2 pity: UR 50 (any UR resets) + pickup after 2 non-pickup URs. Safe over v1 install (add-only columns, counters recomputed once from log).
+-- v3 (2026-11-30): 그 외 UR 은 story_premium_ur 대신 (gacha=true UR + story_special_ur_extra) − 픽업. 배너 마감 12/30 23:59:59 KST. 프리미엄·무료·UR 확정권 목록은 그대로.
 do $install$
 declare v2 boolean;
 begin
@@ -61,10 +62,31 @@ grant select on public.special_pity to authenticated;
 if not exists(select 1 from pg_policies where schemaname='public' and tablename='special_summon_log' and policyname='special_summon_log_own') then
  create policy special_summon_log_own on public.special_summon_log for select to authenticated using(user_id=auth.uid()); end if;
 grant select on public.special_summon_log to authenticated;
+
+-- v3 (2026-11-30): 그 외 UR = story_card_pool UR 중 (gacha=true 또는 story_special_ur_extra). 픽업 제외. 프리미엄 목록은 안 바꿈.
+-- 11/11 미공개 UR 6장은 gacha=false 유지(다른 뽑기 안 열림). 이후 gacha=true UR 은 표 추가 없이 자동 편입.
+create table if not exists public.story_special_ur_extra (
+ id text primary key references public.story_card_pool(id)
+);
+alter table public.story_special_ur_extra enable row level security;
+revoke all on public.story_special_ur_extra from public,anon,authenticated;
+insert into public.story_special_ur_extra(id)
+select id from public.story_card_pool
+ where id in ('10513','10522','10524','10525','10527','10528') and grade='ULTRA RARE'
+on conflict (id) do nothing;
+if (select count(*) from public.story_special_ur_extra where id in ('10513','10522','10524','10525','10527','10528')) is distinct from 6 then
+ raise exception 'STOP: special-only URs missing from story_card_pool (run card_newcards_1111.sql first)'; end if;
 insert into public.special_banners(id,pickup_id,starts_at,ends_at,pity_limit,rates)
-values('hajihye-20261113','10440','2026-11-13 00:00:00+09','2026-11-30 23:59:59+09',50,'{"NORMAL":5000,"RARE":3000,"HIGH RARE":1000,"SUPER RARE":800,"pickup":100,"other_ur":100}')
+values('hajihye-20261113','10440','2026-11-13 00:00:00+09','2026-12-30 23:59:59+09',50,'{"NORMAL":5000,"RARE":3000,"HIGH RARE":1000,"SUPER RARE":800,"pickup":100,"other_ur":100}')
 on conflict(id) do nothing; -- rerun never resets event dates/config/pity
-update public.special_banners set ends_at='2026-11-30 23:59:59+09' where id='hajihye-20261113' and ends_at is null; -- 2026-11-13 결정: 11/30 마감 (이미 정한 종료일은 덮지 않음)
+update public.special_banners set ends_at='2026-12-30 23:59:59+09' where id='hajihye-20261113' and ends_at is null; -- 2026-11-30 결정: 12/30 마감 (이미 정한 종료일은 덮지 않음 · 연장은 증분 SQL)
+execute $ddl$create or replace function public._special_other_ur_pool(p_pickup text)
+returns table(id text, name text, grade text)
+language sql stable security definer set search_path=pg_catalog,public as $fn$
+ select p.id, p.name, p.grade
+ from public.story_card_pool p
+ where p.grade='ULTRA RARE' and p.id is distinct from p_pickup
+   and (coalesce(p.gacha,true) or exists(select 1 from public.story_special_ur_extra x where x.id=p.id)) $fn$;$ddl$;
 execute $ddl$create or replace function public._special_banner_json(b public.special_banners) returns jsonb
 language sql stable security definer set search_path=pg_catalog,public as $fn$
  select jsonb_build_object('banner_id',b.id,'pickup_id',b.pickup_id,'pickup_name',(select name from public.story_card_pool where id=b.pickup_id),
@@ -85,7 +107,7 @@ begin
   'pool',(select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'name',p.name,'grade',p.grade) order by p.id),'[]'::jsonb)
     from public.story_card_pool p where p.grade in ('NORMAL','RARE','HIGH RARE','SUPER RARE') and coalesce(p.gacha,true)),
   'premium_ur',(select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'name',p.name,'grade',p.grade) order by p.id),'[]'::jsonb)
-    from public.story_card_pool p join public.story_premium_ur w on w.id=p.id where p.grade='ULTRA RARE'));
+    from public._special_other_ur_pool(b.pickup_id) p));
 end $fn$;$ddl$;
 execute $ddl$create or replace function public._special_grade(r double precision, rates jsonb) returns text
 language plpgsql immutable set search_path=pg_catalog,public as $fn$
@@ -133,8 +155,7 @@ begin
   if bucket='pickup' then cid:=b.pickup_id; g:='ULTRA RARE';
   elsif bucket='other_ur' then
    g:='ULTRA RARE';
-   select p.id into cid from public.story_card_pool p join public.story_premium_ur w on w.id=p.id
-    where p.grade=g and p.id<>b.pickup_id order by random() limit 1;
+   select p.id into cid from public._special_other_ur_pool(b.pickup_id) p order by random() limit 1;
   else
    g:=bucket; select p.id into cid from public.story_card_pool p where p.grade=g and coalesce(p.gacha,true) order by random() limit 1;
   end if;
@@ -201,7 +222,7 @@ update public.shop_products set reward=jsonb_build_object('special_tickets',(rew
  where sku in ('ticket_10','ticket_45','ticket_160','ticket_220') and reward ? 'tickets';
 revoke all on function public._shop_apply(uuid,jsonb,text,text) from public,anon,authenticated;
 end if;
-revoke all on function public._special_banner_json(public.special_banners),public._special_grade(double precision,jsonb) from public,anon,authenticated;
+revoke all on function public._special_banner_json(public.special_banners),public._special_grade(double precision,jsonb),public._special_other_ur_pool(text) from public,anon,authenticated;
 revoke all on function public.special_summon_status(text),public.special_summon_draw(text,int) from public,anon;
 grant execute on function public.special_summon_status(text),public.special_summon_draw(text,int) to authenticated;
 end $install$;
