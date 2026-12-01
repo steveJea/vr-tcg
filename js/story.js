@@ -884,9 +884,11 @@
     const shownAt = performance.now(), intro = $('story-intro');
     intro.onclick = () => { if (performance.now() - shownAt < 600 || intro.dataset.go) return; intro.dataset.go = '1'; skip ? proceed() : dialogue(ch, ph, enemies, proceed); };
   }
-  const PS_KEY = (ch, ph) => `vr-story-phseen-${ch.id}-${save.starter || ''}-${ph.no}`;
+  // 본 표시는 계정별 키 (예전 키는 계정 구분이 없어 같은 기기에서 다른·초기화한 계정이 챕터 0 대사를 통째로 건너뛰었음)
+  const PS_KEY = (ch, ph) => `vr-story-phseen2:${user()?.id || 'guest'}:${ch.id}-${save.starter || ''}-${ph.no}`;
   function phaseSeen(ch, ph) {
     if (clearedOf(ch).includes(ph.no)) return true;
+    if (ch.tutorial) return false;   // 챕터 0(튜토리얼): 깰 때까지 전투 전 대사를 항상 보여 줌 (기기에 남은 본 표시로 건너뛰지 않음)
     try { return !!localStorage.getItem(PS_KEY(ch, ph)); } catch { return false; }
   }
   function dialogue(ch, ph, enemies, next) {
