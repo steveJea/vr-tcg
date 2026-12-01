@@ -1,5 +1,21 @@
 // Intent transcript only. Result/metrics/seed never come from a browser report.
 import {ARCADE_ENGINE_VERSION as version} from './arcade-engine-version.js';
+// 서버 영어 오류를 화면에 그대로 내지 않음. 검증 규칙은 바꾸지 않는다.
+const ARCADE_ERR = {
+  'rate limited': '너무 자주 시작해서 잠시 막혔어요. 잠시 후 다시 시작해 주세요.',
+  'active session': '이미 진행 중인 아케이드 전투가 있어요.',
+  'verifier unavailable': '아케이드 검증 서버를 준비하는 중이에요. 잠시 후 다시 시도해 주세요.',
+  'submission conflict': '이미 다른 결과로 저장된 전투예요. 새로 시작해 주세요.',
+  'request conflict': '전투 시작 정보가 맞지 않아요. 다시 시작해 주세요.',
+  'invalid arcade options': '아케이드 설정을 확인해 주세요.',
+  'login required': '로그인이 필요해요',
+  'session not found': '전투 세션을 찾지 못했어요. 다시 시작해 주세요.',
+};
+export function arcadeUserError(e) {
+  const m = String(e?.message || e || '');
+  for (const [k, v] of Object.entries(ARCADE_ERR)) if (m.includes(k)) return v;
+  return m;
+}
 const cloud=owner=>{const c=window.VRCloud;if(!c?.sb||!c.user)throw Error('로그인이 필요해요');if(owner&&owner!==c.user.id)throw Object.assign(Error('로그인 계정이 바뀌었어요'),{code:'account-changed'});return c;};
 const key=owner=>'vrArcade.pendingV5:'+owner;
 const save=(owner,p)=>p===null?localStorage.removeItem(key(owner)):localStorage.setItem(key(owner),JSON.stringify(p));
