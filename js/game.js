@@ -1341,7 +1341,14 @@ function summonReserve() {
   const r = S?.reserve?.[0];
   if (!r || S.turn !== 'me' || S.over || S.busy) return;
   if ((r.cost || 0) > S.me.mana) return;
-  noteAct('reserve', { id: String(r.card.id) });
+  const id = String(r.card.id);
+  // 0-2: 0-1 클리어로 오유나를 이미 보유하면 서버가 snap.cards 에 넣어 시작 필드에 배치한다.
+  // 클라이언트는 예비 칸에서 소환하므로, 같은 행동을 기록하면 서버 필드에 한 장 더 올라가 '전투 기록이 맞지 않아요'가 난다.
+  // 마나 풀이 아닌 전투에서 서버 시작 필드에 이미 있는 예비 카드는 화면에서만 소환하고 기록은 생략한다.
+  const snapCards = S.story?.snapshotCards;
+  const alreadyOnServerField = !S.me.manaPool && Array.isArray(snapCards)
+    && snapCards.some(c => String(c.id) === id);
+  if (!alreadyOnServerField) noteAct('reserve', { id });
   S.me.mana -= r.cost || 0; S.reserve.shift();
   const ownHold = !S.holdPassive; if (ownHold) S.holdPassive = [];
   const u = placeUnit(S.me, { ...r.card }, makeUnit);

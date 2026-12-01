@@ -1120,6 +1120,8 @@
       me, ai, leader: (() => { const lo = me.find(c => c.uid === save.leader), le = lo && leaderEff(lo.id); return le ? { ...le, uid: lo.uid } : undefined; })(), win: boss ? 'ko' : 'wipe', aiHp: boss ? bossHp(ch, ph) : undefined, bossId: bc ? String(bc.id) : undefined, enemyLevels: ph.enemies?.levels, aiName: ph.enemyName || (boss ? '보스' : '적군'), rules: (r => { const out = { ...r, revive: (r.revive || []).map(x => x.become && card(x.become) ? { ...x, card: lvScaled(card(x.become), x.storyLevel || x.battleLevel || 1) } : { ...x }) }; if (!out.revive?.length) delete out.revive; return out; })(battleRules(ch, ph) || {}), first: ph.enemyFirst ? 'ai' : 'me',   // 기본 내가 선공, 페이즈 enemyFirst 면 적 선공
      
       seed: storySession?.seed, rng: battleRng,
+      // 서버 스냅샷 출전 카드. 보유 중인 예비 소환(0-2 오유나)은 서버가 시작 필드에 배치함.
+      snapshotCards: storySession?.snapshot?.cards,
       spare: { ...STORY_SPARE, ...(ph.spare || {}) },
       tutorial: ph.tutorial,
       // 챕터 0: reserve = 소환 대기 카드(소환 버튼으로 필드에) · fullMp = 시작 MP 가득 · meLevels = 내 카드 전투 시작 레벨 · awaken = 쓰러지면 난입
