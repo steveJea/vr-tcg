@@ -972,7 +972,9 @@
   const isGuest = o => String(o?.uid || '').startsWith('guest:');
   function guestOf(id) {
     const lead = byUid(save.leader) || save.owned[0], g = { uid: 'guest:' + id, id: String(id), boost: {}, level: 1, exp: 0, totalExp: 0, cpts: 0, spentCard: 0, ex: 0, exb: 0, guest: true };
-    g.level = Math.max(1, Math.min(lvCap(g), norm({ ...(lead || {}) }).level || 1)); return g;
+    // 서버(battle_session_start_v2)는 시트 레벨 없는 게스트를 '플레이어 레벨'로 스냅샷한다. 로그인(서버) 모드는 같은 값을 써야 v7 재계산과 결과가 같음 (2-8 김신현)
+    const plv = serverMode ? +(window.VRPlayer?.now?.()?.level || 0) : 0;
+    g.level = plv > 0 ? Math.max(1, Math.min(100, plv | 0)) : Math.max(1, Math.min(lvCap(g), norm({ ...(lead || {}) }).level || 1)); return g;
   }
   // 스토리 게스트·대여 인재(보유 X, guest: uid)의 시트 레벨: 등급 최대 레벨 예외 (CH8 안소라 Lv80 · CH11 [염원] 최윤정 Lv70~86). 플레이어 보유 카드는 기존 최대 레벨 그대로
   const guestLv = lv => Math.max(1, Math.min(100, lv | 0));
@@ -1108,7 +1110,10 @@
     bgm(boss || ph.bgm === 'boss' ? ((ch.id | 0) >= BOSS2_FROM ? 'boss2' : 'boss') : 'battle');   // 챕터 8~ 보스전은 BOSS_2
     // party.statMul: { 카드id: { HP: 2, DEF: 2 } } → 이 페이즈에서만 해당 카드 스탯 배율 (최종 스탯 × 배율, 반올림)
     const SM = ph.party?.statMul || {}, mul = c => { const m = SM[String(c.id)]; if (!m) return c; const o = { ...c }; for (const k of Object.keys(m)) if (o[k] != null) o[k] = Math.round(o[k] * m[k]); return o; };
-    const me = (picked || deckInstances()).slice(0, pickMax(ch, ph)).map(o => gearOn(mul({ ...boosted(o), uid: o.uid }), 'story')).filter(x => x.id);
+    // 서버 스냅샷 레벨로 맞춤: 서버가 이 레벨로 전투를 다시 계산함. 게스트(플레이어 레벨)·시트 레벨 바닥 등이 화면 값과 달라도 실제 전투는 서버 값으로 (2-8 '서버가 다시 계산한 결과는 패배')
+    const snapLv = new Map((serverMode && Array.isArray(storySession?.snapshot?.cards) ? storySession.snapshot.cards : []).filter(c => c && c.uid != null && Number.isFinite(+c.level) && +c.level >= 1).map(c => [String(c.uid), Math.min(100, +c.level | 0)]));
+    const atSnap = o => { const lv = snapLv.get(String(o.uid)); return lv && lv !== (o.level | 0) ? { ...o, level: lv } : o; };
+    const me = (picked || deckInstances()).slice(0, pickMax(ch, ph)).map(atSnap).map(o => gearOn(mul({ ...boosted(o), uid: o.uid }), 'story')).filter(x => x.id);
     { const BL = ph.rules?.blind; if (BL) me.forEach(c => { if (BL[String(c.id)]) c.blindP = +BL[String(c.id)]; }); }   // rules.blind: 내 카드 고정 명중 저하 (CH12 P20)
     deckUid = Object.fromEntries(me.map(c => [String(c.id), c.uid]));
     const bc = boss ? bossOf(ph, enemies) : null;
