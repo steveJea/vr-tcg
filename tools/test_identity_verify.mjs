@@ -117,14 +117,14 @@ for(const [c,l] of [[stg,{hostname:'ag.violenceroyale.com'}],[{isStaging:false,s
 }
 assert.equal(idc.publicConfig(stg,{hostname:idc.STAGE_HOST},{storeId:'x',channelKey:'y'}).ready,false);
 assert.equal(idc.SDK_SRC,'https://cdn.portone.io/v2/browser-sdk.js');
-// 서버 준비 스위치: 이 PR 에서는 꺼짐. 켜는 작은 PR 이 이 줄을 true 로 바꾼다. 꺼져 있으면 SDK·서버를 전혀 부르지 않는다.
-assert.equal(idv.IDV_ENABLED,false,'IDV_ENABLED stays off until the server is deployed');
+// 서버 준비 스위치: 서버 배포 확인 후 켬. 끄면(enabled:false) SDK·서버를 전혀 부르지 않는다.
+assert.equal(idv.IDV_ENABLED,true,'IDV_ENABLED on after server deploy');
 {
  let net=0,sdk=0;const sb={auth:{getSession:async()=>({data:{session:{access_token:'tok'}}})}};
  const f=async()=>{net++;throw Error('no network expected');};
  const P={requestIdentityVerification:async()=>{sdk++;return {};}};
- await assert.rejects(idv.startIdentityVerification({sb,supabaseUrl:idc.STAGE_DB,anonKey:'k',channelKey:idc.STAGING_PORTONE.channelKey,PortOne:P,fetcher:f}),/not ready/);
- await assert.rejects(idv.completeIdentityVerification({sb,supabaseUrl:idc.STAGE_DB,anonKey:'k',identityVerificationId:vid,fetcher:f}),/not ready/);
+ await assert.rejects(idv.startIdentityVerification({sb,supabaseUrl:idc.STAGE_DB,anonKey:'k',channelKey:idc.STAGING_PORTONE.channelKey,PortOne:P,fetcher:f,enabled:false}),/not ready/);
+ await assert.rejects(idv.completeIdentityVerification({sb,supabaseUrl:idc.STAGE_DB,anonKey:'k',identityVerificationId:vid,fetcher:f,enabled:false}),/not ready/);
  assert.equal(net+sdk,0,'OFF makes no SDK/server call');
  // 켜졌을 때(enabled 주입) 전체 흐름: prepare → SDK(요청 모양) → complete. 시크릿은 클라이언트가 전혀 쓰지 않음.
  const seen=[];let sdkArgs=null;const mem=new Map();globalThis.sessionStorage={setItem:(k,v)=>mem.set(k,v),getItem:k=>mem.get(k)??null,removeItem:k=>mem.delete(k)};

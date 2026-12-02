@@ -1,9 +1,8 @@
 // 다날 휴대폰 본인인증(포트원 V2, 서버to서버 표준창, DI만) 클라이언트.
-// IDV_ENABLED 는 "서버 준비 스위치"다. 형님이 Supabase 비밀값 입력·SQL·함수 배포(identity-verify)를 모두 마친 뒤
-// 별도의 작은 PR 에서 true 로 바꾼다. false 인 동안은 SDK 도 서버도 부르지 않고, age-gate 는 "준비 중" 안내만 보여 준다.
+// IDV_ENABLED 는 "서버 준비 스위치"다. 테섭 서버 함수·SQL·비밀값 준비 확인 뒤 true. false 이면 SDK·서버를 부르지 않고, age-gate 는 "준비 중" 안내만 보여 준다.
 // 브라우저에는 시크릿이 없다. 채널 키·Store ID 는 공개 값(identity-config.js)이고, 검증·저장은 전부 Edge Function identity-verify 가 한다.
 import { SDK_SRC, VID_STORAGE_KEY, isVerificationId } from './identity-config.js';
-export const IDV_ENABLED = false;
+export const IDV_ENABLED = true;
 export const FUNCTION_NAME = 'identity-verify';
 
 async function call(fetcher, supabaseUrl, anonKey, accessToken, body, signal) {
