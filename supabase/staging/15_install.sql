@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '10b6918dc274081ae1feb45f3ca79a1061eabbeb487b7463d81090dd2e0bcee9' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 15) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = '61b71ef505c65e113eba30611132d435c87ed6e670f773f69eb846d7bae953a9') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 15 and part_hash = 'e8f7af6e064bb986e18320aad26abfac15816c748507148a09d45b57cf272bf1') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '15_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -100,7 +100,7 @@ notify pgrst,'reload schema';$vr_statement$;
 -- Phase5 cluster guard is enforced by installer outer guard.
 create table if not exists public.arcade_policy_v5 (
  singleton boolean primary key default true check(singleton), enabled boolean not null default true, engine_hash text not null check(engine_hash ~ '^[a-f0-9]{64}$'));$vr_statement$;
-  execute $vr_statement$insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'f9047535d8e8386709880a0de85927260ee7f9ce8b1bfb67d254133647bd2fe3')
+  execute $vr_statement$insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'470f7809be326998dd5706c6ace595ea9a434b655f6ab72bc47a06ff843c9a29')
 on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$create table if not exists public.arcade_sessions_v5 (
  id bigint generated always as identity primary key,
@@ -332,7 +332,7 @@ create table if not exists public.battle_replay_policy_v6 (
  engine_hash text not null check (engine_hash ~ '^[a-f0-9]{64}$'));$vr_statement$;
   execute $vr_statement$-- Starts off. Re-running this file updates the engine hash only and does not turn enforcement on.
 insert into public.battle_replay_policy_v6(singleton, enabled, engine_hash)
- values (true, false, 'ef13382e57b896fbe5cf059363050ab1d421cc33998da9b7ecdceff3aae3b3da')
+ values (true, false, '57564ea0deef29c2bccbfe265cd10ac6836146fff70449cb8f6a49656374edb2')
  on conflict (singleton) do update set engine_hash = excluded.engine_hash;$vr_statement$;
   execute $vr_statement$alter table public.battle_replay_policy_v6 enable row level security;$vr_statement$;
   execute $vr_statement$revoke all on public.battle_replay_policy_v6 from public, anon, authenticated;$vr_statement$;
@@ -480,7 +480,7 @@ end $staging_verify$;$vr_statement$;
 
   grant usage on schema public to public, anon, authenticated;
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (15, 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577', '61b71ef505c65e113eba30611132d435c87ed6e670f773f69eb846d7bae953a9', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (15, '10b6918dc274081ae1feb45f3ca79a1061eabbeb487b7463d81090dd2e0bcee9', 'e8f7af6e064bb986e18320aad26abfac15816c748507148a09d45b57cf272bf1', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '15_install.sql: 완료 또는 이미 완료 (15/15)' as result;
