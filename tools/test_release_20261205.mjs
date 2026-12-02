@@ -15,11 +15,14 @@ for (const name of EDGES) {
   assert(s.includes('htarwisgkkphutxxnuak'), name); assert(s.includes('production verifier unavailable'), name);
   assert(hashes.some(h => s.includes(h)), name + ' engine hash');
 }
-// 운영 해시 SQL(#747)이 바꾸는 목표 해시 = 이 번들의 해시
-const skills = await rd('supabase/sheet_skills1127_production.sql');
-for (const h of hashes) assert(skills.includes(h), 'sheet_skills1127_production.sql targets ' + h);
+// 운영 해시 순서: 11/28 → sheet_skills1127_production(#747) → 05_min_age18_hash_production(#796) = 이 번들의 해시
+const skills = await rd('supabase/sheet_skills1127_production.sql'), age18 = await rd(`${OUT}/05_min_age18_hash_production.sql`);
+const mid = ['a9ef1cec45b2265fa3bbfb579ab118a60b5dd1b618148678c04365ba38a39bad', '57745a856afd077a7c7db0b3c1a34a595d85c9ecc897b3114168b5db94a2e0f2', 'f9047535d8e8386709880a0de85927260ee7f9ce8b1bfb67d254133647bd2fe3', 'ef13382e57b896fbe5cf059363050ab1d421cc33998da9b7ecdceff3aae3b3da', 'e6a705517d64b6a01bfa8cf3a0ce137bf20cf8b7b1402e86f04be22ba375bb11'];
+for (const h of mid) { assert(skills.includes(h), 'sheet_skills1127 targets ' + h); assert(age18.includes(h), 'min_age18 starts from ' + h); }
+for (const h of hashes) assert(age18.includes(h), 'min_age18 production targets ' + h);
+assert.equal(new Set([...(await rd(`${OUT}/05_min_age18_hash_check_production.sql`)).matchAll(/[a-f0-9]{64}/g)].map(m => m[0])).size >= 5, true);
 // 3) SQL: 모든 운영 파일은 운영 가드, 테섭 고유번호 없음
-const sqlNames = ['10_identity_verify_production.sql', '10_identity_verify_check_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_check_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '20_ach_player_lv_check_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql', '31_age_gate_after_check_production.sql'];
+const sqlNames = ['05_min_age18_hash_production.sql', '05_min_age18_hash_check_production.sql', '10_identity_verify_production.sql', '10_identity_verify_check_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_check_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '20_ach_player_lv_check_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql', '31_age_gate_after_check_production.sql'];
 const sql = Object.fromEntries(await Promise.all(sqlNames.map(async n => [n, await rd(`${OUT}/${n}`)])));
 for (const [n, s] of Object.entries(sql)) { assert(!s.includes(STAGING_ID) && !s.includes('cuyqchmdcnsgzkwyclji'), n); if (!n.startsWith('31_')) assert(s.includes(PROD_ID), n); }
 for (const n of sqlNames.filter(n => n.includes('check'))) assert.doesNotMatch(sql[n].replace(/^--.*$/gm, ''), /\b(insert|update|delete|drop|alter|create|begin|commit)\b/i, n + ' read-only');
@@ -40,7 +43,7 @@ async function boot(ident) {
 const fails = async (d, q, re) => { await assert.rejects(d.exec(q), re); await d.exec('rollback'); };
 const one = async (d, q) => (await d.query(q)).rows[0];
 // 테섭 DB 에서는 전부 STOP
-for (const n of ['10_identity_verify_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql']) {
+for (const n of ['05_min_age18_hash_production.sql', '10_identity_verify_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql']) {
   const d = await boot(STAGING_ID); await assert.rejects(d.exec(swap(sql[n])), /STOP/, n); await d.close();
 }
 {
@@ -86,6 +89,17 @@ for (const n of ['10_identity_verify_production.sql', '11_review_accounts_age_ve
   assert.deepEqual((await one(d, 'select allow_emails a from maintenance')).a, ['boss@x.kr']);
   await d.close();
 }
+{ // 05 min age 18: 11/27 해시 상태에서만 최종 해시로, 11/28 해시(=sheet_skills1127 전)면 STOP
+  const tables = ['pvp_policy_v3', 'guildbattle_policy_v4', 'arcade_policy_v5', 'battle_replay_policy_v6', 'battle_replay_policy_v7'];
+  for (const [start, ok] of [[mid, true], [['3a138362f32c65a7737516cca2494aee2b4f8d91b5e73dee21b4b4fcad84bf62', '0ddd7f3431ba4c7b639c8dad6c1086b13748405d4ce665e03023f88c320a94e7', '2eb1ba9c916e3736acc6e86284624ab27243861de0184e3d5b294b0c7d5f34f3', 'a1a8e16628fa406fa6a2de226d7fc8a481fa4205ba5b1719a7a3aac28c9cd336', '95c51573ffdd56167bcf8a0abc231ae3be87bd735f6e9febc1f976ea1cede557'], false]]) {
+    const d = await boot(PROD_ID);
+    for (const [i, t] of tables.entries()) await d.exec(`create table public.${t}(singleton boolean primary key, enabled boolean default true, engine_hash text); insert into public.${t} values (true, true, '${start[i]}');`);
+    if (!ok) { await fails(d, swap(age18), /STOP: 엔진 해시/); assert.equal((await one(d, 'select engine_hash h from pvp_policy_v3')).h, start[0]); }
+    else { await d.exec(swap(age18)); await d.exec(swap(age18)); for (const [i, t] of tables.entries()) assert.equal((await one(d, `select engine_hash h from ${t}`)).h, hashes[i], t);
+      assert.equal((await one(d, swap(await rd(`${OUT}/05_min_age18_hash_check_production.sql`)))).ok, true); }
+    await d.close();
+  }
+}
 // 4) 클라이언트: 운영 ag 에서만 ready, 운영 빌드에 복귀 페이지
 const idc = await import('../js/identity-config.js'), cfg = await import('../js/config.js');
 assert.equal(idc.publicConfig(cfg.resolveConfig({ hostname: 'ag.violenceroyale.com' }), { hostname: 'ag.violenceroyale.com' }).redirectUrl, 'https://ag.violenceroyale.com/age-verify-return.html');
@@ -93,4 +107,4 @@ assert.match(await rd('tools/build_production_assets.mjs'), /'age-verify-return\
 // 5) 곧 오픈 잠금 유지(main 코드) + 해제 SQL 존재
 assert.match(await rd('js/maintenance.js'), /곧 오픈 \/ COMING SOON/);
 assert.match(await rd('supabase/maintenance_off_production.sql'), /set is_on = false/);
-console.log('release 20261205: bundles fresh (engine hashes = sheet_skills1127 target), production SQL guarded/idempotent, review grants + gate on/off/revoke, client ag ready OK');
+console.log('release 20261205: bundles fresh (engine hashes = 11/28 → sheet_skills1127 → min_age18 target), production SQL guarded/idempotent, review grants + gate on/off/revoke, client ag ready OK');

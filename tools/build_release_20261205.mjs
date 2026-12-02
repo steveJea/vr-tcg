@@ -54,6 +54,14 @@ end $guard$;`, 1, 'on guard');
     s = sub(s, '-- 만 19세 본인인증 게이트 끄기 (staging cuyqchmdcnsgzkwyclji ONLY).', '-- 만 19세 본인인증 게이트 끄기 (운영 htarwisgkkphutxxnuak ONLY). 문제 생기면 바로 실행.', 1, 'off head');
     return sub(s, '-- 끄기: 게이트를 다시 끕니다 (아무도 막지 않음).', '-- 끄기: 게이트를 다시 끕니다 (아무도 막지 않음). 인증 기록·심의용 계정 부여는 그대로 둡니다(다시 켜면 그대로 통과).', 1, 'off note');
   }],
+  ['05_min_age18_hash_production.sql', 'min_age18_hash_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 1, 'age id');
+    s = sub(s, "raise exception 'STOP: min age 18 hash staging cuyqchmdcnsgzkwyclji only; production forbidden';", "raise exception 'STOP: min age 18 hash production htarwisgkkphutxxnuak only; staging forbidden';", 1, 'age stop');
+    s = sub(s, '-- STAGING ONLY (cuyqchmdcnsgzkwyclji). 생성: python3 tools/build_min_age18_sql.py (직접 고치지 말 것)', '-- 운영판: 이 파일은 직접 고치지 말 것 (원본 생성: python3 tools/build_min_age18_sql.py)', 1, 'age head');
+    s = sub(s, '이전 값은 sheet_skills1127_staging.sql (11/27) 실행 후 값.', '이전 값은 sheet_skills1127_production.sql (11/27 스킬 30장) 실행 후 값 → 반드시 그 다음에 실행.', 1, 'age prev');
+    return sub(s, 'sheet_skills1127_staging.sql 을 먼저 돌렸는지', 'sheet_skills1127_production.sql 을 먼저 돌렸는지', 1, 'age stop2');
+  }],
+  ['05_min_age18_hash_check_production.sql', 'min_age18_hash_check_staging.sql', s => sub(s, STAGING_ID, PROD_ID, 1, 'agec id')],
   ['20_ach_player_lv_production.sql', 'ach_player_lv_20261202_staging.sql', s => {
     s = sub(s, '-- STAGING ONLY (system_identifier 7703759698107299042). Run in the SQL Editor as one script.\n', '-- Run in the SQL Editor as one script. (#783 업적 「모험가의 길」 서버 레벨 지급 운영판)\n', 1, 'ach head');
     s = sub(s, STAGING_ID, PROD_ID, 1, 'ach id');
