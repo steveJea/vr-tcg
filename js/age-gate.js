@@ -37,11 +37,13 @@ export function showBlocked({ sb, enabled = IDV_ENABLED } = {}) {
   if (typeof document === 'undefined') return Promise.resolve(false);
   document.getElementById('age-gate-ov')?.remove(); css();
   const keys = publicConfig(config), canVerify = enabled && keys.ready;
+  // 운영 DB 를 쓰는 다른 운영 주소(tcg.mbbs.kr 등): 다날 계약·서버 허용 주소가 ag 하나뿐이라 그쪽으로 안내.
+  const otherProdHost = enabled && !keys.ready && config.environment === 'production';
   const ov = document.createElement('div'); ov.id = 'age-gate-ov';
   ov.innerHTML = `<div id="age-gate-box" role="dialog" aria-modal="true" aria-labelledby="age-gate-title" data-clarity-mask="true">
     <h3 id="age-gate-title">본인인증이 필요합니다</h3>
     <p>이 게임은 만 19세 미만 이용 불가입니다. 본인인증으로 연령을 확인한 뒤에 이용할 수 있어요.</p>
-    <p class="ag-note">${canVerify ? '휴대폰 본인인증 창이 열리면 안내에 따라 완료해 주세요.' : '인증 연동은 준비 중입니다. 지금은 게임을 진행하거나 결제할 수 없어요.'}</p>
+    <p class="ag-note">${canVerify ? '휴대폰 본인인증 창이 열리면 안내에 따라 완료해 주세요.' : otherProdHost ? '본인인증은 공식 주소에서만 할 수 있어요. <a href="https://ag.violenceroyale.com/" style="color:#fbbf24">ag.violenceroyale.com</a> 에서 같은 계정으로 로그인해 인증해 주세요.' : '인증 연동은 준비 중입니다. 지금은 게임을 진행하거나 결제할 수 없어요.'}</p>
     ${canVerify ? '<p class="ag-err" id="age-gate-err"></p><p class="ag-code" id="age-gate-code"></p><button type="button" class="ag-go">본인인증하기</button>' : ''}
   </div>`;
   document.body.appendChild(ov);

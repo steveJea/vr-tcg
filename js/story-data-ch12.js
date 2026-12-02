@@ -2836,7 +2836,7 @@ window.STORY_DATA.chapters.push({
  "start": [
   {
    "speaker": "내레이션",
-   "text": "김지수. 16살. 루비에르 그룹 회장의 하나뿐인 손녀."
+   "text": "김지수. 18살. 루비에르 그룹 회장의 하나뿐인 손녀."
   },
   {
    "speaker": "내레이션",

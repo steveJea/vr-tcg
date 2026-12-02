@@ -175,7 +175,7 @@ for(const c of ['underage','identity already used','verification reused','functi
 // 연결 확인: 게이트·복귀 페이지는 새 모듈만 쓰고(옛 CI 경로 age-verify*.js 안 씀), 시크릿 이름이 브라우저 코드에 없다.
 const gateJs=await read('js/age-gate.js'),retJs=await read('js/age-verify-return.js'),idvJs=await read('js/identity-verify.js'),idcJs=await read('js/identity-config.js');
 for(const js of [gateJs,retJs])assert(!/age-verify(?:-config)?\.js/.test(js),'no legacy CI client path');
-assert.match(gateJs,/identity-verify\.js/);assert.match(gateJs,/'코드: ' \+ diag/);assert.match(gateJs,/console\.warn\('\[identity-verify\]'/);assert.match(retJs,/코드: /);assert.match(gateJs,/IDV_ENABLED/);assert.match(gateJs,/canVerify = enabled && keys\.ready/);assert.match(retJs,/IDV_ENABLED/);assert.match(retJs,/completeIdentityVerification/);
+assert.match(gateJs,/identity-verify\.js/);assert.match(gateJs,/'코드: ' \+ diag/);assert.match(gateJs,/console\.warn\('\[identity-verify\]'/);assert.match(retJs,/코드: /);assert.match(gateJs,/IDV_ENABLED/);assert.match(gateJs,/canVerify = enabled && keys\.ready/);assert.match(gateJs,/otherProdHost = enabled && !keys\.ready && config\.environment === 'production'/);assert.match(gateJs,/href="https:\/\/ag\.violenceroyale\.com\/"/);assert.match(retJs,/IDV_ENABLED/);assert.match(retJs,/completeIdentityVerification/);
 for(const js of [gateJs,retJs,idvJs,idcJs])assert(!/API_SECRET|CPPWD|IDV_DI_PEPPER|PortOne\s+['"]\s*\+|api\.portone\.io/.test(js),'no secrets / server API in browser code');
 // CSP: 게임 화면(index.html·복귀 페이지)에는 CSP 가 없어 SDK 허용 목록이 필요 없다. 정적 법률 페이지만 default-src 'none' 이고 SDK 를 부르지 않는다.
 for(const f of ['index.html','age-verify-return.html'])assert(!/Content-Security-Policy/i.test(await read(f)),f+' has no CSP (nothing to allow)');
