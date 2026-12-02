@@ -1857,7 +1857,9 @@ function showEvent(ev) {
     let el = $('event-layer'); if (!el) { el = document.createElement('div'); el.id = 'event-layer'; document.body.appendChild(el); }
     const lines = Array.isArray(ev.lines) ? ev.lines : [];
     let i = 0, done = false, timer = null, audio = null;
-    const say = src => { try { audio?.pause(); } catch {} audio = null; if (!src || !voiceOn) return; try { if (voiceCur) voiceCur.pause(); audio = new Audio(src); audio.volume = voiceVol; trackVoice(audio); voiceCur = audio; audio.play().catch(() => {}); } catch {} };
+    // 보이스 언어: 일본어를 고른 기기는 line.voiceJa(data/event/ja/…), 그 줄에 일본어가 없거나 못 받으면 기본(line.voice)으로
+    const say = (src, alt) => { try { audio?.pause(); } catch {} audio = null; if (!src || !voiceOn) return; try { if (voiceCur) voiceCur.pause(); const a = audio = new Audio(src); a.volume = voiceVol; trackVoice(a); voiceCur = a; if (alt && alt !== src) a.addEventListener('error', () => { if (audio !== a || a.dataset.alt) return; a.dataset.alt = '1'; a.src = alt; a.play().catch(() => {}); }); a.play().catch(() => {}); } catch {} };
+    const lineSrc = L => { const ja = window.VRVoice?.lang === 'ja' && L?.voiceJa; return ja ? [L.voiceJa, L.voice || ''] : [L?.voice || '', '']; };
     if (ev.voice) say(ev.voice);   // 예전 형식: 이벤트 전체 음성 1개
     const close = () => { if (done) return; done = true; clearTimeout(timer); el.className = 'hidden'; resetHScroll(); el.innerHTML = ''; try { audio?.pause(); } catch {} resolve(); };
     const draw = () => {
@@ -1865,8 +1867,9 @@ function showEvent(ev) {
       el.querySelector('.ev-line').innerHTML = L ? `${L.who && L.who !== 'NA' ? `<b>${escHtml(L.who)}</b>` : ''}<span class="${L.who === 'NA' ? 'ev-na' : ''}">${escHtml(L.text || '')}</span>` : '';
       el.querySelector('.ev-step').textContent = lines.length ? `${i + 1}/${lines.length} ▼` : '▼';
       clearTimeout(timer); timer = window.setTimeout(next, FX_OFF() ? 1600 : 2600);
-      if (L?.voice) {   // 대사별 음성: 재생 길이만큼 다음 대사를 기다림
-        say(L.voice); const a = audio, my = i;
+      const [vsrc, valt] = lineSrc(L);
+      if (vsrc) {   // 대사별 음성: 재생 길이만큼 다음 대사를 기다림
+        say(vsrc, valt); const a = audio, my = i;
         a?.addEventListener('loadedmetadata', () => { if (done || i !== my || !isFinite(a.duration)) return; clearTimeout(timer); timer = window.setTimeout(next, Math.max(FX_OFF() ? 1600 : 2600, a.duration * 1000 / (a.playbackRate || 1) + 400)); }, { once: true });   // 보이스 속도(VRVoice.RATE) 반영
       }
     };
