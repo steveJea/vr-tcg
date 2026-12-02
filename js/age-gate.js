@@ -1,9 +1,10 @@
 // ===== 본인인증(만 19세) 게이트 — 서버 플래그 age_verification_required, 기본 OFF =====
 // 플래그가 꺼져 있거나 SQL/네트워크가 없으면 게임을 막지 않음.
-// 켜져 있고 미인증이면 막음. 포트원 공개 키가 있으면 인증 버튼을 보여주고, 없으면 준비 중 안내만 함.
-import { publicConfig } from './age-verify-config.js';
+// 켜져 있고 미인증이면 막음. 서버 준비 스위치(IDV_ENABLED)가 켜져 있고 포트원 공개 키가 있을 때만 인증 버튼을 보여주고,
+// 아니면 준비 중 안내만 함 (js/identity-verify.js 의 IDV_ENABLED 설명 참고).
+import { publicConfig } from './identity-config.js';
 import { config } from './config.js';
-import { requestVerification, confirm, verifyError } from './age-verify.js';
+import { IDV_ENABLED, startIdentityVerification, loadSDK, idvError } from './identity-verify.js';
 
 async function rpc(sb, fn, args) {
   if (!sb) return { ok: false };
@@ -31,31 +32,34 @@ function css() {
   document.head.appendChild(c);
 }
 
-export function showBlocked({ sb } = {}) {
+export function showBlocked({ sb, enabled = IDV_ENABLED } = {}) {
   if (typeof document === 'undefined') return Promise.resolve(false);
   document.getElementById('age-gate-ov')?.remove(); css();
-  const keys = publicConfig(config);
+  const keys = publicConfig(config), canVerify = enabled && keys.ready;
   const ov = document.createElement('div'); ov.id = 'age-gate-ov';
   ov.innerHTML = `<div id="age-gate-box" role="dialog" aria-modal="true" aria-labelledby="age-gate-title" data-clarity-mask="true">
     <h3 id="age-gate-title">본인인증이 필요합니다</h3>
     <p>이 게임은 만 19세 미만 이용 불가입니다. 본인인증으로 연령을 확인한 뒤에 이용할 수 있어요.</p>
-    <p class="ag-note">${keys.ready ? '휴대폰 본인인증 창이 열리면 안내에 따라 완료해 주세요.' : '인증 연동은 준비 중입니다. 지금은 게임을 진행하거나 결제할 수 없어요.'}</p>
-    ${keys.ready ? '<p class="ag-err" id="age-gate-err"></p><button type="button" class="ag-go">본인인증하기</button>' : ''}
+    <p class="ag-note">${canVerify ? '휴대폰 본인인증 창이 열리면 안내에 따라 완료해 주세요.' : '인증 연동은 준비 중입니다. 지금은 게임을 진행하거나 결제할 수 없어요.'}</p>
+    ${canVerify ? '<p class="ag-err" id="age-gate-err"></p><button type="button" class="ag-go">본인인증하기</button>' : ''}
   </div>`;
   document.body.appendChild(ov);
-  if (!keys.ready || !sb) return Promise.resolve(false);
+  if (!canVerify || !sb) return Promise.resolve(false);
   return new Promise(resolve => {
     const btn = ov.querySelector('.ag-go'), err = ov.querySelector('#age-gate-err');
     btn.onclick = async () => {
       if (btn.disabled) return;
       btn.disabled = true; err.textContent = '';
       try {
-        const id = await requestVerification(keys);
-        await confirm(sb, id);
+        await startIdentityVerification({
+          sb, supabaseUrl: config.supabaseUrl, anonKey: config.anonKey,
+          channelKey: keys.channelKey, redirectUrl: keys.redirectUrl, siteTitle: keys.siteTitle,
+          PortOne: await loadSDK(), enabled,
+        });
         ov.remove();
         resolve(true);
       } catch (e) {
-        err.textContent = verifyError(e.message);
+        err.textContent = idvError(e.message);
         btn.disabled = false;
       }
     };

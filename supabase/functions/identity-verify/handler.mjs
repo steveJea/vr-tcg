@@ -13,6 +13,13 @@ export const VID = /^identity-verification-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[
 const UUID = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const STORE_ID = /^store-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NONCE = /^[0-9a-f]{64}$/;
+// 포트원이 customData 를 문자열 그대로, JSON 문자열("..."), 또는 {"n":"..."} 로 돌려줘도 같은 nonce 로 읽는다.
+export function nonceOf(customData) {
+  if (typeof customData !== 'string' || customData.length > 200) return '';
+  let v = customData;
+  try { const j = JSON.parse(customData); if (typeof j === 'string') v = j; else if (j && typeof j === 'object' && !Array.isArray(j) && Object.keys(j).join() === 'n' && typeof j.n === 'string') v = j.n; } catch {}
+  return NONCE.test(v) ? v : '';
+}
 const RPC_ERRORS = ['rate limited', 'verification reused', 'verification expired', 'verification not found', 'identity already used', 'identity mismatch', 'profile required', 'invalid verify'];
 const STATUS = { 'rate limited': 429, 'verification reused': 409, 'verification expired': 409, 'verification not found': 404, 'identity already used': 409, 'identity mismatch': 409, 'profile required': 503, 'invalid verify': 400 };
 
@@ -147,16 +154,17 @@ export function createHandler(env, fetcher = fetch, timeoutMs = 9000, now = () =
       if (body.id !== b.identityVerificationId) return fail(409, 'verification not completed');
       if (body.status === 'FAILED') return fail(409, 'verification failed');
       if (body.status !== 'VERIFIED') return fail(409, 'verification not completed');
-      if (body.channel?.pgProvider && body.channel.pgProvider !== 'DANAL') return fail(409, 'verification not completed');
+      if (body.channel?.pgProvider && !/^DANAL/.test(String(body.channel.pgProvider))) return fail(409, 'verification not completed');
       // 일치 확인: 서버가 발급한 nonce(customData) ↔ DB 기록
-      if (typeof body.customData !== 'string' || !NONCE.test(body.customData) || !nonceHash || !sameHex(await hmacHex(cfg.pepper, 'nonce:' + body.customData), nonceHash)) return fail(409, 'verification mismatch');
+      const nonce = nonceOf(body.customData);
+      if (!nonce || !nonceHash || !sameHex(await hmacHex(cfg.pepper, 'nonce:' + nonce), nonceHash)) return fail(409, 'verification mismatch');
       const verifiedAt = Date.parse(body.verifiedAt);
       if (!Number.isFinite(verifiedAt) || verifiedAt > now().getTime() + 60000 || verifiedAt < now().getTime() - 10 * 60 * 1000) return fail(409, 'verification expired');
       const c = body.verifiedCustomer;
       if (!c || typeof c !== 'object') return fail(409, 'verification not completed');
       // 복호화된 값 형식·일관성 확인 (값 자체는 저장·로그하지 않음)
       if (typeof c.name !== 'string' || !c.name.trim() || c.name.length > 60) return fail(409, 'identity incomplete');
-      if (c.phoneNumber != null && !/^\d{9,12}$/.test(String(c.phoneNumber))) return fail(409, 'identity incomplete');
+      if (c.phoneNumber != null && !/^\d{9,12}$/.test(String(c.phoneNumber).replace(/-/g, ''))) return fail(409, 'identity incomplete');
       const age = ageOn(c.birthDate, now());
       if (age < 0) return fail(409, 'identity incomplete');
       if (age < 19) return fail(403, 'underage');
