@@ -8,12 +8,13 @@
 import json, re, sys
 G = '7703759698107299042'; GP = '7692130048193495360'
 def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
+# 11/27 당시 엔진 해시로 고정 (이후 나이 18세 정리는 min_age18_hash_staging.sql 이 이 값을 직전 해시로 사용)
 NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'),
-    'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'),
-    'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+    'pvp_policy_v3': 'a9ef1cec45b2265fa3bbfb579ab118a60b5dd1b618148678c04365ba38a39bad',
+    'guildbattle_policy_v4': '57745a856afd077a7c7db0b3c1a34a595d85c9ecc897b3114168b5db94a2e0f2',
+    'arcade_policy_v5': 'f9047535d8e8386709880a0de85927260ee7f9ce8b1bfb67d254133647bd2fe3',
+    'battle_replay_policy_v6': 'ef13382e57b896fbe5cf059363050ab1d421cc33998da9b7ecdceff3aae3b3da',
+    'battle_replay_policy_v7': 'e6a705517d64b6a01bfa8cf3a0ce137bf20cf8b7b1402e86f04be22ba375bb11',
 }
 prev = open('supabase/sheet_skills1126_check_staging.sql', encoding='utf8').read()
 OLD = {t: re.search(rf"select engine_hash from public\.{t} where singleton\) = '([0-9a-f]{{64}})'", prev).group(1) for t in NEWH}

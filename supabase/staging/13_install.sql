@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '10b6918dc274081ae1feb45f3ca79a1061eabbeb487b7463d81090dd2e0bcee9' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 13) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 13 and part_hash = 'aaa062d33cc141c6511e5f5dbbfc7b7c4077929e21343edf2e31c0460b44ef5e') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 13 and part_hash = '1929b226e0c046fcec338cea9b4d58fb59e2fc9b44576dfaa773edbe614de13e') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '13_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -773,7 +773,7 @@ end $acl$;$vr_statement$;
 
 create table if not exists public.pvp_policy_v3(
  singleton boolean primary key default true check(singleton), engine_hash text not null check(length(engine_hash)=64), enabled boolean not null default true);$vr_statement$;
-  execute $vr_statement$insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'a9ef1cec45b2265fa3bbfb579ab118a60b5dd1b618148678c04365ba38a39bad')
+  execute $vr_statement$insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'a14d6797ba0f46ecf41dd3c86c66929128e827b9cb65f15ef8a3869298f39ffa')
  on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$-- A clean, verified ladder. Legacy rows remain intact, NOT copied as proof.
 create table if not exists public.pvp_ratings_v3(
@@ -1114,7 +1114,7 @@ set local check_function_bodies=off;$vr_statement$;
   execute $vr_statement$create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (13, 'f96d58a136efa1a0a00ef94e204a564537a12141b2d1505b20b21f3d6a44c577', 'aaa062d33cc141c6511e5f5dbbfc7b7c4077929e21343edf2e31c0460b44ef5e', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (13, '10b6918dc274081ae1feb45f3ca79a1061eabbeb487b7463d81090dd2e0bcee9', '1929b226e0c046fcec338cea9b4d58fb59e2fc9b44576dfaa773edbe614de13e', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '13_install.sql: 완료 또는 이미 완료 (13/15)' as result;

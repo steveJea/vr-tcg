@@ -47,7 +47,7 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "7살. 동네 놀이터 뒤편 골목. 안지수는 이미 그 골목의 주인이었다."
+      "text": "18살. 동네 놀이터 뒤편 골목. 안지수는 이미 그 골목의 주인이었다."
      },
      {
       "speaker": "불량배-A",
@@ -159,7 +159,7 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "12살. 안태호 관장의 격투 체육관. 땀 냄새와 샌드백 소리가 그녀의 자장가였다."
+      "text": "18살. 안태호 관장의 격투 체육관. 땀 냄새와 샌드백 소리가 그녀의 자장가였다."
      },
      {
       "speaker": "관장 안태호",
@@ -261,7 +261,7 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "17살. 아빠는 안지수를 여자고등학교에 보냈다."
+      "text": "18살. 아빠는 안지수를 여자고등학교에 보냈다."
      },
      {
       "speaker": "관장 안태호",

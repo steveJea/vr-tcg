@@ -472,7 +472,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "윤진아",
-      "text": "17살....",
+      "text": "18살....",
       "expr": "보통"
      },
      {
