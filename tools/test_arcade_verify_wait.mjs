@@ -54,11 +54,12 @@ function harness(invoke,{loadRecord=async()=>{},daily=async()=>{}}={}){
  console.log('PASS START timeout releases mutex and reuses UUID before acknowledged forfeit/new session');
 }
 // Actual finish + showEnding, not a stubbed renderer: failure -> retry -> server verdict.
+// #780: game.js 가 오류 문구를 arcade-session.js 의 arcadeUserError() 로 바꾸므로 실제 함수를 그대로 넣는다(빠지면 catch 안에서 ReferenceError).
 {
  const {document,CustomEvent}=parseHTML(fs.readFileSync('index.html','utf8'));const $=id=>document.getElementById(id);$('game').classList.remove('hidden');
  const gal=document.createElement('div');gal.id='gal-end';gal.textContent='도감·MVP 반영 보류';$('end-actions').before(gal);
  let fail=true,shown=0,rejectPending;const receipt={...good,result:'lose',mvp_id:'1',mvp_name:'인재'};
- const c=vm.createContext({document,$,CustomEvent,S:{arcadeSession:{id:'1'},arcade:{result:{result:'win'},actions:[]},log:{dmg:new Map(),total:999,skills:99},turnNo:1,myTurns:1,me:{hp:0,field:[],hand:[]},ai:{hp:100}},battleViewEpoch:0,window:{VRGem:{toast(){}},VRCloud:{user:{id:'one'}},dispatchEvent:e=>{if(e.type==='vr:match')shown++;}},finishArcadeVerified:()=>fail?new Promise((_,reject)=>rejectPending=reject):Promise.resolve(receipt),hideModal(){},TUT(){},finishFx:()=>0,showEnding:null,pickMvp:()=>null,POOL:[{id:'1',name:'인재'}],IMG:'img/',fmt:String,endFx:()=>false,BFX:()=>false,voiceSet:null,queueEndingVoice(){},countUp(){},render(){},reportError:(w,e)=>{throw e;},setTimeout:fn=>fn(),console});
+ const c=vm.createContext({document,$,CustomEvent,S:{arcadeSession:{id:'1'},arcade:{result:{result:'win'},actions:[]},log:{dmg:new Map(),total:999,skills:99},turnNo:1,myTurns:1,me:{hp:0,field:[],hand:[]},ai:{hp:100}},battleViewEpoch:0,window:{VRGem:{toast(){}},VRCloud:{user:{id:'one'}},dispatchEvent:e=>{if(e.type==='vr:match')shown++;}},arcadeUserError:harness(()=>{}).c.arcadeUserError,finishArcadeVerified:()=>fail?new Promise((_,reject)=>rejectPending=reject):Promise.resolve(receipt),hideModal(){},TUT(){},finishFx:()=>0,showEnding:null,pickMvp:()=>null,POOL:[{id:'1',name:'인재'}],IMG:'img/',fmt:String,endFx:()=>false,BFX:()=>false,voiceSet:null,queueEndingVoice(){},countUp(){},render(){},reportError:(w,e)=>{throw e;},setTimeout:fn=>fn(),console});
  const section=(a,b)=>game.slice(game.indexOf(a),game.indexOf(b,game.indexOf(a)));
  vm.runInContext(section('function showEnding(','async function shareResult(')+section('function finish(win, reason) {','// ===== 스토리 페이즈 규칙'),c);
  c.finish(true,'ko');assert.equal($('end-title').textContent,'');assert.equal(gal.textContent,'');assert.equal($('end-screen').getAttribute('aria-busy'),'true');

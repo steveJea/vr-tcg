@@ -106,13 +106,23 @@ for(const [label,cd] of [['quoted',JSON.stringify(nonce)],['object',JSON.stringi
  calls=[];r=await createHandler(on,withPhone(undefined,{pgProvider:'DANAL'}),9000,()=>now)(request({action:'complete',identityVerificationId:vid}));assert.equal(r.status,200);
  calls=[];r=await createHandler(on,withPhone(undefined,{pgProvider:'HTML5_INICIS'}),9000,()=>now)(request({action:'complete',identityVerificationId:vid}));assert.equal(r.status,409);
 }
-// 공개 설정: 테섭 주소+테섭 DB 에서만 ready, 운영·다른 주소는 항상 off. 키는 형식 검사.
+// 공개 설정: (테섭 주소+테섭 DB) 또는 (운영 ag 주소+운영 DB) 에서만 ready, 섞이거나 다른 주소(tcg.mbbs.kr 등)는 항상 off. 키는 형식 검사.
 assert.equal(idc.STAGING_PORTONE.storeId,'store-f3e1a7b5-465b-48ca-93f5-aa17becbf5a0');
 assert.equal(idc.STAGING_PORTONE.channelKey,'channel-key-58ab7d69-64b4-4a82-ac86-84ae571db589');
 const stg={isStaging:true,supabaseUrl:idc.STAGE_DB};
 let pc=idc.publicConfig(stg,{hostname:idc.STAGE_HOST});
 assert.equal(pc.ready,true);assert.equal(pc.redirectUrl,'https://'+idc.STAGE_HOST+'/age-verify-return.html');assert.equal(pc.channelKey,idc.STAGING_PORTONE.channelKey);
-for(const [c,l] of [[stg,{hostname:'ag.violenceroyale.com'}],[{isStaging:false,supabaseUrl:'https://htarwisgkkphutxxnuak.supabase.co'},{hostname:'ag.violenceroyale.com'}],[{isStaging:true,supabaseUrl:'https://htarwisgkkphutxxnuak.supabase.co'},{hostname:idc.STAGE_HOST}]]){
+const prd={isStaging:false,supabaseUrl:idc.PROD_DB};
+assert.equal(idc.PROD_HOST,'ag.violenceroyale.com');assert.equal(idc.PROD_DB,'https://htarwisgkkphutxxnuak.supabase.co');
+pc=idc.publicConfig(prd,{hostname:'ag.violenceroyale.com'});
+assert.equal(pc.ready,true);assert.equal(pc.redirectUrl,'https://ag.violenceroyale.com/age-verify-return.html');assert.equal(pc.siteTitle,'ag.violenceroyale.com');assert.equal(pc.channelKey,idc.STAGING_PORTONE.channelKey);
+{ // 실제 config.js 로 운영 주소를 풀어도 ready (ag 만), tcg.mbbs.kr·workers.dev 후보 주소는 off
+ const cfg=await import('../js/config.js');
+ assert.equal(idc.publicConfig(cfg.resolveConfig({hostname:'ag.violenceroyale.com'}),{hostname:'ag.violenceroyale.com'}).ready,true);
+ for(const h of ['tcg.mbbs.kr','vr-tcg-prod.notcold.workers.dev'])assert.equal(idc.publicConfig(cfg.resolveConfig({hostname:h}),{hostname:h}).ready,false,h);
+ assert.equal(idc.publicConfig(cfg.resolveConfig({hostname:idc.STAGE_HOST}),{hostname:idc.STAGE_HOST}).ready,true);
+}
+for(const [c,l] of [[stg,{hostname:'ag.violenceroyale.com'}],[prd,{hostname:'tcg.mbbs.kr'}],[prd,{hostname:idc.STAGE_HOST}],[{isStaging:true,supabaseUrl:idc.PROD_DB},{hostname:'ag.violenceroyale.com'}],[{supabaseUrl:idc.PROD_DB},{hostname:'ag.violenceroyale.com'}],[{isStaging:false,supabaseUrl:idc.STAGE_DB},{hostname:'ag.violenceroyale.com'}],[{isStaging:true,supabaseUrl:'https://htarwisgkkphutxxnuak.supabase.co'},{hostname:idc.STAGE_HOST}]]){
  pc=idc.publicConfig(c,l);assert.equal(pc.ready,false);assert.equal(pc.channelKey,'');assert.equal(pc.redirectUrl,'');
 }
 assert.equal(idc.publicConfig(stg,{hostname:idc.STAGE_HOST},{storeId:'x',channelKey:'y'}).ready,false);
@@ -170,6 +180,8 @@ for(const js of [gateJs,retJs,idvJs,idcJs])assert(!/API_SECRET|CPPWD|IDV_DI_PEPP
 // CSP: 게임 화면(index.html·복귀 페이지)에는 CSP 가 없어 SDK 허용 목록이 필요 없다. 정적 법률 페이지만 default-src 'none' 이고 SDK 를 부르지 않는다.
 for(const f of ['index.html','age-verify-return.html'])assert(!/Content-Security-Policy/i.test(await read(f)),f+' has no CSP (nothing to allow)');
 assert.match(await read('age-verify-return.html'),/js\/age-verify-return\.js/);
+// 운영 빌드에도 모바일 복귀 페이지가 들어간다(빠지면 다날에서 돌아올 때 404).
+assert.match(await read('tools/build_production_assets.mjs'),/'age-verify-return\.html'/);assert.match(await read('tools/build_staging.mjs'),/age-verify-return\.html/);
 // 게이트 켜기/끄기 SQL: 테섭 가드, 플래그만 바꿈.
 for(const [ident,file,want] of [['WRONG','on',null],['7703759698107299042','on',true],['7703759698107299042','off',false]]){
  const t=(await read('supabase/age_gate_'+file+'_staging.sql')).replace('pg_catalog.pg_control_system()','public.test_control()');
