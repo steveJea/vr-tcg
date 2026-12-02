@@ -13,7 +13,7 @@ function show(ok, text) {
   home.hidden = false;
 }
 const evidence = readReturn(raw || location.href);
-if (!config.enabled || !config.isStaging || !publicConfig(config).ready) show(false, '테스트 서버에서만 본인인증을 확인할 수 있어요.');
+if (!config.enabled || !publicConfig(config).ready) show(false, '이 주소에서는 본인인증을 확인할 수 없어요. https://ag.violenceroyale.com 에서 다시 시도해 주세요.');
 else if (!IDV_ENABLED) show(false, idvError('not ready'));
 else if (!evidence || evidence.failed) { show(false, idvError(evidence?.cancel ? 'USER_CANCEL' : 'verification not completed') + (evidence?.code ? ' (코드: sdk:' + evidence.code + ')' : '')); try { console.warn('[identity-verify]', 'return:' + (evidence?.code || 'no-id')); } catch {} }
 else {
