@@ -98,3 +98,20 @@ complete가 요청을 claim한 뒤 네트워크·DB 장애가 나면 ID는 `clai
 제출용 깨끗한 화면: `/age?clean=1`, `/age?demo=pending&clean=1` 등. `clean=1` 은 미리보기 띠와 결과 미리보기 링크만 숨깁니다(TEST 배지는 캡처 스크립트에서만 숨김).
 
 `npm run test:legal` 이 `sync_company_info.mjs --check` 로 어긋난 파일(옛 주소가 남은 곳)을 잡습니다. 되돌릴 때는 `'current'` 로 바꾸고 같은 순서를 밟으면 됩니다.
+
+## 7. 인증 창이 안 열릴 때 (진단 코드)
+
+실패하면 안내 문구 아래에 `코드: 단계:오류` 가 보이고 콘솔에도 `[identity-verify]` 로 남습니다. 개인정보·토큰은 들어가지 않습니다.
+
+| 코드 | 뜻 |
+|---|---|
+| `prepare:http401…` | 로그인 세션 문제 (다시 로그인) |
+| `prepare:http404` | `identity-verify` 함수 미배포 |
+| `prepare:http503:identity verification configuration required` | Secrets 값 누락·형식 오류 (`PORTONE_MODE`, `PORTONE_API_SECRET_LIVE`, `PORTONE_STORE_ID_LIVE`, `IDV_DI_PEPPER` 32자 이상) |
+| `prepare:http503:identity verification disabled` | `IDV_ENABLED` 가 `true` 아님 |
+| `prepare:http503:identity verify sql required` | `identity_verify_staging.sql` 미실행 |
+| `prepare:network` | 브라우저가 함수에 닿지 못함 (네트워크·CORS) |
+| `sdk-load:…` | 포트원 SDK 스크립트를 못 받음 (광고차단·네트워크) |
+| `sdk-request:<코드>` | 포트원 SDK 가 인증 창을 열기 전에 던진 오류. 예: `ALL_CHANNELS_NOT_SATISFIED` = 포트원이 이 채널 키를 본인인증 채널로 쓸 수 없다고 판단(콘솔 채널 설정 문제). `UnknownError` 는 원문 확인 필요 |
+| `sdk:<코드>` | 인증 창 안에서 실패 (취소는 별도 문구) |
+| `complete:http…` | 인증 후 서버 검증 단계 실패 (`underage`, `identity already used`, `verification mismatch` 등) |

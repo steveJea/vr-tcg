@@ -140,6 +140,19 @@ assert.equal(idv.IDV_ENABLED,true,'IDV_ENABLED on after server deploy');
  const out2=await idv.completeIdentityVerification({sb,supabaseUrl:idc.STAGE_DB,anonKey:'k',identityVerificationId:vid,fetcher:f2,enabled:true});assert.equal(out2.verified,true);
  // 함수 미배포(404) 는 별도 안내
  await assert.rejects(idv.completeIdentityVerification({sb,supabaseUrl:idc.STAGE_DB,anonKey:'k',identityVerificationId:vid,fetcher:async()=>new Response('{}',{status:404}),enabled:true}),/function missing/);
+ // 진단 코드: 단계 + 오류 code / HTTP 상태만 (개인정보 없음)
+ const diagOf=async(over)=>{try{await idv.startIdentityVerification({sb,supabaseUrl:idc.STAGE_DB,anonKey:'k',channelKey:idc.STAGING_PORTONE.channelKey,siteTitle:'x',redirectUrl:'https://x/y',PortOne:P2,fetcher:f2,enabled:true,...over});return null;}catch(e){return e;}};
+ const sdkThrow=Object.assign(Error('본인인증 창 호출에 실패하였습니다. 조건을 만족하는 본인인증 채널을 찾을 수 없습니다. 홍길동 010-1234-5678'),{code:'ALL_CHANNELS_NOT_SATISFIED'});
+ let e=await diagOf({PortOne:{requestIdentityVerification:async()=>{throw sdkThrow;}}});
+ assert.equal(idv.idvDiagnostic(e),'sdk-request:ALL_CHANNELS_NOT_SATISFIED');assert.equal(idv.idvMessage(e),idv.idvError('channel not ready'));assert(!idv.idvDiagnostic(e).includes('홍길동'));
+ e=await diagOf({PortOne:{requestIdentityVerification:async()=>({code:'PG_PROVIDER_ERROR',message:'x'})}});assert.equal(idv.idvDiagnostic(e),'sdk:PG_PROVIDER_ERROR');
+ e=await diagOf({fetcher:async()=>new Response(JSON.stringify({error:'identity verification configuration required'}),{status:503})});assert.equal(idv.idvDiagnostic(e),'prepare:http503:identity verification configuration required');
+ e=await diagOf({fetcher:async()=>new Response('{}',{status:404})});assert.equal(idv.idvDiagnostic(e),'prepare:http404');
+ e=await diagOf({fetcher:async()=>{throw new TypeError('Failed to fetch');}});assert.equal(idv.idvDiagnostic(e),'prepare:network');
+ e=await diagOf({fetcher:async(u,o)=>JSON.parse(o.body).action==='prepare'?response({ok:true,identityVerificationId:'bad',storeId:'s',customData:nonce}):response({ok:true})});assert.equal(idv.idvDiagnostic(e),'prepare:bad-id');
+ e=await diagOf({fetcher:async(u,o)=>JSON.parse(o.body).action==='prepare'?response({ok:true,identityVerificationId:vid,storeId:idc.STAGING_PORTONE.storeId,customData:nonce}):new Response(JSON.stringify({error:'underage'}),{status:403})});assert.equal(idv.idvDiagnostic(e),'complete:http403:underage');
+ assert.equal(idv.idvDiagnostic(new Error('x'.repeat(100))).length<=47,true); assert.equal(idv.idvDiagnostic(Object.assign(Error('a'),{idvCode:'a<b>"c'})),'client:abc');
+ assert.equal(idv.readReturn('https://x/y?code=ALL_CHANNELS_NOT_SATISFIED&message=zz','').code,'ALL_CHANNELS_NOT_SATISFIED');
  delete globalThis.sessionStorage;
 }
 // 모바일 복귀 주소 읽기: ID / 취소 / 실패 / 기억해 둔 ID / 쓰레기
@@ -152,7 +165,7 @@ for(const c of ['underage','identity already used','verification reused','functi
 // 연결 확인: 게이트·복귀 페이지는 새 모듈만 쓰고(옛 CI 경로 age-verify*.js 안 씀), 시크릿 이름이 브라우저 코드에 없다.
 const gateJs=await read('js/age-gate.js'),retJs=await read('js/age-verify-return.js'),idvJs=await read('js/identity-verify.js'),idcJs=await read('js/identity-config.js');
 for(const js of [gateJs,retJs])assert(!/age-verify(?:-config)?\.js/.test(js),'no legacy CI client path');
-assert.match(gateJs,/identity-verify\.js/);assert.match(gateJs,/IDV_ENABLED/);assert.match(gateJs,/canVerify = enabled && keys\.ready/);assert.match(retJs,/IDV_ENABLED/);assert.match(retJs,/completeIdentityVerification/);
+assert.match(gateJs,/identity-verify\.js/);assert.match(gateJs,/'코드: ' \+ diag/);assert.match(gateJs,/console\.warn\('\[identity-verify\]'/);assert.match(retJs,/코드: /);assert.match(gateJs,/IDV_ENABLED/);assert.match(gateJs,/canVerify = enabled && keys\.ready/);assert.match(retJs,/IDV_ENABLED/);assert.match(retJs,/completeIdentityVerification/);
 for(const js of [gateJs,retJs,idvJs,idcJs])assert(!/API_SECRET|CPPWD|IDV_DI_PEPPER|PortOne\s+['"]\s*\+|api\.portone\.io/.test(js),'no secrets / server API in browser code');
 // CSP: 게임 화면(index.html·복귀 페이지)에는 CSP 가 없어 SDK 허용 목록이 필요 없다. 정적 법률 페이지만 default-src 'none' 이고 SDK 를 부르지 않는다.
 for(const f of ['index.html','age-verify-return.html'])assert(!/Content-Security-Policy/i.test(await read(f)),f+' has no CSP (nothing to allow)');
