@@ -14,7 +14,7 @@ const C = id => pool.find(c => String(c.id) === String(id));
 ok(cards.some(c => c.id == 10533) && !npcs.some(c => c.id == 10533) && C(10533).grade === 'RARE' && !SK['10533'], '우승찬 10533: 플레이어 카드(시트 NPC 칸 빈칸) · R · 스킬 없음');
 const NPC = Array.from({ length: 10 }, (_, i) => String(10534 + i));
 ok(NPC.every(id => npcs.some(c => String(c.id) === id && c.npc == 1)) && NPC.every(id => !cards.some(c => String(c.id) === id)), 'NPC 10534~10543 npc_cards.csv (뽑기 아님)');
-ok(C(10537).age == 18 && C(10538).age == 18 && C(10535).age == 18 && C(10536).age == 18, "어린 민지은·장초롱·임예리·최국선 나이 18 (18세 미만 → 18, 12/2)");
+ok(C(10537).age == 7 && C(10538).age == 7 && C(10535).age == 9 && C(10536).age == 9, '어린 민지은·장초롱 7살 · 어린 임예리·최국선 9살 (시트; 어린이 캐릭터는 원래 나이 유지, 12/2)');
 ok(['경호원A', '경호원B', '경호원C', '경호원D', '경호원E'].every((n, i) => C(10539 + i).name === n) && C(10543).grade === 'SUPER RARE' && C(10542).HP == 240, '경호원A~E 시트 스탯');
 ok(C(10534).base_id == 10118 && C(10536).base_id == 10406, '[상념] 민홍기·어린 최국선 base_id');
 const fallback = rd('js/img-fallback.js');

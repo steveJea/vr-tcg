@@ -10,7 +10,7 @@ begin
 end $phase5_staging_guard$;
 create table if not exists public.arcade_policy_v5 (
  singleton boolean primary key default true check(singleton), enabled boolean not null default true, engine_hash text not null check(engine_hash ~ '^[a-f0-9]{64}$'));
-insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'470f7809be326998dd5706c6ace595ea9a434b655f6ab72bc47a06ff843c9a29')
+insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'470e744e0c059ddc5f44ee9a9d836c83940821f71949940caa57038a485bc9bb')
 on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 create table if not exists public.arcade_sessions_v5 (
  id bigint generated always as identity primary key,
