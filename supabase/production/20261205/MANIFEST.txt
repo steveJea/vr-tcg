@@ -1,5 +1,5 @@
 release 2026-12-05 (after 2026-11-28 = main 1b821d8, Worker e0b11f32-25a7-4535-8b00-a299ce87180f)
-staging source: a89b2dde (PR #797) — includes #747-#797
+staging source: a89b2dde (PR #797) — includes #747-#797; plus cherry-pick #803 (js/story.js guest level, no hash/SQL/function change). Not included: #798+#799 raid cap and later staging-only changes.
 generator: node tools/build_release_20261205.mjs (--check) · test: node tools/test_release_20261205.mjs
 Edge (JWT ON, production htarwisgkkphutxxnuak only): pvp-verify-v3 0817368c · guildbattle-verify-v4 dcfa5aa1 · arcade-verify-v5 470e744e · story-tower-verify-v6 99388503 · story-direct-verify-v7 5ccec27d
 Hash chain: 11/28 → sheet_skills1127_production (#747) → 05_min_age18_hash_production (#796+#797)
