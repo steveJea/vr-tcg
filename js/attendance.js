@@ -52,7 +52,7 @@
     const month = `<section class="att-sec"><div class="att-h"><b>📅 ${mon}월 접속 선물</b><small>이번 달 ${M.claims}회 출석 · 매달 1일 초기화</small></div>
       ${grid(M.rewards, M.claims, s.today, !M.claimed_today, `${mon}월 접속 선물`)}
       <button type="button" class="att-claim" data-att-claim="monthly" ${M.claimed_today ? 'disabled' : ''}>${M.claimed_today ? '오늘 받음 ✔' : `${M.claims + 1}회째 받기`}</button>
-      <p class="att-note">출석 횟수만큼 칸이 열려요 (날짜와 상관없음) · 드링크는 거래 불가</p></section>`;
+      <p class="att-note">출석한 횟수만큼 칸이 열려요<br>드링크는 거래할 수 없어요</p></section>`;
     return `<div class="att-panel" role="dialog" aria-label="출석 보상"><div class="att-top"><b>🎁 출석 보상</b><button type="button" class="att-x" data-att-x aria-label="닫기">✕</button></div>${lucky}${month}</div>`;
   }
   async function claim(track) {

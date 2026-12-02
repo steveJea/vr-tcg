@@ -173,11 +173,11 @@
       if ($('mp-login')) $('mp-login').onclick = () => cloud().login();
       return;
     }
-    body.innerHTML = '<div class="mp-note">…</div>';
-    const ctx = await gather();
+    body.innerHTML = '<div class="mp-note">불러오는 중이에요…</div>';
+    // 꾸미기 정보도 다른 요청과 함께 받아요 (이어서 받으면 그만큼 더 기다려요)
+    const [ctx, cos] = await Promise.all([gather(), Promise.resolve().then(() => window.VRCosmo?.status?.()).catch(() => null)]);
     const meta = ctx.user.user_metadata || {};
     const nick = cloud()?.profile?.nickname || meta.name || meta.full_name || (ctx.user.email || '').split('@')[0] || '플레이어';
-    const cos = await window.VRCosmo?.status?.();
     const eq = cos?.equipped || {};
     const lead = ctx.story?.owned?.find(o => o.uid === ctx.story.leaderUid) || ctx.story?.owned?.find(o => ctx.story.deckUids?.[0] === o.uid);
     const leadAv = lead?.id ? (window.cardThumb || (x => 'img/thumb/' + x + '.webp'))(lead.id) : null;

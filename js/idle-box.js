@@ -76,8 +76,8 @@
         <div class="idle-bar-wrap"><div class="daily-bar idle-bar"><i style="width:${pct}%"></i></div>
           <small>${hrsTxt(s.hours)} / ${s.max_hours}시간${s.full ? ' · 가득' : ''}</small></div>
         <div class="idle-got">${rwText(p) || '—'}</div>
-        <div class="idle-rate">시간당 ${rwText(rate)}${rate.drink_every_h ? ` · <img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크"><span class="drk-name free">무료 드링크</span> ${rate.drink_every_h}시간당 1` : ''}</div>
-        ${s.drink ? `<div class="idle-drink-note">무료 드링크 (거래 불가) · ${s.full ? '가득 찼어요' : `다음 1개까지 ${hrsTxt(s.drink.next_in_h)}`} · 한 번에 최대 ${s.drink.max_per_claim}개</div>` : ''}
+        <div class="idle-rate">시간당 ${rwText(rate)}${rate.drink_every_h ? `<br><img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크"><span class="drk-name free">무료 드링크</span> ${rate.drink_every_h}시간당 1` : ''}</div>
+        ${s.drink ? `<div class="idle-drink-note">드링크는 거래할 수 없어요<br>${s.full ? '가득 찼어요' : `다음 1개까지 ${hrsTxt(s.drink.next_in_h)}`} · 한 번에 최대 ${s.drink.max_per_claim}개</div>` : ''}
         <button class="daily-claim" data-claim ${s.ready ? '' : 'disabled'}>쌓인 보상 받기 (무료)</button>
         <div class="idle-boost">
           <div class="idle-boost-h"><b>${window.VRIcon?.icon('quick_reward', { alt: '' }) || '⚡'} 빠른 보상 (심연석 사용)</b><small>오늘 ${b.left ?? 0}/${b.max ?? 2}</small></div>

@@ -71,7 +71,7 @@
         const ok = it.ready, done = it.claimed;
         return `<div class="ach-tier ${done ? 'done' : ''} ${ok ? 'ready' : ''}">
           <div class="ach-tt"><b>${goalTxt(it)}</b><small>${rwText(it.reward)}${it.title ? ` · ${window.VRIcon?.icon('title_badge', { alt: '칭호' }) || '🏷️'} ${it.title}` : ''}${it.pts ? ` · +${it.pts}점` : ''}</small></div>
-          <button class="daily-claim sm" data-k="${it.key}" ${done || it.held || !ok ? 'disabled' : ''}>${done ? '완료' : it.held ? '지급 보류' : ok ? '받기' : `${progTxt(it)}`}</button>
+          <button class="daily-claim sm" data-k="${it.key}" ${done || it.held || !ok ? 'disabled' : ''}>${done ? '완료' : it.held ? '지급 보류' : ok ? '받기' : '진행 중'}</button>
         </div>`;
       }).join('');
       return `<div class="ach-m ${group.every(x => x.claimed) ? 'done' : ''}">
@@ -94,7 +94,7 @@
         <div class="ach-score">${(s.score_items || []).map(it => {
           const done = it.claimed, ok = it.ready;
           return `<div class="ach-score-i ${done ? 'done' : ''} ${ok ? 'ready' : ''}"><b>${n(it.goal)}점</b><span>${rwText(it.reward)}${it.title ? ` · ${window.VRIcon?.icon('title_badge', { alt: '칭호' }) || '🏷️'} ${it.title}` : ''}</span>
-            <button class="daily-claim sm" data-k="${it.key}" ${done || it.held || !ok ? 'disabled' : ''}>${done ? '완료' : it.held ? '지급 보류' : ok ? '받기' : `${n(s.score)}`}</button></div>`;
+            <button class="daily-claim sm" data-k="${it.key}" ${done || it.held || !ok ? 'disabled' : ''}>${done ? '완료' : it.held ? '지급 보류' : ok ? '받기' : '진행 중'}</button></div>`;
         }).join('')}</div>
         <div class="ach-tabs">${cats.map(c => {
           const r = (c.items || []).filter(x => x.ready).length;

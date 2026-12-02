@@ -107,10 +107,10 @@
     if (tab === 'gem') return gemTab();
     const list = (cache.products || []).filter(p => p.tab === tab);
     const banner = BANNER[tab] ? `<div class="shop-banner shop-banner-${tab}"><img src="${BANNER[tab]}" alt="" onerror="this.parentNode.classList.add('miss')"></div>` : '';
-    const note = tab === 'pack' ? '<div class="shop-pack-head"><span class="shop-note">프리미엄 소환권 = 프리미엄 소환 · 스페셜 소환권 = 스페셜(픽업) 소환</span><button type="button" class="shop-rates" data-sp-rates>확률</button></div>'
-      : tab === 'pass' ? '<p class="shop-note">30일 · 같은 패스는 기간이 끝난 뒤 다시 살 수 있어요 · 서로 다른 패스는 함께 쓸 수 있어요.</p>'
-      : tab === 'popup' ? '<p class="shop-note">계정당 1번 · 1일차 보상은 바로, 2·3일차 보상은 그날 우편함으로 와요.</p>'
-      : tab === 'charge' ? '<p class="shop-note">상품마다 첫 구매는 2배로 받아요.</p>' : '';
+    const note = tab === 'pack' ? '<div class="shop-pack-head"><span class="shop-note">스페셜 소환권은 픽업 소환에 써요</span><button type="button" class="shop-rates" data-sp-rates>확률</button></div>'
+      : tab === 'pass' ? '<p class="shop-note">30일 이용 · 다른 패스와 함께 쓸 수 있어요.</p>'
+      : tab === 'popup' ? '<p class="shop-note">1일차 보상은 바로, 2·3일차는 그날 우편함으로 와요.</p>'
+      : '';
     return `${banner}${note}<div class="shop-grid">${list.map(card).join('') || '<div class="shop-empty">상품이 없어요.</div>'}</div>${tab === 'pass' ? passRows() : ''}`;
   }
   async function loadDays() { try { const r = await rpc('shop_pass_days'); cal = r?.passes ? r : null; } catch { cal = null; } }
