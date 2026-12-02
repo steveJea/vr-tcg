@@ -145,6 +145,7 @@ async function autoTurn() {
   try {
     for (let guard = 0; guard < 40; guard++) {
       await vidWait();
+      if (typeof cutsceneWait === 'function') await cutsceneWait();
       while ((S.busy || autoBlocked()) && !S.over) await sleep(80);
       if (gen !== autoGen || !autoActive() || S.turn !== 'me') return;
       if (S.me.manaPool) {   // 제한 마나 자동: 필수 인재 먼저, 그다음 낼 수 있는 가장 비싼 카드로 빈 칸 채우기
@@ -384,7 +385,7 @@ function arcadeSimple(who,a) {
 }
 async function arcadeAiTurn() {
  const battle=S; S.busy=true; render();
- try { for(const a of S.arcade.plan()) { if(S!==battle||S.over)break; await vidWait();
+ try { for(const a of S.arcade.plan()) { if(S!==battle||S.over)break; await (typeof cutsceneWait==='function'?cutsceneWait():vidWait());
    const u=S.ai.field[a.i];
    if(a.k==='atk')await attack('ai',u,a.t<0?null:S.me.field[a.t]);
    else if(a.k==='skill')await castSkill('ai',u,u.sk.find(s=>s.name===a.s));
@@ -590,6 +591,7 @@ async function attackAll() {
     for (const u of ready) {
       if (S.over || S.awakenPause) break;
       await passiveWait(); await vidWait();   // 앞 공격에서 뜬 패시브 컷인(부활 등)이 끝난 뒤 다음 공격
+      if (typeof cutsceneWait === 'function') await cutsceneWait();
       if (S.over || !S.me.field.includes(u) || !u.canAttack || u.hp <= 0) continue;
       const t = autoTarget(u, S.me, S.ai);
       if (t === undefined) continue;          // 공격할 수 있는 대상 없음 (첫 턴 등)
@@ -1061,6 +1063,8 @@ async function attack(who, unit, target, fromBatch = false) {
   const oWho = who === 'me' ? 'ai' : 'me';
   let aEl = null;
   try {
+    if (typeof cutsceneWait === 'function') await cutsceneWait();
+    if (S.over || unit.hp <= 0 || !p.field.includes(unit)) return;
     if (!FX_OFF()) render();
     aEl = unitEl(who, unit);
     // 남성 공격 유도(최윤희·이혜경): 진영을 노려도 유도 카드 쪽으로 돌진하도록 미리 계산
@@ -1888,6 +1892,26 @@ const passiveWait = () => { const ms = passiveUntil - performance.now(); return 
 let vidGate = Promise.resolve();
 let mrCancel = null;
 const vidWait = () => vidGate;
+// 연출 ON: 등장 컷인·조우 이벤트·대기열 패시브 컷인·MR 영상이 끝날 때까지 AI/AUTO/공격을 기다림.
+// 연출 OFF·빨리감기면 바로 반환. 큐가 멈추면 전투가 멈추지 않게 20초 안전 타임아웃.
+const FX_WAIT_MAX = 20000;
+function cutsceneBusy() {
+  if (typeof FX_OFF === 'function' && FX_OFF()) return false;
+  if (fxQueueRun || (fxQueue && fxQueue.length)) return true;
+  if (typeof passiveUntil === 'number' && passiveUntil > performance.now()) return true;
+  return false;
+}
+async function cutsceneWait(maxMs) {
+  if (typeof vidWait === 'function') await vidWait();
+  if (typeof FX_OFF === 'function' && FX_OFF()) return;
+  const cap = maxMs ?? FX_WAIT_MAX;
+  const t0 = Date.now();
+  while (cutsceneBusy() && Date.now() - t0 < cap && (!S || !S.over)) {
+    const slice = Math.min(80, cap - (Date.now() - t0));
+    if (slice <= 0) break;
+    await (typeof sleep === 'function' ? sleep(slice) : new Promise(r => setTimeout(r, slice)));
+  }
+}
 function passiveCutIn(u, name) {
   if (!S || SWEEPING()) return;
   if (S.holdPassive) { S.holdPassive.push([u, name]); return; }   // 전투 시작: 등장 컷인이 먼저
@@ -1962,6 +1986,8 @@ async function castSkill(who, u, s, force = false) {
   if (who === 'me') S.undo = null;
   const prevBusy = S.busy; S.busy = true; selected = null; if (who === 'me') { S.awakenPause = false; S.meActed = true; }
   try {
+    if (typeof cutsceneWait === 'function') await cutsceneWait();
+    if (S.over || !p.field.includes(u)) return;
     render();
     if (!(await mrVideo(u, s))) await withTimeout(cutIn(u, s.name, s.fx), 3000);
     const targetWho = who === 'me' ? 'ai' : 'me';
@@ -2056,6 +2082,7 @@ async function aiTurn() {
   try {
   S.busy = true; render();
   await sleep(AI_DELAY());
+  if (typeof cutsceneWait === 'function') await cutsceneWait();
   const ai = S.ai, me = S.me;
   { const st = aiScriptStep(); if (st) { await runAiScript(st); if (st.end !== false) throw { scripted: true }; } }   // 대본 턴: 다른 행동 없이 종료
   // 1) 비싼 카드부터 낼 수 있는 만큼 소환
@@ -2079,6 +2106,7 @@ async function aiTurn() {
   }
   // 2) 스킬 또는 공격: 쓸 만한 스킬이 있으면 스킬(공격 대신), 아니면 유리한 교환 우선 공격
   await vidWait();
+  if (typeof cutsceneWait === 'function') await cutsceneWait();
   if (ai.field.some(u => u.canAttack)) scrollBottom();   // 준비 끝 → 공격은 내 쪽에서 보기
   for (const u of [...ai.field]) {
     await vidWait();
