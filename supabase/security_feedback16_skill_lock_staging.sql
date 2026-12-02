@@ -15,7 +15,7 @@ declare
  old_pvp constant text := 'ff3c2c77c26429a0fbf85f1d1ab73edb882af342a152727c1aed64c49160dd2a';
  new_pvp constant text := '0817368ce9d9565a34e092ca9a6634dc0c72981ad7ac59744fb401662f380c31';
  old_guild constant text := 'a00f5c9824515cfce4fcbd6d579deb5e971335035b264454d427fdb93669819e';
- new_guild constant text := 'abd91862cf30ca7758ff783a51161f3a2dd51220ac517e5fdec2851acc4211bb';
+ new_guild constant text := '9d4498b01571341aefd769d4a6e360d52814c68ab172e8135db9b22248db135e';
  p text; g text;
 begin
  select engine_hash into p from public.pvp_policy_v3 where singleton;

@@ -22,8 +22,8 @@ export const RAID_DIFF = { normal: { label: '일반', atk: 1, def: 1 }, hard: { 
 export const WEAK_MULT = 1.25;
 export const bossOf = stage => RAID_BOSSES[(Math.max(1, stage) - 1) % RAID_BOSSES.length];
 // 피해 상한 (서버 _raid_numbers_v4 의 hit_cap · tick_cap · hit_cap_growth 와 같은 값)
-export const HIT_CAP = 15000, TICK_CAP = 6000, CAP_GROWTH = 1.1;
-/** 행동 1번(일반 공격·스킬) 직접 피해 상한: 1단계 15,000, 단계마다 ×1.1 */
+export const HIT_CAP = 30000, TICK_CAP = 6000, CAP_GROWTH = 1.1;
+/** 행동 1번(일반 공격·스킬) 직접 피해 상한: 1단계 30,000, 단계마다 ×1.1 */
 export const hitCap = stage => Math.round(HIT_CAP * Math.pow(CAP_GROWTH, Math.max(0, stage - 1)));
 /** 턴 시작·끝 지속 피해(출혈·중독·화상·저주 등 최대 HP 비율 틱) 상한: 1단계 6,000, 단계마다 ×1.1 */
 export const tickCap = stage => Math.round(TICK_CAP * Math.pow(CAP_GROWTH, Math.max(0, stage - 1)));
@@ -75,12 +75,13 @@ export function* raidGen(deck, stage, diff, r, cardById, rec = null, manual = fa
           if (a === false) { if (opt.strict) throw new Error('illegal action'); k--; continue; }
           acts?.push(a.rec);
         } else { a = autoNext(cur, op, turn); if (!a) break; }
-        // 약점 속성: 내 카드 공격력 +25% (행동하는 동안만)
-        const wk = cur === A && a.u.card.attribute === weak, atk0 = a.u.card.ATK;
-        if (wk) a.u.card.ATK = Math.round(atk0 * WEAK_MULT);
+        // 약점 속성: 내 카드 공격력 +25% (행동하는 동안만). resolveAttack·useSkill 이 refreshAll 로 card.ATK 를 raw.ATK 에서 다시 계산하므로
+        // 원본 공격력(raw.ATK)에 보너스를 더했다가 행동 뒤 그만큼 뺀다 (행동 중 레벨업으로 오른 공격력은 그대로 유지).
+        const wk = cur === A && a.u.card.attribute === weak, raw = a.u.raw, wkAdd = wk && raw ? Math.round(raw.ATK * (WEAK_MULT - 1)) : 0;
+        if (wkAdd) { raw.ATK += wkAdd; refreshAll(cur); }
         let hits = null;
-        if (a.kind === 'skill') { noteUsed(turn, a.s); useSkill(a.u, a.s); } else if (a.t) hits = resolveAttack(cur, op, a.u, a.t);
-        if (wk && a.u.card) a.u.card.ATK = atk0;
+        try { if (a.kind === 'skill') { noteUsed(turn, a.s); useSkill(a.u, a.s); } else if (a.t) hits = resolveAttack(cur, op, a.u, a.t); }
+        finally { if (wkAdd) { raw.ATK -= wkAdd; refreshAll(cur); } }
         a.u.canAttack = false;
         const d = settle();
         push({ k: a.kind === 'skill' ? 'skill' : 'atk', side: cur === A ? 'A' : 'B', u: a.u.uid, to: a.t?.uid, d, s: a.kind === 'skill' ? (a.s?.label || a.s?.name || '') : '' });

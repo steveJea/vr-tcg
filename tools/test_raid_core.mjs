@@ -15,7 +15,17 @@ for (const b of RAID_BOSSES) if (b.id) ok(!!byId(b.id), `${b.name} 카드 있음
 const N = JSON.parse(rd('../supabase/security_phase4_raid_guildwar.sql').match(/_raid_numbers_v4\(\) returns jsonb language sql immutable as \$\$ select '([\s\S]*?)'::jsonb/)[1]);
 ok(hitCap(1) === N.hit_cap && hitCap(3) === Math.round(N.hit_cap * N.hit_cap_growth ** 2), `행동 상한 = _raid_numbers_v4 (${N.hit_cap})`);
 ok(tickCap(1) === N.tick_cap && tickCap(3) === Math.round(N.tick_cap * N.hit_cap_growth ** 2), `지속 피해 상한 = _raid_numbers_v4 (${N.tick_cap})`);
-ok(hitCap(1) === 15000 && hitCap(2) === 16500 && tickCap(1) === 6000 && tickCap(2) === 6600, '상한 15,000 / 지속 6,000 (단계 ×1.1)');
+ok(hitCap(1) === 30000 && hitCap(2) === 33000 && tickCap(1) === 6000 && tickCap(2) === 6600, '상한 30,000 / 지속 6,000 (단계 ×1.1)');
+{ // 약점 속성 ×1.25 가 실제로 들어감: 같은 카드를 속성만 바꿔 같은 seed 로 비교 (1단계 임유리 약점 CHARGE)
+  const ch = pool.filter(c => c.attribute === 'CHARGE').sort((a, b) => b.ATK - a.ATK).slice(0, 3).map(c => snapCard({ id: c.id, level: 60 }, byId));
+  let more = 0, n = 0;
+  for (let k = 0; k < 6; k++) { const w = runRaid(ch.map(c => ({ ...c })), 1, 'normal', 900 + k, byId), x = runRaid(ch.map(c => ({ ...c, attribute: 'SUPPORT' })), 1, 'normal', 900 + k, byId); n++; if (w.damage > x.damage) more++; }
+  ok(more === n, `약점 속성 덱 피해 > 같은 덱 비약점 (${more}/${n})`);
+  const one = [snapCard({ id: ch[0].id, level: 60 }, byId)], rw = [], rx = [];
+  runRaid(one, 1, 'normal', 77, byId, rw); runRaid([{ ...one[0], attribute: 'SUPPORT' }], 1, 'normal', 77, byId, rx);
+  const fa = rw.find(r => r.k === 'atk' && r.side === 'A'), fx = rx.find(r => r.k === 'atk' && r.side === 'A');
+  ok(fa && fx && fa.d > fx.d && Math.abs(fa.d / fx.d - 1.25) < 0.05, `첫 일반 공격 약점 ${fa?.d} / 비약점 ${fx?.d} (×${(fa?.d / fx?.d).toFixed(3)})`);
+}
 { // 행동 뒤 정산 ≤ hitCap, 턴 경계(내 턴 끝 + 보스 턴 시작·끝 + 내 턴 시작) 정산 ≤ 지속 상한 (보스 HP 막대 1,000만의 % 출혈·중독이 수십만으로 들어가지 않음)
   const mr = pool.filter(c => c.grade === 'MYTHIC RARE').map(c => snapCard({ id: c.id, level: 100, ex: 6, exb: 60 }, byId));
   let actOk = true, tickOk = true, maxTick = 0;
