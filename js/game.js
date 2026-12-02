@@ -2848,6 +2848,11 @@ $('ai-hero').onclick = () => {
   const f = h.classList.toggle('folded'); h.setAttribute('aria-expanded', String(!f));
 };
 $('ai-boss').addEventListener('click', e => { if (!e.target.closest('[data-uid]')) onHeroClick(); });   // 빈 진영 칸 탭 = 진영 공격
+// 도움말 탭: 상성 · 전투 · 스킬·상태 · 마나·아이템 (내용은 그대로, 보여 주는 묶음만 나눔)
+$('help').addEventListener('click', e => { const t = e.target.closest('[data-help-tab]'); if (!t) return; const k = t.dataset.helpTab, h = $('help');
+  h.querySelectorAll('[data-help-tab]').forEach(b => { const on = b.dataset.helpTab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  h.querySelectorAll('[data-help-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.helpPane !== k));
+  const sc = h.querySelector('.help-scroll'); if (sc) sc.scrollTop = 0; });
 $('help-btn').onclick = () => showModal('help');
 $('main-help').onclick = () => showModal('help');
 $('main-skip').onclick = () => { skipFx = !skipFx; localStorage.setItem(SKIP_KEY, skipFx ? '1' : '0'); renderSkipBtn(); };
@@ -3277,7 +3282,7 @@ function bindVArr(el) {
 }
 function bindBattleVArr() {
   bindVArr($('log'));
-  document.querySelectorAll('#detail .modal-panel, #help .modal-panel, #merc .modal-panel, #endturn-confirm .modal-panel').forEach(bindVArr);
+  document.querySelectorAll('#detail .modal-panel, #merc .modal-panel, #endturn-confirm .modal-panel').forEach(bindVArr);   // 도움말은 탭 + 자체 스크롤이라 ▲▼ 없음
   bindVArr(document.querySelector('#end-screen .end-card'));
   const end = $('end-screen');
   if (end && window.MutationObserver && !end.__varrWatch) {
