@@ -1,7 +1,7 @@
 # 다날 휴대폰 본인인증 (포트원 V2) 연동 설계
 
 - 방식: **서버to서버_표준창**, 제공 정보 **DI만** (CI는 받지 않음)
-- 상태(2026-12-02): 다날 계약 완료, 포트원 live 채널 생성. **테섭에 공개 값(Store ID·채널 키)과 클라이언트 연결까지 들어갔고, 클라이언트 스위치 `IDV_ENABLED` 는 꺼져 있습니다.** 서버 함수·SQL·비밀값은 형님이 넣기 전까지 없습니다.
+- 상태(2026-12-02): 다날 계약 완료, 포트원 live 채널 생성. 테섭에 공개 값·서버 함수·SQL·비밀값과 클라이언트 스위치 `IDV_ENABLED=true` 까지 반영했습니다. 게임 게이트(`age_verification_required`)는 꺼져 있어서, 형님이 켜기 SQL을 실행하기 전에는 인증 창이 뜨지 않습니다.
 - 다날 본인인증은 테스트모드·테스트 CPID 가 없습니다. 발급받은 실 CPID 로 바로 연동하고, 서버 IP 등록은 필요 없다고 다날이 확인했습니다. 그래서 시험도 테섭에서 실제 휴대폰으로 합니다.
 - CSP: 게임 화면(`index.html`)과 복귀 페이지에는 CSP 가 없어 `cdn.portone.io` 허용 작업이 필요 없습니다(서비스워커도 다른 도메인은 건드리지 않음). CSP 가 있는 정적 법률 페이지(`age.html` 등)는 SDK 를 부르지 않습니다(테스트가 검사). 나중에 게임에 CSP 를 넣게 되면 `script-src https://cdn.portone.io`, 다날 창을 위한 `frame-src`/`connect-src` 를 함께 열어야 합니다.
 
@@ -52,7 +52,7 @@
 
 - 미리보기 화면: `age.html`, `js/age-page.js`, `css/legal.css`
 - 공개 설정(Store ID·채널 키·SDK 주소·복귀 주소): `js/identity-config.js` (테섭 주소 + 테섭 DB 에서만 ready, 운영 주소는 항상 off)
-- 클라이언트(꺼짐): `js/identity-verify.js` (`IDV_ENABLED = false` = 서버 준비 스위치), 게이트 `js/age-gate.js`, 모바일 복귀 `age-verify-return.html` + `js/age-verify-return.js`
+- 클라이언트(테섭 켬): `js/identity-verify.js` (`IDV_ENABLED = true`), 게이트 `js/age-gate.js`, 모바일 복귀 `age-verify-return.html` + `js/age-verify-return.js`
 - 게이트 켜기/끄기 SQL(테섭 전용): `supabase/age_gate_on_staging.sql`, `age_gate_off_staging.sql`
 - Edge Function(배포 안 함): `supabase/functions/identity-verify/handler.mjs`, `index.ts`, 대시보드용 `dashboard_single_file.ts` (`node tools/build_identity_verify_dashboard.mjs` 로 생성)
 - SQL(실행 안 함): `supabase/identity_verify_staging.sql`, 확인용 `supabase/identity_verify_check_staging.sql`
@@ -73,7 +73,7 @@
    - `IDV_ENABLED` = `true` (마지막에)
    - 다날 비밀번호(CPPWD)는 Supabase 가 아니라 포트원 채널 설정에만 입력합니다.
 3. 형님: 대시보드에서 `identity-verify` 배포, **Verify JWT ON**, 코드는 `dashboard_single_file.ts`
-4. 딩순이: 작은 PR 로 `js/identity-verify.js` 의 `IDV_ENABLED` 를 `true` 로 바꾸고(테스트의 해당 줄도 같이) 테섭 배포
+4. 딩순이: `js/identity-verify.js` 의 `IDV_ENABLED` 를 `true` 로 바꾸고 테섭 배포 (완료)
 5. 형님: `age_gate_on_staging.sql` 로 게이트를 켜고 실제 휴대폰으로 성인·취소·(가능하면 미성년)·다른 계정 중복을 확인한 뒤 `age_gate_off_staging.sql` 로 끔 → 형님 OK 후 실섭
 
 ### 서버 장애 시 동작
