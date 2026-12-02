@@ -341,6 +341,13 @@ export function checkDeath(u, killer = null) {
   if (p.foe && hasPassive(u, '나는 멈춘다')) { emit({ type: 'passive', unit: u, name: '나는 멈춘다' }); stats.count('나는 멈춘다'); live(p.foe).forEach(t => addStatus(t, 'para', 1, {}, 'para')); }
   // 민유연 [이젠 안녕] (시트 11/26 299행): 사망 시 아군 전체 2턴 피해 면역
   if (hasPassive(u, '이젠 안녕')) { const al = p.field.filter(a => a.hp > 0); if (al.length) { emit({ type: 'passive', unit: u, name: '이젠 안녕', text: '아군 전체 2턴 피해 면역' }); stats.count('이젠 안녕'); al.forEach(a => addStatus(a, 'immune', 2, {}, 'immune')); } }
+  // ===== 시트 11/27 사망 패시브 =====
+  // 강나빛 [저희는 버려진 게 아니에요!]: 필드 아군 전체 배틀레벨 +1 (MAX 는 효과 없음)
+  if (hasPassive(u, '저희는 버려진 게 아니에요!')) { const al = p.field.filter(a => a.hp > 0 && a.level < RULES.LEVEL_MAX); if (al.length) { emit({ type: 'passive', unit: u, name: '저희는 버려진 게 아니에요!', text: '아군 전체 배틀레벨 +1' }); stats.count('저희는 버려진 게 아니에요!'); al.forEach(a => { levelUpOnce(a); onLevelChange(a); }); } }
+  // 나윤아 [제가 사라져도 꼭 이기세요.]: 아군 디버프 전부 해제 + 1턴 DEF +10%
+  if (hasPassive(u, '제가 사라져도 꼭 이기세요.')) { const al = p.field.filter(a => a.hp > 0); if (al.length) { emit({ type: 'passive', unit: u, name: '제가 사라져도 꼭 이기세요.', text: '아군 디버프 해제 · 1턴 DEF +10%' }); stats.count('제가 사라져도 꼭 이기세요.'); al.forEach(a => { cleanseAll(a); addStatus(a, '제가 사라져도 꼭 이기세요.', 1, { def: 0.1, label: 'DEF +10%' }, 'mod'); }); } }
+  // 나윤영 [제가 드릴 수 있는 건 이게 전부입니다.]: 아군 디버프 전부 해제 + 최대 HP 20% 회복
+  if (hasPassive(u, '제가 드릴 수 있는 건 이게 전부입니다.')) { const al = p.field.filter(a => a.hp > 0); if (al.length) { emit({ type: 'passive', unit: u, name: '제가 드릴 수 있는 건 이게 전부입니다.', text: '아군 디버프 해제 · HP 20% 회복' }); stats.count('제가 드릴 수 있는 건 이게 전부입니다.'); al.forEach(a => { cleanseAll(a); heal(a, a.maxHp * 0.2, '제가 드릴 수 있는 건 이게 전부입니다.'); }); } }
   if (p.foe && hasPassive(u, '더는 나를 밀지마')) { emit({ type: 'passive', unit: u, name: '더는 나를 밀지마' }); stats.count('더는 나를 밀지마'); live(p.foe).forEach(t => bleedOn(t, u, 2)); }
   // 2026-11-02 시트 신규 사망 패시브 (지유현·예유나)
   if (p.foe && hasPassive(u, '이렇게 사라질 수는 없어..')) { emit({ type: 'passive', unit: u, name: '이렇게 사라질 수는 없어..', text: '저주: 마비 1턴 · DEF -40% 2턴' }); stats.count('이렇게 사라질 수는 없어..');
@@ -466,6 +473,13 @@ export function cleanseOne(u) {
   for (const [k, s] of Object.entries(u.st)) { const d = STATUS[s.kind]; if (d?.debuff || (s.kind === 'mod' && ((s.atk || 0) < 0 || (s.def || 0) < 0))) { delete u.st[k]; if (u.owner) refreshAll(u.owner); return true; } }
   return false;
 }
+/** 디버프인 상태인가 (cleanseOne 과 같은 기준) */
+const isDebuffSt = s => !!STATUS[s.kind]?.debuff || (s.kind === 'mod' && ((s.atk || 0) < 0 || (s.def || 0) < 0));
+/** 버프·회복 상태인가 (채예린 [하아...정말 정말 귀찮아!] 제거 대상). 도발·대신 맞기·소환·교체 같은 구조 상태는 제외 */
+const BUFF_KINDS = new Set(['immune', 'debuffImmune', 'regen', 'thorns', 'pleading', 'seed', 'endure', 'evade', 'bleedCounter', 'soulsteal', 'vow']);
+const isBuffSt = s => BUFF_KINDS.has(s.kind) || (s.kind === 'mod' && !isDebuffSt(s) && ((s.atk || 0) > 0 || (s.def || 0) > 0 || s.endHeal > 0 || s.grow > 0));
+/** 디버프 전부 해제. 해제한 개수 */
+function cleanseAll(u) { let n = 0; for (const [k, s] of Object.entries(u.st)) if (isDebuffSt(s)) { delete u.st[k]; n++; } if (n && u.owner) refreshAll(u.owner); return n; }
 /** 다회 타격: 대상 하나에 n회. 반환: 죽였는지 */
 function multiHit(src, t, n, pct, opt = {}) {
   for (let i = 0; i < n; i++) { if (!t.owner.field.includes(t) || t.hp <= 0) break; damageUnit(t, skillDamage(src, t, pct, opt), src); }
@@ -530,7 +544,7 @@ const hpCut = (u, f, pct, cap) => { const ts = live(f); ts.forEach(t => damageUn
 /** 필드 양 옆 카드 */
 const sides = (side, t) => { const i = side.field.indexOf(t); return [side.field[i - 1], side.field[i + 1]].filter(Boolean); };
 /** 도발 + DEF 상승 (+ 종료 시 회복) */
-const tauntSelf = (u, name, turns, def, endHeal = 0) => { addStatus(u, 'taunt', turns, {}, 'taunt'); addStatus(u, name, turns, { def, endHeal, label: `${name}: DEF +${Math.round(def * 100)}%${endHeal ? `, 종료 시 HP ${endHeal * 100}% 회복` : ''}` }, 'mod'); };
+const tauntSelf = (u, name, turns, def, endHeal = 0) => { addStatus(u, 'taunt', turns, {}, 'taunt'); addStatus(u, name, turns, { def, endHeal, label: `${name}: ${def ? `DEF +${Math.round(def * 100)}%` : '도발'}${endHeal ? `, 종료 시 HP ${endHeal * 100}% 회복` : ''}` }, 'mod'); };
 /** 고정 피해 + 양 옆 고정 피해, 사망자 있으면 MP 회복 */
 const fixedBlast = (u, f, t, main, side, mp) => { if (!t) return; const nb = sides(f, t); damageUnit(t, main, u); nb.forEach(x => damageUnit(x, side, u)); let d = 0; [t, ...nb].forEach(x => { if (checkDeath(x, u)) d++; }); if (d) gainMp(u, u.maxMp * mp, '사망자 발생'); };
 /** 주 대상 피해 + 양 옆에 그 피해의 r */
@@ -985,6 +999,51 @@ export const ACTIVE = {
   // 정하루
   '드론 폭격!': (u, p, f) => hitAllOverflow(u, f, 0.3),
   '드론 연사!': (u, p, f) => { if (!heroBlocked(u, f)) heroHit(u, f, 1.5); else hitAll(u, f, 1, 0.3); },
+  // ===== 2026-11-27 스킬 시트 (카드 30장, 형님 11/28 답변 반영) =====
+  // 강철진 10015: 하이레어 중 코스트 최고 30%×4, 살아남으면 20% 출혈 1턴
+  '최선을 다해 공격한다!': (u, p, f) => { const t = by(hrFoes(f), x => x.card.cost, -1); if (t && !multiHit(u, t, 4, 0.3) && sChance(0.2)) bleedOn(t, u, 1); },
+  // 강철훈 10017: 1턴 도발, 끝나면 HP 30% 회복
+  '최선을 다해 방어한다!': u => tauntSelf(u, '최선을 다해 방어한다!', 1, 0, 0.3),   // tauntSelf: 자동 AI 도발 판정(isTauntSkill)이 번들에서도 같게
+  // 백천주 10136: 무작위 여성 40%×3, 매 타격 양 옆에 15%
+  '이...이게...피....?': (u, p, f) => { const t = pickRandom(females(f)); if (t) multiSplash(u, f, t, 3, 0.4, 0.15); },
+  // 송동혁 10205: 무작위 남성 40%×3, 준 피해만큼 상대 본진도 피해 (본진을 칠 수 없는 턴·전투는 카드만)
+  '정권지르기!': (u, p, f) => { const t = pickRandom(males(f)); if (!t) return; let sum = 0; for (let i = 0; i < 3; i++) { if (!f.field.includes(t) || t.hp <= 0) break; sum += damageUnit(t, skillDamage(u, t, 0.4), u); } checkDeath(t, u); if (sum > 0 && !heroBlocked(u, f)) damageHero(f, sum, p, 'skill', u); },
+  // 장아유 10338: 적 전체 20%×2 + 상대 본진도 같은 피해 / 본진만 남으면 본진 30%×4
+  '이거 아무나 휘두르지 못해요!': (u, p, f) => { const ts = live(f); if (ts.length) { hitSet(u, f, ts, 2, 0.2); if (!heroBlocked(u, f)) for (let i = 0; i < 2; i++) heroHit(u, f, 0.2); } else if (!heroBlocked(u, f)) for (let i = 0; i < 4; i++) heroHit(u, f, 0.3); },
+  // 장세유 10336: 적 전체 20%×2, 살아남은 적마다 30% 출혈 1턴
+  '날카롭게 잘릴 수 있답니다!': (u, p, f) => { const o = hitSet(u, f, live(f), 2, 0.2); ccEach(f, o.ts, 0.3, t => bleedOn(t, u, 1)); },
+  // 곽진영 10035: 적 전체 10% 1회 + 2턴 출혈
+  '헤헤...칼이 아주 날카롭네요.': (u, p, f) => { const o = hitSet(u, f, live(f), 1, 0.1); o.ts.forEach(t => { if (f.field.includes(t) && t.hp > 0) bleedOn(t, u, 2); }); },
+  // 곽태우 10036: DEF 최저 30%×5, 살아남으면 10% 출혈 1턴
+  '하아...또 시작인가?': (u, p, f) => { const t = by(live(f), x => x.card.DEF); if (t && !multiHit(u, t, 5, 0.3) && sChance(0.1)) bleedOn(t, u, 1); },
+  // 권예리 10041: 품성 최저 25%×6. 상대 필드가 비면 본진을 25%×6, 본진 피해 +10%
+  '저는 한 곳만 노려요!': (u, p, f) => { const t = by(live(f), x => x.base.MOR || 0); if (t) multiHit(u, t, 6, 0.25); else if (!heroBlocked(u, f)) for (let i = 0; i < 6; i++) damageHero(f, Math.round(skillDamage(u, null, 0.25) * 1.1), p, 'skill', u); },
+  // 길선재 10047: 품성 최저 적 1턴 DEF -70%
+  '당신...정말 위험합니다.': (u, p, f) => { const t = by(live(f), x => x.base.MOR || 0); if (t) addStatus(t, '당신...정말 위험합니다.', 1, { def: -0.7, label: 'DEF -70%' }, 'mod'); },
+  // 김재량 10065: 아군 디버프 전부 해제 + 1턴 ATK +15%
+  '하아...귀족은 피곤하네요.': (u, p) => p.field.forEach(a => { cleanseAll(a); addStatus(a, '하아...귀족은 피곤하네요.', 1, { atk: 0.15, label: 'ATK +15%' }, 'mod'); }),
+  // 김한별 10078: 자신 2턴 피해 면역 + 디버프 면역
+  '예쁜 여자는 강하면 안 될까요?': u => { addStatus(u, 'immune', 2, {}, 'immune'); addStatus(u, 'debuffImmune', 2, {}, 'debuffImmune'); },
+  // 류하늬 10102: 적 전체 10%×3, 살아남은 적마다 20% 마비 (시트 지속 2턴)
+  '가난한 것들이 제일 싫어.': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.1); ccEach(f, o.ts, 0.2, t => addStatus(t, 'para', 2, {}, 'para')); },
+  // 박성관 10123 · 복광훈 10138: 코스트 최저 여성 30%×4, 처치 시 쿨타임 리셋
+  '수금은 정말 즐겁다!': (u, p, f, s) => { const t = by(females(f), x => x.card.cost); if (t && multiHit(u, t, 4, 0.3)) u.cd[s.name] = 0; },
+  '으히...으히히....다....끝내...자...': (u, p, f, s) => { const t = by(females(f), x => x.card.cost); if (t && multiHit(u, t, 4, 0.3)) u.cd[s.name] = 0; },
+  // 복광준 10137: HP 최저 여성 30%×4, 처치 시 쿨타임 리셋
+  '혀...형....나....잘했....지....?': (u, p, f, s) => { const t = by(females(f), x => x.hp); if (t && multiHit(u, t, 4, 0.3)) u.cd[s.name] = 0; },
+  // 정태진 10371: HP 최저 남성 35%×3, 처치 시 쿨타임 리셋
+  '창수형님의 명령입니다.': (u, p, f, s) => { const t = by(males(f), x => x.hp); if (t && multiHit(u, t, 3, 0.35)) u.cd[s.name] = 0; },
+  // 윤은별 10288: 아군 전체 스킬 쿨타임 -1 (방금 쓴 이 스킬은 제외)
+  '우리언니 못 봤나요?': (u, p, f, s) => { for (const a of p.field) for (const k in a.cd) if (a.cd[k] > 0 && !(a === u && k === s.name)) a.cd[k]--; },
+  // 정한서 10374: 2턴 간 아군 반격으로도 상대가 쓰러짐 (진영 상태, 상대 턴 2번)
+  '이게 반격입니다!': (u, p) => { p.st.counterKill = { t: 2 + (TURN.p === p ? 1 : 0) }; emit({ type: 'log', text: `${u.card.name}: 2턴 간 아군 반격으로도 상대가 쓰러집니다` }); },
+  // 손혜연 10203 · 양유영 10239: 아군 전체 최대 HP 회복 + 본진 회복 (본진 없는 전투는 카드만)
+  '배척지의 꽃': (u, p) => { p.field.forEach(a => heal(a, a.maxHp * 0.1, '배척지의 꽃')); if (!p.noBase) healHero(p, 150); },
+  '많이 아프죠? 제가 치료해 드릴게요.': (u, p) => { p.field.forEach(a => heal(a, a.maxHp * 0.15, '많이 아프죠? 제가 치료해 드릴게요.')); if (!p.noBase) healHero(p, 100); },
+  // 채예린 10400: 적 전체의 버프·회복 효과 전부 제거 (ATK·DEF 상승, 피해 면역, 디버프 면역, 재생, 반격 강화, 불사, 회피 등)
+  '하아...정말 정말 귀찮아!': (u, p, f) => { let n = 0; for (const t of live(f)) for (const [k, st] of Object.entries(t.st)) if (isBuffSt(st)) { delete t.st[k]; n++; emit({ type: 'expire', unit: t, key: k }); } emit({ type: 'log', text: `${u.card.name}: 적 버프·회복 효과 ${n}개 제거` }); refreshAll(f); },
+  // 윤샛별 10282: 적 전체에 걸린 디버프마다 지속 +1턴
+  '이러면 더 즐거워지나요?': (u, p, f) => { let n = 0; for (const t of live(f)) for (const st of Object.values(t.st)) if (isDebuffSt(st)) { st.t++; n++; } emit({ type: 'log', text: `${u.card.name}: 적 디버프 ${n}개 지속 +1턴` }); },
 };
 export const CHANGWON_ID = '10053';
 export const WISH_YUNA_ID = '10490', WISH_REVIVE_HP = 0.5;   // [염원] 최윤아 · 염원 자매 부활 HP
@@ -1027,6 +1086,12 @@ const REQ = { '용서...못해...': f => males(f).length, '따라오시지?': f 
   '지킨다': (f, u) => younga(u.owner) && !u.st.vow,
   '내 동생 건드리지마!': (f, u) => u.owner.field.some(x => [YEEUN_ID, JUNTAE_ID].includes(String(x.base.id))),
   '나 좀 내버려둬': f => males(f).length, '제발 그냥 가줘': (f, u) => males(f).length || !!sigilFor(u, '제발 그냥 가줘')?.fallback_hp_pct, '소녀의 거래': f => males(f).length, '피눈물': f => males(f).length, '이리 올래?': f => males(f).length, '짜릿하니?': f => males(f).length };
+
+/** 하이레어 적 (강철진) */
+const hrFoes = side => live(side).filter(x => x.base.grade === 'HIGH RARE');
+// 시트 11/27: 상대 필드에 대상(하이레어·여성·남성)이 있을 때만 활성화
+Object.assign(REQ, { '최선을 다해 공격한다!': f => hrFoes(f).length, '이...이게...피....?': f => females(f).length, '정권지르기!': f => males(f).length,
+  '수금은 정말 즐겁다!': f => females(f).length, '으히...으히히....다....끝내...자...': f => females(f).length, '혀...형....나....잘했....지....?': f => females(f).length, '창수형님의 명령입니다.': f => males(f).length });
 
 /** 남성 기본 공격 유도: [나 좀 내버려둬]/[소녀의 거래] 시전 중(decoy.male)인 카드 중 코스트 최고. 마비·혼란 시 미발동 */
 export function maleLure(attacker, side) {
@@ -1159,6 +1224,16 @@ export function turnStart(p) {
       if (chance(0.3)) addStatus(u, 'para', 1, {}, 'para');
     }
   }
+  // 시트 11/27 상대 필드 패시브 — 김한결 [세련미가 떨어지는데?]: 매 턴 시작 시 MP 10% 하락 · 남고은 [저런...불쌍한 벌레들...]: 현재 HP 10% 하락, 필드가 비면 본진 현재 HP 10%
+  { const hk = findPassiveUnit(f, '세련미가 떨어지는데?');
+    if (hk && p.field.length) { emit({ type: 'passive', unit: hk, name: '세련미가 떨어지는데?', text: '적 전체 MP -10%' }); stats.count('세련미가 떨어지는데?'); for (const u of p.field) { const m = Math.round(u.mp * 0.1); if (m > 0) { u.mp -= m; emit({ type: 'mp', unit: u, amt: -m }); } } }
+    const ng = findPassiveUnit(f, '저런...불쌍한 벌레들...');
+    if (ng) {
+      if (p.field.length) { emit({ type: 'passive', unit: ng, name: '저런...불쌍한 벌레들...', text: '적 전체 HP -10%' }); stats.count('저런...불쌍한 벌레들...'); TICK = 'curse'; try { for (const u of [...p.field]) { if (!p.field.includes(u)) continue; damageUnit(u, Math.max(1, Math.round(u.hp * 0.1)), null); checkDeath(u, ng); } } finally { TICK = null; } }
+      else if (!p.noBase && p.hp > 0 && !heroLocked(f)) { emit({ type: 'passive', unit: ng, name: '저런...불쌍한 벌레들...', text: '본진 HP -10%' }); stats.count('저런...불쌍한 벌레들...'); damageHero(p, Math.max(1, Math.round(p.hp * 0.1)), f, 'skill', ng); }
+    } }
+  // 권지아 [세상에 이런 서비스가 있을까요?]: 매 턴 시작 시 아군 전체 MP 최대치의 10% 회복
+  for (const u of [...p.field]) if (hasPassive(u, '세상에 이런 서비스가 있을까요?')) { emit({ type: 'passive', unit: u, name: '세상에 이런 서비스가 있을까요?' }); stats.count('세상에 이런 서비스가 있을까요?'); p.field.forEach(a => gainMp(a, a.maxMp * 0.1, '세상에 이런 서비스가 있을까요?')); }
   // 이명진 지킨다: 이영아가 같은 필드에 있으면 매 턴 DEF +0.4% 누적·HP 2% 회복, 없으면(회수 등) 맹세 해제
   for (const u of p.field) if (u.st.vow) { if (younga(p)) vowTick(u); else { delete u.st.vow; emit({ type: 'expire', unit: u, key: 'vow' }); } }
   // 황예영 [내 동생 건드리지마!]: 다음 턴 시작 시 예은 HP 10% 회복
@@ -1217,6 +1292,8 @@ export function turnStart(p) {
   }
   // 이동주 [친절하고 멋집니다.]: 턴 시작 시 적 전체 10% 타격, 준 피해의 5% 회복
   for (const u of [...p.field]) if (hasPassive(u, '친절하고 멋집니다.') && p.field.includes(u) && f.field.length) { emit({ type: 'passive', unit: u, name: '친절하고 멋집니다.' }); stats.count('친절하고 멋집니다.'); drainAll(u, f, 1, 0.1, 0.05, '친절하고 멋집니다.'); }
+  // 유나리 [나만의 드와트입니다!] (시트 11/27): 턴 시작 시 적 전체 5% 타격, 살아남은 적마다 10% 출혈 1턴
+  for (const u of [...p.field]) if (hasPassive(u, '나만의 드와트입니다!') && p.field.includes(u) && f.field.length) { emit({ type: 'passive', unit: u, name: '나만의 드와트입니다!' }); stats.count('나만의 드와트입니다!'); const o = hitSet(u, f, live(f), 1, 0.05); ccEach(f, o.ts, 0.1, t => bleedOn(t, u, 1)); }
   // 유아리 마르쉐: 매 턴 HP 3% 회복
   for (const u of p.field) if (hasPassive(u, '마르쉐')) heal(u, u.maxHp * 0.03, '마르쉐');
   // 마비 / 혼란 / 교란 → 강제 행동
@@ -1378,6 +1455,15 @@ export function aiSkillScores(u, { noSave = false } = {}) {
       case '개구쟁이 친구들이야!': sc = n && !u.st.endure && u.hp < u.maxHp * 0.6 ? 88 : 0; break;
       case '어머, 그러면 다친단다~': sc = lowHp >= 2 ? 85 + lowHp * 4 : 0; break;
       case '아니야. 그냥 사라지자.': { const k = f.field.filter(t => (t.card.cost || 0) < 45).length; sc = k ? 100 + k * 8 : 0; break; }
+      // 시트 11/27
+      case '최선을 다해 방어한다!': sc = n && p.field.length >= 2 && !canKill ? 78 + p.field.length * 3 : 0; break;
+      case '예쁜 여자는 강하면 안 될까요?': sc = n && !u.st.immune && u.hp < u.maxHp * 0.7 ? 86 : 0; break;
+      case '하아...귀족은 피곤하네요.': { const c = p.field.filter(a => Object.values(a.st).some(isDebuffSt)).length; sc = n ? 80 + c * 6 + p.field.length * 2 : 0; break; }
+      case '우리언니 못 봤나요?': { const c = p.field.reduce((a, x) => a + Object.entries(x.cd).filter(([k, v]) => v > 0 && !(x === u && k === s.name)).length, 0); sc = c >= 2 ? 80 + c * 4 : 0; break; }
+      case '이게 반격입니다!': sc = n && !p.st.counterKill && p.field.length >= 2 ? 82 + n * 3 : 0; break;
+      case '배척지의 꽃': case '많이 아프죠? 제가 치료해 드릴게요.': sc = lowHp >= 2 || (!p.noBase && p.hp < (p.maxHp || RULES.HERO_HP) * 0.6) ? 85 + lowHp * 4 : 0; break;
+      case '하아...정말 정말 귀찮아!': { const c = f.field.reduce((a, t) => a + Object.values(t.st).filter(isBuffSt).length, 0); sc = c >= 2 ? 84 + c * 4 : 0; break; }
+      case '이러면 더 즐거워지나요?': { const c = f.field.reduce((a, t) => a + Object.values(t.st).filter(isDebuffSt).length, 0); sc = c >= 2 ? 82 + c * 4 : 0; break; }
       default:
         if (aiType(s) === '디버프') sc = n >= 3 && !canKill ? 80 + n * 3 : 0;
         else if (aiType(s) === '공격') sc = n || (/본진/.test(s.desc) && heroOk) ? (/적 전체|전체/.test(s.target + s.desc) ? 95 + n * 6 : 100) : 0;

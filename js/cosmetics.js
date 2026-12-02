@@ -106,7 +106,7 @@
       const src = borderSrc(it.id);
       return src ? `<span class="cosmo-border-th"><img src="${src}" alt="" onerror="this.parentNode.classList.add('miss')"></span>` : `<span class="cosmo-border-th miss">기본</span>`;
     }
-    return `<span class="cosmo-ttl-ic t-${it.id}">🏷️</span>`;
+    return `<span class="cosmo-ttl-ic t-${it.id}"><img src="img/ui/title_badge.webp" alt="" class="ui-ic"></span>`;
   }
   function open() {
     document.querySelector('.cosmo-pop:not(.vr-in-page)')?.remove();
@@ -118,7 +118,7 @@
       const list = s[LIST_KEY[tab]] || [];
       const previewBoard = boardSrc(eq.board, false);
       pop.innerHTML = `<div class="gem-panel daily-panel cosmo-panel" role="dialog" aria-label="꾸미기"><button class="gem-x" data-x aria-label="닫기">✕</button>
-        <h3 class="daily-h">🎨 꾸미기</h3>
+        <h3 class="daily-h"><img class="ui-ic" src="img/ui/icon/cosmetics.webp" alt=""> 꾸미기</h3>
         <div class="cosmo-preview ${previewBoard ? 'has-board' : ''}" ${previewBoard ? `style="background-image:url(${previewBoard})"` : ''}>${chip({ name: window.VRCloud?.profile?.nickname || '나', title: eq.title, frame: eq.frame, title_name: titleName(eq.title), avatar: leaderAvatar() || window.VRCloud?.user?.user_metadata?.avatar_url })}</div>
         <div class="ach-tabs cosmo-tabs">${TABS.filter(([k]) => k === 'title' || k === 'frame' || (s[LIST_KEY[k]] && s[LIST_KEY[k]].length)).map(([k, l]) => `<button type="button" class="ach-tab ${tab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
         <div class="cosmo-list">${list.map(it => {
@@ -145,7 +145,7 @@
       });
     };
     pop.onclick = e => { if (e.target === pop) pop.remove(); };
-    if (!window.VRPages?.host?.('cosmetics', '🎨 꾸미기', pop)) document.body.appendChild(pop);
+    if (!window.VRPages?.host?.('cosmetics', '꾸미기', pop)) document.body.appendChild(pop);
     draw(); status(true).then(draw);
   }
   window.VRCosmo = { open, status, chip, leaderAvatar, lookup, titleName, frameSrc, boardSrc, borderSrc, boardKey, borderId, equipped, get cache() { return cache; } };

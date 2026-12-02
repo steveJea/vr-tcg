@@ -79,7 +79,7 @@
     .fx-dmg { position: fixed; z-index: 40; pointer-events: none; font-weight: 900; font-size: 1.35rem; color: #f87171; text-shadow: 0 2px 4px #000, 0 0 8px #7f1d1d; transform: translate(-50%, -50%); animation: fxDmg 1.3s cubic-bezier(.22,.8,.3,1) forwards; }
     @keyframes fxDmg { 0% { opacity: 0; translate: 0 0; scale: .5; } 6% { opacity: 1; scale: 1.6; } 14% { scale: .92; } 20% { scale: 1.05; } 26% { scale: 1; } 55% { opacity: 1; translate: 0 -26px; } 100% { opacity: 0; translate: 0 -58px; } }   /* 천천히 떠오르며 사라짐 */
     /* UI 아이콘 (js/icons.js): 글자 크기에 맞춤 */
-    .log-fab{position:absolute;right:8px;bottom:calc(100% + 6px);z-index:6;width:34px;height:34px;border-radius:999px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);font-size:16px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+    .log-fab{position:absolute;right:8px;bottom:calc(100% + 6px);z-index:6;width:34px;height:34px;border-radius:999px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.2);font-size:16px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}.log-fab .ui-ic{width:20px;height:20px;margin:0}
     .log-fab:hover{border-color:#fbbf24}
     .log-modal{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
     .log-modal.hidden{display:none}
@@ -271,7 +271,7 @@
     .ci-tag img.ui-ic-skill_count, .story-detail-skills img.ui-ic-skill_count { width: 20px; height: 20px; margin: -3px 0; }   /* 16px 이하는 흐림 */
     .ci-el { font-size: 15px; line-height: 1; display: inline-flex; } .ci-el img { width: 18px; height: 18px; }
     .ci-stats { display: flex; gap: 10px; margin-top: 6px; font-size: 14px; flex-wrap: wrap; justify-content: inherit; }
-    .ci-power { margin-top: 6px; font-size: 15px; color: #fcd34d; font-weight: 800; } .ci-power span { font-size: 11px; color: #a1a1aa; letter-spacing: .05em; } .ci-power b { font-weight: 900; }
+    .ci-power { margin-top: 6px; font-size: 15px; color: #fcd34d; font-weight: 800; display:flex;align-items:center;gap:4px; } .ci-power span { font-size: 11px; color: #a1a1aa; letter-spacing: .05em; } .ci-power b { font-weight: 900; } .ci-power .ui-ic{width:18px;height:18px}
     .ci-st { display: inline-flex; align-items: center; gap: 3px; font-weight: 900; } .ci-st img { width: 18px; height: 18px; }
     .ci-st.atk b { color: #fb923c; } .ci-st.def b { color: #38bdf8; } .ci-st.hp b { color: #f87171; }
     .ci-sk > summary { cursor: pointer; list-style: none; } .ci-sk > summary::-webkit-details-marker { display: none; }
@@ -313,6 +313,16 @@
   html{touch-action:manipulation}  /* 빠른 연속 탭(더블탭) 확대 방지 · 두 손가락 확대는 그대로 허용 */
   #cutin{max-width:100vw;contain:paint}
   .modal-x{position:sticky;top:0;float:right;margin:-.5rem -.5rem .25rem .5rem;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+  /* 도움말: 위 제목·탭은 고정, 아래 글만 스크롤 (▲▼ 버튼이 글을 가리지 않게 도움말 창은 따로 스크롤) */
+  .help-panel{display:flex;flex-direction:column;overflow:hidden}
+  .help-panel .modal-x{position:absolute;top:.75rem;right:.75rem;float:none;margin:0}
+  .help-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:4px}
+  .help-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:10px}
+  .help-tabs button{padding:7px 2px;border-radius:10px;font-size:12px;font-weight:800;line-height:1.2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#d4d4d8;word-break:keep-all}
+  .help-tabs button.on{border-color:#f5c96a;background:rgba(245,201,106,.16);color:#fde7b0}
+  .help-pane details>summary{cursor:pointer;list-style:none}.help-pane details>summary::-webkit-details-marker{display:none}
+  .help-pane details>summary::after{content:" ▼";font-size:10px;opacity:.6}.help-pane details[open]>summary::after{content:" ▲"}
+  .help-more{margin-top:4px;padding-left:2px;color:#a1a1aa}
 </style>
   <!-- Microsoft Clarity: this project is only for the production game host. -->
   <script type="text/javascript">
@@ -343,6 +353,7 @@
 <link rel="stylesheet" href="css/battle-fx4.css">
 <link rel="stylesheet" href="css/pages.css">
 <link rel="stylesheet" href="css/topnav.css">
+<link rel="preload" as="image" href="img/ui/topnav/cur_abyss_48_v1.webp"><link rel="preload" as="image" href="img/ui/cur_gold.webp"><link rel="preload" as="image" href="img/ui/cur_drink.webp"><link rel="preload" as="image" href="img/ui/topnav/chip_plus_v1.webp">
 <link rel="stylesheet" href="css/page-bg.css">
 <script>document.addEventListener("contextmenu",function(e){var t=e.target;if(t&&t.closest&&t.closest("input,textarea,[contenteditable]"))return;e.preventDefault()},true)</script>
   <!-- Tailwind: 실행 중 생성(CDN) 대신 미리 만든 CSS. 클래스 추가 시 tools/tailwind/tailwind.config.js 주석대로 다시 빌드 -->
@@ -433,7 +444,7 @@
       <div id="ch-shortcuts" class="ch-shortcuts hidden" hidden aria-label="챕터 바로가기">
         <div class="ch-shortcuts-head">
           <span class="ch-shortcuts-label">스토리</span>
-          <span id="story-hub-btn" class="main-story-hub" role="button" tabindex="0" title="스토리 챕터 목록">📜 스토리</span>
+          <span id="story-hub-btn" class="main-story-hub" role="button" tabindex="0" title="스토리 챕터 목록"><img class="ui-ic" src="img/ui/story_mode.webp" alt=""> 스토리</span>
         </div>
         <div class="ch-shortcuts-wrap">
           <button type="button" class="ch-short-arrow ch-short-l" data-ch-move="-1" aria-label="이전 챕터" disabled>‹</button>
@@ -476,7 +487,7 @@
         <button id="main-logout" class="gm-btn hidden" type="button" data-gm-nobattle data-clarity-mask="true"><img src="img/ui/login.webp" alt=""><span>로그아웃</span></button>
         <button id="main-coupon-open" class="gm-btn" type="button" aria-haspopup="dialog"><b class="gm-q" aria-hidden="true">🎁</b><span>쿠폰 입력</span></button>
         <button id="main-inquiry-open" class="gm-btn" type="button" aria-haspopup="dialog"><img src="img/ui/chat.webp" alt=""><span>문의하기</span></button>
-        <button id="main-pwa-install" class="gm-btn" type="button" hidden><b class="gm-q" aria-hidden="true">📲</b><span>홈 화면에 추가</span></button>
+        <button id="main-pwa-install" class="gm-btn" type="button" hidden><b class="gm-q" aria-hidden="true"><img src="img/ui/add_home.webp" alt="" class="ui-ic"></b><span>홈 화면에 추가</span></button>
       </div>
       <nav id="settings-legal-links" class="legal-links" aria-label="서비스 정책"><a href="/terms.html" target="_blank" rel="noopener noreferrer">이용약관</a><a href="/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="/about.html" target="_blank" rel="noopener noreferrer">서비스 소개</a><a href="/shop-info.html" target="_blank" rel="noopener noreferrer">상품 안내</a><a href="/age.html" target="_blank" rel="noopener noreferrer">연령 확인 (19+)</a></nav>
       <div id="gm-foot" class="gm-foot"></div>
@@ -488,17 +499,17 @@
       <div class="set-row"><span class="set-label"><img src="img/ui/opening.webp" alt="" class="ui-ic"> 공격 연출 스킵</span><button id="main-skip" class="set-toggle" type="button" role="switch" aria-checked="false" aria-label="공격 연출 스킵">OFF</button></div>
       <div class="set-row"><span class="set-label"><img src="img/ui/sound_on.webp" alt="" class="ui-ic" id="main-sound-ic"> 배경음악</span><button id="main-sound" class="set-toggle" type="button" role="switch" aria-checked="true" aria-label="배경음악">ON</button></div>
       <div class="set-row"><span class="set-label">🔔 효과음</span><button id="main-se" class="set-toggle" type="button" role="switch" aria-checked="true" aria-label="효과음">ON</button></div>
-      <div class="set-row"><span class="set-label">🎙️ 스킬 보이스</span><button id="main-voice" class="set-toggle on" type="button" role="switch" aria-checked="true" aria-label="스킬 보이스">ON</button></div>
-      <div class="set-row"><span class="set-label">🗣️ 보이스 언어</span><div class="set-seg" role="radiogroup" aria-label="보이스 언어"><button class="set-toggle on" type="button" role="radio" aria-checked="true" data-voice-lang="en">영어</button><button class="set-toggle" type="button" role="radio" aria-checked="false" data-voice-lang="ja">일본어</button></div></div>
-      <div class="set-row"><span class="set-label">🔉 보이스·효과음 음량</span><input id="main-voice-vol" class="set-range" type="range" min="0" max="100" step="5" aria-label="보이스·효과음 음량"></div>
+      <div class="set-row"><span class="set-label"><img src="img/ui/voice_mic.webp" alt="" class="ui-ic"> 스킬 보이스</span><button id="main-voice" class="set-toggle on" type="button" role="switch" aria-checked="true" aria-label="스킬 보이스">ON</button></div>
+      <div class="set-row"><span class="set-label"><img src="img/ui/voice_lang.webp" alt="" class="ui-ic"> 보이스 언어</span><div class="set-seg" role="radiogroup" aria-label="보이스 언어"><button class="set-toggle on" type="button" role="radio" aria-checked="true" data-voice-lang="en">영어</button><button class="set-toggle" type="button" role="radio" aria-checked="false" data-voice-lang="ja">일본어</button></div></div>
+      <div class="set-row"><span class="set-label"><img src="img/ui/sound_on.webp" alt="" class="ui-ic"> 보이스·효과음 음량</span><input id="main-voice-vol" class="set-range" type="range" min="0" max="100" step="5" aria-label="보이스·효과음 음량"></div>
       <div class="set-row"><span class="set-label">📳 진동</span><button id="main-haptic" class="set-toggle on" type="button" role="switch" aria-checked="true" aria-label="진동">ON</button></div>
       <div class="set-row set-assets"><span class="set-label">📦 전체 리소스 받기<small id="as-sum" class="as-sum"></small></span><button id="as-dl" class="set-toggle as-btn" type="button">받기</button></div>
       <div id="as-prog" class="as-prog" hidden><div class="as-bar"><i></i></div><div class="as-prog-row"><span class="as-txt">0%</span><button id="as-cancel" class="as-cancel" type="button">그만 받기</button></div></div>
-      <div class="set-row"><span class="set-label">🧹 캐시 삭제<small id="as-have" class="as-sum"></small></span><button id="as-clear" class="set-toggle as-btn" type="button">삭제</button></div>
+      <div class="set-row"><span class="set-label"><img src="img/ui/cache_clear.webp" alt="" class="ui-ic"> 캐시 삭제<small id="as-have" class="as-sum"></small></span><button id="as-clear" class="set-toggle as-btn" type="button">삭제</button></div>
       <div id="ga-consent-settings" data-clarity-mask="true"></div>
       <div id="consent-settings" class="hidden" data-clarity-mask="true"></div>
       <div id="withdraw-settings" data-clarity-mask="true"></div>
-      <button class="main-btn w-full mt-4" type="button" data-close-settings>닫기</button>
+      <button class="main-btn w-full" style="margin-top:36px" type="button" data-close-settings>닫기</button>
     </div>
   </div>
 </section>
@@ -587,7 +598,7 @@
   <div id="me-hand" class="flex gap-2 overflow-x-auto pb-1 pt-3 px-1"></div>
     <button type="button" id="hand-arr-r" class="hand-arr hand-arr-r" aria-label="손패 오른쪽" disabled>›</button>
   </div>
-  <button id="log-toggle" class="log-fab" type="button" title="전투 기록" aria-label="전투 기록" aria-haspopup="dialog" aria-controls="log-modal">📜</button>
+  <button id="log-toggle" class="log-fab" type="button" title="전투 기록" aria-label="전투 기록" aria-haspopup="dialog" aria-controls="log-modal"><img src="img/ui/battle_log.webp" alt="" class="ui-ic"></button>
   </div>
 
 </section>
@@ -596,7 +607,7 @@
 <div id="log-modal" class="log-modal hidden" role="dialog" aria-modal="true" aria-label="전투 기록">
   <div class="log-panel">
     <button id="log-close" aria-label="닫기" class="modal-x w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700">✕</button>
-    <div class="text-lg font-black">📜 전투 기록</div>
+    <div class="text-lg font-black"><img src="img/ui/battle_log.webp" alt="" class="ui-ic"> 전투 기록</div>
     <div id="log" class="log-body text-xs"></div>
   </div>
 </div>
@@ -633,45 +644,61 @@
   </div>
 </div>
 <div id="help" class="hidden fixed inset-0 bg-black/80 items-center justify-center z-40 p-4">
-  <div class="bg-zinc-900 border border-white/15 rounded-3xl p-5 w-full max-w-md relative text-sm modal-panel">
+  <div class="bg-zinc-900 border border-white/15 rounded-3xl p-5 w-full max-w-md relative text-sm modal-panel help-panel">
     <button data-close="help" aria-label="닫기" class="modal-x w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700">✕</button>
     <div class="text-xl font-black mb-3">속성 상성표 · 규칙</div>
     <button id="help-howto" class="w-full mb-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-bold">📖 How to Play · 🎓 튜토리얼</button>
-    <div class="space-y-2">
+    <div class="help-tabs" role="tablist" aria-label="도움말 분류">
+      <button type="button" role="tab" class="on" aria-selected="true" data-help-tab="elem">상성</button>
+      <button type="button" role="tab" aria-selected="false" data-help-tab="battle">전투</button>
+      <button type="button" role="tab" aria-selected="false" data-help-tab="skill">스킬·상태</button>
+      <button type="button" role="tab" aria-selected="false" data-help-tab="mana">마나·아이템</button>
+    </div>
+    <div class="help-scroll">
+      <div class="help-pane space-y-2" data-help-pane="elem">
       <div><img src="img/ui/el_fire.webp" alt="불" class="ui-ic ui-ic-el_fire" width="64" height="64"> 불 → <img src="img/ui/el_wind.webp" alt="바람" class="ui-ic ui-ic-el_wind" width="64" height="64"> 바람 → <img src="img/ui/el_ice.webp" alt="얼음" class="ui-ic ui-ic-el_ice" width="64" height="64"> 얼음 → <img src="img/ui/el_fire.webp" alt="불" class="ui-ic ui-ic-el_fire" width="64" height="64"> 불 <br><span class="text-zinc-400">유리 ×1.5 / 불리 ×0.75</span></div>
       <div><img src="img/ui/el_light.webp" alt="빛" class="ui-ic ui-ic-el_light" width="64" height="64"> 빛 ↔ <img src="img/ui/el_dark.webp" alt="어둠" class="ui-ic ui-ic-el_dark" width="64" height="64"> 어둠 <span class="text-zinc-400">서로 ×2 (기본 3속성과는 ×1)</span></div>
       <div><img src="img/ui/el_death.webp" alt="심연" class="ui-ic ui-ic-el_death" width="64" height="64"> 심연 <span class="text-zinc-400">모든 속성에 ×1.25, 불리 없음.<br>단, <img src="img/ui/el_light.webp" alt="빛" class="ui-ic ui-ic-el_light" width="64" height="64"> 빛에게는 ×2 피해를 받음.<br>상대 필드에 빛 카드가 있으면 심연 카드 소환 불가.</span></div>
-      <div class="text-xl font-black pt-3 border-t border-white/10">전투 규칙</div>
-      <ul class="list-disc pl-5 text-zinc-300 space-y-1">
-        <li>자기 <b>첫 2턴</b>에는 진영을 공격할 수 없어요 (초과 피해도 진영에게 가지 않음)</li>
-        <li>상대 필드에 카드가 <b>4장 이상</b>이면 카드만 공격할 수 있어요. 3장 이하면 진영 직접 공격 가능 (아케이드 설정 [카드 먼저 제거]를 켜면 상대 카드가 0장일 때만)</li>
-        <li>🚻 <b>성별 피해</b>: 남성 카드가 여성 카드를 공격하면 피해 <b>85%</b>, 여성 카드가 남성 카드를 공격하면 <b>105%</b>, 같은 성별은 100%. 기본 공격·스킬·반격 모두 적용되며, 스킬의 [여성에게]·[남성에게] 추가 피해와 곱해져요 (진영 피해는 그대로)</li>
-        <li>💨 <b>회피</b>: 기본 공격을 받을 때 속성별로 회피해요 — <img src="img/ui/el_wind.webp" alt="바람" class="ui-ic ui-ic-el_wind" width="64" height="64"> 바람 <b>7%</b>, 그 외 속성 <b>4%</b>. 스킬 회피(정치욱 40% 등)와 더해지고 최대 <b>60%</b>. 회피하면 피해·반격 없음 (스킬 공격은 회피 불가)</li>
-        <li>🔥 <b>속성 효과 (일반 공격 적중 시)</b>: 불 <b>10%</b> 화상(주는 피해 -5%, 매 턴 HP -3%, 2턴) · 🧊 얼음 <b>10%</b> 동결(다음 자기 턴 공격·스킬 불가, 반격은 함, 풀린 뒤 1턴은 다시 안 얼음, 진영·보스 제외) · 바람 회피 7%</li>
-        <li>🩸 <b>처치 MP 흡수</b>: 상대 카드를 쓰러뜨린 카드는 상대가 가진 MP의 20%(최소 3)를 흡수해요</li>
-        <li>🎛️ <b>아케이드 설정</b>: 메인 화면에서 등급 룰(N만·HR 이하 등)·턴 제한(10/40/무제한)·카드 먼저 제거를 고를 수 있어요. 카드 등급 확률 N 50% · R 30% · HR 11% · SR 5% · UR 3% · MR 1%</li>
-        <li>⚔️ <b>반격</b>: 카드를 공격하면 살아남은 대상이 피해의 <b>50%</b>로 반격해요. 대상을 <b>처치하면 반격 없음</b>, 반격으로는 쓰러지지 않아요 (HP 1 남음)</li>
-        <li><img src="img/ui/taunt.webp" alt="도발" class="ui-ic ui-ic-taunt" width="64" height="64"> 도발 카드가 있으면 그 카드부터 공격해야 해요</li>
-        <li>XP: 처치 시 처치한 카드 코스트 × (1 + 그 카드 레벨 × 0.2) + 공격할 때마다 5 + 내 턴 종료 시 살아있는 카드마다 4. 최대 <b>Lv10</b> (<img src="img/ui/leader_crown.webp" alt="왕관" class="ui-ic ui-ic-crown" width="64" height="64"> 영웅 카드), 레벨이 오를수록 필요 XP 증가<br><span class="text-zinc-400">Lv2~5: 원본 ATK·HP +10% / Lv6~10: +5%</span></li>
-        <li>아이템 (필드 카드를 눌러 장착): <img src="img/ui/merc.webp" alt="무기" class="ui-ic ui-ic-weapon" width="64" height="64"> 무기 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">30 ATK +15% · 🛡️ 방어구 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">30 HP +20% (카드당 각 1개)</li>
-        <li><img src="img/ui/opening.webp" alt="연출" class="ui-ic ui-ic-opening" width="64" height="64"> 연출 스킵 버튼: 켜면 공격 연출 생략. 연출 중 화면을 누르면 빨리 감기</li>
-        <li><b>✦ 스킬</b>: 스킬 카드는 MP(파란 바)를 써요. 최대 MP = 50 + 정신력(MEN), 자기 턴마다 4 + 품성(MOR)×0.16 회복. 마나(<img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">)와는 별개</li>
-        <li>액티브 스킬은 그 턴의 <b>공격 대신</b> 사용 (카드당 턴에 1번 행동). 쿨타임은 자기 턴 기준, 레벨이 해금 레벨 이상이어야 사용 가능. 필드 카드의 ✦스킬 버튼이나 상세 화면에서 사용</li>
-        <li>패시브: 해금 레벨에 도달하면 자동 적용. "발동 시" 패시브는 해금 순간 1번 발동</li>
-        <li>상태: <img src="img/ui/bleed.webp" alt="출혈" class="ui-ic ui-ic-bleed" width="64" height="64">출혈(ATK·DEF -5%, 걸릴 때 HP -5%, 매 턴 HP -3%) · 🔥화상(주는 피해 -5%, 매 턴 HP -3%) · ⚡마비(행동 불가, 2턴 연속 불가) · 💫혼란(자기 턴에 아군 공격) · 🌀교란(자기 본진 공격) · <img src="img/ui/immune.webp" alt="면역" class="ui-ic ui-ic-immune" width="64" height="64">피해 면역 · ✳️디버프 면역 · <img src="img/ui/taunt.webp" alt="도발" class="ui-ic ui-ic-taunt" width="64" height="64">도발 · 🔺🔻능력치 증감 · 💨회피(기본 공격을 확률로 피함, 스킬은 불가) · 🌵반격 강화(받는 피해 감소·반격 증가, 반격으로는 쓰러지지 않음) · 👻영혼 강탈(기본 공격한 상대 MP -20%) · 🔒고유기술 봉인(셔플·보강·강화·필드 회복 불가)</li>
-        <li><b>속성 시너지</b>: 내 필드에 같은 속성 2/3/4/5장 → 그 속성 카드 ATK·DEF +10/15/20/30%</li>
-        <li><img src="img/ui/leader_crown.webp" alt="리더" class="ui-ic ui-ic-crown" width="64" height="64"> <b>리더 스킬 (스토리 전용)</b>: 리더 카드의 <b>속성 효과 + 클래스 효과</b>가 리더가 필드에 있는 동안 아군 전체에 적용 (예: 불 ATK +5%, 지원 HP +4%, 교란 적 ATK −3%). 리더가 쓰러지면 해제되고 <b>아군 진영 HP −30%</b> (최대 기준, 1전투 1번 · 남은 아군 카드가 각자 최대 HP의 30%를 잃음, 쓰러질 수 있음). 리더 변경은 챕터 1 클리어 후 <b>내 카드</b>에서</li>
-        <li><b>🔗 조합</b>: 지정 카드가 모두 내 필드에 있으면 발동 (조합 카드 또는 아군 전체 강화). 진영 바 아래 배지에 마우스를 올리면 설명</li>
-        <li>회수하면 레벨·XP·아이템이 초기화돼요</li>
-        <li><img src="img/ui/heal.webp" alt="회복" class="ui-ic ui-ic-heal" width="64" height="64"> 필드 회복 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">20: 내 필드 카드 전체 최대 HP의 10% 회복 (턴당 1회)</li>
-        <li><img src="img/ui/mana_accel.webp" alt="가속기" class="ui-ic ui-ic-accel" width="64" height="64"> 마나 가속기 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">30: 다음 턴부터 매 턴 마나 +5 (최대 5회 중첩)</li>
-        <li><img src="img/ui/bleed.webp" alt="출혈" class="ui-ic ui-ic-bleed" width="64" height="64"> 희생: 필드 카드를 없애고 코스트의 50% 마나 (턴당 1회, 카드 상세에서)</li>
-        <li><img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64"> 마나는 이월돼요: 첫 턴 40, 이후 매 턴 +20, 최대 100</li>
-        <li><img src="img/ui/el_death.webp" alt="심연" class="ui-ic ui-ic-el_death" width="64" height="64"> 처치 마나: 공격이나 스킬로 적 카드를 처치하면 즉시 그 카드 코스트 × 0.3 마나 (최대 100까지)</li>
-        <li>⏱️ 전체 40턴(각자 20턴) 후 판정: 진영 HP → 남은 필드 카드 수 → 무승부</li>
-        <li>🌟 MR(미식 레어) 카드는 진영에 피해의 20%만 줘요</li>
-      </ul>
       <div class="text-zinc-400 pt-2 border-t border-white/10">데미지 = max(1, ⌊ATK × 1.5 × 배율 − 대상 DEF ÷ 2⌋) · 진영은 DEF 0</div>
+      </div>
+      <div class="help-pane hidden" data-help-pane="battle">
+        <ul class="list-disc pl-5 text-zinc-300 space-y-1">
+          <li>자기 <b>첫 2턴</b>에는 진영을 공격할 수 없어요 (초과 피해도 진영에게 가지 않음)</li>
+          <li>상대 필드에 카드가 <b>4장 이상</b>이면 카드만 공격할 수 있어요. 3장 이하면 진영 직접 공격 가능 (아케이드 설정 [카드 먼저 제거]를 켜면 상대 카드가 0장일 때만)</li>
+          <li><details><summary>🚻 <b>성별 피해</b></summary><div class="help-more">남성 카드가 여성 카드를 공격하면 피해 <b>85%</b>, 여성 카드가 남성 카드를 공격하면 <b>105%</b>, 같은 성별은 100%. 기본 공격·스킬·반격 모두 적용되며, 스킬의 [여성에게]·[남성에게] 추가 피해와 곱해져요 (진영 피해는 그대로)</div></details></li>
+          <li>💨 <b>회피</b>: 기본 공격을 받을 때 속성별로 회피해요 — <img src="img/ui/el_wind.webp" alt="바람" class="ui-ic ui-ic-el_wind" width="64" height="64"> 바람 <b>7%</b>, 그 외 속성 <b>4%</b>. 스킬 회피(정치욱 40% 등)와 더해지고 최대 <b>60%</b>. 회피하면 피해·반격 없음 (스킬 공격은 회피 불가)</li>
+          <li><details><summary>🔥 <b>속성 효과 (일반 공격 적중 시)</b></summary><div class="help-more">불 <b>10%</b> 화상(주는 피해 -5%, 매 턴 HP -3%, 2턴)<br>🧊 얼음 <b>10%</b> 동결(다음 자기 턴 공격·스킬 불가, 반격은 함, 풀린 뒤 1턴은 다시 안 얼음, 진영·보스 제외)<br>바람 회피 7%</div></details></li>
+          <li>🩸 <b>처치 MP 흡수</b>: 상대 카드를 쓰러뜨린 카드는 상대가 가진 MP의 20%(최소 3)를 흡수해요</li>
+          <li>🎛️ <b>아케이드 설정</b>: 메인 화면에서 등급 룰(N만·HR 이하 등)·턴 제한(10/40/무제한)·카드 먼저 제거를 고를 수 있어요. 카드 등급 확률 N 50% · R 30% · HR 11% · SR 5% · UR 3% · MR 1%</li>
+          <li>⚔️ <b>반격</b>: 카드를 공격하면 살아남은 대상이 피해의 <b>50%</b>로 반격해요. 대상을 <b>처치하면 반격 없음</b>, 반격으로는 쓰러지지 않아요 (HP 1 남음)</li>
+          <li><img src="img/ui/taunt.webp" alt="도발" class="ui-ic ui-ic-taunt" width="64" height="64"> 도발 카드가 있으면 그 카드부터 공격해야 해요</li>
+          <li><details><summary>XP · 레벨</summary><div class="help-more">처치 시 처치한 카드 코스트 × (1 + 그 카드 레벨 × 0.2) + 공격할 때마다 5 + 내 턴 종료 시 살아있는 카드마다 4. 최대 <b>Lv10</b> (<img src="img/ui/leader_crown.webp" alt="왕관" class="ui-ic ui-ic-crown" width="64" height="64"> 영웅 카드), 레벨이 오를수록 필요 XP 증가<br><span class="text-zinc-400">Lv2~5: 원본 ATK·HP +10% / Lv6~10: +5%</span></div></details></li>
+          <li><img src="img/ui/opening.webp" alt="연출" class="ui-ic ui-ic-opening" width="64" height="64"> 연출 스킵 버튼: 켜면 공격 연출 생략. 연출 중 화면을 누르면 빨리 감기</li>
+          <li><b>속성 시너지</b>: 내 필드에 같은 속성 2/3/4/5장 → 그 속성 카드 ATK·DEF +10/15/20/30%</li>
+          <li>⏱️ 전체 40턴(각자 20턴) 후 판정: 진영 HP → 남은 필드 카드 수 → 무승부</li>
+          <li>🌟 MR(미식 레어) 카드는 진영에 피해의 20%만 줘요</li>
+        </ul>
+      </div>
+      <div class="help-pane hidden" data-help-pane="skill">
+        <ul class="list-disc pl-5 text-zinc-300 space-y-1">
+          <li><b>✦ 스킬</b>: 스킬 카드는 MP(파란 바)를 써요. 최대 MP = 50 + 정신력(MEN), 자기 턴마다 4 + 품성(MOR)×0.16 회복. 마나(<img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">)와는 별개</li>
+          <li>액티브 스킬은 그 턴의 <b>공격 대신</b> 사용 (카드당 턴에 1번 행동). 쿨타임은 자기 턴 기준, 레벨이 해금 레벨 이상이어야 사용 가능. 필드 카드의 ✦스킬 버튼이나 상세 화면에서 사용</li>
+          <li>패시브: 해금 레벨에 도달하면 자동 적용. "발동 시" 패시브는 해금 순간 1번 발동</li>
+          <li><details><summary>상태 효과 목록</summary><div class="help-more"><img src="img/ui/bleed.webp" alt="출혈" class="ui-ic ui-ic-bleed" width="64" height="64">출혈(ATK·DEF -5%, 걸릴 때 HP -5%, 매 턴 HP -3%)<br>🔥화상(주는 피해 -5%, 매 턴 HP -3%)<br><img src="img/ui/st_para.webp" alt="마비" class="ui-ic" width="64" height="64">마비(행동 불가, 2턴 연속 불가)<br>💫혼란(자기 턴에 아군 공격) · 🌀교란(자기 본진 공격)<br><img src="img/ui/immune.webp" alt="면역" class="ui-ic ui-ic-immune" width="64" height="64">피해 면역 · ✳️디버프 면역 · <img src="img/ui/taunt.webp" alt="도발" class="ui-ic ui-ic-taunt" width="64" height="64">도발 · 🔺🔻능력치 증감 · 💨회피(기본 공격을 확률로 피함, 스킬은 불가)<br>🌵반격 강화(받는 피해 감소·반격 증가, 반격으로는 쓰러지지 않음)<br>👻영혼 강탈(기본 공격한 상대 MP -20%)<br>🔒고유기술 봉인(셔플·보강·강화·필드 회복 불가)</div></details></li>
+          <li><details><summary><img src="img/ui/leader_crown.webp" alt="리더" class="ui-ic ui-ic-crown" width="64" height="64"> <b>리더 스킬 (스토리 전용)</b></summary><div class="help-more">리더 카드의 <b>속성 효과 + 클래스 효과</b>가 리더가 필드에 있는 동안 아군 전체에 적용 (예: 불 ATK +5%, 지원 HP +4%, 교란 적 ATK −3%). 리더가 쓰러지면 해제되고 <b>아군 진영 HP −30%</b> (최대 기준, 1전투 1번 · 남은 아군 카드가 각자 최대 HP의 30%를 잃음, 쓰러질 수 있음). 리더 변경은 챕터 1 클리어 후 <b>내 카드</b>에서</div></details></li>
+          <li><b>🔗 조합</b>: 지정 카드가 모두 내 필드에 있으면 발동 (조합 카드 또는 아군 전체 강화). 진영 바 아래 배지에 마우스를 올리면 설명</li>
+        </ul>
+      </div>
+      <div class="help-pane hidden" data-help-pane="mana">
+        <ul class="list-disc pl-5 text-zinc-300 space-y-1">
+          <li><img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64"> 마나는 이월돼요: 첫 턴 40, 이후 매 턴 +20, 최대 100<br>처치 마나: 공격이나 스킬로 적 카드를 처치하면 그 카드 코스트 × 0.3 마나를 바로 얻어요 (최대 100까지)</li>
+          <li>아이템 (필드 카드를 눌러 장착): <img src="img/ui/merc.webp" alt="무기" class="ui-ic ui-ic-weapon" width="64" height="64"> 무기 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">30 ATK +15% · 🛡️ 방어구 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">30 HP +20% (카드당 각 1개)</li>
+          <li><img src="img/ui/heal.webp" alt="회복" class="ui-ic ui-ic-heal" width="64" height="64"> 필드 회복 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">20: 내 필드 카드 전체 최대 HP의 10% 회복 (턴당 1회)</li>
+          <li><img src="img/ui/mana_accel.webp" alt="가속기" class="ui-ic ui-ic-accel" width="64" height="64"> 마나 가속기 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">30: 다음 턴부터 매 턴 마나 +5 (최대 5회 중첩)</li>
+          <li><img src="img/ui/bleed.webp" alt="출혈" class="ui-ic ui-ic-bleed" width="64" height="64"> 희생: 필드 카드를 없애고 코스트의 50% 마나 (턴당 1회, 카드 상세에서)</li>
+          <li>필드 카드를 회수하면 레벨·XP·아이템이 초기화돼요</li>
+        </ul>
+      </div>
     </div>
   </div>
 </div>
@@ -737,6 +764,7 @@
 <script src="js/story-data-ch22.js"></script>
 <script src="js/story-data-ch23.js"></script>
 <script src="js/story-data-ch24.js"></script>
+<script src="js/story-clear-rewards.js"></script>
 <script src="js/player.js"></script>
 <script src="js/unlock-policy.js"></script>
 <script src="js/unlocks.js"></script>

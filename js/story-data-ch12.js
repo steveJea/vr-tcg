@@ -10,6 +10,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-K",
    "title": "오랜만의 등교",
@@ -85,13 +86,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "costBelow": 35,
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 71
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -134,6 +136,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-M",
    "title": "장미향",
@@ -223,13 +226,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "costBelow": 35,
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 72
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -257,6 +261,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-Q",
    "title": "초대",
@@ -355,13 +360,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "costBelow": 35,
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 73
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -370,6 +376,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-R",
    "title": "내가 네 전부가 되어 줄게",
@@ -472,13 +479,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "costBelow": 35,
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 74
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -518,6 +526,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 150,
    "type": "normal",
    "enemyName": "이민채",
    "title": "다른 관계",
@@ -592,13 +601,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "costBelow": 40,
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 75
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -652,6 +662,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-T",
    "title": "증명",
@@ -730,13 +741,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "costBelow": 45,
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 76
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -786,6 +798,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-W",
    "title": "야윈 손녀",
@@ -910,13 +923,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10505"
     ],
-    "maxGrade": "HIGH RARE",
     "mustLive": [
      "10505"
     ],
     "levels": {
      "10505": 77
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10505"
@@ -925,6 +939,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-X",
    "title": "임재만의 딸",
@@ -993,13 +1008,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10505"
     ],
-    "maxGrade": "HIGH RARE",
     "mustLive": [
      "10505"
     ],
     "levels": {
      "10505": 78
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10505"
@@ -1089,6 +1105,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-Y",
    "title": "밤 11시 20분",
@@ -1190,13 +1207,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10505"
     ],
-    "costBelow": 45,
     "mustLive": [
      "10505"
     ],
     "levels": {
      "10505": 79
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10505"
@@ -1248,6 +1266,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 150,
    "type": "normal",
    "enemyName": "안혜진",
    "title": "주인님",
@@ -1332,13 +1351,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "costBelow": 45,
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 80
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -1358,6 +1378,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 11,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-K",
    "title": "검은 드레스",
@@ -1514,13 +1535,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "costBelow": 45,
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 81
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -1529,6 +1551,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 12,
+   "mana": 150,
    "type": "normal",
    "enemyName": "한서린",
    "title": "착하지, 내 애완견",
@@ -1656,13 +1679,13 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "maxGrade": "SUPER RARE",
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 82
-    }
+    },
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -1671,6 +1694,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 13,
+   "mana": 150,
    "type": "normal",
    "enemyName": "안지수",
    "title": "초록 머리를 찾는 사람",
@@ -1784,13 +1808,13 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10072"
     ],
-    "maxGrade": "SUPER RARE",
     "mustLive": [
      "10072"
     ],
     "levels": {
      "10072": 83
-    }
+    },
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10072"
@@ -1802,6 +1826,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 14,
+   "mana": 150,
    "type": "normal",
    "enemyName": "임유리",
    "title": "하얀 핸드랩",
@@ -1921,6 +1946,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 15,
+   "mana": 150,
    "type": "normal",
    "enemyName": "최태석",
    "title": "서명",
@@ -2045,6 +2071,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 16,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-U",
    "title": "48,200원",
@@ -2174,6 +2201,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 17,
+   "mana": 150,
    "type": "normal",
    "enemyName": "한서린",
    "title": "유리의 애인",
@@ -2283,6 +2311,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 18,
+   "mana": 150,
    "type": "normal",
    "enemyName": "임유리",
    "title": "마지막으로 보는 것",
@@ -2440,6 +2469,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 19,
+   "mana": 150,
    "type": "normal",
    "enemyName": "임유리",
    "title": "버려진 애완견",
@@ -2585,6 +2615,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 20,
+   "mana": 150,
    "type": "normal",
    "enemyName": "[염원] 이민채",
    "title": "어둠 속의 그림자",
@@ -2688,6 +2719,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 21,
+   "mana": 150,
    "type": "normal",
    "enemyName": "이민채",
    "title": "첫눈",

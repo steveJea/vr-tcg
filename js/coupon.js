@@ -93,7 +93,7 @@
       anchor ? anchor.before(row) : pop.querySelector('.main-pop-card')?.append(row);
     }
     const u = user();
-    row.innerHTML = `<div class="set-row"><span class="set-label">🎁 쿠폰 입력<small class="as-sum">${u ? '보상은 우편함으로 와요' : '로그인하면 사용할 수 있어요'}</small></span><button id="main-coupon" class="set-toggle as-btn" type="button">입력</button></div>`;
+    row.innerHTML = `<div class="set-row"><span class="set-label">🎁 쿠폰 입력<small class="as-sum">${u ? '' : '로그인하면 사용할 수 있어요'}</small></span><button id="main-coupon" class="set-toggle as-btn" type="button">입력</button></div>`;
     $('main-coupon').onclick = e => { e.stopPropagation(); open(); };
   }
   // 게임설정 메뉴의 '쿠폰 입력' 타일 (메뉴는 main-menu.js 가 닫음 → 다음 틱에 창)

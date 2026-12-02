@@ -45,6 +45,6 @@
 .yt-promo-t{font-size:1.5rem;color:#f5c96a}
 .yt-promo p{margin:0;color:#f5d0fe;font-size:.9rem;line-height:1.4}
 .yt-promo ul{margin:2px 0;padding:0;list-style:none;color:#e4e4e7;font-size:.8rem;line-height:1.6}
-.yt-promo ul li::before{content:'✦ ';color:#f5c96a}
+.yt-promo ul li::before{content:'';display:inline-block;width:14px;height:14px;margin-right:4px;vertical-align:-2px;background:url(../img/ui/skill_mark.webp) center/contain no-repeat}
 .yt-promo-go{width:100%;background:#f5c96a;color:#1a1a1a;padding:13px;border-radius:14px;font-size:1.05rem;font-weight:900;border:0}
 .yt-promo-off{display:flex;align-items:center;gap:6px;color:#a1a1aa;font-size:.78rem}

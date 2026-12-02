@@ -4,12 +4,16 @@ window.STORY_DATA.chapters.push({
  "id": 5,
  "title": "CHAPTER 5",
  "subtitle": "영원히 멈추지 않는 비",
+ "rewardCards": {
+  "10": "10110"
+ },
  "rewardCard": null,
  "hero": "10442",
  "single": true,
  "phases": [
   {
    "no": 1,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-O",
    "title": "부회장",
@@ -45,7 +49,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "한겨울",
-      "text": "아… 그, 그런 거 아닌데…"
+      "text": "아… 그, 그런 거 아닌데…",
+      "expr": "슬픔"
      },
      {
       "speaker": "불량배-N",
@@ -60,8 +65,9 @@ window.STORY_DATA.chapters.push({
       "text": "봐봐. 대답도 못 하잖아 ㅋㅋ"
      },
      {
-      "speaker": "겨울 친구",
-      "text": "야! 그만 좀 해. 겨울이가 뭘 잘못했는데?"
+      "speaker": "겨울 친구 B",
+      "text": "야! 그만 좀 해. 겨울이가 뭘 잘못했는데?",
+      "expr": "분노"
      },
      {
       "speaker": "불량배-K",
@@ -73,19 +79,21 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "한겨울",
-      "text": "아, 안 돼… 싸우지 마…"
+      "text": "아, 안 돼… 싸우지 마…",
+      "expr": "놀람"
      },
      {
       "speaker": "한겨울",
       "text": "진짜 너희 왜 그러는 거야!!?",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10442"
@@ -94,6 +102,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-Q",
    "title": "왜 이렇게 됐지",
@@ -134,7 +143,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "한겨울",
       "text": "아니야… 먼저 시비 건 건 그쪽이…",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "불량배-P",
@@ -145,24 +154,27 @@ window.STORY_DATA.chapters.push({
       "text": "왜 이렇게 커졌지? 겨울은 알 수 없었다."
      },
      {
-      "speaker": "겨울 친구",
-      "text": "겨울아, 뒤에 있어! 우리가 막을게!"
+      "speaker": "겨울 친구 A",
+      "text": "겨울아, 뒤에 있어! 우리가 막을게!",
+      "expr": "보통"
      },
      {
       "speaker": "한겨울",
-      "text": "아니. 나 때문에 시작된 거잖아."
+      "text": "아니. 나 때문에 시작된 거잖아.",
+      "expr": "보통"
      },
      {
       "speaker": "한겨울",
       "text": "내 친구들이 뭘 잘못했다고 그래!!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10442"
@@ -171,6 +183,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 130,
    "type": "normal",
    "enemyName": "정아영",
    "title": "악마자매",
@@ -210,51 +223,54 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "정아영",
       "text": "뭐꼬, 와 이리 시끄럽노?",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "정서영",
       "text": "언니야, 쟈가 그 부회장 아이가?",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "한겨울",
       "text": "정… 아영… 정서영…",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "정아영",
-      "text": "우리 동네서 판을 벌리면 신고를 해야제."
+      "text": "우리 동네서 판을 벌리면 신고를 해야제.",
+      "expr": "기쁨"
      },
      {
       "speaker": "내레이션",
       "text": "자매는 겨울의 친구들을 하나둘 쓰러뜨렸다."
      },
      {
-      "speaker": "겨울 친구",
-      "text": "크윽… 겨, 겨울아… 도망쳐…"
+      "speaker": "겨울 친구 A",
+      "text": "크윽… 겨, 겨울아… 도망쳐…",
+      "expr": "다침"
      },
      {
       "speaker": "정서영",
       "text": "와, 약하데이. 한 방이면 끝이네.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "한겨울",
       "text": "무서워… 무서워 죽겠어. 그래도…",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "한겨울",
       "text": "우리는 잘못한 게 없어! 야!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10442"
@@ -264,17 +280,19 @@ window.STORY_DATA.chapters.push({
     {
      "speaker": "정아영",
      "text": "…니, 오늘 얼굴 똑똑히 기억해 둘게.",
-     "expr": "화남"
+     "expr": "분노"
     },
     {
      "speaker": "정서영",
-     "text": "가자, 언니야. 다음에 보면 되제."
+     "text": "가자, 언니야. 다음에 보면 되제.",
+     "expr": "보통"
     }
    ],
    "afterTitle": "전투 후"
   },
   {
    "no": 4,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-U",
    "title": "작은 잘못",
@@ -301,18 +319,19 @@ window.STORY_DATA.chapters.push({
       "text": "해 질 녘. 친구들과 함께 걷는 귀갓길."
      },
      {
-      "speaker": "겨울 친구",
-      "text": "얘들아, 저 가게 문 닫았는데 뭐 좀 털어갈까?"
+      "speaker": "겨울 친구 B",
+      "text": "얘들아, 저 가게 문 닫았는데 뭐 좀 털어갈까?",
+      "expr": "기쁨"
      },
      {
       "speaker": "한겨울",
       "text": "어…? 그건 좀… 안 될 것 같은데…",
-      "expr": "우울"
+      "expr": "놀람"
      },
      {
-      "speaker": "겨울 친구",
+      "speaker": "겨울 친구 A",
       "text": "화장품 몇 개야. 아무도 몰라~",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "내레이션",
@@ -325,7 +344,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "한겨울",
       "text": "…딱 몇 개만이야.",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "내레이션",
@@ -333,13 +352,11 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-U",
-      "text": "어머~ 부회장님이 도둑질을?",
-      "expr": "웃음"
+      "text": "어머~ 부회장님이 도둑질을?"
      },
      {
       "speaker": "불량배-R",
-      "text": "손에 든 거 뭐야? 다 봤다?",
-      "expr": "웃음"
+      "text": "손에 든 거 뭐야? 다 봤다?"
      },
      {
       "speaker": "한겨울",
@@ -348,15 +365,15 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-U",
-      "text": "내놔. 안 내놓으면 맞고 내놓든가.",
-      "expr": "화남"
+      "text": "내놔. 안 내놓으면 맞고 내놓든가."
      }
     ]
    },
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -365,6 +382,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-W",
    "title": "뿌러버릴라",
@@ -398,7 +416,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "정아영",
       "text": "잘 찍혔제? 부회장이 도둑X이라 카이.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "한겨울",
@@ -408,43 +426,44 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "정서영",
       "text": "S급 사는 집이라 캤나? 부모님 좋아하겠네.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "정아영",
       "text": "느그 잘난 집구석이 이거 싹 다 뿌러버릴라.",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "한겨울",
       "text": "안 돼… 하지 마… 제발…",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "정아영",
       "text": "그라믄 이제부터 우리 말 잘 들어야제?",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "정서영",
-      "text": "우선 쟈들부터 좀 손봐 봐라. 우리 대신."
+      "text": "우선 쟈들부터 좀 손봐 봐라. 우리 대신.",
+      "expr": "기쁨"
      },
      {
       "speaker": "불량배-W",
-      "text": "정아영이 보냈다고? 그럼 놀아 줘야지.",
-      "expr": "웃음"
+      "text": "정아영이 보냈다고? 그럼 놀아 줘야지."
      },
      {
       "speaker": "한겨울",
       "text": "…알았어. 하면 되잖아.",
-      "expr": "우울"
+      "expr": "슬픔"
      }
     ]
    },
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -453,6 +472,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-D",
    "title": "왜 나에게 이런...",
@@ -486,12 +506,12 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "한겨울",
       "text": "아...내가..왜....진짜… 죽고 싶어…",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "정서영",
       "text": "빨리 안 오나? 10분 지났데이.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "내레이션",
@@ -499,13 +519,11 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-D",
-      "text": "그 봉투 뭐냐? 아영이 갖다 줄 거냐?",
-      "expr": "웃음"
+      "text": "그 봉투 뭐냐? 아영이 갖다 줄 거냐?"
      },
      {
       "speaker": "불량배-Y",
-      "text": "너...걔들이 최근에 찍은 그 공주님이구나? 불쌍해라~",
-      "expr": "웃음"
+      "text": "너...걔들이 최근에 찍은 그 공주님이구나? 불쌍해라~"
      },
      {
       "speaker": "불량배-B",
@@ -514,24 +532,24 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "한겨울",
       "text": "안 돼요… 이거 없으면 저 진짜…",
-      "expr": "놀람"
+      "expr": "슬픔"
      },
      {
       "speaker": "불량배-D",
-      "text": "말로 하니까 개OO가 말을 안 듣네.",
-      "expr": "화남"
+      "text": "말로 하니까 개OO가 말을 안 듣네."
      },
      {
       "speaker": "한겨울",
       "text": "…제발...그만 좀 해!!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10442"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -540,6 +558,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-H",
    "title": "제발..제발...",
@@ -568,27 +587,28 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "정아영",
-      "text": "오늘은 큰 건이다. 진짜 너만 믿는다. 너라면 할 수 있어!!"
+      "text": "오늘은 큰 건이다. 진짜 너만 믿는다. 너라면 할 수 있어!!",
+      "expr": "보통"
      },
      {
       "speaker": "한겨울",
       "text": "..도..도대체..오늘은...뭐길래 그래?",
-      "expr": "우울"
+      "expr": "다침"
      },
      {
       "speaker": "정아영",
       "text": "묻지 마!! 그리고 너 오늘 제대로 못하면..진짜..알지? ㅋㅋ",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "한겨울",
       "text": "(정말 너무 너무 힘들어. 죽을 것 같아…)",
-      "expr": "우울"
+      "expr": "다침"
      },
      {
       "speaker": "한겨울",
       "text": "(그래도…엄마 아빠는...아무것도 아셔서는 안 돼...)",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "내레이션",
@@ -596,25 +616,28 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-H",
-      "text": "정아영이 이런 꼬맹이를 보냈어? 얘가 수금을 할 수 있나?"
+      "text": "정아영이 이런 꼬맹이를 보냈어? 얘가 수금을 할 수 있나?",
+      "expr": "보통"
      },
      {
       "speaker": "불량배-I",
-      "text": "하아...우짜겠냐? 일단 시켜봐야지.."
+      "text": "하아...우짜겠냐? 일단 시켜봐야지..",
+      "expr": "보통"
      },
      {
       "speaker": "한겨울",
       "text": "제..제발...흑.....",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "불량배-H",
-      "text": "뭐가 제발이야? 니 발로 걸어왔잖아?"
+      "text": "뭐가 제발이야? 니 발로 걸어왔잖아?",
+      "expr": "기쁨"
      },
      {
       "speaker": "한겨울",
       "text": "제발...나한테 왜 이러는 거야!!!!!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
@@ -622,9 +645,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10442"
     ],
-    "banClass": [
-     "DARK"
-    ]
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -633,6 +654,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-H",
    "title": "죽고싶어..아니, 살고싶어!",
@@ -660,17 +682,18 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "정서영",
-      "text": "오늘은 산 너머 배척지 폐교로 온나. 늦지 말고."
+      "text": "오늘은 산 너머 배척지 폐교로 온나. 늦지 말고.",
+      "expr": "보통"
      },
      {
       "speaker": "한겨울",
       "text": "몸이 너무 아파… 오늘만 쉬면 안 될까…?",
-      "expr": "우울"
+      "expr": "다침"
      },
      {
       "speaker": "정서영",
       "text": "영상, 니 엄마한테 보내 주까?",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "내레이션",
@@ -683,25 +706,28 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-J",
-      "text": "너..감당할 수 있것냐? 서영이 진짜 나쁜X이네..ㅋㅋ"
+      "text": "너..감당할 수 있것냐? 서영이 진짜 나쁜X이네..ㅋㅋ",
+      "expr": "기쁨"
      },
      {
       "speaker": "불량배-H",
-      "text": "근데 아영이 빚을 쟤 혼자 다 갚는다고? 어후..끔찍한데?"
+      "text": "근데 아영이 빚을 쟤 혼자 다 갚는다고? 어후..끔찍한데?",
+      "expr": "보통"
      },
      {
       "speaker": "불량배-J",
-      "text": "표정 봐. 금방이라도 울겠네~"
+      "text": "표정 봐. 금방이라도 울겠네~",
+      "expr": "기쁨"
      },
      {
       "speaker": "한겨울",
       "text": "…나, 여기서 쓰러지면 안 돼.",
-      "expr": "우울"
+      "expr": "다침"
      },
      {
       "speaker": "한겨울",
       "text": "제발...제발...버텨줘...내 몸아...제발!!!!!",
-      "expr": "화남"
+      "expr": "다침"
      }
     ]
    },
@@ -709,9 +735,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10442"
     ],
-    "banClass": [
-     "LIGHT"
-    ]
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -720,6 +744,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-D",
    "title": "나는 영원히 멈춘다",
@@ -758,7 +783,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "진하린",
       "text": "겨울아~ 언니 지금 너희 집에 와 있어!",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "한겨울",
@@ -772,8 +797,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-D",
-      "text": "어이, 아영이 노예X~ 너 걔들 돈 갖고 있지?",
-      "expr": "웃음"
+      "text": "어이, 아영이 노예X~ 너 걔들 돈 갖고 있지?"
      },
      {
       "speaker": "불량배-C",
@@ -782,12 +806,12 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "한겨울",
       "text": "비켜… 제발… 집에 가야 돼…",
-      "expr": "우울"
+      "expr": "다침"
      },
      {
       "speaker": "한겨울",
       "text": "제발 좀 비키라고!!!!!!!!!!!!!!!!!!!!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
@@ -795,7 +819,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10442"
     ],
-    "maxGrade": "SUPER RARE"
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10442"
@@ -814,11 +838,12 @@ window.STORY_DATA.chapters.push({
     {
      "speaker": "한겨울",
      "text": "어..언니....",
-     "expr": "우울"
+     "expr": "슬픔"
     },
     {
      "speaker": "진하린",
-     "text": "......."
+     "text": ".......",
+     "expr": "슬픔"
     },
     {
      "speaker": "내레이션",
@@ -831,7 +856,7 @@ window.STORY_DATA.chapters.push({
     {
      "speaker": "한겨울",
      "text": "언니..제발...모른 척해 줘요...제발...",
-     "expr": "우울"
+     "expr": "슬픔"
     },
     {
      "speaker": "내레이션",
@@ -842,6 +867,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 130,
    "type": "boss",
    "enemyName": "정아영",
    "title": "너의 몫까지",
@@ -887,7 +913,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "진하린",
       "text": "…믿을 수 없어. 그 천사 같던....",
-      "expr": "우울"
+      "expr": "슬픔"
      },
      {
       "speaker": "내레이션",
@@ -900,12 +926,12 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "진하린",
       "text": "정아영. 정서영.",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "진하린",
       "text": "하얀 리본보다 순수했던 애를… 너희가.",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "내레이션",
@@ -915,27 +941,27 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "진하린",
       "text": "다....죽여버릴 거야...",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "정아영",
       "text": "뭐꼬, 그 부회장 언니가 찾아왔나?",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "정서영",
       "text": "지가 약해 빠져가 그런 걸 와 우리 탓이고?",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "진하린",
       "text": "…그 입으로 겨울이 이름 꺼내지 마.",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "진하린",
       "text": "너희 전부 부숴버리겠다. 정아영!!!!!!!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
@@ -943,7 +969,7 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10399"
     ],
-    "maxGrade": "SUPER RARE",
+    "maxGrade": "HIGH RARE",
     "exclude": [
      "10442"
     ]
@@ -961,11 +987,13 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "정서영",
-     "text": "어, 언니야… 일어나 봐라… 언니야…"
+     "text": "어, 언니야… 일어나 봐라… 언니야…",
+     "expr": "슬픔"
     },
     {
      "speaker": "정아영",
-     "text": "잘못… 했다… 살려…"
+     "text": "잘못… 했다… 살려…",
+     "expr": "다침"
     },
     {
      "speaker": "내레이션",
@@ -1001,16 +1029,17 @@ window.STORY_DATA.chapters.push({
   {
    "speaker": "한겨울",
    "text": "여기가 편해. 새 학교는… 무서워.",
-   "expr": "웃음"
+   "expr": "기쁨"
   },
   {
    "speaker": "엄마",
-   "text": "겨울아..꼭 거기로 가야겠니?"
+   "text": "겨울아..꼭 거기로 가야겠니?",
+   "expr": "보통"
   },
   {
    "speaker": "한겨울",
    "text": "웅..엄마..하지만 거기가 편한걸요?",
-   "expr": "웃음"
+   "expr": "기쁨"
   },
   {
    "speaker": "내레이션",
@@ -1024,7 +1053,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "진하린",
-   "text": "겨울아. 언니 왔어. 이번엔 늦지 않을게."
+   "text": "겨울아. 언니 왔어. 이번엔 늦지 않을게.",
+   "expr": "슬픔"
   },
   {
    "speaker": "내레이션",

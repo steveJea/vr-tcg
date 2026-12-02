@@ -299,8 +299,8 @@ export function equip(type, unit, p) {
 export function counterHit(u, dmg, src) {
   if (dmg <= 0 || u.hp <= 0) return 0;
   const before = u.hp, r = damageUnit(u, dmg, src, { silent: true });
-  if (u.hp < 1) u.hp = 1;
-  return Math.min(r, before - u.hp);
+  if (u.hp < 1 && !src?.owner?.st?.counterKill) u.hp = 1;   // 정한서 [이게 반격입니다!] (시트 11/27): 2턴 간 반격으로도 쓰러짐
+  return Math.min(r, before - Math.max(0, u.hp));
 }
 export function resolveAttack(me, opp, unit, target) {
   const ev = [];

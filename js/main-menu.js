@@ -256,9 +256,12 @@
     $('main-logout').classList.toggle('hidden', !u);
     const cur = $('main-cur'); if (!u) { cur.innerHTML = ''; hideChShortcuts(); return; }
     try {
-      const [st, w, g] = await Promise.all([window.VRPlayer?.status?.(), window.VRPlayer?.wallet?.(), window.VRGem?.status?.()]);
+      const showLv = st => { if (st?.level != null) { const c = document.querySelector('#acct-box .acct-chip'); if (c) { const lv = c.querySelector('.acct-lv'); if (lv) lv.textContent = `Lv.${st.level | 0}`; else c.insertAdjacentHTML('beforeend', `<b class="acct-lv">Lv.${st.level | 0}</b>`); } } };
+      const stP = Promise.resolve(window.VRPlayer?.status?.());
+      stP.then(st => { if (!stale()) showLv(st); }).catch(() => {});   // 레벨은 재화·심연석을 기다리지 않고 먼저 표시
+      const [st, w, g] = await Promise.all([stP, window.VRPlayer?.wallet?.(), window.VRGem?.status?.()]);
       const n = v => (v | 0) >= 100000 ? Math.floor(v / 1000) + 'k' : (v | 0).toLocaleString();
-      if (st?.level != null) { const c = document.querySelector('#acct-box .acct-chip'); if (c) { const lv = c.querySelector('.acct-lv'); if (lv) lv.textContent = `Lv.${st.level | 0}`; else c.insertAdjacentHTML('beforeend', `<b class="acct-lv">Lv.${st.level | 0}</b>`); } }
+      showLv(st);
       if (stale()) return;
       cur.innerHTML = [g && `<span title="심연석">🔮 ${n(g.gem)}</span>`, w && `<span title="골드">🪙 ${n(w.gold)}</span>`].filter(Boolean).join('');
     } catch {}

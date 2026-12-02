@@ -568,7 +568,7 @@ window.STORY_DATA.chapters.push({
    ],
    "afterTitle": "전투 후",
    "rules": {
-    "survive": 6
+    "survive": 12
    }
   },
   {

@@ -7,7 +7,7 @@
   /** 첫 스페셜 배너 (SQL insert 와 같아야 함 · tools/test_special_summon.mjs 가 확인) */
   const CONFIG = {
     banner_id: 'hajihye-20261113', pickup_id: '10440', pickup_name: '하지혜',
-    starts_at: '2026-11-13T00:00:00+09:00', ends_at: '2026-11-30T23:59:59+09:00', pity: 50, pickup_after: 2,
+    starts_at: '2026-11-13T00:00:00+09:00', ends_at: '2026-12-30T23:59:59+09:00', pity: 50, pickup_after: 2,
     rates: { 'NORMAL': 5000, 'RARE': 3000, 'HIGH RARE': 1000, 'SUPER RARE': 800, pickup: 100, other_ur: 100 },
   };
   /** 배너별 화면 설정 (배너 id 기준 · 여기만 고치면 됨)
@@ -20,8 +20,9 @@
       intro: ['공격도 방어도 다 되는 공방 특화 UR!', '버티면서 반격까지 몰아치는 전략형 에이스예요.'],
     },
   };
-  /** 프리미엄 UR 목록 (supabase/gacha_premium_ur.sql story_premium_ur 와 같아야 함). 스페셜 "그 외 UR" = 이 목록 − 픽업 */
-  const PREMIUM_UR = ['10051', '10053', '10054', '10058', '10176', '10312', '10323', '10324', '10325', '10331', '10358'];
+  /** 스페셜 "그 외 UR" 화면 안내(로그인 전). 서버 special_summon_status.premium_ur 가 기준.
+   *  = story_card_pool UR 중 (gacha=true 또는 story_special_ur_extra) − 픽업. 프리미엄 목록(story_premium_ur 11명)과 다름. */
+  const PREMIUM_UR = ['10051','10053','10054','10058','10176','10291','10304','10312','10322','10323','10324','10325','10331','10358','10359','10435','10513','10522','10524','10525','10527','10528'];
   let status = null, missing = false;
   const cloud = () => window.VRCloud;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

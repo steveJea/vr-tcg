@@ -10,6 +10,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 150,
    "type": "normal",
    "enemyName": "[염원] 최윤정",
    "title": "내가 아닌 나",
@@ -104,13 +105,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 70
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -128,6 +130,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 150,
    "type": "normal",
    "enemyName": "[염원] 최윤정",
    "title": "흩어지는 이름",
@@ -217,13 +220,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 71
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -245,6 +249,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 150,
    "type": "normal",
    "enemyName": "[염원] 최윤정",
    "title": "얼음의 기억",
@@ -334,13 +339,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 72
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -357,6 +363,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 150,
    "type": "normal",
    "enemyName": "[염원] 최윤아",
    "title": "창문 옆의 그림자",
@@ -458,14 +465,15 @@ window.STORY_DATA.chapters.push({
      "10491",
      "10490"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
-     "10491": 73,
-     "10490": 73
-    }
+     "10490": 73,
+     "10491": 73
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -496,6 +504,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 150,
    "type": "normal",
    "enemyName": "[염원] 최윤정",
    "title": "유리 너머",
@@ -575,14 +584,15 @@ window.STORY_DATA.chapters.push({
      "10491",
      "10490"
     ],
-    "noMale": true,
     "mustLive": [
      "10490"
     ],
     "levels": {
-     "10491": 74,
-     "10490": 74
-    }
+     "10490": 74,
+     "10491": 74
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -612,6 +622,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 150,
    "type": "normal",
    "enemyName": "백시훈",
    "title": "포위",
@@ -702,13 +713,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 75
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -751,6 +763,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 150,
    "type": "normal",
    "enemyName": "독곰",
    "title": "닿지 않는 손",
@@ -835,14 +848,15 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10490"
     ],
-    "noMale": true,
     "mustLive": [
      "10490"
     ],
     "levels": {
      "10490": 76,
      "10491": 76
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10490"
@@ -878,6 +892,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-Z",
    "title": "금빛 눈의 소문",
@@ -956,13 +971,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 77
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -1002,6 +1018,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-W",
    "title": "출구 없는 미로",
@@ -1083,13 +1100,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 78
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -1150,6 +1168,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-Z",
    "title": "이지영",
@@ -1240,13 +1259,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 79
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -1267,6 +1287,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 11,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-Z",
    "title": "거절",
@@ -1333,14 +1354,15 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10490"
     ],
-    "noMale": true,
     "mustLive": [
      "10490"
     ],
     "levels": {
      "10490": 80,
      "10491": 80
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10490"
@@ -1381,6 +1403,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 12,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-Z",
    "title": "매일 찾아오는 염원",
@@ -1432,13 +1455,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 81
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -1499,6 +1523,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 13,
+   "mana": 150,
    "type": "normal",
    "enemyName": "왼쪽 날개",
    "title": "창밖",
@@ -1580,14 +1605,15 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10490"
     ],
-    "noMale": true,
     "mustLive": [
      "10490"
     ],
     "levels": {
      "10490": 82,
      "10491": 82
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10490"
@@ -1612,6 +1638,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 14,
+   "mana": 150,
    "type": "normal",
    "enemyName": "오른쪽 날개",
    "title": "두 언니의 부탁",
@@ -1681,13 +1708,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10491"
     ],
-    "noMale": true,
     "mustLive": [
      "10491"
     ],
     "levels": {
      "10491": 83
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10491"
@@ -1732,6 +1760,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 15,
+   "mana": 150,
    "type": "normal",
    "enemyName": "백시훈",
    "title": "절대자",
@@ -1836,15 +1865,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10415"
     ],
-    "noMale": true,
-    "maxGrade": "RARE",
     "mustLive": [
      "10415"
     ],
     "levels": {
      "10415": 85,
      "10491": 85
-    }
+    },
+    "solo": true
    },
    "hero": [
     "10415"
@@ -1859,6 +1887,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 16,
+   "mana": 150,
    "type": "boss",
    "enemyName": "백시훈",
    "title": "사라지지 않는 약속",
@@ -1915,14 +1944,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10311"
     ],
-    "solo": true,
     "mustLive": [
      "10311"
     ],
     "levels": {
      "10311": 86,
      "10491": 86
-    }
+    },
+    "solo": true
    },
    "hero": [
     "10311"

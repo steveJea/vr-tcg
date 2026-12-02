@@ -10,6 +10,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 150,
    "type": "normal",
    "enemyName": "가해자 부모1",
    "title": "졸업식",
@@ -102,7 +103,9 @@ window.STORY_DATA.chapters.push({
     ],
     "levels": {
      "10493": 80
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10493"
@@ -135,6 +138,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 150,
    "type": "normal",
    "enemyName": "가해자 부모3",
    "title": "과거",
@@ -242,7 +246,9 @@ window.STORY_DATA.chapters.push({
     ],
     "levels": {
      "10493": 80
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10493"
@@ -267,6 +273,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-B",
    "title": "힘들다",
@@ -350,13 +357,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 50
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -373,6 +381,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 150,
    "type": "normal",
    "enemyName": "상급 몽마",
    "title": "악몽",
@@ -433,13 +442,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 50
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -457,6 +467,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-L",
    "title": "등교",
@@ -608,13 +619,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 42
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -630,6 +642,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-K",
    "title": "투명인간",
@@ -758,13 +771,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 46
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -781,6 +795,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-O",
    "title": "주홍글씨",
@@ -899,13 +914,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 50
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -921,6 +937,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 150,
    "type": "normal",
    "enemyName": "하급 몽마",
    "title": "울다 지쳐",
@@ -1040,13 +1057,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 52
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -1063,6 +1081,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 150,
    "type": "normal",
    "enemyName": "가해자 부모1",
    "title": "엄마의 사과",
@@ -1220,15 +1239,17 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10493"
     ],
-    "exclude": [
-     "10231"
-    ],
     "mustLive": [
      "10493"
     ],
     "levels": {
      "10493": 54
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
+    "exclude": [
+     "10231"
+    ]
    },
    "hero": [
     "10493"
@@ -1245,6 +1266,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-N",
    "title": "새벽 산책",
@@ -1371,13 +1393,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 56
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -1394,6 +1417,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 11,
+   "mana": 150,
    "type": "normal",
    "enemyName": "가해자 부모1",
    "title": "꺼진 등불",
@@ -1581,15 +1605,17 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10493"
     ],
-    "exclude": [
-     "10231"
-    ],
     "mustLive": [
      "10493"
     ],
     "levels": {
      "10493": 58
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
+    "exclude": [
+     "10231"
+    ]
    },
    "hero": [
     "10493"
@@ -1605,6 +1631,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 12,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-M",
    "title": "거짓 편지",
@@ -1734,13 +1761,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 59
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -1757,6 +1785,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 13,
+   "mana": 150,
    "type": "normal",
    "enemyName": "안소라",
    "title": "엄마의 기억",
@@ -1871,13 +1900,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 60
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -1893,6 +1923,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 14,
+   "mana": 150,
    "type": "normal",
    "enemyName": "가해자 부모1",
    "title": "쓸쓸한 장례식",
@@ -2033,13 +2064,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 60
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"
@@ -2056,6 +2088,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 15,
+   "mana": 150,
    "type": "boss",
    "enemyName": "[염원] 안지윤",
    "title": "염원",
@@ -2171,13 +2204,14 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10231"
     ],
-    "noMale": true,
     "mustLive": [
      "10231"
     ],
     "levels": {
      "10231": 60
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10231"

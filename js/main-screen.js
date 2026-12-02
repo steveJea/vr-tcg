@@ -115,8 +115,10 @@
   let held = false;
   const play = () => { void tryPlay(); };
   // 안드로이드 크롬 자동재생: 제스처가 hold 중이거나 play()가 거절되면 리스너를 버리지 않고, 이후 제스처·hold 해제·탭 복귀에서 다시 시도.
+  // 탭·앱이 백그라운드일 때: 새 BGM 재생을 막고, 아래 setHidden 이 이미 난 소리를 멈춤
+  let pageHidden = typeof document !== 'undefined' && !!document.hidden;
   const tryPlay = () => {
-    if (!soundOn || held || jingleA) return Promise.resolve(false);
+    if (!soundOn || held || jingleA || pageHidden) return Promise.resolve(false);
     const a = getAudio();
     if (!a) return Promise.resolve(false);
     const ret = a.play();
@@ -130,7 +132,7 @@
   window.VR_BGM = { pvpLobby: 'audio/pvp_lobby.mp3', pvpBattle: 'audio/pvp_battle.mp3', raid: 'audio/raid.mp3', guildHome: 'audio/guild_lobby.mp3', guildBattle: 'audio/guild_battle.mp3', crisis: 'audio/crisis.mp3' };
   let jingleA = null;
   const jingle = (name) => {
-    const url = JINGLE[name]; if (!url || !soundOn || held) return;
+    const url = JINGLE[name]; if (!url || !soundOn || held || pageHidden) return;
     if (jingleA) { jingleA.pause(); jingleA = null; }
     cancelAnimationFrame(xfRaf); killFading();
     const loop = audio, v0 = loop ? loop.volume : 0, t0 = performance.now();
@@ -156,11 +158,90 @@
   addEventListener('pointerdown', onUnlockGesture, { passive: true });
   addEventListener('touchstart', onUnlockGesture, { passive: true });
   addEventListener('keydown', onUnlockGesture);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && soundOn) void tryPlay();
-  });
+  // 백그라운드(탭 숨김·앱 전환·잠금·PWA 백그라운드): 모든 소리를 멈춤. MoG(mg.violenceroyale.com) 와 같은 방식.
+  // visibilitychange + pagehide/pageshow (+ freeze/resume). window blur 는 쓰지 않음 — 스토리 엔딩 유튜브 iframe 포커스에 오동작.
+  // 설정(soundOn)·음량·덕킹·hold·자동재생 언락 제스처는 그대로. 보이스·효과음·징글은 복귀 때 이어서 재생하지 않음.
+  const audioCtxs = new Set();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC && !AC._vrBgHook) {
+    const Orig = AC;
+    const Wrapped = function AudioContext(...args) {
+      const ctx = new Orig(...args);
+      audioCtxs.add(ctx);
+      return ctx;
+    };
+    Wrapped.prototype = Orig.prototype;
+    Object.setPrototypeOf(Wrapped, Orig);
+    Wrapped._vrBgHook = true;
+    if (window.AudioContext) window.AudioContext = Wrapped;
+    if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+  }
+  // new Audio() 는 문서에 붙지 않음(보이스·효과음). play() 훅으로 재생 중인 미디어를 추적해 숨김 때 함께 멈춤.
+  const liveMedia = new Set();
+  const mediaPlay = HTMLMediaElement.prototype.play;
+  if (!mediaPlay._vrBgPlay) {
+    const hooked = function() {
+      if (pageHidden) {
+        if (this.tagName === 'VIDEO') this._vrBgPaused = true;
+        return Promise.resolve();
+      }
+      const ret = mediaPlay.apply(this, arguments);
+      const track = () => {
+        liveMedia.add(this);
+        const off = () => { liveMedia.delete(this); };
+        this.addEventListener('pause', off, { once: true });
+        this.addEventListener('ended', off, { once: true });
+      };
+      if (ret && typeof ret.then === 'function') ret.then(track).catch(() => {});
+      else track();
+      return ret;
+    };
+    hooked._vrBgPlay = true;
+    HTMLMediaElement.prototype.play = hooked;
+  }
+  const ytCmd = func => {
+    document.querySelectorAll('iframe').forEach(ifr => {
+      if (!/youtube(?:-nocookie)?\.com\/embed/i.test(ifr.src || '')) return;
+      try { ifr.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: [] }), '*'); } catch {}
+    });
+  };
+  const hideAudio = () => {
+    stop();
+    const media = new Set([...liveMedia, ...document.querySelectorAll('audio, video')]);
+    for (const el of media) {
+      if (el.paused || el.ended) continue;
+      try { if (el.tagName === 'VIDEO') el._vrBgPaused = true; el.pause(); } catch {}
+    }
+    ytCmd('pauseVideo');
+    for (const ctx of audioCtxs) {
+      if (ctx.state === 'running') { ctx._vrBg = true; ctx.suspend().catch(() => {}); }
+    }
+  };
+  const showAudio = () => {
+    if (soundOn && !held) void tryPlay();
+    for (const el of document.querySelectorAll('video')) {
+      if (!el._vrBgPaused) continue;
+      el._vrBgPaused = false;
+      if (el.isConnected && !el.ended) el.play().catch(() => {});
+    }
+    ytCmd('playVideo');
+    for (const ctx of audioCtxs) {
+      if (ctx._vrBg) { ctx._vrBg = false; ctx.resume().catch(() => {}); }
+    }
+  };
+  const setHidden = on => {
+    on = !!on;
+    if (on === pageHidden) return;
+    pageHidden = on;
+    on ? hideAudio() : showAudio();
+  };
+  document.addEventListener('visibilitychange', () => setHidden(document.hidden));
+  addEventListener('pagehide', () => setHidden(true));
+  addEventListener('pageshow', () => { if (!document.hidden) setHidden(false); });
+  document.addEventListener('freeze', () => setHidden(true));
+  document.addEventListener('resume', () => { if (!document.hidden) setHidden(false); });
   renderBtn();
-  window.VRSound = { play, stop, hold, duck, setVolume, setTrack, scope, jingle, get jingling() { return !!jingleA; }, get track() { return src; }, get held() { return held; }, get paused() { return !audio || audio.paused; }, get on() { return soundOn; }, get ducked() { return ducked; }, get volume() { return audio ? audio.volume : null; }, get baseVolume() { return baseVol; } };
+  window.VRSound = { play, stop, hold, duck, setVolume, setTrack, scope, jingle, get jingling() { return !!jingleA; }, get track() { return src; }, get held() { return held; }, get paused() { return !audio || audio.paused; }, get on() { return soundOn; }, get ducked() { return ducked; }, get volume() { return audio ? audio.volume : null; }, get baseVolume() { return baseVol; }, get hidden() { return pageHidden; } };
 })();
 
 // ===== 메인 화면: 설정 팝업 (연출 스킵·배경음악). 바깥 클릭·Esc·닫기로 닫힘 =====

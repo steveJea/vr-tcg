@@ -1,7 +1,7 @@
 -- 다날 휴대폰 본인인증(포트원 V2) DI 기반 검증 기록. staging ONLY. 형님이 staging SQL Editor 에서 직접 실행 (자동 실행 안 함).
 -- 저장: DI 의 HMAC 해시(Edge Function 이 비밀 pepper 로 계산), 1회용 identityVerificationId 상태, 실패 코드.
 -- 저장 안 함: CI, DI 원문, 이름, 생년월일, 전화번호.
--- 추가만 하는 SQL (idempotent). 기능 플래그를 켜지 않음. 선행: age_verify_staging.sql (profiles.age_verified 컬럼).
+-- 추가만 하는 SQL (idempotent). 기능 플래그를 켜지 않음. 선행: age_19plus_staging.sql (profiles.age_verified 컬럼).
 begin;
 do $guard$
 begin
@@ -12,7 +12,7 @@ begin
     raise exception 'STOP: profiles required';
   end if;
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'age_verified') then
-    raise exception 'STOP: run age_verify_staging.sql first (profiles.age_verified)';
+    raise exception 'STOP: run age_19plus_staging.sql first (profiles.age_verified)';
   end if;
 end $guard$;
 

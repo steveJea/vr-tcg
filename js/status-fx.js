@@ -151,7 +151,7 @@ export function statusDecor(u) {
   const s = u.st || {};
   let h = '';
   if (s.para) h += '<span class="stfx-p-spark"></span><span class="stfx-p-spark b"></span>';
-  if (s.confuse || s.disrupt) h += '<span class="stfx-stars"><i>★</i><i>✦</i><i>★</i></span>';
+  if (s.confuse || s.disrupt) h += '<span class="stfx-stars"><img src="img/ui/dizzy_stars.webp" alt="" width="64" height="64" draggable="false"></span>';
   if (s.bleed) h += '<span class="stfx-b-drip"></span><span class="stfx-b-drip b"></span>';
   if (s.dot) h += '<span class="stfx-bub"></span><span class="stfx-bub b"></span>';
   if (s.freeze) h += '<span class="stfx-ice"></span>';

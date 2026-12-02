@@ -37,7 +37,11 @@ assert.deepEqual(premIds, ['10051', '10053', '10054', '10058', '10176', '10312',
 
 const js = await rd('js/special-summon.js');
 const win = { STORY_DATA: { gacha: {} } }; vm.runInNewContext(js, { window: win, document: { getElementById: () => null, createElement: () => ({}) }, console });
-assert.deepEqual([...win.VRSpecial.PREMIUM_UR], premIds, 'client PREMIUM_UR = SQL list');
+// #774 이후 js/special-summon.js 의 PREMIUM_UR 은 '스페셜 소환 그 외 UR(22장)' 목록이다(정확한 일치는 test_special_summon 이 검사).
+// 프리미엄 소환 UR 풀(11장, story_premium_ur)은 그 안에 전부 들어 있어야 한다.
+const clientUr = new Set(win.VRSpecial.PREMIUM_UR);
+assert.equal(clientUr.size, 22, 'special other UR = 22 (#774)');
+for (const id of premIds) assert.ok(clientUr.has(id), 'premium UR ' + id + ' in special other UR');
 assert.match(js, /UR 천장: UR 없이 50회째 소환은 UR 확정/);
 assert.match(js, /일반 소환\(하루 1회 무료\)에는 천장이 없어요/);
 

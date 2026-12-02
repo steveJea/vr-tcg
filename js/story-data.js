@@ -9,8 +9,8 @@ window.STORY_DATA = {
     { id: '10265', name: '용지혜', tagline: '🔒' },
     { id: '10224', name: '안리', tagline: '🔒' },
   ],
-  // 밸런스: 승리 시 스탯 포인트, 포인트 1당 상승량
-  statPoints: { normal: 3, boss: 5 },
+  // 스탯 포인트는 폐지 (2026-11-29). 포인트 1당 상승량 공식은 예전 강화 표시용으로만 남김
+  statPoints: { normal: 0, boss: 0 },
   statPerPoint: { ATK: 1, HP: 5, DEF: 1 },
   // 같은 스탯에 넣은 포인트: statFull 개까지는 위 상승량 그대로, 그 뒤로는 절반 (합계는 버림)
   // 한 스탯에는 그 카드에 넣은 포인트 합계의 절반(올림)까지만. 예) 합계 7 → 한 스탯 최대 4
@@ -41,24 +41,24 @@ window.STORY_DATA = {
   chapters: [
     {
       id: 1, title: 'CHAPTER 1', subtitle: 'THE BRUTAL CITY',
-      rewardCard: 'NORMAL',   // 페이즈 첫 클리어 시 무료 카드 등급. 없으면(챕터 2~) 스탯 포인트만
-      // 페이즈 첫 클리어 고정 보상 카드 (모든 루트 동일, 이미 있으면 한 장 더). 서버: supabase/story_ch1_reward.sql
-      rewardCards: { 1: '10248', 2: '10093', 3: '10185', 4: '10130', 5: '10308' },   // 예유진·남태은·선나영·반지아·이윤이
+      rewardCard: 'NORMAL',
+      // 페이즈 첫 클리어 고정 보상 카드 (모든 루트 동일, 이미 있으면 한 장 더). js/story-clear-rewards.js 가 최종 값을 덮어씀
+      rewardCards: { 1: '10248', 2: '10093', 3: '10298', 4: '10081', 5: '10308' },   // 예유진·남태은·이명진·김후·이윤이
       phases: [
         // enemyName: 전투 화면 상대 이름 / enemies: 노멀 카드 power 순위 구간 [from, to) 에서 count 장 / 또는 ids: ['카드id', ...] 로 직접 지정
-        { no: 1, type: 'normal', enemyName: '적군', title: '(페이즈 1 제목)', tip: '출전 카드가 모두 필드에서 시작해요. 내 카드를 누르고 상대 카드를 눌러 공격해 보세요.', enemies: { count: 1, rank: [0, 30] },
+        { no: 1, mana: 110, type: 'normal', enemyName: '적군', title: '(페이즈 1 제목)', tip: '출전 카드가 모두 필드에서 시작해요. 내 카드를 누르고 상대 카드를 눌러 공격해 보세요.', enemies: { count: 1, rank: [0, 30] },
           lines: { default: [
             { speaker: null, portrait: null, text: '(나레이션 대사 자리)' },
             { speaker: 'starter', portrait: 'starter', text: '(주인공 대사 자리)' },
             { speaker: 'enemy', portrait: 'enemy', text: '(적 대사 자리)' },
           ] } },
-        { no: 2, type: 'normal', enemyName: '적군', title: '(페이즈 2 제목)', tip: 'MP가 차면 스킬을 쓸 수 있어요. 카드를 눌러 확인해 보세요.', enemies: { count: 2, rank: [0, 50] },
+        { no: 2, mana: 110, type: 'normal', enemyName: '적군', title: '(페이즈 2 제목)', tip: 'MP가 차면 스킬을 쓸 수 있어요. 카드를 눌러 확인해 보세요.', enemies: { count: 2, rank: [0, 50] },
           lines: { default: [ { speaker: 'starter', portrait: 'starter', text: '(대사 자리)' }, { speaker: 'enemy', portrait: 'enemy', text: '(대사 자리)' } ] } },
-        { no: 3, type: 'normal', enemyName: '적군', title: '(페이즈 3 제목)', tip: '상대 카드를 쓰러뜨리면 상대 MP 일부를 흡수해요.', enemies: { count: 2, rank: [30, 90] },
+        { no: 3, mana: 110, type: 'normal', enemyName: '적군', title: '(페이즈 3 제목)', tip: '상대 카드를 쓰러뜨리면 상대 MP 일부를 흡수해요.', enemies: { count: 2, rank: [30, 90] },
           lines: { default: [ { speaker: 'starter', portrait: 'starter', text: '(대사 자리)' }, { speaker: 'enemy', portrait: 'enemy', text: '(대사 자리)' } ] } },
-        { no: 4, type: 'normal', enemyName: '적군', title: '(페이즈 4 제목)', tip: '속성 상성을 이용하면 더 큰 피해를 줄 수 있어요.', enemies: { count: 3, rank: [50, 120] },
+        { no: 4, mana: 110, type: 'normal', enemyName: '적군', title: '(페이즈 4 제목)', tip: '속성 상성을 이용하면 더 큰 피해를 줄 수 있어요.', enemies: { count: 3, rank: [50, 120] },
           lines: { default: [ { speaker: 'starter', portrait: 'starter', text: '(대사 자리)' }, { speaker: 'enemy', portrait: 'enemy', text: '(대사 자리)' } ] } },
-        { no: 5, type: 'boss', enemyName: '보스', title: '(보스전 제목)', tip: '보스전! 👑 보스는 진영 안에 있어 쓰러지지 않아요. 다른 카드를 피하거나 쓰러뜨리고 상대 진영 HP를 0으로 만드세요.', enemies: { count: 4, rank: [120, 203] },
+        { no: 5, mana: 110, type: 'boss', enemyName: '보스', title: '(보스전 제목)', tip: '보스전! 👑 보스는 진영 안에 있어 쓰러지지 않아요. 다른 카드를 피하거나 쓰러뜨리고 상대 진영 HP를 0으로 만드세요.', enemies: { count: 4, rank: [120, 203] },
           lines: { default: [ { speaker: 'enemy', portrait: 'enemy', text: '(보스 대사 자리)' }, { speaker: 'starter', portrait: 'starter', text: '(대사 자리)' } ] } },
       ],
     },
@@ -98,11 +98,13 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
       "after": [
         {
           "speaker": "문지예",
-          "text": "오빠..그만. 그러다 진짜 죽어요."
+          "text": "오빠..그만. 그러다 진짜 죽어요.",
+          "expr": "놀람"
         },
         {
           "speaker": "문지철",
-          "text": "헤헤...알았어. 그만할게요."
+          "text": "헤헤...알...았어요. 그만...할게요.",
+          "expr": "기쁨"
         },
         {
           "speaker": "수상한 남자",
@@ -110,7 +112,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "이게 뭐죠?"
+          "text": "이게 뭐죠? ",
+          "expr": "놀람"
         },
         {
           "speaker": "내레이션",
@@ -134,7 +137,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "응? 여왕벌클럽 소속인데..왜요?"
+          "text": "응? 여왕벌클럽 소속인데..왜요?",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-B",
@@ -142,7 +146,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "움..근데 저희 언니 허락이 있어야 해요."
+          "text": "움..근데 저희 언니 허락이 있어야 해요.",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-B",
@@ -150,7 +155,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "에? 저랑 싸우자고요? 싫은데..."
+          "text": "에? 저랑 싸우자고요? 싫은데...",
+          "expr": "놀람"
         }
       ],
       "party": {
@@ -176,7 +182,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "응? 이렇게 쉽게 물러선다고???"
+          "text": "응? 이렇게 쉽게 물러선다고???",
+          "expr": "놀람"
         },
         {
           "speaker": "내레이션",
@@ -184,11 +191,12 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "야!! 이 소매치기들아!!!!"
+          "text": "야!! 이 소매치기들아!!!! ",
+          "expr": "분노"
         },
         {
           "speaker": "내레이션",
-          "text": "지혜는 불량배들을 급하게 쫓아갔다."
+          "text": "지혜는 불량배들을 급하게 쫓아갔고, 금방 그들을 찾았다."
         },
         {
           "speaker": "불량배-K",
@@ -200,7 +208,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "흥! 진짜로 한 번 들어와 보세요!"
+          "text": "흥! 진짜로 한 번 들어와 보세요!",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -215,7 +224,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "근데, 그걸 왜 가져가려고 했던 거죠?"
+          "text": "근데, 그걸 왜 가져가려고 했던 거죠?",
+          "expr": "보통"
         }
       ]
     },
@@ -233,7 +243,7 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
       "lines": [
         {
           "speaker": "불량배-K",
-          "text": "이거...사실 우리도 누가 가져오라고 했어"
+          "text": "이거...사실 우리도 누가 가져오라고 했어."
         },
         {
           "speaker": "내레이션",
@@ -241,7 +251,7 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "불량배-L",
-          "text": "이년아! 그걸 말하면 어떡해?"
+          "text": "이X아! 그걸 말하면 어떡해?"
         },
         {
           "speaker": "불량배-K",
@@ -249,7 +259,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "언니는 또 뭔가요?"
+          "text": "언니는 또 뭔가요?",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-L",
@@ -257,7 +268,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "문지예",
-          "text": "그렇겐 안 되죠."
+          "text": "그렇겐 안 되죠.",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -281,7 +293,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
       "lines": [
         {
           "speaker": "문지예",
-          "text": "자, 이제 말씀해보세요."
+          "text": "자, 이제 말씀해보세요. ",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-L",
@@ -289,11 +302,12 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "내레이션",
-          "text": "누군가가 불량배 여성의 등에 칼을 꽂았고, 여성은 현장에서 사망했다."
+          "text": "누군가가 불량배 여성을 급습했고, 여성은 기절했다."
         },
         {
           "speaker": "문지예",
-          "text": "아악!! 이게 뭐 하는 짓이야!!"
+          "text": "아악!! 이게 뭐 하는 짓이야!!",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-D",
@@ -301,15 +315,15 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
         },
         {
           "speaker": "불량배-K",
-          "text": "으으...언니..죽으면 안 돼"
+          "text": "아...왜 우리까지..."
         },
         {
           "speaker": "불량배-D",
-          "text": "시끄럽고 쟤나 잡아."
+          "text": "야야. 안 죽었어. 시끄럽고, 저 꼬마나 잡아!"
         },
         {
           "speaker": "불량배-K",
-          "text": "흑흑...네...."
+          "text": "...네..."
         }
       ],
       "party": {
@@ -332,31 +346,38 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "문지예",
-      "text": "오빠...누가 미행하는데요?"
+      "text": "오빠...누가 미행하는데요?",
+      "expr": "놀람"
     },
     {
       "speaker": "문지철",
-      "text": "응? 누가 우리 따라온다고요? 죽일까요?"
+      "text": "...응? 누가...우리...따라와요?...죽...여요?",
+      "expr": "분노"
     },
     {
       "speaker": "문지예",
-      "text": "오빠...사람 죽이는 거 아니랬잖아요!"
+      "text": "오빠...사람 죽이는 거 아니랬잖아요!",
+      "expr": "분노"
     },
     {
       "speaker": "문지철",
-      "text": "헤헤..그럼 안죽이고 살해할게요."
+      "text": "헤헤..그럼...깔...끔하게...살...해할게요.",
+      "expr": "기쁨"
     },
     {
       "speaker": "문지예",
-      "text": "하아...저기요. 저희 미행하지 마세요."
+      "text": "하아...저기요. 저희 미행하지 마세요.",
+      "expr": "보통"
     },
     {
       "speaker": "수상한 남자",
-      "text": "쳇...눈치 챘구나."
+      "text": "쳇...눈치 챘구나. ",
+      "expr": "분노"
     },
     {
       "speaker": "문지철",
-      "text": "저...선글래스...갖고싶다!"
+      "text": "!!! 저...선글래스...갖고...싶다!",
+      "expr": "기쁨"
     }
   ],
   "ending": [
@@ -366,7 +387,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "문지예",
-      "text": "귀족? 누구요?"
+      "text": "귀족? 누구요?",
+      "expr": "보통"
     },
     {
       "speaker": "불량배-D",
@@ -378,7 +400,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "문지예",
-      "text": "빨리 말 안해?"
+      "text": "빨리 말 안해?",
+      "expr": "분노"
     },
     {
       "speaker": "불량배-D",
@@ -386,7 +409,8 @@ window.STORY_DATA.chapters[0].byStarter = { '10111': {
     },
     {
       "speaker": "문지예",
-      "text": "임유리? 그 유명한 임유리가? 왜??"
+      "text": "임유리? 그 유명한 임유리가? 왜??",
+      "expr": "놀람"
     }
   ]
 } };
@@ -411,19 +435,23 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "안리",
-          "text": "아뇨..근데 넌 죽일 수 있어요"
+          "text": "아뇨..근데 넌 먼지나게 혼내줄 수 있어요.",
+          "expr": "보통"
         },
         {
           "speaker": "홍가영",
-          "text": "나랑 가위바위보로 하자."
+          "text": "나랑 가위바위보로 하자.",
+          "expr": "기쁨"
         },
         {
           "speaker": "안리",
-          "text": "아휴...가영아. 가위바위보!"
+          "text": "아휴...가영아. 가위바위보!",
+          "expr": "보통"
         },
         {
           "speaker": "홍가영",
-          "text": "힝 졌네..."
+          "text": "힝 졌네...",
+          "expr": "슬픔"
         },
         {
           "speaker": "불량배-A",
@@ -448,7 +476,7 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
       "lines": [
         {
           "speaker": "불량배-K",
-          "text": "어후..저 병신들은 여자한테 맞고 다니네"
+          "text": "어후..저 병X들은 여자한테 맞고 다니네"
         },
         {
           "speaker": "불량배-A",
@@ -460,7 +488,8 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "안리",
-          "text": "나도 받아야해요."
+          "text": "나도 받아야해요.",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-K",
@@ -468,7 +497,8 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "안리",
-          "text": "너희 때문에 짜증나서 깽값 좀 받겠다고!!"
+          "text": "너희 때문에 짜증나서 깽값 좀 받겠다고!!",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -489,19 +519,21 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
       "lines": [
         {
           "speaker": "불량배-C",
-          "text": "와...조그만 년들이 미쳐부럿네~"
+          "text": "와...조그만 X들이 미쳐부럿네~"
         },
         {
           "speaker": "불량배-B",
-          "text": "아따 형님. 진짜 저년들 패 죽여야겠슴둥~"
+          "text": "아따 형님. 진짜 저X들 참교육이 필요함둥~"
         },
         {
           "speaker": "안리",
-          "text": "뭐야 저 찐따들은..."
+          "text": "뭐야 저 찐따들은...",
+          "expr": "놀람"
         },
         {
           "speaker": "홍가영",
-          "text": "ㅋㅋㅋ 말투 되게 구려!"
+          "text": "ㅋㅋㅋ 말투 되게 구려!",
+          "expr": "기쁨"
         },
         {
           "speaker": "불량배-C",
@@ -531,7 +563,7 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
       "lines": [
         {
           "speaker": "불량배-L",
-          "text": "에휴..남자들..진짜...병신들의 합창이야?"
+          "text": "에휴..남자들..진짜...병X들의 합창이야?"
         },
         {
           "speaker": "불량배-K",
@@ -539,15 +571,18 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "안리",
-          "text": "하아..진짜 뭐 이렇게 계속 나와?"
+          "text": "하아..진짜 뭐 이렇게 계속 나와?",
+          "expr": "보통"
         },
         {
           "speaker": "홍가영",
-          "text": "진짜 좀비같아. 내가 도와줄까~"
+          "text": "진짜 좀비같아. 내가 도와줄까~",
+          "expr": "기쁨"
         },
         {
           "speaker": "안리",
-          "text": "아니아니..내가 할게. 저것들..에휴.."
+          "text": "아니아니..내가 할게. 저것들..에휴..",
+          "expr": "보통"
         },
         {
           "speaker": "불량배-C",
@@ -578,23 +613,24 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
         },
         {
           "speaker": "불량배-B",
-          "text": "아 성님요..저것들이 말잉교...(우드득) 윽"
+          "text": "아 성님요..저것들이 말잉교..."
         },
         {
-          "speaker": "내레이션",
-          "text": "불량배는 부하의 목을 꺽어버렸다. 부하는 즉사했다."
+          "speaker": "불량배-B",
+          "text": "뭔 혀가 그리 기냐? 성이 보여주꾸마.."
         },
         {
           "speaker": "안리",
-          "text": "아악!! 너희 지금 뭐하는거야? 죽었잖아!"
+          "text": "당신은, 좀 치나보네? 흥미 진진한데?",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-D",
-          "text": "여기서 사람 하나 죽는 게 뭐 대수라고?"
+          "text": "내가 한 주먹 하는디...꼬마들은 험한 것을 만난 거여!"
         },
         {
           "speaker": "안리",
-          "text": "으아아악! 진짜 넌 용서 못하겠다!"
+          "text": "흥...얼마나 잘 치나 한 번 보자."
         }
       ],
       "party": {
@@ -613,15 +649,18 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
     },
     {
       "speaker": "홍가영",
-      "text": "아..여기 진짜 안전지대 맞아?"
+      "text": "아..여기 진짜 안전지대 맞아?",
+      "expr": "보통"
     },
     {
       "speaker": "안리",
-      "text": "그러게말야...점점 더 척박해지는 거 같아."
+      "text": "그러게말야...점점 더 척박해지는 거 같아.",
+      "expr": "보통"
     },
     {
       "speaker": "홍가영",
-      "text": "정말...좀 무섭다."
+      "text": "정말...좀 무섭다.",
+      "expr": "보통"
     },
     {
       "speaker": "내레이션",
@@ -633,13 +672,15 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
     },
     {
       "speaker": "홍가영",
-      "text": "하아..미친놈들"
+      "text": "하아..미친X들",
+      "expr": "분노"
     }
   ],
   "ending": [
     {
       "speaker": "불량배-D",
-      "text": "크윽… 이, 이런 꼬맹이한테…."
+      "text": "크윽… 이, 이런 꼬맹이한테….",
+      "expr": "다침"
     },
     {
       "speaker": "내레이션",
@@ -647,15 +688,17 @@ window.STORY_DATA.chapters[0].byStarter['10224'] = {
     },
     {
       "speaker": "불량배-D",
-      "text": "너… 후회할 거야."
+      "text": "너… 후회하게 될 거구마..."
     },
     {
       "speaker": "홍가영",
-      "text": "뭐래? 저 등신은...ㅋㅋ"
+      "text": "뭐래? 저 병X은...ㅋㅋ",
+      "expr": "기쁨"
     },
     {
       "speaker": "안리",
-      "text": "흠...앞으로 더 귀찮아질 거 같네.."
+      "text": "흠...앞으로 더 귀찮아질 거 같네..",
+      "expr": "보통"
     },
     {
       "speaker": "내레이션",
@@ -684,7 +727,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "우리 지효 어디 있나요?"
+          "text": "우리 지효 어디 있나요?",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-A",
@@ -692,11 +736,13 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "(무서워… 그래도 물러설 수 없어.)"
+          "text": "(무서워… 그래도 물러설 수 없어.)",
+          "expr": "슬픔"
         },
         {
           "speaker": "용지혜",
-          "text": "비켜요. 안 비키면…진짜 죽일겁니다."
+          "text": "비켜요. 안 비키면…진짜 혼납니다!",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -725,7 +771,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "지효가 빚을 질 애가 아니에요."
+          "text": "지효가 빚을 질 애가 아니에요.",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-K",
@@ -733,7 +780,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "위? 그게 누군데요?"
+          "text": "위? 그게 누군데요?",
+          "expr": "놀람"
         },
         {
           "speaker": "불량배-L",
@@ -741,7 +789,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "너희는 안 되겠다. 맞자."
+          "text": "너희는 안 되겠다. 그냥 맞자.",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -774,11 +823,12 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "불량배-A",
-          "text": "아까 그년이야! 조심해!"
+          "text": "아까 그X이야! 조심해!"
         },
         {
           "speaker": "용지혜",
-          "text": "이번엔 안 봐줘요. 돌격!"
+          "text": "이번엔 안 봐줘요!",
+          "expr": "분노"
         }
       ],
       "party": {
@@ -804,7 +854,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "지효는…? 지효 어디 갔어!"
+          "text": "지효는…? 지효 어디 갔어!",
+          "expr": "슬픔"
         },
         {
           "speaker": "불량배-C",
@@ -812,11 +863,12 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "불량배-K",
-          "text": "히히히...지금쯤...대장한테 제대로 교육받고 있을걸~"
+          "text": "히히히...지금쯤...대장한테 참교육받고 있을걸~"
         },
         {
           "speaker": "용지혜",
-          "text": "...너희들 지금 장난해? 빨리 어디에 있는지 말 안 해?!"
+          "text": "...너희들 지금 장난해? 빨리 어디에 있는지 말 안 해?!",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-C",
@@ -844,11 +896,13 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
       "lines": [
         {
           "speaker": "용지효",
-          "text": "언니...나.....미안..."
+          "text": "언니...나.....미안...",
+          "expr": "다침"
         },
         {
           "speaker": "용지혜",
-          "text": "지효야!!!"
+          "text": "지효야!!!",
+          "expr": "슬픔"
         },
         {
           "speaker": "내레이션",
@@ -856,15 +910,17 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "비켜!!! 빨리 병원에!!!"
+          "text": "비켜!!! 빨리 병원에!!!",
+          "expr": "슬픔"
         },
         {
           "speaker": "불량배-D",
-          "text": "감동의 재회네. 근데 내가 비킬리가 없겠지?"
+          "text": "감동의 재회네. ㅋㅋㅋ"
         },
         {
           "speaker": "용지혜",
-          "text": "꺼져! 이러다 지효 죽는다고!!!"
+          "text": "꺼져! 이러다 지효 죽는다고!!!",
+          "expr": "분노"
         },
         {
           "speaker": "불량배-D",
@@ -880,19 +936,23 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
       "after": [
         {
           "speaker": "용지혜",
-          "text": "아아...빨리..."
+          "text": "아아...빨리...",
+          "expr": "슬픔"
         },
         {
           "speaker": "용지효",
-          "text": "언니...미안..근데..나"
+          "text": "언니...미안..근데..나",
+          "expr": "다침"
         },
         {
           "speaker": "용지혜",
-          "text": "지효야 말 하지마. 괜찮아! 빨리 병원에 가자."
+          "text": "지효야 말 하지마. 괜찮아! 빨리 병원에 가자.",
+          "expr": "슬픔"
         },
         {
           "speaker": "용지효",
-          "text": "언니..진짜..나 돈 안 빌렸..."
+          "text": "언니..진짜..나 돈 안 빌렸...",
+          "expr": "다침"
         },
         {
           "speaker": "내레이션",
@@ -901,7 +961,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
         },
         {
           "speaker": "용지혜",
-          "text": "안돼!!!!!!!!!!!!!!"
+          "text": "안돼!!!!!!!!!!!!!!",
+          "expr": "슬픔"
         }
       ]
     }
@@ -914,7 +975,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
     },
     {
       "speaker": "용지혜",
-      "text": "(지효가 왜 연락이 안 되지...)"
+      "text": "(지효가 왜 연락이 안 되지...)",
+      "expr": "슬픔"
     },
     {
       "speaker": "내레이션",
@@ -922,23 +984,28 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
     },
     {
       "speaker": "용지효",
-      "text": "살려주세요!!"
+      "text": "살려주세요!!",
+      "expr": "슬픔"
     },
     {
       "speaker": "용지혜",
-      "text": "지효야! 지효야!!!"
+      "text": "지효야! 지효야!!!",
+      "expr": "놀람"
     },
     {
       "speaker": "???",
-      "text": "야야...이거 이거...묻어버린다."
+      "text": "야야...시끄러!",
+      "expr": "기쁨"
     },
     {
       "speaker": "용지혜",
-      "text": "너 누구야!"
+      "text": "너 누구야!",
+      "expr": "분노"
     },
     {
       "speaker": "???",
-      "text": "느그 동생X 구하고 싶으면 배척지05 구역으로 와라. 혼자. ㅋㅋㅋ"
+      "text": "니 동생 구하고 싶으면 일루 혼자 온나. ",
+      "expr": "기쁨"
     },
     {
       "speaker": "내레이션",
@@ -946,7 +1013,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
     },
     {
       "speaker": "용지혜",
-      "text": "이...이 썩을놈들..!"
+      "text": "이...이 썩을...!",
+      "expr": "분노"
     }
   ]
 };
@@ -955,7 +1023,8 @@ window.STORY_DATA.chapters[0].byStarter['10265'] = {
 // 표정 파일: base(기본) · angry(화남/분노) · smile(웃음) · sad(슬픔/우울) · surprised(놀람) · playful(장난)
 // 대사 표정: "expr" 또는 "face" 키 (한글·영문 모두), 또는 speaker를 '문지예(화남)'처럼. 비우면 기본.
 // 그 표정 파일이 없으면 비슷한 표정(exprAlt: 웃음↔장난) → <slug>_base → 카드 그림 순으로 대체.
-window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia', '용지혜': 'yong_jihye', '안리': 'an_ri', '이민채': 'lee_minchae', '홍가영': 'gayoung', '오명준': 'myungjun', '송철순': 'cheolsun', '문희찬': 'heechan', '곽재준': 'kwak_jaejun', '한겨울': 'han_gyeoul', '임유리': 'im_yuri', '진하린': 'jin_harin', '민유연': 'min_yuyeon', '민홍기': 'min_honggi', '유가을': 'yu_gaeul', '강태안': 'kang_taean', '강태준': 'kang_taejun', '이민수': 'lee_minsu', '김철민': 'kim_cheolmin', '유연 아버지': 'min_wangpyo', '유연 어머니': 'lee_miyeon', '[각성] 임유리': 'im_yuri_awake', '오유나': 'o_yuna' ,
+window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia', '용지혜': 'yong_jihye', '안리': 'an_ri', '이민채': 'lee_minchae', '홍가영': 'hong_gayeong', '오명준': 'oh_myeongjun', '송철순': 'cheolsun', '문희찬': 'heechan', '곽재준': 'kwak_jaejun', '한겨울': 'han_gyeoul', '임유리': 'im_yuri', '진하린': 'jin_harin', '민유연': 'min_yuyeon', '민홍기': 'min_honggi', '유가을': 'yu_gaeul', '강태안': 'kang_taean', '강태준': 'kang_taejun', '이민수': 'lee_minsu', '김철민': 'kim_cheolmin', '유연 아버지': 'min_wangpyo', '유연 어머니': 'lee_miyeon', '[각성] 임유리': 'im_yuri_awake', '[각성] 임나리': 'im_nari_awaken', '오유나': 'o_yuna' ,
+  // 11/30 형님 승인: 홍가영 hong_gayeong · 오명준 oh_myeongjun (옛 gayoung_* · myungjun_* 파일은 삭제하지 않음)
   // 10/31: 챕터 전용이던 표정 초상화를 모든 챕터 공용으로 (같은 이름 = 같은 인물만. 복장·나이 변형·[염원]·학부모·친구·선생님은 챕터 전용 유지, 챕터 전용 지정이 있으면 그쪽 우선)
   '서태우': 'seo_taeu', '윤진아': 'yun_jina', '고세린': 'go_serin', '소민섭': 'so_minseop', '박성관': 'park_seonggwan', '동지선': 'dong_jiseon', '박인아': 'park_ina', '최국선': 'choi_gukseon',   // 11/1 그림순이 (CH15 · CH3 에도 같은 인물)
   '안지윤': 'an_jiyun', '안소라': 'an_sora', '최윤아': 'choi_yuna', '최윤정': 'choi_yunjeong', '이지영': 'lee_jiyoung', '백시훈': 'baek_sihun', '한도겸': 'han_dogyeom', '오세찬': 'oh_sechan', '장민규': 'jang_mingyu', '배현오': 'bae_hyeono', '마동철': 'ma_dongcheol', '구태만': 'gu_taeman', '독곰': 'dokgom', '쇳덩이': 'soetdeongi', '바위': 'bawi', '서하늘': 'seo_haneul', '진다솜': 'jin_dasom', '권명호': 'kwon_myeongho', '남궁현': 'namgung_hyeon', '도강혁': 'do_ganghyeok', '김지수': 'kim_jisu', '김정란': 'kim_jeongran', '루비에르 회장 김정란': 'kim_jeongran', '김지우': 'kim_jiwoo', '안지수': 'an_jisu', '안혜진': 'an_hyejin', '한서린': 'han_seorin', '도예나': 'do_yena', '최태석': 'choi_taeseok', '강보람': 'kang_boram', '관장 안태호': 'an_taeho', '안태호': 'an_taeho', '이혜경': 'lee_hyegyeong', '이진경': 'lee_jingyeong', '김성진': 'kim_seongjin', '설달': 'seol_dal', '서오성': 'seo_oseong', '추나리': 'chu_nari', '윤우람': 'yun_uram', '백천주': 'baek_cheonju', '서진성': 'seo_jinseong', '풍건': 'pung_geon', '문재': 'mun_jae', '강철훈': 'kang_cheolhun', '강철진': 'kang_cheoljin', '김동욱': 'kim_dongwook',
@@ -969,8 +1038,25 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   '문유선': 'mun_yuseon', '정치성': 'jeong_chiseong', '정치욱': 'jeong_chiuk', '정치환': 'jeong_chihwan', '김대욱': 'kim_daeuk', '금어진': 'geum_eojin', '이로하': 'iroha', '황경민': 'hwang_gyeongmin',
   '고세연': 'go_seyeon', '정연아': 'jeong_yeona', '남다윤': 'nam_dayun', '송지은': 'song_jieun', '김준기': 'kim_jungi', '윤정호': 'yun_jeongho',
   '임나리': 'im_nari', '장아유': 'jang_ayu', '장세유': 'jang_seyu', '최지연': 'choi_jiyeon', '강나빛': 'kang_nabit',
-  // 11/27 림순이 5차 6표정: CH2 김후·이명진·박오류·이영아(CH3 1줄 포함) · CH5 정아영·정서영 (김후 환영 10082 는 카드 그림 유지)
-  '김후': 'kim_hu', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong' };
+  // 11/27 림순이 5차 6표정: CH2 김후·이명진·박오류·이영아(CH3 1줄 포함) · CH5 정아영·정서영
+  // 11/30 형님 승인: 김후 환영 10082 는 kim_hu_hwanyeong 6표정. 살아있는 김후는 kim_hu. 정아영·정서영 슬롯은 그대로(그림만 교체)
+  '김후': 'kim_hu', '김후 환영': 'kim_hu_hwanyeong', '이명진': 'lee_myeongjin', '박오류': 'park_oryu', '이영아': 'lee_yeonga', '정아영': 'jeong_ayeong', '정서영': 'jeong_seoyeong',
+  // 11/29 불량배 K·L: 모든 챕터 공용. 챕터 0과 같은 대화 초상화(thug_k_base / thug_l_base, .story-portrait.sp).
+  // 화자 '불량배K'·'불량배-K' → thug_k, '불량배L'·'불량배-L' → thug_l. A–J·M–Z 도 같은 대화 초상화(thug_*_base, .story-portrait.sp)를 쓴다.
+  '불량배A': 'thug_a', '불량배-A': 'thug_a', '불량배B': 'thug_b', '불량배-B': 'thug_b', '불량배C': 'thug_c', '불량배-C': 'thug_c', '불량배D': 'thug_d', '불량배-D': 'thug_d', '불량배E': 'thug_e', '불량배-E': 'thug_e',
+  '불량배F': 'thug_f', '불량배-F': 'thug_f', '불량배G': 'thug_g', '불량배-G': 'thug_g', '불량배H': 'thug_h', '불량배-H': 'thug_h', '불량배I': 'thug_i', '불량배-I': 'thug_i', '불량배J': 'thug_j', '불량배-J': 'thug_j',
+  '불량배K': 'thug_k', '불량배-K': 'thug_k', '불량배L': 'thug_l', '불량배-L': 'thug_l',
+  '불량배M': 'thug_m', '불량배-M': 'thug_m', '불량배N': 'thug_n', '불량배-N': 'thug_n', '불량배O': 'thug_o', '불량배-O': 'thug_o', '불량배P': 'thug_p', '불량배-P': 'thug_p', '불량배Q': 'thug_q', '불량배-Q': 'thug_q',
+  '불량배R': 'thug_r', '불량배-R': 'thug_r', '불량배S': 'thug_s', '불량배-S': 'thug_s', '불량배T': 'thug_t', '불량배-T': 'thug_t', '불량배U': 'thug_u', '불량배-U': 'thug_u', '불량배V': 'thug_v', '불량배-V': 'thug_v',
+  '불량배W': 'thug_w', '불량배-W': 'thug_w', '불량배X': 'thug_x', '불량배-X': 'thug_x', '불량배Y': 'thug_y', '불량배-Y': 'thug_y', '불량배Z': 'thug_z', '불량배-Z': 'thug_z',
+  // 11/30 형님 승인: 최진규 10419 6표정 (CH6)
+  '최진규': 'choi_jingyu',
+  // 11/30 형님 승인: 대화창 초상 15명 (시트 6명 6표정 · 카드 참고 9명 base만)
+  '문지철': 'mun_jicheol', '용지효': 'yong_jihyo', '구정휘': 'gu_jeonghwi', '임재만': 'im_jaeman',
+  '폭도A': 'pokdo_a', '폭도B': 'pokdo_b',
+  '하급 몽마': 'mongma_low', '상급 몽마': 'mongma_high',
+  '소녀1': 'sonyeo_1', '소녀2': 'sonyeo_2', '소녀3': 'sonyeo_3', '소녀4': 'sonyeo_4',
+  '윤희 아버지': 'yunhee_father', '[염원] 이민채': 'yeomwon_lee_minchae', '평가관': 'pyeonggagwan' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
@@ -978,11 +1064,11 @@ window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'an
 // 챕터 0 전용: 새 임유리 초상화 (im_yuri_c0_*). 챕터 4·6 은 기존 im_yuri_* 그대로
 // 황보예: 챕터 0 전용 (hwangbo_ye_c0_*). 챕터 4 는 기존대로 카드 그림
 // 송지아: 챕터 0 전용 (song_jia_c0_*). 다른 챕터는 그대로
-// 챕터 8 「주홍글씨」 전용: 안지윤 3버전(교복·10세·중딩) · [염원] 안지윤 · 안소라 · 학부모1~6(=가해자 부모, 주홍글씨1~6) · 친구1~2. 하급/상급 몽마는 카드 그림
+// 챕터 8 「주홍글씨」 전용: 안지윤 3버전(교복·10세·중딩) · [염원] 안지윤 · 안소라 · 학부모1~6(=가해자 부모, 주홍글씨1~6) · 친구1~2. 하급/상급 몽마는 공용 초상(mongma_low·mongma_high, base만)
 window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보예': 'hwangbo_ye_c0', '송지아': 'song_jia_c0' },
   8: { '안지윤': 'an_jiyun', '초등학생 안지윤': 'an_jiyun_c10', '중학생 안지윤': 'an_jiyun_ms', '[염원] 안지윤': 'an_jiyun_wish', '안소라': 'an_sora',
     ...Object.fromEntries([1, 2, 3, 4, 5, 6].flatMap(i => [[`학부모${i}`, `scarlet${i}`], [`가해자 부모${i}`, `scarlet${i}`]])), '친구1': 'an_jiyun_friend1', '친구2': 'an_jiyun_friend2', '친구3': 'an_jiyun_friend3'  },
-  // 챕터 9~11: 최윤 세 자매 · [염원](유령) · 이지영 · 15인. 최윤희 복장은 대사 줄 slug (교복 기본 · 홈웨어 · 일상복 · 10장 1페이즈 딩초). 윤희 아버지·몽마는 카드 그림
+  // 챕터 9~11: 최윤 세 자매 · [염원](유령) · 이지영 · 15인. 최윤희 복장은 대사 줄 slug (교복 기본 · 홈웨어 · 일상복 · 10장 1페이즈 딩초). 윤희 아버지는 공용 초상(yunhee_father, base만). CH10 몽마는 nightmare
   ...Object.fromEntries([9, 10, 11].map(c => [c, { '최윤희': 'choi_yunhee_school', '최윤아': 'choi_yuna', '최윤정': 'choi_yunjeong', '[염원] 최윤아': 'choi_yuna_wish', '[염원] 최윤정': 'choi_yunjeong_wish', '이지영': 'lee_jiyoung',
     '백시훈': 'baek_sihun', '한도겸': 'han_dogyeom', '오세찬': 'oh_sechan', '장민규': 'jang_mingyu', '배현오': 'bae_hyeono', '마동철': 'ma_dongcheol', '구태만': 'gu_taeman', '독곰': 'dokgom',
     '쇳덩이': 'soetdeongi', '바위': 'bawi', '서하늘': 'seo_haneul', '진다솜': 'jin_dasom', '권명호': 'kwon_myeongho', '남궁현': 'namgung_hyeon', '도강혁': 'do_ganghyeok' }])),
@@ -993,7 +1079,8 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   // 챕터 14 「작은 아씨들」 (lee_hyegyeong_school = 이혜경 교복, 아직 대사에 안 씀)
   14: { '이혜경': 'lee_hyegyeong', '이진경': 'lee_jingyeong', '김성진': 'kim_seongjin', '설달': 'seol_dal', '서오성': 'seo_oseong', '추나리': 'chu_nari', '윤우람': 'yun_uram', '백천주': 'baek_cheonju', '서진성': 'seo_jinseong', '풍건': 'pung_geon', '문재': 'mun_jae', '강철훈': 'kang_cheolhun', '강철진': 'kang_cheoljin', '김동욱': 'kim_dongwook' },
   // 챕터 15 「검은 늪」 전용: 조윤이 교복(학교 장면 · 챕터 3 조윤이도 11/27부터 같은 교복 표정) · 할머니/아빠 = 윤진아 할머니·아버지 (챕터 14 '아빠'는 다른 인물)
-  15: { '조윤이': 'jo_yuni_school', '할머니': 'yun_jina_grandma', '아빠': 'yun_jina_father', '윤진아 할머니': 'yun_jina_grandma', '윤진아 아버지': 'yun_jina_father' },
+  // 11/29 윤미리내 6표정은 이 챕터와 챕터 3만 (공용 portraits 아님)
+  15: { '조윤이': 'jo_yuni_school', '할머니': 'yun_jina_grandma', '아빠': 'yun_jina_father', '윤진아 할머니': 'yun_jina_grandma', '윤진아 아버지': 'yun_jina_father', '윤미리내': 'yun_mirinae' },
   // 챕터 16 「젊은 베르테르의 슬픔」: 표정 초상화만 연결 (스토리 데이터 아직 없음).
   // 조윤이 복장은 시트에 명시 없어 교복 지정 안 함. 국선 엄마/아빠 초상화 아직 없음. '아빠'는 국선 아버지라 15장 윤진아 아버지 맵을 쓰지 않음.
   // '할머니'는 윤진아 할머니(단칸방). 16-11 적5 이영아 vs 이영하 는 시트가 아직 이영아.
@@ -1005,7 +1092,14 @@ window.STORY_DATA.chapterPortraits = { 0: { '임유리': 'im_yuri_c0', '황보�
   18: { '어린 임예리': 'im_yeri_child', '어린 장초롱': 'jang_chorong_child', '어린 민지은': 'min_jieun_child'  },
   // 11/26 림순이 4차: 21 젊은 금어진 = (과거)금어진 · 22 어린 고세린·어린 고세연·[각성] 고세연·조윤이(새 교복) · 23 어린 정연아·송지아(기존 song_jia_c0 그림)
   // 11/27 형님 '스토리에서는 표정이미지': 챕터 3 조윤이 카드 그림 → 새 교복 표정 (CH15·16·22 와 같은 jo_yuni_school)
-  3: { '조윤이': 'jo_yuni_school' },
+  // 11/29 그림순이: 류하예·권예리 6표정은 챕터 3만. 윤미리내는 챕터 3·15.
+  // 11/30 형님 승인: 권예강·안주연·표지아·최겨울·황예은은 조윤이 교복이라 챕터 3만 (공용 portraits 아님). 권예리는 kwon_yeri
+  3: { '조윤이': 'jo_yuni_school', '류하예': 'ryu_haye', '윤미리내': 'yun_mirinae', '권예리': 'kwon_yeri',
+    '권예강': 'kwon_yegang', '안주연': 'an_juyeon', '표지아': 'pyo_jia', '최겨울': 'choi_gyeoul', '황예은': 'hwang_yeeun' },
+  // 11/30 형님 승인: 겨울 친구 A·B 6표정은 챕터 5만. '겨울 친구'·엄마는 초상화 없음
+  5: { '겨울 친구 A': 'gyeoul_friend_a', '겨울 친구 B': 'gyeoul_friend_b' },
+  // 11/29 그림순이: 인창수·곽진영 6표정은 챕터 6만 (공용 portraits 아님). playful 은 exprAlt → smile
+  6: { '인창수': 'in_changsu', '곽진영': 'kwak_jinyeong' },
   // 11/27 림순이 5차: 어린 이로하(CH21 3줄) = iroha_child (9세 디자인 시트 기준)
   21: { '젊은 금어진': 'geum_eojin_past', '어린 이로하': 'iroha_child' },
   22: { '어린 고세린': 'go_serin_child', '어린 고세연': 'go_seyeon_child', '[각성] 고세연': 'go_seyeon_awaken', '조윤이': 'jo_yuni_school' },
@@ -1028,7 +1122,7 @@ for (const [c, m] of Object.entries({
   23: { '연아 어머니': 'yeona_mother', '연아 아버지': 'yeona_father', '할아버지': 'grandfather' } }))
   Object.assign(window.STORY_DATA.chapterPortraits[c] ||= {}, m);
 // 페이즈별 화자 초상화 덮어쓰기 (임포트 스크립트가 대사 줄 slug 로 넣음): phaseSlug[챕터][페이즈][화자]
-window.STORY_DATA.phaseSlug = { 13: { 1: { '안지수': 'an_jisu_7' }, 2: { '안지수': 'an_jisu_12' } } };
+window.STORY_DATA.phaseSlug = { 13: { 1: { '안지수': 'an_jisu_7' }, 2: { '안지수': 'an_jisu_12' } }, 24: { 13: { '임나리': 'im_nari_awaken' }, 14: { '임나리': 'im_nari_awaken' } } };
 window.STORY_DATA.exprAlt = { smile: 'playful', playful: 'smile', crazy: 'playful', cold: 'angry', sneer: 'playful', yawn: 'base', hurt: 'sad' };
 // 챕터 0 임유리 시트에는 화난 표정이 없다. 없는 파일을 요청하지 않고 공용 화난 초상화를 쓴다.
 window.STORY_DATA.portraitAlias = { im_yuri_c0_angry: 'im_yuri_angry' };

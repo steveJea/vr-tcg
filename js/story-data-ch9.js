@@ -10,6 +10,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-B",
    "title": "세 자매의 아침",
@@ -136,6 +137,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-C",
    "title": "윤희 지킴이",
@@ -268,6 +270,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-K",
    "title": "코트 위의 천재",
@@ -378,19 +381,20 @@ window.STORY_DATA.chapters.push({
     ]
    },
    "party": {
-    "maxGrade": "HIGH RARE",
     "forced": [
      "10413"
-    ],
-    "exclude": [
-     "10415"
     ],
     "mustLive": [
      "10413"
     ],
     "levels": {
      "10413": 43
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
+    "exclude": [
+     "10415"
+    ]
    },
    "hero": [
     "10413"
@@ -407,6 +411,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 150,
    "type": "normal",
    "enemyName": "불량배-L",
    "title": "얼음공주의 밤",
@@ -516,19 +521,20 @@ window.STORY_DATA.chapters.push({
     ]
    },
    "party": {
-    "maxGrade": "HIGH RARE",
     "forced": [
      "10414"
-    ],
-    "exclude": [
-     "10415"
     ],
     "mustLive": [
      "10414"
     ],
     "levels": {
      "10414": 44
-    }
+    },
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
+    "exclude": [
+     "10415"
+    ]
    },
    "hero": [
     "10414"
@@ -545,6 +551,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 150,
    "type": "normal",
    "enemyName": "장민규",
    "title": "사라진 지킴이",
@@ -668,6 +675,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 150,
    "type": "normal",
    "enemyName": "장민규",
    "title": "하얀 포장지",
@@ -801,6 +809,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 150,
    "type": "normal",
    "enemyName": "백시훈",
    "title": "그림자",
@@ -941,6 +950,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 150,
    "type": "normal",
    "enemyName": "배현오",
    "title": "잠기지 않는 문",
@@ -1076,6 +1086,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 150,
    "type": "normal",
    "enemyName": "배현오",
    "title": "거울 속의 나",
@@ -1199,6 +1210,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 150,
    "type": "normal",
    "enemyName": "마동철",
    "title": "차가운 말",
@@ -1340,6 +1352,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 11,
+   "mana": 150,
    "type": "normal",
    "enemyName": "구태만",
    "title": "두 번째 신고",
@@ -1483,6 +1496,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 12,
+   "mana": 150,
    "type": "normal",
    "enemyName": "백시훈",
    "title": "문자",
@@ -1607,6 +1621,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 13,
+   "mana": 150,
    "type": "normal",
    "enemyName": "서하늘",
    "title": "남겨진 자리",
@@ -1737,6 +1752,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 14,
+   "mana": 150,
    "type": "normal",
    "enemyName": "마동철",
    "title": "언니들의 침묵",
@@ -1866,6 +1882,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 15,
+   "mana": 150,
    "type": "normal",
    "enemyName": "독곰",
    "title": "초겨울 골목",
@@ -1999,6 +2016,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 16,
+   "mana": 150,
    "type": "normal",
    "enemyName": "쇳덩이",
    "title": "목소리",
@@ -2142,6 +2160,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 17,
+   "mana": 150,
    "type": "normal",
    "enemyName": "백시훈",
    "title": "사랑한다",
@@ -2275,6 +2294,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 18,
+   "mana": 150,
    "type": "boss",
    "enemyName": "백시훈",
    "title": "기도",

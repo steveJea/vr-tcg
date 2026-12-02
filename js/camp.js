@@ -12,7 +12,7 @@
     'dojo locked': '도장이 아직 안 열렸어요', 'dojo max': '도장에서는 스킬 Lv7까지만 올릴 수 있어요', 'skill locked': '아직 배우지 않은 스킬이에요', 'invalid skill': '올릴 수 없는 스킬이에요', 'not done': '아직 끝나지 않았어요' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const errText = e => { const m = e?.message || String(e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return '⚠️ ' + m; };
-  const toast = t => { const el = document.createElement('div'); el.className = 'gem-toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
+  const toast = t => { const el = document.createElement('div'); el.className = 'gem-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
   const fmt = n => Number(n || 0).toLocaleString('ko-KR');
   let st = null, owned = [], off = false, tick = 0;
 
@@ -207,7 +207,7 @@
     body.innerHTML = '<div class="camp-empty">불러오는 중...</div>';
     const [ec] = await Promise.all([loadEnh(), window.VRGear?.load?.(true)]); const list = (window.VRGear?.myGear?.() || []).filter(g => g.plus < 5).sort((a, b) => b.plus - a.plus);
     const half = n => Math.ceil((n || 0) * 0.5);
-    body.innerHTML = list.map(g => { const c = ec[g.plus + 1] || {}; const d = window.VRGear?._defs?.()?.[g.def]; return `<div class="camp-slot"><button type="button" class="camp-gear-peek gt${d?.tier || 1}" data-gear-peek="${g.id}" aria-label="${esc(gearName(g))} +${g.plus} 장비 정보"><span class="camp-gear-icon gt${d?.tier || 1}">${window.VRGear?.iconHTML?.(g) || ''}</span><span class="grow"><b>${esc(gearName(g))} +${g.plus}</b><small>${esc(window.VRGear?.txt?.tier?.(d?.tier) || '')} · ⏳ ${FH[g.plus + 1]}시간</small></span></button><button class="go" data-g="${g.id}">💰${fmt(half(c.gold))} ✨${fmt(half(c.dust))}</button></div>`; }).join('') || '<div class="camp-empty">연마할 장비가 없어요</div>';
+    body.innerHTML = list.map(g => { const c = ec[g.plus + 1] || {}; const d = window.VRGear?._defs?.()?.[g.def]; return `<div class="camp-slot"><button type="button" class="camp-gear-peek gt${d?.tier || 1}" data-gear-peek="${g.id}" aria-label="${esc(gearName(g))} +${g.plus} 장비 정보"><span class="camp-gear-icon gt${d?.tier || 1}">${window.VRGear?.iconHTML?.(g) || ''}</span><span class="grow"><b>${esc(gearName(g))} +${g.plus}</b><small>${esc(window.VRGear?.txt?.tier?.(d?.tier) || '')} · ⏳ ${FH[g.plus + 1]}시간</small></span></button><button class="go" data-g="${g.id}">💰${fmt(half(c.gold))} ${window.VRIcon?.cur?.('dust') || ''}${fmt(half(c.dust))}</button></div>`; }).join('') || '<div class="camp-empty">연마할 장비가 없어요</div>';
     box.insertAdjacentHTML('beforeend', '<div class="camp-acts"><button data-back>뒤로</button></div>'); box.querySelector('[data-back]').onclick = draw;
     body.querySelectorAll('[data-gear-peek]').forEach(b => b.onclick = () => { const g = list.find(x => String(x.id) === b.dataset.gearPeek); if (g) window.VRGear?.inspect?.(g); });
     body.querySelectorAll('[data-g]').forEach(b => b.onclick = async () => { b.disabled = true;
@@ -234,7 +234,7 @@
       const card = cards.find(c => c.o.uid === uid); if (!card) return;
       const box = shell(`🥋 ${esc(card.o.name)}`, `도장 ${slot}번 칸 · 올릴 스킬을 고르세요`);
       box.querySelector('.cbody').innerHTML = card.skills.map(r => { const why = r.maxed ? 'MAX' : r.training ? '수련 중' : '';
-        const sub = r.ok ? `Lv${r.lv} → Lv${r.lv + 1} · ⏳ ${r.lv * 4}시간 · 🔥 ${fmt(r.soul)} · 💰 ${fmt(r.gold)}` : `Lv${r.lv}${r.maxed ? ' (최대)' : ''}${r.training ? ' · 수련 중' : ''}`;
+        const sub = r.ok ? `Lv${r.lv} → Lv${r.lv + 1} · ⏳ ${r.lv * 4}시간 · ${window.VRIcon?.cur?.('soul') || '🔥'} ${fmt(r.soul)} · 💰 ${fmt(r.gold)}` : `Lv${r.lv}${r.maxed ? ' (최대)' : ''}${r.training ? ' · 수련 중' : ''}`;
         return `<div class="camp-slot ${r.ok ? '' : 'locked'}"><div class="grow"><b>「${esc(r.name)}」</b><small class="camp-sk-sub">${sub}</small></div>${r.ok ? `<button class="go" data-sk="${esc(r.o.uid)}:${r.k}">수련</button>` : `<button disabled>${why}</button>`}</div>`; }).join('');
       box.insertAdjacentHTML('beforeend', '<div class="camp-acts"><button data-back>뒤로</button></div>');
       box.querySelector('[data-back]').onclick = listCards; box.querySelector('.cx').onclick = listCards;

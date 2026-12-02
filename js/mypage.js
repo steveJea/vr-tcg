@@ -51,7 +51,7 @@
   // ---- 리더 영상 훅 ----
   const movieCache = new Map();
   // 저장소에 있는 영상만 요청한다. 없는 id 는 HEAD 로 404 를 내지 않는다.
-  const MOVIES = new Set(['10007', '10012', '10013', '10014', '10024', '10025', '10045', '10051', '10052', '10053', '10054', '10058', '10060', '10061', '10062', '10067', '10068', '10070', '10072', '10073', '10085', '10093', '10097', '10100', '10102', '10103', '10108', '10109', '10110', '10111', '10112', '10115', '10118', '10121', '10126', '10127', '10130', '10176', '10177', '10181', '10183', '10186', '10189', '10200', '10207', '10208', '10213', '10216', '10217', '10224', '10231', '10236', '10255', '10256', '10257', '10264', '10265', '10268', '10269', '10281', '10290', '10291', '10297', '10298', '10300', '10304', '10306', '10308', '10311', '10312', '10317', '10321', '10322', '10323', '10324', '10325', '10326', '10331', '10333', '10336', '10338', '10341', '10354', '10355', '10358', '10359', '10361', '10362', '10367', '10369', '10373', '10376', '10384', '10392', '10393', '10394', '10395', '10399', '10413', '10414', '10415', '10418', '10423', '10433', '10435', '10438', '10439', '10440', '10442', '10443', '10451', '10452', '10457', '10459', '10460', '10461', '10465', '10466', '10473', '10511', '10512', '10513', '10521', '10522', '10523', '10524', '10525', '10526', '10527', '10528', '10529', '10530', '10531']);
+  const MOVIES = new Set(['10002', '10007', '10012', '10013', '10014', '10024', '10025', '10045', '10047', '10051', '10052', '10053', '10054', '10058', '10060', '10061', '10062', '10067', '10068', '10070', '10072', '10073', '10085', '10091', '10093', '10097', '10100', '10102', '10103', '10108', '10109', '10110', '10111', '10112', '10115', '10118', '10121', '10126', '10127', '10130', '10141', '10176', '10177', '10181', '10183', '10186', '10189', '10200', '10203', '10207', '10208', '10213', '10216', '10217', '10224', '10231', '10236', '10255', '10256', '10257', '10264', '10265', '10268', '10269', '10281', '10290', '10291', '10297', '10298', '10300', '10304', '10306', '10308', '10311', '10312', '10317', '10321', '10322', '10323', '10324', '10325', '10326', '10331', '10333', '10336', '10338', '10341', '10354', '10355', '10358', '10359', '10361', '10362', '10367', '10369', '10373', '10376', '10384', '10392', '10393', '10394', '10395', '10399', '10400', '10413', '10414', '10415', '10418', '10423', '10433', '10435', '10438', '10439', '10440', '10442', '10443', '10451', '10452', '10457', '10459', '10460', '10461', '10465', '10466', '10473', '10511', '10512', '10513', '10521', '10522', '10523', '10524', '10525', '10526', '10527', '10528', '10529', '10530', '10531']);
   async function movieFor(id) {
     const key = String(id);
     if (movieCache.has(key)) return movieCache.get(key);
@@ -81,7 +81,7 @@
   const pct = (a, b) => b ? Math.floor(a / b * 100) : 0;
   const leadMark = cls => { const ic = window.VRIcon?.icon?.('crown', { alt: '리더' }); return `<span class="${cls}" title="리더">${ic || '👑'}</span>`; };
   const thumb = (o, cls = '', cnt = 1) => `<button type="button" class="mp-card rar-${SHORT[o.grade] || 'N'} ${cls}" data-uid="${esc(o.uid)}" data-id="${esc(o.id)}" title="${esc(o.name)}${cnt > 1 ? ` x${cnt}` : ''}" aria-label="${esc(o.name)} 인재 정보"><img loading="lazy" src="${cardThumb(o.id)}" alt="${esc(o.name)}" onerror="this.style.visibility='hidden'">
-    <span class="mp-rar">${SHORT[o.grade] || ''}</span>${o.leader ? leadMark('mp-lead') : ''}${o.fav ? '<span class="mp-fav">★</span>' : ''}${cnt > 1 ? `<span class="mp-cnt">x${cnt}</span>` : ''}<span class="mp-lv">Lv.${o.level || 1}</span><span class="mp-nm">${esc(o.name)}</span></button>`;
+    <span class="mp-rar">${SHORT[o.grade] || ''}</span>${o.leader ? leadMark('mp-lead') : ''}${o.fav ? `<span class="mp-fav">${window.VRIcon?.icon('fav_on', { alt: '즐겨찾기' }) || '★'}</span>` : ''}${cnt > 1 ? `<span class="mp-cnt">x${cnt}</span>` : ''}<span class="mp-lv">Lv.${o.level || 1}</span><span class="mp-nm">${esc(o.name)}</span></button>`;
   /** 같은 카드(id) 여러 장은 한 칸으로: 대표 = 리더 > 덱 > 레벨·EX 높은 것, 개수는 x<n> */
   function groupOwned(owned, deck) {
     const g = new Map();
@@ -103,7 +103,7 @@
     if (!L) return `<div class="mp-leader empty"><div class="mp-empty">—</div></div>`;
     return `<div class="mp-leader rar-${SHORT[L.grade] || 'N'}" id="mp-leader" data-id="${esc(L.id)}"><img src="${IMG}${L.id}.webp" alt="${esc(L.name)}" class="mp-leader-img" onerror="this.style.visibility='hidden'">
       ${leadMark('mp-crown')}
-      <div class="mp-leader-cap"><span class="mp-rar">${SHORT[L.grade] || ''}</span><b>${esc(L.name)}</b><small>리더 · Lv.${L.level || 1}${L.power ? ` · ⚡ ${Number(L.power).toLocaleString('ko-KR')}` : ''}</small></div>
+      <div class="mp-leader-cap"><span class="mp-rar">${SHORT[L.grade] || ''}</span><b>${esc(L.name)}</b><small>리더 · Lv.${L.level || 1}${L.power ? ` · ${window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡'} ${Number(L.power).toLocaleString('ko-KR')}` : ''}</small></div>
       <span class="mp-play" aria-hidden="true">▶</span></div>`;
   } });
   addSection({ id: 'player', order: 15, render: ctx => { const p = ctx.player; if (!p) return '';
@@ -173,11 +173,11 @@
       if ($('mp-login')) $('mp-login').onclick = () => cloud().login();
       return;
     }
-    body.innerHTML = '<div class="mp-note">…</div>';
-    const ctx = await gather();
+    body.innerHTML = '<div class="mp-note">불러오는 중이에요…</div>';
+    // 꾸미기 정보도 다른 요청과 함께 받아요 (이어서 받으면 그만큼 더 기다려요)
+    const [ctx, cos] = await Promise.all([gather(), Promise.resolve().then(() => window.VRCosmo?.status?.()).catch(() => null)]);
     const meta = ctx.user.user_metadata || {};
     const nick = cloud()?.profile?.nickname || meta.name || meta.full_name || (ctx.user.email || '').split('@')[0] || '플레이어';
-    const cos = await window.VRCosmo?.status?.();
     const eq = cos?.equipped || {};
     const lead = ctx.story?.owned?.find(o => o.uid === ctx.story.leaderUid) || ctx.story?.owned?.find(o => ctx.story.deckUids?.[0] === o.uid);
     const leadAv = lead?.id ? (window.cardThumb || (x => 'img/thumb/' + x + '.webp'))(lead.id) : null;

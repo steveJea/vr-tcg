@@ -132,7 +132,7 @@
 .tr-fcount{font-size:11px;color:#a1a1aa;margin:-4px 0 6px;text-align:right}
 /* 즉시 구매 (PR5) */
 .tr-gc-buy{display:inline-flex;align-items:center;gap:2px;align-self:flex-start;font-size:11px;font-weight:800;color:#111;background:linear-gradient(180deg,#fde68a,#f5c96a);padding:1px 7px;border-radius:999px}
-.tr-gc-buy .tr-ic{width:13px;height:13px}
+.tr-gc-buy .tr-ic{width:16px;height:16px}.tr-fbuy .tr-ic,.tr-buybox .tr-ic,.tr-buy-on .tr-ic,.tr-prec .tr-ic,.tr-pbox .tr-ic,.tr-pmain .tr-ic{width:16px;height:16px;vertical-align:-.25em}
 .tr-fbuy.on{border-color:#f5c96a!important;color:#111!important;background:#f5c96a!important}
 .tr-buybox{margin:10px 0;padding:10px;border-radius:12px;border:1px solid #f5c96a;background:rgba(245,201,106,.08);display:flex;flex-direction:column;gap:6px}
 .tr-buybox>div{display:flex;justify-content:space-between;align-items:center;font-size:14px}

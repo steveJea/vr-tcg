@@ -20,6 +20,8 @@ await run('phaseE_4.sql'); await run('phaseE_5.sql'); await run('story_ch3.sql')
 // --- 데이터 (js/story-data-ch5.js) ---
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } else console.log('ok  ', m); };
 globalThis.window = { STORY_DATA: { chapters: [] } };
+eval(readFileSync(new URL('../js/story-data.js', import.meta.url), 'utf8'));
+window.STORY_DATA.chapters = [];
 eval(readFileSync(new URL('../js/story-data-ch5.js', import.meta.url), 'utf8'));
 const ch = window.STORY_DATA.chapters[0];
 const csv = f => Object.fromEntries(readFileSync(new URL('../data/' + f, import.meta.url), 'utf8').replace(/^\uFEFF/, '').trim().split(/\r?\n/).slice(1).map(l => l.split(',')).map(v => [v[0], v]));
@@ -30,14 +32,27 @@ ok(ch.phases.every(p => p.enemies.ids.length === 5 && p.enemies.ids.every(id => 
 const P_ = n => ch.phases[n - 1];
 const F = ch.phases.map(p => p.party.forced.map(nm).join('+'));
 ok(JSON.stringify(F) === JSON.stringify([...Array(9).fill('한겨울'), '진하린']), `강제 배정 ${F}`);
-ok(P_(7).party.banClass?.join() === 'DARK' && P_(8).party.banClass?.join() === 'LIGHT' && [9, 10].every(n => P_(n).party.maxGrade === 'SUPER RARE') && [1, 2, 3, 4, 5, 6].every(n => !P_(n).party.banClass && !P_(n).party.maxGrade), '7 어둠 불가 · 8 빛 불가 · 9~10 UR 불가');
+ok([7, 8].every(n => !P_(n).party.banClass) && [5, 6, 7, 8, 9].every(n => P_(n).party.maxGrade === 'NORMAL') && P_(10).party.maxGrade === 'HIGH RARE', '5~9 노멀만 · 10 SR 이상 불가 (11/28 시트: 속성 금지는 삭제)');
 ok(P_(10).type === 'boss' && P_(10).final && P_(10).bossId === AY && P_(10).rules.undying[0] === SY && ch.phases.slice(0, 9).every(p => p.type === 'normal'), '10 보스전(본진 파괴) 리더 정아영 · 정서영 불사');
 ok(P_(3).bossId === AY && P_(3).enemies.boost[AY].HP > 89 && P_(10).enemies.boost[AY].ATK > 12, '정아영 스토리 전용 능력치');
 ok(ch.phases.map(p => nm(p.bossId)).join() === '남다윤,허진서,정아영,노정아,오채원,황보재규,불량배-H,불량배-H,서오성,정아영', '리더(L)');
 ok(P_(10).party.exclude?.includes(GW) && ch.warning && !ch.start.some(l => l.text === ch.tagline) && ch.phases.flatMap(p => [...p.lines.default, ...(p.after || [])]).every(l => l.speaker !== 'NA' && !/환락가|몸으로 떼|떼우/.test(l.text)), '10 한겨울 출전 불가 · 경고 문구 · NA→내레이션 · 수위 조정');
-ok(window.STORY_DATA.noPortrait.includes('겨울 친구') && ch.phases.some(p => p.lines.default.some(l => l.speaker === '겨울 친구')), '겨울 친구: 이름만');
+const friend = (n, i, sp, ex, tx) => { const l = P_(n).lines.default[i]; return l && l.speaker === sp && l.expr === ex && l.text === tx; };
+ok(!window.STORY_DATA.noPortrait.includes('겨울 친구 A') && !window.STORY_DATA.noPortrait.includes('겨울 친구 B')
+  && window.STORY_DATA.noPortrait.includes('겨울 친구') && window.STORY_DATA.noPortrait.includes('엄마')
+  && window.STORY_DATA.chapterPortraits[5]['겨울 친구 A'] === 'gyeoul_friend_a'
+  && window.STORY_DATA.chapterPortraits[5]['겨울 친구 B'] === 'gyeoul_friend_b'
+  && friend(1, 7, '겨울 친구 B', '분노', '야! 그만 좀 해. 겨울이가 뭘 잘못했는데?')
+  && friend(2, 7, '겨울 친구 A', '보통', '겨울아, 뒤에 있어! 우리가 막을게!')
+  && friend(3, 7, '겨울 친구 A', '다침', '크윽… 겨, 겨울아… 도망쳐…')
+  && friend(4, 1, '겨울 친구 B', '기쁨', '얘들아, 저 가게 문 닫았는데 뭐 좀 털어갈까?')
+  && friend(4, 3, '겨울 친구 A', '기쁨', '화장품 몇 개야. 아무도 몰라~')
+  && !ch.phases.some(p => [...(p.lines.default || []), ...(p.after || [])].some(l => l.speaker === '겨울 친구'))
+  && !(ch.start || []).some(l => l.speaker === '겨울 친구'), '겨울 친구 A/B: 챕터 5 초상화');
 ok([3, 9, 10].every(n => P_(n).after?.length) && ch.ending?.length && ch.start?.length && ch.tagline, '전투 후 대사 · 시작 · 엔딩');
-ok(ch.phases.flatMap(p => p.lines.default).filter(l => l.expr).length > 20 && ch.phases.flatMap(p => p.lines.default).every(l => !l.expr || ['화남', '웃음'].includes(l.expr)), '표정 태그');
+const EXPR_OK = ['보통', '기쁨', '슬픔', '분노', '놀람', '다침', '웃음'];
+const storyLines = c => [...(c.start || []), ...(c.ending || []), ...c.phases.flatMap(p => [...(p.lines?.default || []), ...(p.after || [])])];
+ok(ch.phases.flatMap(p => p.lines.default).filter(l => l.expr).length > 20 && storyLines(ch).every(l => !l.expr || EXPR_OK.includes(l.expr)), '표정 태그');
 ok(/5: 'US-L-am2Tws'/.test(readFileSync(new URL('../js/story.js', import.meta.url), 'utf8').match(/ENDING_VIDEO = \{[^}]*\}/)[0]), '엔딩 영상 US-L-am2Tws');
 // --- SQL ---
 async function as(role, claims, sql) {
