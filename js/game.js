@@ -3046,7 +3046,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
     RB = document.createElement('div'); RB.id = 'vb-raid';
     RB.innerHTML = `<img class="vbr-pic" src="${IMG}${raid.bossId}.webp" alt=""><div class="vbr-main"><div class="vbr-top"><b>${escHtml(raid.bossName)}</b><span class="vbr-st">${raid.stage}단계</span>${raid.weakLabel ? `<span class="vbr-weak">약점 ${escHtml(raid.weakLabel)}</span>` : ''}<span class="vbr-time"></span></div>
       <div class="vbr-bar"><i class="vbr-lag"></i><i class="vbr-fill"></i><span class="vbr-hp"></span></div>
-      <div class="vbr-dmg">이번 판 피해 <b>0</b><small>· 행동당 상한 ${fmt(raid.cap)}</small></div></div>`;
+      <div class="vbr-dmg">이번 판 피해 <b>0</b><small>· 행동당 상한 ${fmt(raid.cap)}${raid.tick ? ` · 지속 피해 턴당 ${fmt(raid.tick)}` : ''}</small></div></div>`;
     $('top-bar').before(RB);
     const t = () => { const ms = Math.max(0, (raid.deadline || 0) - Date.now()), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60, el = RB.querySelector('.vbr-time'); if (!el) return; el.textContent = `⏱ ${m}:${String(sec).padStart(2, '0')}`; el.classList.toggle('low', ms < 120000); };
     if (raid.deadline) { t(); tick = setInterval(t, 1000); }
@@ -3056,7 +3056,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
   $('ai-name').textContent = aiName || '';
   setBattleBg(bg, { key: bgKey }); preloadHit(); preloadFx([...S.me.field, ...S.ai.field].map(u => u.base || u.card));
   if (title) log(title, 'text-amber-300');
-  log(raid ? `🐉 균열 토벌 · 내 턴 ${mt / 2}번 동안 최대한 큰 피해를 (행동 1번 상한 ${fmt(raid.cap)})` : (S.ai.noBase ? '⚔️ 마나 없음 · 상대를 모두 쓰러뜨리면 승리' : '⚔️ 상대 진영 HP를 0으로 만들면 승리'), 'text-amber-300');
+  log(raid ? `🐉 균열 토벌 · 내 턴 ${mt / 2}번 동안 최대한 큰 피해를 (행동 1번 상한 ${fmt(raid.cap)}${raid.tick ? ` · 출혈·중독 등 지속 피해는 턴 시작·끝마다 최대 ${fmt(raid.tick)}` : ''})` : (S.ai.noBase ? '⚔️ 마나 없음 · 상대를 모두 쓰러뜨리면 승리' : '⚔️ 상대 진영 HP를 0으로 만들면 승리'), 'text-amber-300');
   render();
   // SKIP: 남은 전투를 AUTO 로 연출 없이 끝까지 (같은 엔진·같은 seed → 결과는 끝까지 본 것과 같음. 수동이면 AUTO 행동도 기록돼 재생 검증 그대로). 3vs3 은 판마다
   const SKB = document.createElement('button'); SKB.id = 'vb-skip'; SKB.type = 'button'; SKB.textContent = 'SKIP ⏭';

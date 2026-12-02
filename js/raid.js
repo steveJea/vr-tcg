@@ -3,7 +3,7 @@
 // 그림: img/ui/guild/raid_banner.webp · raid_bg.webp · raid_icon.webp · raid_diff_<normal|hard|abyss>.webp (없으면 이모지). 보스는 카드 그림(IMG)
 import { startVerified,finishVerified,forfeitVerified,recoverVerified,sweepVerified,recoverSweepVerified } from './guildbattle-session.js';
 import { snapCard } from './pvp-core.js';
-import { runRaid, manualRaid, hitCap, RAID_DIFF, RAID_BOSSES, RAID_TURNS } from './raid-core.js';
+import { runRaid, manualRaid, hitCap, tickCap, RAID_DIFF, RAID_BOSSES, RAID_TURNS } from './raid-core.js';
 import { modeToggle, bindMode, battleMode, playManual } from './manual-ui.js';
 
 const IMG = '/img/bt_img/';
@@ -131,7 +131,7 @@ async function fight(e) {
     M?.style && (M.style.display = 'none');
     try {
       res = await V({ session: feed, aiName: st.boss.name, manual, maxTurns: RAID_TURNS * 2, music: window.VR_BGM?.raid, bg: 'raid', title: `🐉 균열 토벌 · ${st.stage}단계 ${st.boss.name}`,
-        raid: { stage: st.stage, bossId: st.boss.id, bossName: st.boss.name, hpLeft: +S?.hp_left || 0, hpMax: +S?.hp_max || 0, cap: hitCap(st.stage), weakLabel: ATTR[st.boss.weak] || st.boss.weak || '', deadline: new Date(st.expires_at).getTime() || started + 20 * 60000 } });
+        raid: { stage: st.stage, bossId: st.boss.id, bossName: st.boss.name, hpLeft: +S?.hp_left || 0, hpMax: +S?.hp_max || 0, cap: hitCap(st.stage), tick: tickCap(st.stage), weakLabel: ATTR[st.boss.weak] || st.boss.weak || '', deadline: new Date(st.expires_at).getTime() || started + 20 * 60000 } });
       if (res?.abandon) { if (!res.accountChanged) { try { const r = await forfeitVerified('raid', st); S = await rpc('raid_status'); result(r); } catch (er) { toast(errText(er)); } } paint(); return; }
     } finally { if (M?.style) M.style.display = ''; }
     actions=ses.acts;
