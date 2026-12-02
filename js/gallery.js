@@ -132,7 +132,7 @@
       const kb = e.target.closest('[data-kshare]'); if (kb) { kakaoCard(kb.dataset.kshare, kb); return; }
       const vb = e.target.closest('[data-voice]'); if (vb) { playVoice(vb.dataset.voice); return; }
       if (e.target.id === 'gal-detail' || e.target.closest('.gal-x')) $('gal-detail').classList.add('hidden'); });
-    $('gal-grid').addEventListener('click', e => { const t = e.target.closest('[data-cid]'); if (t) detail(t.dataset.cid); });
+    $('gal-grid').addEventListener('click', e => { const t = e.target.closest('[data-cid]'); if (t) return detail(t.dataset.cid); if (e.target.closest('.gal-card.locked')) galToast('아직 만나지 못한 인재예요'); });
     $('gal-filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } });
     $('gal-milestones').addEventListener('click', async e => {
       const b = e.target.closest('[data-galrw]'); if (!b || b.disabled) return;

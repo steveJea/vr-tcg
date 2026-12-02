@@ -1238,6 +1238,7 @@ body.gnb-on:not(.gnb-hidden) #story-screen { --wrap-pb: 12px; }   /* 하단 메�
 .gr-bn-l{left:6px}.gr-bn-r{right:6px}
 .gr-bn-wrap .gr-rates{right:8px;top:12px}
 .gr-bn-wrap .gr-bn .story-badge{right:auto;left:10px}
+.gr-bn-wrap .gr-bn b{font-size:clamp(26px,7vw,34px)}   /* 배너 이름 키움 */
 .sp-intro-grade{font-weight:900;color:#fbbf24;background:linear-gradient(180deg,#fde68a,#f59e0b 60%,#b45309);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 4px rgba(251,191,36,.45))}
 
 /* 출전 고르기: 어느 페이즈인지 (다음 페이즈로 넘어온 걸 알 수 있게) */

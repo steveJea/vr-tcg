@@ -107,7 +107,7 @@ export function paintSettings() {
   const day = String(rec.agreed_at || '').slice(0, 10);
   box.classList.remove('hidden');
   box.innerHTML = `<div class="set-row"><span class="set-label"><img class="ui-ic" src="img/ui/announcement.webp" alt=""> 이벤트·혜택 알림</span><button id="main-marketing" class="set-toggle ${rec.marketing ? 'on' : ''}" type="button" role="switch" aria-checked="${!!rec.marketing}" aria-label="이벤트·혜택 알림">${rec.marketing ? 'ON' : 'OFF'}</button></div>
-    <div class="consent-status" style="font-size:11px;opacity:.7;margin:2px 4px 0;line-height:1.5">약관·개인정보 동의 완료${day ? ` · ${esc(day)}` : ''} (버전 ${esc(rec.terms_version)})${rec.synced ? '' : ' · 서버 저장 대기 중'}</div>`;
+    <div class="consent-status" style="font-size:11px;opacity:.7;margin:2px 4px 0;line-height:1.5">약관·개인정보 동의 완료${day ? ` · ${esc(day)}` : ''}${rec.synced ? '' : ' · 서버 저장 대기 중'}</div>`;
   box.querySelector('#main-marketing').onclick = () => setMarketing(!rec.marketing);
 }
 export async function setMarketing(on, { store = globalThis.localStorage } = {}) {

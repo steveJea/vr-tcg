@@ -342,6 +342,7 @@
 <link rel="stylesheet" href="css/battle-fx4.css">
 <link rel="stylesheet" href="css/pages.css">
 <link rel="stylesheet" href="css/topnav.css">
+<link rel="preload" as="image" href="img/ui/topnav/cur_abyss_48_v1.webp"><link rel="preload" as="image" href="img/ui/cur_gold.webp"><link rel="preload" as="image" href="img/ui/cur_drink.webp"><link rel="preload" as="image" href="img/ui/topnav/chip_plus_v1.webp">
 <link rel="stylesheet" href="css/page-bg.css">
 <script>document.addEventListener("contextmenu",function(e){var t=e.target;if(t&&t.closest&&t.closest("input,textarea,[contenteditable]"))return;e.preventDefault()},true)</script>
   <!-- Tailwind: 실행 중 생성(CDN) 대신 미리 만든 CSS. 클래스 추가 시 tools/tailwind/tailwind.config.js 주석대로 다시 빌드 -->
@@ -497,7 +498,7 @@
       <div id="ga-consent-settings" data-clarity-mask="true"></div>
       <div id="consent-settings" class="hidden" data-clarity-mask="true"></div>
       <div id="withdraw-settings" data-clarity-mask="true"></div>
-      <button class="main-btn w-full mt-4" type="button" data-close-settings>닫기</button>
+      <button class="main-btn w-full" style="margin-top:36px" type="button" data-close-settings>닫기</button>
     </div>
   </div>
 </section>
@@ -646,7 +647,7 @@
         <li>상대 필드에 카드가 <b>4장 이상</b>이면 카드만 공격할 수 있어요. 3장 이하면 진영 직접 공격 가능 (아케이드 설정 [카드 먼저 제거]를 켜면 상대 카드가 0장일 때만)</li>
         <li>🚻 <b>성별 피해</b>: 남성 카드가 여성 카드를 공격하면 피해 <b>85%</b>, 여성 카드가 남성 카드를 공격하면 <b>105%</b>, 같은 성별은 100%. 기본 공격·스킬·반격 모두 적용되며, 스킬의 [여성에게]·[남성에게] 추가 피해와 곱해져요 (진영 피해는 그대로)</li>
         <li>💨 <b>회피</b>: 기본 공격을 받을 때 속성별로 회피해요 — <img src="img/ui/el_wind.webp" alt="바람" class="ui-ic ui-ic-el_wind" width="64" height="64"> 바람 <b>7%</b>, 그 외 속성 <b>4%</b>. 스킬 회피(정치욱 40% 등)와 더해지고 최대 <b>60%</b>. 회피하면 피해·반격 없음 (스킬 공격은 회피 불가)</li>
-        <li>🔥 <b>속성 효과 (일반 공격 적중 시)</b>: 불 <b>10%</b> 화상(주는 피해 -5%, 매 턴 HP -3%, 2턴) · 🧊 얼음 <b>10%</b> 동결(다음 자기 턴 공격·스킬 불가, 반격은 함, 풀린 뒤 1턴은 다시 안 얼음, 진영·보스 제외) · 바람 회피 7%</li>
+        <li>🔥 <b>속성 효과 (일반 공격 적중 시)</b><br>불 <b>10%</b> 화상(주는 피해 -5%, 매 턴 HP -3%, 2턴)<br>🧊 얼음 <b>10%</b> 동결(다음 자기 턴 공격·스킬 불가, 반격은 함, 풀린 뒤 1턴은 다시 안 얼음, 진영·보스 제외)<br>바람 회피 7%</li>
         <li>🩸 <b>처치 MP 흡수</b>: 상대 카드를 쓰러뜨린 카드는 상대가 가진 MP의 20%(최소 3)를 흡수해요</li>
         <li>🎛️ <b>아케이드 설정</b>: 메인 화면에서 등급 룰(N만·HR 이하 등)·턴 제한(10/40/무제한)·카드 먼저 제거를 고를 수 있어요. 카드 등급 확률 N 50% · R 30% · HR 11% · SR 5% · UR 3% · MR 1%</li>
         <li>⚔️ <b>반격</b>: 카드를 공격하면 살아남은 대상이 피해의 <b>50%</b>로 반격해요. 대상을 <b>처치하면 반격 없음</b>, 반격으로는 쓰러지지 않아요 (HP 1 남음)</li>
@@ -657,16 +658,15 @@
         <li><b>✦ 스킬</b>: 스킬 카드는 MP(파란 바)를 써요. 최대 MP = 50 + 정신력(MEN), 자기 턴마다 4 + 품성(MOR)×0.16 회복. 마나(<img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">)와는 별개</li>
         <li>액티브 스킬은 그 턴의 <b>공격 대신</b> 사용 (카드당 턴에 1번 행동). 쿨타임은 자기 턴 기준, 레벨이 해금 레벨 이상이어야 사용 가능. 필드 카드의 ✦스킬 버튼이나 상세 화면에서 사용</li>
         <li>패시브: 해금 레벨에 도달하면 자동 적용. "발동 시" 패시브는 해금 순간 1번 발동</li>
-        <li>상태: <img src="img/ui/bleed.webp" alt="출혈" class="ui-ic ui-ic-bleed" width="64" height="64">출혈(ATK·DEF -5%, 걸릴 때 HP -5%, 매 턴 HP -3%) · 🔥화상(주는 피해 -5%, 매 턴 HP -3%) · <img src="img/ui/st_para.webp" alt="마비" class="ui-ic" width="64" height="64">마비(행동 불가, 2턴 연속 불가) · 💫혼란(자기 턴에 아군 공격) · 🌀교란(자기 본진 공격) · <img src="img/ui/immune.webp" alt="면역" class="ui-ic ui-ic-immune" width="64" height="64">피해 면역 · ✳️디버프 면역 · <img src="img/ui/taunt.webp" alt="도발" class="ui-ic ui-ic-taunt" width="64" height="64">도발 · 🔺🔻능력치 증감 · 💨회피(기본 공격을 확률로 피함, 스킬은 불가) · 🌵반격 강화(받는 피해 감소·반격 증가, 반격으로는 쓰러지지 않음) · 👻영혼 강탈(기본 공격한 상대 MP -20%) · 🔒고유기술 봉인(셔플·보강·강화·필드 회복 불가)</li>
+        <li>상태: <img src="img/ui/bleed.webp" alt="출혈" class="ui-ic ui-ic-bleed" width="64" height="64">출혈(ATK·DEF -5%, 걸릴 때 HP -5%, 매 턴 HP -3%)<br>🔥화상(주는 피해 -5%, 매 턴 HP -3%)<br><img src="img/ui/st_para.webp" alt="마비" class="ui-ic" width="64" height="64">마비(행동 불가, 2턴 연속 불가)<br>💫혼란(자기 턴에 아군 공격) · 🌀교란(자기 본진 공격)<br><img src="img/ui/immune.webp" alt="면역" class="ui-ic ui-ic-immune" width="64" height="64">피해 면역 · ✳️디버프 면역 · <img src="img/ui/taunt.webp" alt="도발" class="ui-ic ui-ic-taunt" width="64" height="64">도발 · 🔺🔻능력치 증감 · 💨회피(기본 공격을 확률로 피함, 스킬은 불가)<br>🌵반격 강화(받는 피해 감소·반격 증가, 반격으로는 쓰러지지 않음)<br>👻영혼 강탈(기본 공격한 상대 MP -20%)<br>🔒고유기술 봉인(셔플·보강·강화·필드 회복 불가)</li>
         <li><b>속성 시너지</b>: 내 필드에 같은 속성 2/3/4/5장 → 그 속성 카드 ATK·DEF +10/15/20/30%</li>
         <li><img src="img/ui/leader_crown.webp" alt="리더" class="ui-ic ui-ic-crown" width="64" height="64"> <b>리더 스킬 (스토리 전용)</b>: 리더 카드의 <b>속성 효과 + 클래스 효과</b>가 리더가 필드에 있는 동안 아군 전체에 적용 (예: 불 ATK +5%, 지원 HP +4%, 교란 적 ATK −3%). 리더가 쓰러지면 해제되고 <b>아군 진영 HP −30%</b> (최대 기준, 1전투 1번 · 남은 아군 카드가 각자 최대 HP의 30%를 잃음, 쓰러질 수 있음). 리더 변경은 챕터 1 클리어 후 <b>내 카드</b>에서</li>
         <li><b>🔗 조합</b>: 지정 카드가 모두 내 필드에 있으면 발동 (조합 카드 또는 아군 전체 강화). 진영 바 아래 배지에 마우스를 올리면 설명</li>
-        <li>회수하면 레벨·XP·아이템이 초기화돼요</li>
+        <li>필드 카드를 회수하면 레벨·XP·아이템이 초기화돼요</li>
         <li><img src="img/ui/heal.webp" alt="회복" class="ui-ic ui-ic-heal" width="64" height="64"> 필드 회복 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">20: 내 필드 카드 전체 최대 HP의 10% 회복 (턴당 1회)</li>
         <li><img src="img/ui/mana_accel.webp" alt="가속기" class="ui-ic ui-ic-accel" width="64" height="64"> 마나 가속기 <img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64">30: 다음 턴부터 매 턴 마나 +5 (최대 5회 중첩)</li>
         <li><img src="img/ui/bleed.webp" alt="출혈" class="ui-ic ui-ic-bleed" width="64" height="64"> 희생: 필드 카드를 없애고 코스트의 50% 마나 (턴당 1회, 카드 상세에서)</li>
-        <li><img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64"> 마나는 이월돼요: 첫 턴 40, 이후 매 턴 +20, 최대 100</li>
-        <li><img src="img/ui/el_death.webp" alt="심연" class="ui-ic ui-ic-el_death" width="64" height="64"> 처치 마나: 공격이나 스킬로 적 카드를 처치하면 즉시 그 카드 코스트 × 0.3 마나 (최대 100까지)</li>
+        <li><img src="img/ui/mana.webp" alt="마나" class="ui-ic" width="64" height="64"> 마나는 이월돼요: 첫 턴 40, 이후 매 턴 +20, 최대 100<br>처치 마나: 공격이나 스킬로 적 카드를 처치하면 그 카드 코스트 × 0.3 마나를 바로 얻어요 (최대 100까지)</li>
         <li>⏱️ 전체 40턴(각자 20턴) 후 판정: 진영 HP → 남은 필드 카드 수 → 무승부</li>
         <li>🌟 MR(미식 레어) 카드는 진영에 피해의 20%만 줘요</li>
       </ul>

@@ -154,7 +154,7 @@ function myRank() {
     ${emb(t, 'big')}
     <span class="pvp-me-main"><span class="pvp-me-top"><b class="pvp-me-tier">${t.label}</b><b class="pvp-me-rt">${st.rating}</b>${st.streak >= 2 ? `<span class="pvp-streak" data-noemoji>🔥${st.streak}</span>` : ''}</span>
       <span class="pvp-bar"><i style="width:${pct.toFixed(1)}%"></i></span>
-      <span class="pvp-me-sub"><span>${st.wins}W ${st.losses}L</span><span>🛡${st.def_wins}/${st.def_losses}</span><span>🎫${st.left}/${st.max}</span><span>${nx ? `${nx.ic} ${nx.min - st.rating}` : 'MAX'}</span><span class="pvp-dd">${dleft()}</span></span></span></button>`;
+      <span class="pvp-me-sub"><span>${st.wins}승 ${st.losses}패</span><span>🛡 방어 ${st.def_wins}승 ${st.def_losses}패</span><span>🎫 도전 ${st.left}/${st.max}</span><span>${nx ? `${nx.ic} 다음 티어까지 ${nx.min - st.rating}` : '최고 티어'}</span><span class="pvp-dd">${dleft()}</span></span></span></button>`;
 }
 /** 티어·연승 보상표 (바깥 누르면 닫힘) */
 function tierTable() {
