@@ -1,0 +1,8 @@
+release 2026-12-05 (after 2026-11-28 = main 1b821d8, Worker e0b11f32-25a7-4535-8b00-a299ce87180f)
+staging source: 36f40fa4e320ce2ab0bfebef68e93db9dede8316 (PR #795) — includes #747-#795
+generator: node tools/build_release_20261205.mjs (--check) · test: node tools/test_release_20261205.mjs
+Edge (JWT ON, production htarwisgkkphutxxnuak only): pvp-verify-v3 a9ef1cec · guildbattle-verify-v4 57745a85 · arcade-verify-v5 f9047535 · story-tower-verify-v6 ef13382e · story-direct-verify-v7 e6a70551
+Edge identity-verify: supabase/functions/identity-verify/dashboard_single_file.ts (unchanged, production origin built in)
+Existing production SQL (supabase/): sheet_skills1127 · story_sheet1128 · story_sheet1128b · story_clear_rewards_20261129 · special_summon_ur_pool_20261130 (+ checks)
+This folder: 10 identity_verify · 11 review accounts · 20 ach player_lv (#783) · 30 age gate on/off · 31 after-check
+Coming-soon kept ON; release after GCRB submission: supabase/maintenance_off_production.sql
