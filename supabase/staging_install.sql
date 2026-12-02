@@ -19476,7 +19476,7 @@ revoke all on sequence public.pvp_attempts_id_seq from public,anon,authenticated
 -- Phase4 cluster guard is enforced by installer outer guard.
 set local check_function_bodies=off;
 create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);
-insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'abd91862cf30ca7758ff783a51161f3a2dd51220ac517e5fdec2851acc4211bb') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
+insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'9d4498b01571341aefd769d4a6e360d52814c68ab172e8135db9b22248db135e') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 do $$ begin
  if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
 end $$;
@@ -19580,7 +19580,7 @@ create or replace function public._raid_numbers_v4() returns jsonb language sql 
   "attempts_per_day": 3, "sweep_pct": 90, "min_secs": 3, "open_minutes": 20,
   "hp_per_member": {"normal": 500000, "hard": 1250000, "abyss": 3000000}, "hp_min_members": 5, "hp_growth": 1.35,
   "diff_level": {"normal": 1, "hard": 3, "abyss": 5}, "diff_mult": {"normal": 1, "hard": 1.6, "abyss": 2.5},
-  "hit_cap": 15000, "tick_cap": 6000, "hit_cap_growth": 1.1, "attempt_hits": 200,
+  "hit_cap": 30000, "tick_cap": 6000, "hit_cap_growth": 1.1, "attempt_hits": 200,
   "attempt": {"loyalty": 5, "gold_base": 200, "gold_per_damage": 200, "gold_max": 2000, "exp": 5},
   "stage": {"loyalty": 20, "gold": 2000, "gem": 30, "gem_every3": 150, "tickets_every5": 1, "exp_per_stage": 30},
   "last_hit": {"loyalty": 10},
