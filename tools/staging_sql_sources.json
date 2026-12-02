@@ -308,7 +308,7 @@
     "friend_memos_check_production.sql": "Read-only single-SELECT check for friend_memos_production.sql.",
     "yuri_jisu_age_hash_staging.sql": "Owner-pasted staging-only engine hash rotation after 김지수 16살, 임유리·[각성] 임유리 18살 (PR #686). Guard 7703759698107299042. Not a fresh installer.",
     "yuri_jisu_age_hash_check_staging.sql": "Read-only single-SELECT check for yuri_jisu_age_hash_staging.sql. Not a fresh installer.",
-    "min_age18_hash_staging.sql": "Owner-pasted staging-only engine hash rotation after all character ages under 18 became 18 (cards.csv 276, npc_cards.csv 30; 12/2). Rotates from sheet_skills1127_staging.sql hashes. Guard 7703759698107299042. Not a fresh installer.",
+    "min_age18_hash_staging.sql": "Owner-pasted staging-only engine hash rotation after character ages 15-17 and 0 became 18 (cards.csv 265, npc_cards.csv 24; 7-14 year-old child characters keep original ages; 12/2). Rotates from sheet_skills1127_staging.sql hashes or the #796 hashes. Guard 7703759698107299042. Not a fresh installer.",
     "min_age18_hash_check_staging.sql": "Read-only single-SELECT check for min_age18_hash_staging.sql. Not a fresh installer.",
     "skill_lv_pstep_hash_staging.sql": "Owner-pasted staging-only engine hash rotation after skill level proc chance +0.3%p → +1%p (SKILL_LV_PSTEP 0.01). Guard 7703759698107299042. Not a fresh installer.",
     "skill_lv_pstep_hash_check_staging.sql": "Read-only single-SELECT check for skill_lv_pstep_hash_staging.sql. Not a fresh installer.",

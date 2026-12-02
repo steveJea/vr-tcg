@@ -1,4 +1,4 @@
-"""12/2 게임 내 인물 나이 18세 미만 → 18 (형님 결정, 마케팅 지적). cards.csv·npc_cards.csv 가 엔진에 들어가므로 엔진 해시 5개 갱신.
+"""12/2 게임 내 인물 나이 15~17세·나이 0 → 18 (형님 결정, 마케팅 지적). 7~14세 어린이 캐릭터 17명(카드 11·NPC 6)과 어린 시절 대사는 원래 나이 유지. cards.csv·npc_cards.csv 가 엔진에 들어가므로 엔진 해시 5개 갱신.
 직전 해시 = 11/27 스킬 시트(sheet_skills1127_staging.sql) 실행 후 값 (아래 OLD 로 고정).
 출력: supabase/min_age18_hash_staging.sql · supabase/min_age18_hash_check_staging.sql (STAGING ONLY)
 사용: python3 tools/build_min_age18_sql.py [--check]"""
@@ -10,6 +10,14 @@ NEWH = {
     'arcade_policy_v5': h('js/arcade-engine-version.js'), 'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
     'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
 }
+# #796 직후(어린이까지 18로 올린) 값 — 형님이 그 SQL 을 이미 실행했어도 이어서 갱신되도록 허용
+MID = {
+    'pvp_policy_v3': 'a14d6797ba0f46ecf41dd3c86c66929128e827b9cb65f15ef8a3869298f39ffa',
+    'guildbattle_policy_v4': '0b960f6fbca600dcced9d2cd0c5a36f7619b4df6a732fc8bd9939d3103e1debd',
+    'arcade_policy_v5': '470f7809be326998dd5706c6ace595ea9a434b655f6ab72bc47a06ff843c9a29',
+    'battle_replay_policy_v6': '57564ea0deef29c2bccbfe265cd10ac6836146fff70449cb8f6a49656374edb2',
+    'battle_replay_policy_v7': '83eff5f6c7f3220cfe07266c70965beab77b5ed1ffe44c602d5fbf629448921d',
+}
 OLD = {
     'pvp_policy_v3': 'a9ef1cec45b2265fa3bbfb579ab118a60b5dd1b618148678c04365ba38a39bad',
     'guildbattle_policy_v4': '57745a856afd077a7c7db0b3c1a34a595d85c9ecc897b3114168b5db94a2e0f2',
@@ -17,11 +25,11 @@ OLD = {
     'battle_replay_policy_v6': 'ef13382e57b896fbe5cf059363050ab1d421cc33998da9b7ecdceff3aae3b3da',
     'battle_replay_policy_v7': 'e6a705517d64b6a01bfa8cf3a0ce137bf20cf8b7b1402e86f04be22ba375bb11',
 }
-assert all(OLD[t] != NEWH[t] for t in NEWH), '엔진 해시가 그대로입니다 — 엔진을 다시 만들었는지 확인'
-upd = '\n'.join(f"  update public.{t} set engine_hash = '{v}' where singleton and engine_hash in ('{OLD[t]}', '{v}');" for t, v in NEWH.items())
+assert all(OLD[t] != NEWH[t] and MID[t] != NEWH[t] for t in NEWH), '엔진 해시가 그대로입니다 — 엔진을 다시 만들었는지 확인'
+upd = '\n'.join(f"  update public.{t} set engine_hash = '{v}' where singleton and engine_hash in ('{OLD[t]}', '{MID[t]}', '{v}');" for t, v in NEWH.items())
 need = '\n     or '.join(f"not exists (select 1 from public.{t} where singleton and engine_hash = '{v}')" for t, v in NEWH.items())
 sql = f"""-- =====================================================================
--- 12/2 게임 내 인물 나이: 18세 미만은 전부 18세로 (cards.csv 276장 · npc_cards.csv 30장). 숫자만 바꿈 — 이름·그림·음성·스탯·스킬·전투 규칙 변화 없음.
+-- 12/2 게임 내 인물 나이: 15~17세·나이 0 은 18세로 (cards.csv 265장 · npc_cards.csv 24장). 7~14세 어린이 캐릭터 17명은 원래 나이 유지. 숫자만 바꿈 — 이름·그림·음성·스탯·스킬·전투 규칙 변화 없음.
 -- 카드 데이터가 엔진에 들어가 있어 엔진 해시 5개 갱신. 삭제 없음. 여러 번 실행해도 안전.
 -- 먼저 Edge Function 5개(pvp-verify-v3, guildbattle-verify-v4, arcade-verify-v5, story-tower-verify-v6, story-direct-verify-v7)를
 -- 새 dashboard_single_file.ts 로 재배포한 뒤 실행. 이전 값은 sheet_skills1127_staging.sql (11/27) 실행 후 값.
