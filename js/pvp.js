@@ -118,19 +118,24 @@ function paint() {
   const n = MODES[view.mode].decks, decks = Array.from({ length: n }, (_, i) => st.decks.find(d => d.slot === i));
   const ready = !st.reward_held && ((decks.every(Boolean) && st.left > 0) || !!pendingStart());
   const byUid = new Map(owned.map(o => [o.uid, o]));
+  const leagueBtn = k => `<button type="button" data-league="${k}" data-unlock="${window.VRUnlocks?.pvpKey(k, view.mode) || ''}" class="${view.league === k ? 'on' : ''}">${LEAGUES[k].label}</button>`;
+  const modeBtn = k => `<button type="button" data-mode="${k}" data-unlock="${window.VRUnlocks?.pvpKey(view.league, k) || ''}" class="${view.mode === k ? 'on' : ''}">${MODES[k].label ? `👑 ${MODES[k].label}` : k}</button>`;
+  const tabsNow = leagueBtn(view.league) + modeBtn(view.mode);
+  const tabsMore = Object.keys(LEAGUES).filter(k => k !== view.league).map(leagueBtn).join('')
+    + Object.keys(MODES).filter(k => k !== view.mode).map(modeBtn).join('');
   m.querySelector('.pvp-panel').innerHTML = `
     <button class="pvp-x" data-x aria-label="닫기">✕</button>
     <div class="pvp-h">⚔️ PvP <small>${dleft()}</small></div>
-    ${st.ladder === 'verified-v3' ? `<div class="pvp-empty">랭킹${st.legacy_rating != null ? ` · 이전 점수 ${st.legacy_rating}` : ''}</div>` : ''}
+    ${st.ladder === 'verified-v3' && st.legacy_rating != null ? `<div class="pvp-legacy">이전 점수 ${st.legacy_rating}</div>` : ''}
     ${pendingResult() ? '<div class="pvp-acts"><button class="pvp-go" data-retry-result>결과 다시 저장</button></div>' : ''}
-    <div class="pvp-tabs">${Object.entries(LEAGUES).map(([k, L]) => `<button data-league="${k}" data-unlock="${window.VRUnlocks?.pvpKey(k,view.mode) || ''}" class="${view.league === k ? 'on' : ''}">${L.label}</button>`).join('')}
-      <span class="pvp-sep"></span>${Object.keys(MODES).map(k => `<button data-mode="${k}" data-unlock="${window.VRUnlocks?.pvpKey(view.league,k) || ''}" class="${view.mode === k ? 'on' : ''}">${MODES[k].label ? `👑 ${MODES[k].label}` : k}</button>`).join('')}</div>
+    <div class="pvp-tabs pvp-tabs-now">${tabsNow}</div>
     ${myRank()}
     <div class="pvp-decks">${decks.map((d, i) => `<button class="pvp-deck ${d ? '' : 'empty'}" data-edit="${i}">
       <span class="pvp-deck-no">${n > 1 ? i + 1 : '🛡'}</span><span class="pvp-deck-row">${d ? d.uids.map(u => { const o = byUid.get(u); return thumb(o && { ...card(o.id), level: o.level, leader: o.leader }); }).join('') : '<span class="pvp-plus">＋</span>'}</span>
       ${view.league === 'hr' && d ? `<small class="pvp-cost">${d.cost}/150</small>` : ''}</button>`).join('')}</div>
     <div class="pvp-bmode">${modeToggle()}</div>
     <div class="pvp-acts"><button class="pvp-rank" data-rank title="랭킹">🏅</button><button class="pvp-rank" data-shop title="PvP 상점">🛒</button>${st.left <= 0 && window.VRGem?.item?.('pvp_try') ? `<button class="pvp-gemtry" data-gemtry ${window.VRGem.item('pvp_try').left === 0 ? 'disabled' : ''} title="추가 도전 (하루 3회)">🎫+1 <small>🔮${window.VRGem.item('pvp_try').price}</small></button>` : ''}<button class="pvp-go" data-go ${ready ? '' : 'disabled'}>${pendingStart() ? '매칭 다시 확인' : '⚔️ 매칭'}</button></div>
+    <div class="pvp-tabs pvp-tabs-more">${tabsMore}</div>
     <div class="pvp-top"><div class="pvp-top-h">🏅 TOP 10</div><div class="pvp-rk">${rkRows(top)}</div></div>`;
   window.VRUnlocks?.paint?.();
   m.querySelectorAll('[data-league]').forEach(b => b.onclick = () => { if (window.VRUnlocks && !window.VRUnlocks.guard(window.VRUnlocks.pvpKey(b.dataset.league,view.mode))) return; view.league = b.dataset.league; save(); open(); });

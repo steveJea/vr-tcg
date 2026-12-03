@@ -1245,8 +1245,9 @@
   function playerResult(p) {
     if (!p) return '';
     const pct = p.xp_next ? Math.min(100, Math.round(p.xp / p.xp_next * 100)) : 100;
-    return `<div class="story-pxp">플레이어 경험치 <b class="text-amber-300">+${p.gained_xp | 0}</b> · Lv.${p.level} ${p.xp_next ? `(${p.xp}/${p.xp_next})` : '(최대)'}<div class="bar"><i style="width:${pct}%"></i></div>
-      ${p.levelups ? `<div class="story-plvup">PLAYER LEVEL UP! Lv.${p.level - p.levelups} → Lv.${p.level} · 🔋 행동력 충전${p.levelup_gold ? ` · 🪙 골드 +${fmt(p.levelup_gold)}` : ''}</div>` : ''}</div>`;
+    const fromLv = p.levelups ? p.level - p.levelups : null;
+    return `<div class="story-pxp"><b class="text-amber-300">+${p.gained_xp | 0}</b> · Lv.${p.level}${p.xp_next ? ` (${p.xp}/${p.xp_next})` : ''}<div class="bar"><i style="width:${pct}%"></i></div>
+      ${fromLv != null ? `<div class="story-plvup">Lv.${fromLv}→${p.level}</div>` : ''}</div>`;
   }
   function toast(t) { const el = document.createElement('div'); el.className = 'story-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 3200); }
   const SP_TK_IC = '<img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">';
@@ -1308,7 +1309,6 @@
     return (Array.isArray(raw) ? raw : [raw]).map(String).filter(Boolean);
   };
   async function result(ch, ph, win, reason, st = {}) {
-    const previousStars = starsOf(ch.id, ph.no);
     // 페이즈 loseClears (CH12 P14 안지수 vs 임유리): 져도(포기 제외) 승리와 같은 길로 클리어 처리 + 별 3개. 이 플래그 없는 페이즈는 그대로
     const lostOk = !win && !!ph.loseClears && reason !== 'giveup';
     if (!win && !lostOk) {
@@ -1382,15 +1382,17 @@
     const nextI = D.chapters.findIndex(c => c.id === ch.id) + 1, nextChB = nextPh ? null : D.chapters[nextI] || null;
     const ch0Last = ch.id === 0 && !nextPh;   // 챕터 0 마지막 페이즈(0-5): NEXT 없음. 챕터 1은 강제 영입 뒤 버튼으로
     const hasNext = !ch0Last && !!(nextPh || nextChB), nextOpen = !!nextPh || (!!nextChB && chapterOpen(nextI));
-    const stars = serverMode ? (r.stars || 0) : ph.loseClears ? 3 : starsCalc(ph, st)   // loseClears 페이즈(CH12 P14)는 이겨도 져도 별 3개
-    , bestB = previousStars; if (stars) await saveStars(ch, ph, stars);
-    const starRow = stars ? `<div class="story-star-res">${starHtml(stars, 'big')}<div class="text-xs text-zinc-300 mt-2 inline-flex flex-col items-start gap-0.5 text-left">${ph.loseClears ? '<div><b class="text-emerald-400">✔</b> 이겨도 져도 별 3개인 페이즈</div>' : ''}${ph.loseClears ? '' : (() => { const t = ph.starTurns || STAR_TURNS, k = ph.starMana ?? STAR_MANA, need = Math.ceil(st.maxMana * k), okT = (st.myTurns | 0) <= t, okM = st.mana >= need, ln = (ok, txt) => `<div><b class="${ok ? 'text-emerald-400' : 'text-red-400'}">${ok ? '✔' : '✖'}</b> ${txt}</div>`;
-      return ln(true, `${ic('story_star_on', { alt: '' })} 클리어`) + ln(okT, `${ic('story_star_on', { alt: '' })} 내 턴 ${t}턴 이내 <span class="text-zinc-500">(${st.myTurns | 0}턴)</span>`) + ln(okM, `${ic('story_star_on', { alt: '' })} 남은 마나 ${Math.round(k * 100)}% 이상 <span class="text-zinc-500">(${st.mana}/${st.maxMana}, 필요 ${need})</span>`); })()}${stars > bestB && bestB ? '<div><b class="text-amber-300">최고 기록!</b></div>' : ''}</div></div>` : '';
-    show(`<div class="story-battle-result text-center py-6"><div class="story-chapter-sub">Phase.${ph.no} CLEAR</div><div class="story-chapter-big text-emerald-300">${lostOk ? 'STORY CLEAR' : 'VICTORY'}</div>${lostOk ? '<div class="text-zinc-300 text-sm mt-1">졌지만 이야기는 계속돼요.</div>' : ''}${starRow}
-      ${rewards.length ? `<div class="mt-4 text-amber-200 font-bold">🎁 보상 인재 획득!</div><div class="flex justify-center gap-2 flex-wrap mt-2 story-reward">${rewards.map(c => tile(c)).join('')}</div>` : ''}
-      ${tk?.added ? `<div class="mt-3 text-amber-200 font-bold">🎟️ 챕터 클리어 보상: 소환권 +${tk.added} <small class="text-zinc-400">(특수 뽑기에서 사용)</small></div>` : ''}
-      ${tk?.special_added ? `<div class="mt-2 text-amber-200 font-bold">${SP_TK_IC} 스페셜 소환권 +${tk.special_added}</div>` : ''}
-      ${r.drops ? `<div class="story-drops mt-3">${first ? '🎁 첫 클리어 ' : ''}획득 ${curTxt(r.drops)}</div>` : ''}
+    const stars = serverMode ? (r.stars || 0) : ph.loseClears ? 3 : starsCalc(ph, st);   // loseClears 페이즈(CH12 P14)는 이겨도 져도 별 3개
+    if (stars) await saveStars(ch, ph, stars);
+    const dropShow = { ...(r.drops || {}) };
+    if (pr?.levelup_gold) dropShow.gold = (dropShow.gold | 0) + (pr.levelup_gold | 0);
+    const dropTxt = (dropShow.gold || dropShow.blood || dropShow.shard || dropShow.soul) ? curTxt(dropShow) : '';
+    const tkTxt = [tk?.added ? `${CI('tickets')} +${tk.added}` : '', tk?.special_added ? `${SP_TK_IC} +${tk.special_added}` : ''].filter(Boolean).join(' · ');
+    const rewardLine = (dropTxt || tkTxt) ? `<div class="story-drops mt-3">${[dropTxt, tkTxt].filter(Boolean).join(' · ')}</div>` : '';
+    const starRow = stars ? `<div class="story-star-res">${starHtml(stars, 'big')}</div>` : '';
+    show(`<div class="story-battle-result text-center py-6"><div class="story-chapter-sub">Phase.${ph.no} CLEAR</div><div class="story-chapter-big text-emerald-300">${lostOk ? 'STORY CLEAR' : 'VICTORY'}</div>${starRow}
+      ${rewards.length ? `<div class="flex justify-center gap-2 flex-wrap mt-4 story-reward">${rewards.map(c => tile(c)).join('')}</div>` : ''}
+      ${rewardLine}
       ${playerResult(pr)}
       ${expList(r.exp)}
       <div class="flex flex-col gap-2 max-w-xs mx-auto mt-5">${needVid ? '<button class="story-btn story-endvid" data-go="endvid">🎬 엔딩 보기</button>' : ''}${hasNext ? `<div class="story-split"><button class="story-btn story-next" ${needVid ? 'style="display:none"' : ''} data-go="nextch" ${nextOpen ? '' : 'disabled'} title="${nextPh ? `Phase.${nextPh.no}` : nextOpen ? esc(nextChB.title) : ''}">${nextOpen ? '▶' : '🔒'} NEXT</button></div>` : ''}<button class="story-back" data-go="map">챕터 지도로</button></div></div>`);
