@@ -360,7 +360,9 @@
     "fix_story_final_special_tickets_check_staging.sql": "Read-only single-SELECT check for fix_story_final_special_tickets_staging.sql. Not a fresh installer.",
     "fix_story_final_special_tickets_production.sql": "Owner-pasted production patch for the 11/28 release: same story finale special ticket grant as the staging file. Guard 7692130048193495360. Not a fresh installer.",
     "fix_story_final_special_tickets_check_production.sql": "Read-only single-SELECT check for fix_story_final_special_tickets_production.sql. Not a fresh installer.",
-    "story_2_8_guest_level_check_staging.sql": "Read-only single-SELECT check (12/2): recent 2-8 story sessions, guest snapshot level vs leader card level. Not a fresh installer."
+    "story_2_8_guest_level_check_staging.sql": "Read-only single-SELECT check (12/2): recent 2-8 story sessions, guest snapshot level vs leader card level. Not a fresh installer.",
+    "dispatch_uid_fix_staging.sql": "Owner-pasted staging-only fix (12/3): dispatch_start PL/pgSQL variable uid renamed to v_uid so it no longer clashes with temp table _dsp_pick.uid (42702 ambiguous uid on 즉시 보내기). Keeps unlock-policy-v1. Guard 7703759698107299042. Not a fresh installer.",
+    "dispatch_uid_fix_check_staging.sql": "Read-only single-SELECT check for dispatch_uid_fix_staging.sql. Not a fresh installer."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"

@@ -73,6 +73,16 @@ end $guard$;`, 1, 'on guard');
     s = sub(s, '-- STAGING ONLY 읽기만 함 (아무것도 바꾸지 않음). ach_player_lv_20261202_staging.sql 실행 후 한 줄로 확인.', '-- 운영 ONLY 읽기만 함 (아무것도 바꾸지 않음). 20_ach_player_lv_production.sql 실행 후 한 줄로 확인.', 1, 'achc head');
     return sub(s, STAGING_ID, PROD_ID, 1, 'achc id');
   }],
+  ['21_dispatch_uid_fix_production.sql', 'dispatch_uid_fix_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 2, 'dsp id');
+    s = sub(s, "raise exception 'STOP: this file is for staging only (production forbidden)';", "raise exception 'STOP: this file is for production htarwisgkkphutxxnuak only (staging/unknown DB refused)';", 1, 'dsp stop');
+    s = sub(s, '-- STAGING ONLY. Supabase SQL Editor에 이 파일 전체를 한 번에 붙여 실행. 데이터는 바꾸지 않고 dispatch_start 함수만 교체.', '-- 운영 ONLY. 운영 SQL Editor에 이 파일 전체를 한 번에 붙여 실행. 데이터는 바꾸지 않고 dispatch_start 함수만 교체.', 1, 'dsp head');
+    return sub(s, 'system_identifier 7692130048193495360. 운영 SQL 아님. 엔진 해시·프론트 변경 없음.', 'system_identifier 7692130048193495360. 테섭 금지(테섭은 supabase/dispatch_uid_fix_staging.sql). 엔진 해시·프론트 변경 없음.', 1, 'dsp note');
+  }],
+  ['21_dispatch_uid_fix_check_production.sql', 'dispatch_uid_fix_check_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 1, 'dspc id');
+    return sub(s, '-- 확인용 (읽기 전용, staging): ok = true 면 파견 uid 모호함 수정이 적용된 상태', '-- 확인용 (읽기 전용, 운영): ok = true 면 파견 uid 모호함 수정이 적용된 상태', 1, 'dspc head');
+  }],
 ];
 export async function files() {
   const out = new Map();

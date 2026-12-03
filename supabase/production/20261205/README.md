@@ -1,6 +1,6 @@
 # 2026-12-05(토) 10:00 KST 운영 배포 번들 (#747~#797, 테섭 a89b2dde 기준)
 
-릴리스 브랜치에는 #803 게스트 레벨 맞춤(`js/story.js`)을 체리픽으로 넣음. 엔진 해시·이 폴더 SQL·함수 번들은 그대로(운영 SQL 추가 없음). #798·#799 레이드 상한은 포함하지 않음.
+릴리스 브랜치에는 #803 게스트 레벨 맞춤(`js/story.js`)을 체리픽으로 넣고, 이어서 #804 파견 uid 모호함 수정(이 폴더 `21_dispatch_uid_fix_*.sql`), #805 PvP 로비 배치·WIN/LOSE 가운데(`js/pvp.js`·`css/pvp.css`), #806 스토리 승리 화면 간소화(`js/story.js`, #803 유지)를 넣음. 엔진 해시·함수 번들은 그대로. #798·#799 레이드 상한과 그 이후 테섭 전용 변경(조직 의뢰 검증 등)은 포함하지 않음.
 
 게임분류심사 제출본으로 고정하는 버전. 곧 오픈 잠금은 배포 뒤에도 유지하고, 심사 접수 직후 `supabase/maintenance_off_production.sql` 로 해제.
 전체 순서·롤백·확인은 `docs/RELEASE_2026-12-05.md` (런북).
@@ -22,9 +22,10 @@
 | 11_review_accounts_age_verified_production.sql | 심의용 계정 3개 age_verified=true + 곧 오픈 허용 이메일 추가 (이메일 3개 채워서) | 11_review_accounts_check_production.sql : ok=true, 3, 3 |
 | 11_review_accounts_revoke_production.sql | (되돌릴 때만) 위 부여 취소 | — |
 | 20_ach_player_lv_production.sql | #783 업적 「모험가의 길」 서버 레벨 지급 | 20_ach_player_lv_check_production.sql : ok=true, grant_log_missing=0 |
+| 21_dispatch_uid_fix_production.sql | #804 파견 [즉시 보내기] uid 모호 참조 수정(변수명 v_uid, 해금 게이트 유지) | 21_dispatch_uid_fix_check_production.sql : ok=true |
 | 30_age_gate_on_production.sql | 성인인증 게이트 켜기 (맨 마지막. 10·11 없으면 STOP) | 31_age_gate_after_check_production.sql |
 | 30_age_gate_off_production.sql | 게이트 끄기 (문제 시 즉시) | 결과 enabled=false |
 
-05·10·20·30 은 테섭 파일(`min_age18_hash_staging.sql`·`identity_verify_staging.sql`·`ach_player_lv_20261202_staging.sql`·`age_gate_on/off_staging.sql`)과 본문이 같고
+05·10·20·21·30 은 테섭 파일(`min_age18_hash_staging.sql`·`identity_verify_staging.sql`·`ach_player_lv_20261202_staging.sql`·`dispatch_uid_fix_staging.sql`·`age_gate_on/off_staging.sql`)과 본문이 같고
 DB 가드·문구만 운영으로 바뀐 생성물(직접 고치지 말 것). 30_on 에는 "10·11 먼저" 가드가 추가됨.
 검사: `node tools/test_release_20261205.mjs` (+ `tools/test_ach_player_lv_sql.mjs` 로 같은 본문 동작 검사).

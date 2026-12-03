@@ -22,7 +22,7 @@ for (const h of mid) { assert(skills.includes(h), 'sheet_skills1127 targets ' + 
 for (const h of hashes) assert(age18.includes(h), 'min_age18 production targets ' + h);
 assert.equal(new Set([...(await rd(`${OUT}/05_min_age18_hash_check_production.sql`)).matchAll(/[a-f0-9]{64}/g)].map(m => m[0])).size >= 5, true);
 // 3) SQL: 모든 운영 파일은 운영 가드, 테섭 고유번호 없음
-const sqlNames = ['05_min_age18_hash_production.sql', '05_min_age18_hash_check_production.sql', '10_identity_verify_production.sql', '10_identity_verify_check_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_check_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '20_ach_player_lv_check_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql', '31_age_gate_after_check_production.sql'];
+const sqlNames = ['05_min_age18_hash_production.sql', '05_min_age18_hash_check_production.sql', '10_identity_verify_production.sql', '10_identity_verify_check_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_check_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '20_ach_player_lv_check_production.sql', '21_dispatch_uid_fix_production.sql', '21_dispatch_uid_fix_check_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql', '31_age_gate_after_check_production.sql'];
 const sql = Object.fromEntries(await Promise.all(sqlNames.map(async n => [n, await rd(`${OUT}/${n}`)])));
 for (const [n, s] of Object.entries(sql)) { assert(!s.includes(STAGING_ID) && !s.includes('cuyqchmdcnsgzkwyclji'), n); if (!n.startsWith('31_')) assert(s.includes(PROD_ID), n); }
 for (const n of sqlNames.filter(n => n.includes('check'))) assert.doesNotMatch(sql[n].replace(/^--.*$/gm, ''), /\b(insert|update|delete|drop|alter|create|begin|commit)\b/i, n + ' read-only');
@@ -43,7 +43,7 @@ async function boot(ident) {
 const fails = async (d, q, re) => { await assert.rejects(d.exec(q), re); await d.exec('rollback'); };
 const one = async (d, q) => (await d.query(q)).rows[0];
 // 테섭 DB 에서는 전부 STOP
-for (const n of ['05_min_age18_hash_production.sql', '10_identity_verify_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql']) {
+for (const n of ['05_min_age18_hash_production.sql', '10_identity_verify_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '21_dispatch_uid_fix_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql']) {
   const d = await boot(STAGING_ID); await assert.rejects(d.exec(swap(sql[n])), /STOP/, n); await d.close();
 }
 {
@@ -99,6 +99,32 @@ for (const n of ['05_min_age18_hash_production.sql', '10_identity_verify_product
       assert.equal((await one(d, swap(await rd(`${OUT}/05_min_age18_hash_check_production.sql`)))).ok, true); }
     await d.close();
   }
+}
+{ // 21 dispatch_start uid 모호함 수정: 테섭 STOP, 운영에서는 v_uid 로 교체, 확인 SQL ok=true
+  const dsp = sql['21_dispatch_uid_fix_production.sql'], chk = sql['21_dispatch_uid_fix_check_production.sql'];
+  assert(dsp.includes('declare v_uid uuid') && dsp.includes('-- unlock-policy-v1') && dsp.includes("perform public._unlock_require('dispatch')"), 'dispatch fix keeps gate + v_uid');
+  assert(!/where r\.user_id = uid and r\.claimed_at is null/.test(dsp), 'no bare uid in busy-check');
+  const d = await boot(PROD_ID);
+  await d.exec(`
+    create table public.dispatch_card_meta (id text primary key, grade int not null, el text not null, cls text not null);
+    create table public.dispatch_zones (id text primary key, grp text not null, name text not null, ord int not null, min_grade int not null, size int not null, rw jsonb not null);
+    create table public.dispatch_offers (user_id uuid not null, slot int not null, day date not null, zone text not null, el text not null, cls text not null, taken boolean not null default false, primary key (user_id, slot));
+    create table public.dispatch_runs (id bigint primary key generated always as identity, user_id uuid not null, zone text not null, el text not null, cls text not null, hours int not null, uids text[] not null, bonus int not null default 0, great boolean not null default false, reward jsonb not null, started_at timestamptz not null default now(), ends_at timestamptz not null, claimed_at timestamptz, recalled boolean not null default false);
+    create table public.dispatch_daily (user_id uuid not null, day date not null, refreshes int not null default 0, starts int not null default 0, primary key (user_id, day));
+    create function public._unlock_require(p_key text) returns void language plpgsql as $fn$ begin end $fn$;
+    create function public._dsp_day() returns date language sql as $fn$ select current_date $fn$;
+    create function public._dsp_slots(int) returns int language sql as $fn$ select 1 $fn$;
+    create function public._dsp_level(uuid) returns int language sql as $fn$ select 5 $fn$;
+    create function public._dsp_cap() returns int language sql as $fn$ select 99 $fn$;
+    create function public._dsp_owned(uuid) returns jsonb language sql as $fn$ select '[]'::jsonb $fn$;
+    create function public._dsp_mult(int) returns numeric language sql as $fn$ select 1::numeric $fn$;
+    create function public._dsp_json(uuid) returns jsonb language sql as $fn$ select jsonb_build_object('ok', true) $fn$;
+  `);
+  await fails(d, swap(dsp), /STOP: dispatch_start/); // 함수가 아직 없으면 선행 가드
+  await d.exec(`create function public.dispatch_start(p_slot int, p_uids text[], p_hours int) returns jsonb language plpgsql as $fn$ begin return '{}'::jsonb; end $fn$;`);
+  await d.exec(swap(dsp)); await d.exec(swap(dsp));
+  assert.equal((await one(d, swap(chk))).ok, true);
+  await d.close();
 }
 // 4) 클라이언트: 운영 ag 에서만 ready, 운영 빌드에 복귀 페이지
 const idc = await import('../js/identity-config.js'), cfg = await import('../js/config.js');

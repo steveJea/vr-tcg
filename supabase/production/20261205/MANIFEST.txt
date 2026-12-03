@@ -1,9 +1,9 @@
 release 2026-12-05 (after 2026-11-28 = main 1b821d8, Worker e0b11f32-25a7-4535-8b00-a299ce87180f)
-staging source: a89b2dde (PR #797) — includes #747-#797; plus cherry-pick #803 (js/story.js guest level, no hash/SQL/function change). Not included: #798+#799 raid cap and later staging-only changes.
+staging source: a89b2dde (PR #797) — includes #747-#797; plus cherry-pick #803 (js/story.js guest level), #804 dispatch uid fix (21_dispatch_uid_fix_*.sql), #805 PvP lobby layout (js/pvp.js, css/pvp.css), #806 story victory screen (js/story.js, keeps #803). Not included: #798+#799 raid cap and later staging-only changes (e.g. guild quest claim).
 generator: node tools/build_release_20261205.mjs (--check) · test: node tools/test_release_20261205.mjs
 Edge (JWT ON, production htarwisgkkphutxxnuak only): pvp-verify-v3 0817368c · guildbattle-verify-v4 dcfa5aa1 · arcade-verify-v5 470e744e · story-tower-verify-v6 99388503 · story-direct-verify-v7 5ccec27d
 Hash chain: 11/28 → sheet_skills1127_production (#747) → 05_min_age18_hash_production (#796+#797)
 Edge identity-verify: supabase/functions/identity-verify/dashboard_single_file.ts (unchanged, production origin built in)
 Existing production SQL (supabase/): sheet_skills1127 · story_sheet1128 · story_sheet1128b · story_clear_rewards_20261129 · special_summon_ur_pool_20261130 (+ checks)
-This folder: 05 min_age18 hash · 10 identity_verify · 11 review accounts · 20 ach player_lv (#783) · 30 age gate on/off · 31 after-check
+This folder: 05 min_age18 hash · 10 identity_verify · 11 review accounts · 20 ach player_lv (#783) · 21 dispatch uid fix (#804) · 30 age gate on/off · 31 after-check
 Coming-soon kept ON; release after GCRB submission: supabase/maintenance_off_production.sql
