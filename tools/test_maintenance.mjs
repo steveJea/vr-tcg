@@ -62,7 +62,7 @@ window.VRCloud = { get user() { return { id: 'u1' }; }, get sb() { return {}; } 
 window.VRGem = { toast: m => toasts.push(m) };
 window.__MAINT_MOCK = async (fn) => {
   calls.push(fn);
-  if (fn === 'maintenance_status') return { on: true, message: '서버 점검입니다.', ends_at: '2026-11-19T18:00:00+09:00' };
+  if (fn === 'maintenance_status') return { on: true, message: '서버 점검입니다.', ends_at: '2027-12-19T18:00:00+09:00' };
   if (fn === 'admin_check') return { admin: false };
   return null;
 };
@@ -71,8 +71,8 @@ window.Date = Date;
 const src = await read('js/maintenance.js');
 window.eval(src);
 assert.equal(typeof window.VRMaint.ensureOk, 'function');
-assert.match(window.VRMaint._kstUntil('2026-11-19T18:00:00+09:00'), /2026년 11월 19일 18:00까지/);
-window.VRMaint.show({ on: true, message: '서버 점검입니다.', ends_at: '2026-11-19T18:00:00+09:00' }, false);
+assert.match(window.VRMaint._kstUntil('2027-12-19T18:00:00+09:00'), /2027년 12월 19일 18:00까지/);
+window.VRMaint.show({ on: true, message: '서버 점검입니다.', ends_at: '2027-12-19T18:00:00+09:00' }, false);
 const ov = document.getElementById('vr-maint');
 assert(ov); assert(!ov.classList.contains('hidden'));
 assert.match(ov.textContent, /점검 중/);
