@@ -9,10 +9,11 @@ const fsExists = new Set([...(await readdir('data/event')).filter(f => f.endsWit
 let nEn = 0, nJa = 0; const used = new Set();
 for (const e of ev.events) e.lines.forEach((L, i) => {
   if (L.voice) { assert.equal(L.voice, `data/event/${e.id}_${i}.mp3`); assert(fsExists.has(L.voice), L.voice); nEn++; used.add(L.voice); }
+  if (L.voiceJa && !L.voice) assert.fail(`ja only line ${e.id}_${i}`);
   if (L.voiceJa) { assert.equal(L.voiceJa, `data/event/ja/${e.id}_${i}.mp3`); assert(fsExists.has(L.voiceJa), L.voiceJa); nJa++; used.add(L.voiceJa); }
 });
 for (const p of fsExists) assert(used.has(p), 'orphan ' + p);
-assert(nEn >= 43 + 14 && nJa >= 198, `counts ${nEn}/${nJa}`);
+assert(nEn >= 198 && nJa >= 198, `counts ${nEn}/${nJa}`);
 // 2) showEvent: 일본어 기기는 voiceJa → 실패하면 voice, 영어 기기는 voice 만
 const i = g.indexOf('function showEvent'), j = g.indexOf('/** 전투 시작 때 미뤄 둔', i); assert(i > 0 && j > i);
 const made = [];
