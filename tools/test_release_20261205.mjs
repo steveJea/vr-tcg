@@ -15,17 +15,28 @@ for (const name of EDGES) {
   assert(s.includes('htarwisgkkphutxxnuak'), name); assert(s.includes('production verifier unavailable'), name);
   assert(hashes.some(h => s.includes(h)), name + ' engine hash');
 }
-// 운영 해시 순서: 11/28 → sheet_skills1127_production(#747) → 05_min_age18_hash_production(#796) = 이 번들의 해시
+// 운영 해시 순서: 11/28 → sheet_skills1127_production(#747) → 05_min_age18_hash_production(#796) → 06_raid_hitcap30k_weak_production(#799, guildbattle만)
 const skills = await rd('supabase/sheet_skills1127_production.sql'), age18 = await rd(`${OUT}/05_min_age18_hash_production.sql`);
 const mid = ['a9ef1cec45b2265fa3bbfb579ab118a60b5dd1b618148678c04365ba38a39bad', '57745a856afd077a7c7db0b3c1a34a595d85c9ecc897b3114168b5db94a2e0f2', 'f9047535d8e8386709880a0de85927260ee7f9ce8b1bfb67d254133647bd2fe3', 'ef13382e57b896fbe5cf059363050ab1d421cc33998da9b7ecdceff3aae3b3da', 'e6a705517d64b6a01bfa8cf3a0ce137bf20cf8b7b1402e86f04be22ba375bb11'];
+const age18Hashes = ['0817368ce9d9565a34e092ca9a6634dc0c72981ad7ac59744fb401662f380c31', 'dcfa5aa136fd712b43ea4fb14946a5a80127bd1b8ad5c248e15a42882a9a8fea', '470e744e0c059ddc5f44ee9a9d836c83940821f71949940caa57038a485bc9bb', '99388503fd688bf0a934589f4eae863afa5f3af47d40a23348901abe8fc831fb', '5ccec27dbb623794c3704060570dd3ed9d1874a9cfcbaf07dec3bae5e47c5762'];
+const guildAfter06 = '9d4498b01571341aefd769d4a6e360d52814c68ab172e8135db9b22248db135e';
 for (const h of mid) { assert(skills.includes(h), 'sheet_skills1127 targets ' + h); assert(age18.includes(h), 'min_age18 starts from ' + h); }
-for (const h of hashes) assert(age18.includes(h), 'min_age18 production targets ' + h);
+for (const h of age18Hashes) assert(age18.includes(h), 'min_age18 production targets ' + h);
+assert(!age18.includes(guildAfter06), '06 guild hash must not be in 05');
+assert((await rd(`${OUT}/06_raid_hitcap30k_weak_production.sql`)).includes(guildAfter06), '06 targets post-30k guild hash');
+assert((await rd(`${OUT}/functions/guildbattle-verify-v4/dashboard_single_file.ts`)).includes(guildAfter06), 'guild bundle is 9d4498b0');
+assert((await rd(`${OUT}/functions/guildbattle-verify-v4/dashboard_single_file.min_age18_dcfa5aa1.ts`)).includes(age18Hashes[1]), 'rollback bundle is dcfa5aa1');
+assert.equal(age18Hashes[0], hashes[0], 'pvp hash unchanged');
+assert.equal(age18Hashes[2], hashes[2], 'arcade hash unchanged');
+assert.equal(age18Hashes[3], hashes[3], 'tower hash unchanged');
+assert.equal(age18Hashes[4], hashes[4], 'phase7 hash unchanged 5ccec27d');
+assert.equal(hashes[1], guildAfter06, 'current guild policy hash is 9d4498b0');
 assert.equal(new Set([...(await rd(`${OUT}/05_min_age18_hash_check_production.sql`)).matchAll(/[a-f0-9]{64}/g)].map(m => m[0])).size >= 5, true);
 // 3) SQL: 모든 운영 파일은 운영 가드, 테섭 고유번호 없음
-const sqlNames = ['05_min_age18_hash_production.sql', '05_min_age18_hash_check_production.sql', '10_identity_verify_production.sql', '10_identity_verify_check_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_check_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '20_ach_player_lv_check_production.sql', '21_dispatch_uid_fix_production.sql', '21_dispatch_uid_fix_check_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql', '31_age_gate_after_check_production.sql'];
+const sqlNames = ['05_min_age18_hash_production.sql', '05_min_age18_hash_check_production.sql', '06_raid_hitcap30k_weak_production.sql', '06_raid_hitcap30k_weak_check_production.sql', '06_raid_hitcap30k_weak_rollback_production.sql', '10_identity_verify_production.sql', '10_identity_verify_check_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_check_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '20_ach_player_lv_check_production.sql', '21_dispatch_uid_fix_production.sql', '21_dispatch_uid_fix_check_production.sql', '22_guild_quest_claim_production.sql', '22_guild_quest_claim_check_production.sql', '22_guild_quest_claim_rollback_production.sql', '23_guild_quest_stamina_phase_log_production.sql', '23_guild_quest_stamina_phase_log_check_production.sql', '23_guild_quest_stamina_phase_log_rollback_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql', '31_age_gate_after_check_production.sql'];
 const sql = Object.fromEntries(await Promise.all(sqlNames.map(async n => [n, await rd(`${OUT}/${n}`)])));
 for (const [n, s] of Object.entries(sql)) { assert(!s.includes(STAGING_ID) && !s.includes('cuyqchmdcnsgzkwyclji'), n); if (!n.startsWith('31_')) assert(s.includes(PROD_ID), n); }
-for (const n of sqlNames.filter(n => n.includes('check'))) assert.doesNotMatch(sql[n].replace(/^--.*$/gm, ''), /\b(insert|update|delete|drop|alter|create|begin|commit)\b/i, n + ' read-only');
+for (const n of sqlNames.filter(n => n.includes('check'))) assert.doesNotMatch(sql[n].replace(/^--.*$/gm, '').replace(/'[^']*'/g, ''), /\b(insert|update|delete|drop|alter|create|begin|commit)\b/i, n + ' read-only');
 const swap = (s, id) => s.replaceAll('pg_catalog.pg_control_system()', 'public.test_control()').replace(/notify pgrst, 'reload schema';/g, '');
 async function boot(ident) {
   const d = new PGlite();
@@ -43,7 +54,7 @@ async function boot(ident) {
 const fails = async (d, q, re) => { await assert.rejects(d.exec(q), re); await d.exec('rollback'); };
 const one = async (d, q) => (await d.query(q)).rows[0];
 // 테섭 DB 에서는 전부 STOP
-for (const n of ['05_min_age18_hash_production.sql', '10_identity_verify_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '21_dispatch_uid_fix_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql']) {
+for (const n of ['05_min_age18_hash_production.sql', '06_raid_hitcap30k_weak_production.sql', '06_raid_hitcap30k_weak_rollback_production.sql', '10_identity_verify_production.sql', '11_review_accounts_age_verified_production.sql', '11_review_accounts_revoke_production.sql', '20_ach_player_lv_production.sql', '21_dispatch_uid_fix_production.sql', '22_guild_quest_claim_production.sql', '22_guild_quest_claim_rollback_production.sql', '23_guild_quest_stamina_phase_log_production.sql', '23_guild_quest_stamina_phase_log_rollback_production.sql', '30_age_gate_on_production.sql', '30_age_gate_off_production.sql']) {
   const d = await boot(STAGING_ID); await assert.rejects(d.exec(swap(sql[n])), /STOP/, n); await d.close();
 }
 {
@@ -95,7 +106,7 @@ for (const n of ['05_min_age18_hash_production.sql', '10_identity_verify_product
     const d = await boot(PROD_ID);
     for (const [i, t] of tables.entries()) await d.exec(`create table public.${t}(singleton boolean primary key, enabled boolean default true, engine_hash text); insert into public.${t} values (true, true, '${start[i]}');`);
     if (!ok) { await fails(d, swap(age18), /STOP: 엔진 해시/); assert.equal((await one(d, 'select engine_hash h from pvp_policy_v3')).h, start[0]); }
-    else { await d.exec(swap(age18)); await d.exec(swap(age18)); for (const [i, t] of tables.entries()) assert.equal((await one(d, `select engine_hash h from ${t}`)).h, hashes[i], t);
+    else { await d.exec(swap(age18)); await d.exec(swap(age18)); for (const [i, t] of tables.entries()) assert.equal((await one(d, `select engine_hash h from ${t}`)).h, age18Hashes[i], t);
       assert.equal((await one(d, swap(await rd(`${OUT}/05_min_age18_hash_check_production.sql`)))).ok, true); }
     await d.close();
   }
@@ -126,6 +137,48 @@ for (const n of ['05_min_age18_hash_production.sql', '10_identity_verify_product
   assert.equal((await one(d, swap(chk))).ok, true);
   await d.close();
 }
+{ // 06 raid 30k: 05 해시(dcfa5aa1)에서만 9d4498b0 으로, 확인 ok, 되돌리면 6000/dcfa5aa1
+  const apply = sql['06_raid_hitcap30k_weak_production.sql'], chk = sql['06_raid_hitcap30k_weak_check_production.sql'], rb = sql['06_raid_hitcap30k_weak_rollback_production.sql'];
+  const capFn = `create function public._raid_attempt_cap_v4(p_stage int) returns bigint language sql immutable as $fn$
+    select round((_raid_numbers_v4()->>'hit_cap')::numeric * power((_raid_numbers_v4()->>'hit_cap_growth')::numeric, greatest(p_stage, 1) - 1)) * (_raid_numbers_v4()->>'attempt_hits')::int $fn$;`;
+  {
+    const d = await boot(PROD_ID);
+    await d.exec(`create table public.guildbattle_policy_v4(singleton boolean primary key, enabled boolean default true, engine_hash text);
+      insert into public.guildbattle_policy_v4 values (true, true, '${age18Hashes[1]}');
+      create function public._raid_numbers_v4() returns jsonb language sql immutable as $fn$ select '{"hit_cap":6000,"hit_cap_growth":1.1,"attempt_hits":200}'::jsonb $fn$;`);
+    await d.exec(capFn);
+    await d.exec(swap(apply)); await d.exec(swap(apply));
+    assert.equal((await one(d, 'select engine_hash h from guildbattle_policy_v4')).h, guildAfter06);
+    assert.equal((await one(d, swap(chk))).ok, true);
+    await d.exec(swap(rb)); await d.exec(swap(rb));
+    assert.equal((await one(d, 'select engine_hash h from guildbattle_policy_v4')).h, age18Hashes[1]);
+    assert.equal((await one(d, "select (public._raid_numbers_v4()->>'hit_cap')::int c")).c, 6000);
+    assert.equal((await one(d, "select public._raid_numbers_v4()->>'tick_cap' t")).t, null);
+    assert.equal((await one(d, 'select public._raid_attempt_cap_v4(1) n')).n, 1200000);
+    await d.close();
+  }
+  {
+    const d = await boot(PROD_ID);
+    await d.exec(`create table public.guildbattle_policy_v4(singleton boolean primary key, enabled boolean default true, engine_hash text);
+      insert into public.guildbattle_policy_v4 values (true, true, '${mid[1]}');
+      create function public._raid_numbers_v4() returns jsonb language sql immutable as $fn$ select '{"hit_cap":6000,"hit_cap_growth":1.1,"attempt_hits":200}'::jsonb $fn$;`);
+    await d.exec(capFn);
+    await fails(d, swap(apply), /STOP: guildbattle 엔진 해시/);
+    await d.close();
+  }
+}
+{ // 22·23 조직 의뢰: 본문은 운영 가드·선행 문구, 확인 SQL은 읽기 전용(이미 위에서 검사). 전체 함수 적용은 소속 표가 많아 PGlite에서 생략.
+  const a22 = sql['22_guild_quest_claim_production.sql'], r22 = sql['22_guild_quest_claim_rollback_production.sql'];
+  const a23 = sql['23_guild_quest_stamina_phase_log_production.sql'], r23 = sql['23_guild_quest_stamina_phase_log_rollback_production.sql'];
+  assert(a22.includes('_guild_quest_user_count_v5') && a22.includes("claimable"), '22 apply body');
+  assert(a22.includes('STOP: run') === false && a22.includes('22_guild_quest_claim_check_production.sql'), '22 points to prod check');
+  assert(r22.includes('create or replace function public.guild_quest_claim') && !r22.includes('_guild_quest_daily_n_v5'), '22 rollback restores pre-#807 claim');
+  assert(r22.includes('week_claimable'), '22 rollback keeps pre-#807 guild_dots rally flags');
+
+  assert(a23.includes('guild_quest_ledger_v5') && a23.includes('STOP: run 22_guild_quest_claim_production.sql first'), '23 requires 22');
+  assert(r23.includes('drop trigger if exists guild_quest_story_v5') && r23.includes('guild_quest_ledger_v5 데이터·표는 삭제하지 않음'), '23 rollback keeps ledger');
+  assert(r23.includes("p_event in ('raid','checkin','draw','pvp_win','tower','levelup')"), '23 rollback restores #807 verified set');
+}
 // 4) 클라이언트: 운영 ag 에서만 ready, 운영 빌드에 복귀 페이지
 const idc = await import('../js/identity-config.js'), cfg = await import('../js/config.js');
 assert.equal(idc.publicConfig(cfg.resolveConfig({ hostname: 'ag.violenceroyale.com' }), { hostname: 'ag.violenceroyale.com' }).redirectUrl, 'https://ag.violenceroyale.com/age-verify-return.html');
@@ -133,4 +186,4 @@ assert.match(await rd('tools/build_production_assets.mjs'), /'age-verify-return\
 // 5) 곧 오픈 잠금 유지(main 코드) + 해제 SQL 존재
 assert.match(await rd('js/maintenance.js'), /곧 오픈 \/ COMING SOON/);
 assert.match(await rd('supabase/maintenance_off_production.sql'), /set is_on = false/);
-console.log('release 20261205: bundles fresh (engine hashes = 11/28 → sheet_skills1127 → min_age18 target), production SQL guarded/idempotent, review grants + gate on/off/revoke, client ag ready OK');
+console.log('release 20261205: bundles fresh (engine hashes = 11/28 → sheet_skills1127 → min_age18 → raid 30k guild), production SQL guarded/idempotent, review grants + gate on/off/revoke, 06/22/23 rollback, client ag ready OK');

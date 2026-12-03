@@ -2,6 +2,7 @@
 //  1) Edge Function 5개 운영 번들: 현재 테섭 dashboard_single_file.ts 에 공식 productionBundle() 규칙만 적용.
 //  2) 테섭 전용 SQL(본인인증·게이트 켜기/끄기·#783 업적 서버 레벨)을 운영 DB 가드로 바꾼 운영판.
 //     바꾸는 것은 DB 고유번호·안내 문구뿐이고, 각 치환은 정확히 정해진 횟수만 맞아야 한다(본문 동일).
+//     추가: 06 레이드 상한(#799), 22 조직 의뢰(#807), 23 행동력·소탕 기록(#808).
 // 사용: node tools/build_release_20261205.mjs  (쓰기) · --check (최신인지 확인)
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -82,6 +83,38 @@ end $guard$;`, 1, 'on guard');
   ['21_dispatch_uid_fix_check_production.sql', 'dispatch_uid_fix_check_staging.sql', s => {
     s = sub(s, STAGING_ID, PROD_ID, 1, 'dspc id');
     return sub(s, '-- 확인용 (읽기 전용, staging): ok = true 면 파견 uid 모호함 수정이 적용된 상태', '-- 확인용 (읽기 전용, 운영): ok = true 면 파견 uid 모호함 수정이 적용된 상태', 1, 'dspc head');
+  }],
+  ['06_raid_hitcap30k_weak_production.sql', 'raid_hitcap30k_weak_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 1, 'raid id');
+    s = sub(s, "raise exception 'STOP: raid hit cap 30k/weak staging cuyqchmdcnsgzkwyclji only; production forbidden';", "raise exception 'STOP: raid hit cap 30k/weak production htarwisgkkphutxxnuak only; staging forbidden';", 1, 'raid stop');
+    s = sub(s, '-- STAGING ONLY (cuyqchmdcnsgzkwyclji). 생성: node tools/build_raid_hitcap30k_weak_sql.mjs (직접 고치지 말 것)', '-- 운영판: 이 파일은 직접 고치지 말 것 (원본 생성: node tools/build_raid_hitcap30k_weak_sql.mjs). 테섭 금지.', 1, 'raid head');
+    return sub(s, 'min_age18_hash_staging.sql 을 먼저 돌렸는지 확인해 주세요.', '05_min_age18_hash_production.sql 을 먼저 돌렸는지 확인해 주세요.', 1, 'raid prev');
+  }],
+  ['06_raid_hitcap30k_weak_check_production.sql', 'raid_hitcap30k_weak_check_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 1, 'raidc id');
+    return sub(s, '-- 확인용 (읽기 전용): ok = true 면 정상', '-- 06_raid_hitcap30k_weak_production.sql 확인용 (읽기 전용 단일 SELECT). ok = true 여야 함.', 1, 'raidc head');
+  }],
+  ['22_guild_quest_claim_production.sql', 'guild_quest_claim_enable_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 1, 'gqc id');
+    s = sub(s, "raise exception 'STOP: guild quest claim enable is staging cuyqchmdcnsgzkwyclji only; production forbidden';", "raise exception 'STOP: guild quest claim enable is production htarwisgkkphutxxnuak only; staging forbidden';", 1, 'gqc stop');
+    s = sub(s, '-- STAGING ONLY (cuyqchmdcnsgzkwyclji). 운영 금지.', '-- 운영 ONLY (htarwisgkkphutxxnuak). 테섭 금지(테섭은 supabase/guild_quest_claim_enable_staging.sql).', 1, 'gqc head');
+    return sub(s, '-- 확인: supabase/guild_quest_claim_enable_check_staging.sql (ok = true 면 정상)', '-- 확인: supabase/production/20261205/22_guild_quest_claim_check_production.sql (ok = true 면 정상)', 1, 'gqc chk');
+  }],
+  ['22_guild_quest_claim_check_production.sql', 'guild_quest_claim_enable_check_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 1, 'gqcc id');
+    return sub(s, '-- 확인용 (읽기 전용): guild_quest_claim_enable_staging.sql 실행 뒤 ok = true 면 정상', '-- 확인용 (읽기 전용): 22_guild_quest_claim_production.sql 실행 뒤 ok = true 면 정상', 1, 'gqcc head');
+  }],
+  ['23_guild_quest_stamina_phase_log_production.sql', 'guild_quest_stamina_phase_log_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 1, 'gqs id');
+    s = sub(s, "raise exception 'STOP: guild quest stamina/phase log is staging cuyqchmdcnsgzkwyclji only; production forbidden';", "raise exception 'STOP: guild quest stamina/phase log is production htarwisgkkphutxxnuak only; staging forbidden';", 1, 'gqs stop');
+    s = sub(s, '-- STAGING ONLY (cuyqchmdcnsgzkwyclji). 운영 금지.', '-- 운영 ONLY (htarwisgkkphutxxnuak). 테섭 금지(테섭은 supabase/guild_quest_stamina_phase_log_staging.sql).', 1, 'gqs head');
+    s = sub(s, '-- 선행: guild_quest_claim_enable_staging.sql (#807). 삭제 없음, create or replace 중심, 여러 번 실행해도 안전.', '-- 선행: 22_guild_quest_claim_production.sql (#807). 삭제 없음, create or replace 중심, 여러 번 실행해도 안전.', 1, 'gqs pre');
+    s = sub(s, "raise exception 'STOP: run guild_quest_claim_enable_staging.sql first';", "raise exception 'STOP: run 22_guild_quest_claim_production.sql first';", 1, 'gqs pre2');
+    return sub(s, '-- 확인: supabase/guild_quest_stamina_phase_log_check_staging.sql (ok = true 면 정상)', '-- 확인: supabase/production/20261205/23_guild_quest_stamina_phase_log_check_production.sql (ok = true 면 정상)', 1, 'gqs chk');
+  }],
+  ['23_guild_quest_stamina_phase_log_check_production.sql', 'guild_quest_stamina_phase_log_check_staging.sql', s => {
+    s = sub(s, STAGING_ID, PROD_ID, 1, 'gqsc id');
+    return sub(s, '-- 확인용 (읽기 전용): guild_quest_stamina_phase_log_staging.sql 실행 뒤 ok = true 면 정상', '-- 확인용 (읽기 전용): 23_guild_quest_stamina_phase_log_production.sql 실행 뒤 ok = true 면 정상', 1, 'gqsc head');
   }],
 ];
 export async function files() {
