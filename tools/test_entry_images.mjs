@@ -27,7 +27,7 @@ for(const id of ['10511','10512','10513',...Array.from({length:13},(_,i)=>String
  assert(override.has(id)&&await exists(`img/npc/${id}.webp`),id+' new card portrait');
  assert.equal(shows(byId[id]),SR_UP.has(byId[id].grade)||voice.has(id+'_0')||fx.has(id),id+' new card follows the SR+ rule (entry voice/scene shows at any grade)');
 }
-assert(cards.some(c=>!shows(c)),'low-grade cards without scene/voice are skipped');
+assert.equal(show.length, cards.length, 'all current cards have a dedicated scene or entry voice (or are SR+), so all show a cut-in; skip rule remains in game.js for any future card without those');
 assert(cards.some(c=>!SR_UP.has(c.grade)&&voice.has(c.id+'_0')),'voiced low-grade cards still show (pre-#556 behaviour)');
 const g=await rd('js/game.js');
 assert.match(g,/const ENTRY_PORTRAIT_GRADES = new Set\(\['SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'\]\);/);
