@@ -264,7 +264,7 @@
   const RW = { loyalty: LOYI, gold: gi('cur_gold', '🪙'), gem: gi('cur_gem', '🔮'), tickets: gi('cur_ticket', '🎟️'), exp: gi('cur_exp', '⚜️') };
   const rwTxt = rw => Object.entries(rw || {}).filter(([k, v]) => RW[k] && v).map(([k, v]) => `<span>${RW[k]}${n(v)}</span>`).join('');
   const ERR2 = { 'already checked in': '오늘은 이미 집결했어요', 'already claimed': '이미 받았어요', 'not reached': '아직 조건이 안 됐어요', 'check in first': '먼저 집결하세요',
-    'reroll used': '교체는 하루 1번', 'contribution too low': '기여도가 부족해요 (목표의 1% 이상)' };
+    'reroll used': '교체는 하루 1번', 'contribution too low': '기여도가 부족해요 (목표의 1% 이상)', 'reward verification pending': '이 의뢰는 아직 보상 준비 중이에요' };
   const err2 = e => { const m = String(e?.message || e); const k = Object.keys(ERR2).find(x => m.includes(x)); return k ? ERR2[k] : errText(e); };
   async function act2(m, name, args, draw) {
     try { const r = await rpc(name, args); if (r?.got) toast(`받음 ${Object.entries(r.got).filter(([k]) => RWT[k]).map(([k, v]) => `${RWT[k]}${n(v)}`).join(' ')}`); window.VRPlayer?.wallet?.(true); if (r?.got?.gem) window.VRGem?.status?.(true); if (m.isConnected) draw(r); refresh(); return r; }
@@ -294,15 +294,21 @@
     const m = subPop('quest', '📜 조직 의뢰', '<div class="gd-loading">…</div>', 'wide quest');
     const draw = Q => {
       const bar = (p, g) => `<div class="gd-qbar"><i style="width:${Math.min(100, p / g * 100).toFixed(1)}%"></i></div>`;
+      // 받기 가능 여부는 서버(claimable)가 정함. 예전 서버 응답(claimable 없음)이면 그때 검증되던 균열 토벌만
+      const canQ = q => !q.claimed && (q.claimable ?? (q.event === 'raid' && q.progress >= q.goal));
+      const canW = (q, t) => !t.claimed && (t.claimable ?? (q.event === 'raid' && t.reached && q.mine >= q.min));
+      const canAll = !Q.all_claimed && !!Q.all_claimable;
       const left = Math.max(0, Math.ceil((new Date(Q.week_end) - Date.now()) / 864e5));
       m.querySelector('.gd-pop-panel').innerHTML = `<button class="gd-x" data-x aria-label="닫기">${gi('ic_close', '✕')}</button>
         <div class="gd-qtabs"><button data-tab="daily" class="${tab === 'daily' ? 'on' : ''}">${gi('tile_log', '📜')} 일일</button><button data-tab="weekly" class="${tab === 'weekly' ? 'on' : ''}"><img class="gd-tabic" src="img/ui/guild/quest_weekly.webp" alt="">주간 <small>D-${left}</small></button></div>
-        ${tab === 'daily' ? `<div class="gd-ql">${Q.daily.map(q => `<div class="gd-q ${q.claimed ? 'done' : ''}">${qic(q.event, q.icon)}<div class="gd-q-m">${qt(q)}<small>${q.progress}/${q.goal}</small>${bar(q.progress, q.goal)}<span class="gd-rw">${rwTxt(q.reward)}</span></div>
-            <div class="gd-q-a">${q.claimed ? gi('ic_check', '✔') : q.progress >= q.goal ? `<button class="gd-ok" data-claim="${q.slot}">받기</button>` : Q.reroll_left ? `<button class="gd-rr" data-rr="${q.slot}" title="교체 (하루 1번)">${gi('ic_reroll', '🔄')}</button>` : ''}</div></div>`).join('')}</div>
-          <button class="gd-big gd-all" data-claim="0" ${Q.daily.every(q => q.claimed) && !Q.all_claimed ? '' : 'disabled'}>${Q.all_claimed ? (gi('ic_check', '✔') + ' 3개 완료 보너스') : `3개 완료 보너스 ${rwTxt(Q.all_reward)}`}</button>`
+        ${tab === 'daily' ? `<div class="gd-ql">${Q.daily.map(q => `<div class="gd-q ${q.claimed ? 'done' : ''}">${qic(q.event, q.icon)}<div class="gd-q-m">${qt(q)}<small>${q.progress}/${q.goal}</small>${bar(q.progress, q.goal)}<span class="gd-rw">${rwTxt(q.reward)}</span>
+            ${q.held && !q.claimed ? `<small class="gd-held">보상 준비 중이에요${Q.reroll_left ? ' · 오른쪽 버튼으로 교체할 수 있어요' : ''}</small>` : ''}</div>
+            <div class="gd-q-a">${q.claimed ? gi('ic_check', '✔') : canQ(q) ? `<button class="gd-ok" data-claim="${q.slot}">받기</button>` : Q.reroll_left ? `<button class="gd-rr" data-rr="${q.slot}" title="교체 (하루 1번)">${gi('ic_reroll', '🔄')}</button>` : ''}</div></div>`).join('')}</div>
+          <button class="gd-big gd-all" data-claim="0" ${canAll ? '' : 'disabled'}>${Q.all_claimed ? (gi('ic_check', '✔') + ' 3개 완료 보너스') : `3개 완료 보너스 ${rwTxt(Q.all_reward)}`}</button>`
         : `<div class="gd-ql">${Q.weekly.map(q => `<div class="gd-wq">${qic(q.event, q.icon)}<div class="gd-q-m">${qt(q)}<small>${n(q.progress)}/${n(q.goal)} · 내 기여 ${n(q.mine)}${q.mine < q.min ? ` <em>(최소 ${q.min})</em>` : ''}</small>
             <div class="gd-qbar w">${'<i style="width:' + Math.min(100, q.progress / q.goal / 1.5 * 100).toFixed(1) + '%"></i>'}${q.tiers.map(t => `<em style="left:${t.tier / 1.5}%" class="${t.reached ? 'on' : ''}"></em>`).join('')}</div>
-            <div class="gd-wt">${q.tiers.map(t => `<button data-w="${q.slot}:${t.tier}" class="${t.claimed ? 'done' : t.reached ? 'ready' : ''}" ${t.reached && !t.claimed && q.mine >= q.min ? '' : 'disabled'}><b>${t.tier}%</b>${rwTxt(t.reward)}</button>`).join('')}</div>
+            <div class="gd-wt">${q.tiers.map(t => `<button data-w="${q.slot}:${t.tier}" class="${t.claimed ? 'done' : canW(q, t) ? 'ready' : ''}" ${canW(q, t) ? '' : 'disabled'}><b>${t.tier}%</b>${rwTxt(t.reward)}</button>`).join('')}</div>
+            ${q.held ? '<small class="gd-held">이 주간 의뢰는 보상 준비 중이에요</small>' : ''}
             <div class="gd-top">${q.top.map((x, i) => `<span>${[gi('rank_1', '🥇'), gi('rank_2', '🥈'), gi('rank_3', '🥉'), '4', '5'][i]} ${esc(x.name)} <b>${n(x.amount)}</b></span>`).join('')}</div></div></div>`).join('')}</div>`}`;
       m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(Q); });
       m.querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { b.disabled = true; act2(m, 'guild_quest_claim', { p_slot: +b.dataset.claim }, r => draw(r || Q)); });
