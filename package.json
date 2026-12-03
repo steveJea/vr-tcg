@@ -9,7 +9,7 @@
     "test:security:phase1": "node tools/test_security_phase1_sql.mjs && node tools/test_security_phase1_ui.mjs",
     "test:security:phase2": "node tools/build_phase2_catalog.mjs --check && node tools/test_security_phase2_sql.mjs && node tools/test_security_phase2_ui.mjs",
     "test:security:phase3": "node tools/build_phase3_engine.mjs --check && node tools/build_phase3_dashboard.mjs --check && node tools/test_security_phase3_engine.mjs && node tools/test_pvp_core.mjs && node tools/test_pvp_level_stats.mjs && node tools/test_security_phase3_sql.mjs && node tools/test_security_phase3_sql.mjs --dashboard && node tools/test_security_phase3_ui.mjs",
-    "test:security:phase4": "node tools/build_phase4_engine.mjs --check && node tools/build_phase4_sql.mjs --check && node tools/build_phase4_dashboard.mjs --check && node tools/test_security_phase4_engine.mjs && node tools/test_security_phase4_sql.mjs && node tools/test_security_phase4_sql.mjs --dashboard && node tools/test_security_phase4_ui.mjs && node tools/test_guild_quest_claim_enable.mjs && node tools/test_sheet_feedback.mjs",
+    "test:security:phase4": "node tools/build_phase4_engine.mjs --check && node tools/build_phase4_sql.mjs --check && node tools/build_phase4_dashboard.mjs --check && node tools/test_security_phase4_engine.mjs && node tools/test_security_phase4_sql.mjs && node tools/test_security_phase4_sql.mjs --dashboard && node tools/test_security_phase4_ui.mjs && node tools/test_guild_quest_claim_enable.mjs && node tools/test_guild_quest_stamina_phase_log.mjs && node tools/test_sheet_feedback.mjs",
     "test:unlocks": "node tools/build_unlock_policy.mjs --check && node tools/test_level_unlocks_ui.mjs && node tools/test_level_unlocks_sql.mjs && node tools/test_fix_unlock_policy.mjs",
     "test:feedback16": "node tools/build_feedback16_sql.mjs --check && node tools/test_sungjin_seal.mjs && node tools/test_feedback16_upgrade.mjs",
     "test:security:phase5": "node tools/build_phase5_engine.mjs --check && node tools/build_phase5_dashboard.mjs --check && node tools/test_security_phase5_engine.mjs && node tools/test_security_phase5_sql.mjs && node tools/test_security_phase5_sql.mjs --dashboard && node tools/test_security_phase5_ui.mjs && node tools/test_arcade_start_guard.mjs && node tools/test_cutscene_wait.mjs && node tools/test_arcade_verify_wait.mjs && node tools/test_arcade_mvp_gallery_sql.mjs",
@@ -30,7 +30,7 @@
     "test:shop": "node tools/test_trade_drink_sql.mjs && node tools/test_shop_bm_sql.mjs && node tools/build_shop_v2_sql.mjs --check && node tools/test_shop_v2_sql.mjs && node tools/test_premium_pity_sql.mjs && node tools/test_shop_ui.mjs && node tools/test_seasonpass_sql.mjs && node tools/test_seasonpass_mail_sql.mjs && node tools/test_seasonpass_ui.mjs && node tools/test_mypage_nav.mjs && node tools/test_ch_shortcuts.mjs && node tools/test_ch_shortcuts_progress.mjs",
     "test:memos": "node --check js/memos.js && node --check js/friends.js && node --check js/admin.js && node tools/test_friend_memos.mjs",
     "test:ur-ticket": "node tools/test_ur_ticket_mail.mjs && node tools/build_ur_ticket_mail.mjs --check",
-    "test:guild-quests": "node --check js/guild.js && node tools/test_guild_quest_claim_enable.mjs"
+    "test:guild-quests": "node --check js/guild.js && node tools/test_guild_quest_claim_enable.mjs && node tools/test_guild_quest_stamina_phase_log.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.15",
