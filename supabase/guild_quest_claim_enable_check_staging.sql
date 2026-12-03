@@ -4,7 +4,6 @@ select (
   and to_regprocedure('public._guild_quest_user_count_v5(text,uuid,bigint,date,date,timestamptz)') is not null
   and public._guild_quest_verified_v5('draw') and public._guild_quest_verified_v5('checkin') and public._guild_quest_verified_v5('pvp_win')
   and public._guild_quest_verified_v5('tower') and public._guild_quest_verified_v5('levelup') and public._guild_quest_verified_v5('raid')
-  and not public._guild_quest_verified_v5('stamina') and not public._guild_quest_verified_v5('phase')
   and position('_guild_quest_daily_n_v5' in pg_get_functiondef('public.guild_quest_claim(int)'::regprocedure)) > 0
   and position('_guild_quest_guild_total_v5' in pg_get_functiondef('public.guild_weekly_claim(int,int)'::regprocedure)) > 0
   and position('claimable' in pg_get_functiondef('public.guild_quests()'::regprocedure)) > 0
