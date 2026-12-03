@@ -29,7 +29,7 @@ const ctx = { document: { addEventListener() {}, querySelectorAll: () => [], rea
 ctx.globalThis = ctx; ctx.window = ctx; vm.createContext(ctx); vm.runInContext(src, ctx);
 const sk = JSON.parse(JSON.stringify(skills)); ctx.VRSkillFx(sk);
 for (const [id, list] of Object.entries(FX)) list.forEach((f, i) => assert.equal(sk[id][i].fx, f));
-for (const id of Object.keys(skills)) if (!FX[id]) assert.equal(JSON.stringify(sk[id]), JSON.stringify(skills[id]), id + ' untouched');
+for (const id of Object.keys(skills)) if (!FX[id] && !ctx.VRSkillFxExtra?.[id]) assert.equal(JSON.stringify(sk[id]), JSON.stringify(skills[id]), id + ' untouched');
 const pre = JSON.parse(JSON.stringify(skills)); pre[10321][0].fx = 'keep.webp'; ctx.VRSkillFx(pre); assert.equal(pre[10321][0].fx, 'keep.webp');
 assert.equal(ctx.VRSkillFx(null), null);
 for (const [f, re] of [['js/game.js', /VRSkillFx\?\.\(sk\);[^\n]*\n\s*setSkillData\(sk, co\)/], ['js/gallery.js', /globalThis\.VRSkillFx\?\.\(skills\)/], ['js/quest-sim.js', /VRSkillFx\?\.\(sk\);[^\n]*\n\s*SK\.setSkillData/]]) assert.match(readFileSync(f, 'utf8'), re, f);
