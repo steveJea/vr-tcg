@@ -40,7 +40,7 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '61292bce1466fa67d03dc2909067a7502dffbbfde7ab8df94a7d4d736a71016b' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 12) then
@@ -500,7 +500,7 @@ on conflict (chapter,phase,variant) do update set definition=excluded.definition
   execute $vr_statement$insert into public.battle_card_meta_v2(id,definition) values ('10135','{"class":"DARK","gender":"FEMALE","MOR":77,"cost":25,"grade":"RARE"}') on conflict(id) do update set definition=excluded.definition;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (12, '61292bce1466fa67d03dc2909067a7502dffbbfde7ab8df94a7d4d736a71016b', 'df73b292d96e3d0a49bc388b40d9e1a178b8c38cc13f6bcc0a00616f916485a3', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (12, 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099', 'df73b292d96e3d0a49bc388b40d9e1a178b8c38cc13f6bcc0a00616f916485a3', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '12_install.sql: 완료 또는 이미 완료 (12/15)' as result;

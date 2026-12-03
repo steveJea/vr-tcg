@@ -1,6 +1,7 @@
 // ===== 조직 토벌 「균열 토벌」 전투 코어 (화면 없음 · 브라우저/노드 공용) =====
 // 서버(raid_start)가 준 seed + 내 덱 스냅샷 + 보스 정보로 자동 전투(auto-ai.js). 같은 입력이면 결과가 항상 같아 tools/raid_verify.mjs 로 재검증.
-// 보스는 쓰러지지 않음(즉사 시 되돌림). 매 행동 뒤 입힌 피해를 세고(행동 1번당 상한) HP 를 다시 채운다 → 즉사·%피해 스킬도 상한까지만.
+// 보스는 쓰러지지 않음(즉사 시 되돌림). 매 행동 뒤 입힌 피해를 세고(행동 1번당 상한 hitCap) HP 를 다시 채운다 → 즉사·%피해 스킬도 상한까지만.
+// 턴 시작·끝에 들어가는 출혈·중독·화상·저주 등 지속 피해(보스 HP 막대 1,000만의 % 라 원래 수십만~수백만)는 따로 tickCap 까지만 센다.
 import { initPlayers, placeUnit, turnStart, turnEnd, useSkill, refreshAll } from './skills.js';
 import { applyEnemyMr } from './enemy-mr.js';
 import { makeUnit, resolveAttack, refillMana, clearBuff, endTurnXp } from './rules.js';
@@ -20,8 +21,12 @@ export const RAID_BOSSES = [
 export const RAID_DIFF = { normal: { label: '일반', atk: 1, def: 1 }, hard: { label: '어려움', atk: 1.6, def: 1.3 }, abyss: { label: '심연', atk: 2.4, def: 1.7 } };
 export const WEAK_MULT = 1.25;
 export const bossOf = stage => RAID_BOSSES[(Math.max(1, stage) - 1) % RAID_BOSSES.length];
-/** 행동 1번 피해 상한 (서버 _raid_hit_cap 과 같음) */
-export const hitCap = stage => Math.round(6000 * Math.pow(1.1, Math.max(0, stage - 1)));
+// 피해 상한 (서버 _raid_numbers_v4 의 hit_cap · tick_cap · hit_cap_growth 와 같은 값)
+export const HIT_CAP = 30000, TICK_CAP = 6000, CAP_GROWTH = 1.1;
+/** 행동 1번(일반 공격·스킬) 직접 피해 상한: 1단계 30,000, 단계마다 ×1.1 */
+export const hitCap = stage => Math.round(HIT_CAP * Math.pow(CAP_GROWTH, Math.max(0, stage - 1)));
+/** 턴 시작·끝 지속 피해(출혈·중독·화상·저주 등 최대 HP 비율 틱) 상한: 1단계 6,000, 단계마다 ×1.1 */
+export const tickCap = stage => Math.round(TICK_CAP * Math.pow(CAP_GROWTH, Math.max(0, stage - 1)));
 /** 보스 전투 카드 */
 export function bossCard(stage, diff, cardById) {
   const b = bossOf(stage), raw = cardById(b.id || b.stand); if (!raw) return null;
@@ -39,13 +44,14 @@ export function* raidGen(deck, stage, diff, r, cardById, rec = null, manual = fa
     const bc = bossCard(stage, diff, cardById), boss = placeUnit(B, bc, makeUnit);
     refreshAll(A); refreshAll(B);
     const A0 = [...A.field], B0 = [boss];
-    const weak = bossOf(stage).weak, cap = hitCap(stage);
+    const weak = bossOf(stage).weak, cap = hitCap(stage), tcap = tickCap(stage);
     let damage = 0, hits = 0;
-    const settle = () => {
+    // lim = 이번 정산 상한: 행동 뒤 = cap (직접 피해), 턴 시작·끝 = tcap (출혈·중독 등 지속 피해)
+    const settle = (lim = cap) => {
       if (!B.field.includes(boss)) B.field.push(boss);
       let d = Math.max(0, BOSS_BAR - boss.hp); boss.hp = BOSS_BAR;
       if (!d) return 0;
-      d = Math.min(cap, d); hits++; damage += d; return d;
+      d = Math.min(lim, d); hits++; damage += d; return d;
     };
     const hpOf = p => Object.fromEntries(p.field.map(u => [u.uid, u.hp]));
     const push = rec ? (x = {}) => rec.push({ ...x, A: hpOf(A), dmg: damage }) : () => {};
@@ -54,7 +60,7 @@ export function* raidGen(deck, stage, diff, r, cardById, rec = null, manual = fa
     let t = 0;
     for (; t < RAID_TURNS * 2; t++) {
       const cur = t % 2 === 0 ? A : B, op = cur.foe;
-      clearBuff(op); refillMana(cur); cur.field.forEach(u => u.canAttack = true); turnStart(cur); settle();
+      clearBuff(op); refillMana(cur); cur.field.forEach(u => u.canAttack = true); turnStart(cur); settle(tcap);
       if (cur === A) push({ k: 'turn', t: t / 2 + 1 });
       if (view) yield { anim: { k: 'turn', side: cur === A ? 'A' : 'B', t: Math.floor(t / 2) + 1 }, A, B, A0, B0, damage };
       if (!live()) break;
@@ -69,19 +75,20 @@ export function* raidGen(deck, stage, diff, r, cardById, rec = null, manual = fa
           if (a === false) { if (opt.strict) throw new Error('illegal action'); k--; continue; }
           acts?.push(a.rec);
         } else { a = autoNext(cur, op, turn); if (!a) break; }
-        // 약점 속성: 내 카드 공격력 +25% (행동하는 동안만)
-        const wk = cur === A && a.u.card.attribute === weak, atk0 = a.u.card.ATK;
-        if (wk) a.u.card.ATK = Math.round(atk0 * WEAK_MULT);
+        // 약점 속성: 내 카드 공격력 +25% (행동하는 동안만). resolveAttack·useSkill 이 refreshAll 로 card.ATK 를 raw.ATK 에서 다시 계산하므로
+        // 원본 공격력(raw.ATK)에 보너스를 더했다가 행동 뒤 그만큼 뺀다 (행동 중 레벨업으로 오른 공격력은 그대로 유지).
+        const wk = cur === A && a.u.card.attribute === weak, raw = a.u.raw, wkAdd = wk && raw ? Math.round(raw.ATK * (WEAK_MULT - 1)) : 0;
+        if (wkAdd) { raw.ATK += wkAdd; refreshAll(cur); }
         let hits = null;
-        if (a.kind === 'skill') { noteUsed(turn, a.s); useSkill(a.u, a.s); } else if (a.t) hits = resolveAttack(cur, op, a.u, a.t);
-        if (wk && a.u.card) a.u.card.ATK = atk0;
+        try { if (a.kind === 'skill') { noteUsed(turn, a.s); useSkill(a.u, a.s); } else if (a.t) hits = resolveAttack(cur, op, a.u, a.t); }
+        finally { if (wkAdd) { raw.ATK -= wkAdd; refreshAll(cur); } }
         a.u.canAttack = false;
         const d = settle();
         push({ k: a.kind === 'skill' ? 'skill' : 'atk', side: cur === A ? 'A' : 'B', u: a.u.uid, to: a.t?.uid, d, s: a.kind === 'skill' ? (a.s?.label || a.s?.name || '') : '' });
         if (view) yield { anim: { k: a.kind === 'skill' ? 'skill' : 'atk', side: cur === A ? 'A' : 'B', u: a.u, t: a.t || null, s: a.s || null, hits, d, weak: wk }, A, B, A0, B0, damage };
         if (!live()) break;
       }
-      endTurnXp(cur); turnEnd(cur); { const d = settle(); if (view) yield { anim: { k: 'end', side: cur === A ? 'A' : 'B', d }, A, B, A0, B0, damage }; }
+      endTurnXp(cur); turnEnd(cur); { const d = settle(tcap); if (view) yield { anim: { k: 'end', side: cur === A ? 'A' : 'B', d }, A, B, A0, B0, damage }; }
       if (!live()) break;
     }
     return { damage, hits, turns: Math.min(RAID_TURNS, Math.ceil((t + 1) / 2)), alive: live() };

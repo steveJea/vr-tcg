@@ -156,7 +156,8 @@ for (const [i, sql] of files.entries()) {
     seenOther.add(d.cards[0].card_id);
   }
   assert.ok(EXTRA.some(id => seenOther.has(id)), `extra 6 drawable ${[...seenOther]}`);
-  assert.ok(seenOther.has('90001'), 'gacha=true UR outside premium list is included');
+  // 11/30 이후 그 외 UR 풀이 22+픽스처라, 60회 무작위로는 90001이 안 나올 수 있음(약 17%). 풀 조회가 근거.
+  assert.ok(poolIds.includes('90001'), 'gacha=true UR outside premium list is included');
   assert.ok(!seenOther.has('90002') && !seenOther.has('91001'), 'blocked gacha=false / MR excluded');
   await setPity(0, 0);
   assert.equal((await as(b, 'select public.special_summon_status() r')).misses, 0, 'pity per user');
