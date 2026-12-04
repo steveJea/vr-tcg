@@ -138,7 +138,7 @@ async function runView({ auto = false, stall = false, skip = false } = {}) {
     heroEl: who => base[who], unitEl: (who, unit) => ({ who, unit }), whoOf: p => p === ctx.S.me ? 'me' : 'ai',
     peekBefore: async el => { assert(el); focuses.push(el); }, playSe() {},
     lunge: async (el, target) => { assert(el); assert(target, 'base attacks must have a lunge target'); lunges.push(target); return { back: async () => {} }; },
-    withTimeout: async p => p, pendingDying: [], shake() {}, hitFx() {}, dmgNumber() {}, critSet: new Set(), elemFx() {}, critNum() {}, resetAnim() {}, fadeDying: async () => {}, dockStoryBuff() {}, clearInterval() {},
+    withTimeout: async p => p, pendingDying: [], shake() {}, hitFx() {}, dmgNumber() {}, critSet: new Set(), elemFx() {}, critNum() {}, resetAnim() {}, fadeDying: async () => {}, fadeDyingLimit: () => 750, beginSkillKill() {}, endSkillKill() {}, dockStoryBuff() {}, clearInterval() {},
     nextBatchAttack,
     render: () => {
       if (!ctx.S) return;
