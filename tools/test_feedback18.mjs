@@ -40,7 +40,7 @@ const dom = () => parseHTML('<html><body><div id="arcade-verifying" class="hidde
 // 20: real keyed reconciliation keeps images across mana/class/sort/partial shuffle.
 {
  const {document}=dom();let picked;const cards=[{id:1},{id:2},{id:3}];
- const c=vm.createContext({document,$:id=>document.getElementById(id),S:{me:{hand:cards},ai:{}},closeStaleHandDetail(){},renderSortBar(){},sortedHand:h=>h,canSummon:()=>({ok:c.ready}),cardHTML:x=>`<div><img class="card-img" src="img/thumb/${x.id}.webp" data-id="${x.id}"><b>${x.id}</b></div>`,showDetail:x=>picked=x,IMG:'full/'});c.ready=true;
+ const c=vm.createContext({document,$:id=>document.getElementById(id),S:{me:{hand:cards},ai:{}},closeStaleHandDetail(){},renderSortBar(){},sortedHand:h=>h,syncHandArr(){},canSummon:()=>({ok:c.ready}),cardHTML:x=>`<div><img class="card-img" src="img/thumb/${x.id}.webp" data-id="${x.id}"><b>${x.id}</b></div>`,showDetail:x=>picked=x,IMG:'full/'});c.ready=true;
  vm.runInContext(section('function sameCheck(','/** 진영 HP 글자:')+`function renderHand(){const myTurn=true;${section('  closeStaleHandDetail();','// ===== 손패 정렬')}`,c);
  c.renderHand();const hand=document.getElementById('me-hand'), old=hand.children[1],image=old.querySelector('img');
  c.ready=false;c.renderHand();assert.equal(hand.children[1],old);assert.equal(old.querySelector('img'),image);assert(old.className.includes('opacity-60'));
