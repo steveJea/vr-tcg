@@ -87,7 +87,7 @@
     }).join('') + '<p class="shop-note">✓ 받음 · 📮 우편함에 있음 · 오늘 · 예정 — 매일 보상은 우편함으로 와요 (보관 기한 없음, 접속 안 한 날도 쌓여요).</p>';
   }
   function gemTab() {
-    const items = cache?.gem_items || [], gear = cache?.gear || [], R = cache?.gear_rates || {};
+    const items = cache?.gem_items || [], gear = cache?.gear || [];
     const icOf = g => g.grant?.special_tickets ? SPT : g.grant?.tickets ? TK : g.grant?.drink ? DRK : GEM;
     const rows = items.map(g => { const k = qty[g.sku] || 1;
       return `<div class="shop-qrow"><span class="shop-ic">${icOf(g)}</span><div class="shop-qmeta"><b${g.grant?.special_tickets ? ' class="tk-name sp"' : g.grant?.tickets ? ' class="tk-name prem"' : ''}>${g.grant?.drink ? `<span class="drk-name paid">${esc(g.name)}</span>` : esc(g.name)}</b><small>${GEM}${n(g.price)} / 1개</small></div>
@@ -96,10 +96,8 @@
     const cells = gear.map(g => `<button type="button" class="shop-gear g-${esc(g.grade)} ${g.bought ? 'sold' : ''}" data-gear="${g.slot_no | 0}" ${g.bought ? 'disabled' : ''}>
         <span class="shop-gear-g">${esc(g.grade)}</span><img src="${gearIcon(g)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(g.name)}</b>
         <small>${g.bought ? '구매 완료' : `${GEM}${n(g.price)}`}</small></button>`).join('');
-    const wt = ['HR', 'SR', 'UR'].reduce((t, k) => t + (R[k]?.weight | 0), 0);
-    const rate = wt ? ['HR', 'SR', 'UR'].filter(k => R[k]).map(k => `${k} ${Number(((R[k].weight | 0) / wt * 100).toFixed(2))}%`).join(' · ') : '';   // 가중치 합 1000 → 95 · 4.9 · 0.1
     return `<p class="shop-note">무료 심연석을 먼저 써요 · 원하는 수량을 골라 사세요.</p><div class="shop-qlist">${rows}</div>
-      <h3 class="shop-sub">오늘의 장비 <small>매일 00시(한국 시간) 바뀌어요 · 칸마다 하루 1번${rate ? ` · ${rate}` : ''}</small></h3>
+      <h3 class="shop-sub">오늘의 장비 <small>매일 00시(한국 시간) 바뀌어요 · 칸마다 하루 1번</small></h3>
       <div class="shop-gears">${cells || '<div class="shop-empty">장비를 불러오지 못했어요.</div>'}</div>`;
   }
   function body() {
