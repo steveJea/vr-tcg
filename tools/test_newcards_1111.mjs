@@ -56,12 +56,19 @@ for (const { id, s } of all.filter(x => x.s.mode === 'active')) {
 // 이혜림: 마비 끝나면 혼란
 { R = 0; const g = fresh('10521'); use(g.u, '10521', '그녀를 따라와요'); const m = g.fs.find(t => t.base.gender === 'MALE'); ok(m.st.para && !g.fs.find(t => t.base.gender === 'FEMALE').st.para, '그녀를 따라와요: 남성만 마비');
   turnEnd(g.A); turnStart(g.B); turnEnd(g.B); ok(!m.st.para && m.st.confuse, '마비 종료 → 혼란'); ok(m.paraBlock > 0, '마비 연속 방지 (paraBlock)'); }
-// 이수영: ATK/DEF 매 턴 +3%
-{ R = 0.99; const g = fresh('10522'); const a0 = g.u.raw.ATK; use(g.u, '10522', '다음에 또 볼까요?'); const s = g.u.st['다음에 또 볼까요?']; ok(s && Math.abs(s.atk - 0.03) < 1e-9, '다음에 또 볼까요?: +3%'); turnEnd(g.A); turnStart(g.B); turnEnd(g.B); turnStart(g.A); ok(Math.abs(g.u.st['다음에 또 볼까요?'].atk - 0.06) < 1e-9 && g.u.st.regen?.pct === 0.1, '다음 턴 +6% · 재생 유지'); }
+// 이수영 (시트 12/4): S1 DEF +20% 2턴·즉시 HP 20% / S2 2턴 피해 면역·재생 10% / S3 2턴 피해 면역·반격 처치. 면역은 겹쳐도 시간만 채움
+{ R = 0.99; const g = fresh('10522', [], [C('10019'), C('10018')]); const all = [g.u, ...g.al]; all.forEach(a => { a.hp = Math.round(a.maxHp * 0.5); });
+  const h0 = all.map(a => a.hp), d0 = all.map(a => a.card.DEF); use(g.u, '10522', '저를 아시나요?'); refreshAll(g.A);
+  ok(all.every((a, i) => a.hp === Math.min(a.maxHp, h0[i] + Math.round(a.maxHp * 0.2)) && a.card.DEF > d0[i]) && g.u.st['저를 아시나요?'].def === 0.2, '저를 아시나요?: 아군 전체 DEF +20% · 즉시 HP 20%'); }
+{ R = 0.99; const g = fresh('10522', [], [C('10019')]); use(g.u, '10522', '우리 만난 적 있죠?'); ok([g.u, ...g.al].every(a => a.st.immune && a.st.regen?.pct === 0.1), '우리 만난 적 있죠?: 아군 전체 면역 + 재생 10%');
+  const t1 = g.u.st.immune.t; use(g.u, '10522', '다음에 또 볼까요?'); ok(g.u.st.immune.t === t1 && g.A.st.counterKill && [g.u, ...g.al].every(a => a.st.immune), '다음에 또 볼까요?: 면역은 겹쳐도 같은 지속(시간만 새로 채움) · 반격 처치');
+  g.u.st.immune.t = 1; use(g.u, '10522', '다음에 또 볼까요?'); ok(g.u.st.immune.t === t1, '면역 지속이 줄어 있으면 다시 채움'); }
 // 천혜영 오라
 { const g = fresh('10523'); const t = g.fs[0]; const on = { ...t.mods }; g.u.level = 1; refreshAll(g.A); const off = { ...t.mods }; ok(Math.abs(off.atk - on.atk - 0.1) < 1e-9 && Math.abs(off.def - on.def - 0.1) < 1e-9, '쉽게 보면 죽을 걸?: 적 ATK·DEF -10% (Lv5 해금)'); }
-// 김수진 패시브
-{ const g = fresh('10525'); const m = g.fs.find(t => t.base.gender === 'MALE'), w = g.fs.find(t => t.base.gender === 'FEMALE'); turnStart(g.B); turnStart(g.B); ok(m.sujin === 2 && m.hp === 99999 - 2 * Math.round(m.maxHp * 0.05) && w.hp === 99999, '하지만 넌 안 될 거야: 남성만 매 턴 5%·DEF 누적'); const on = m.mods.def; g.u.level = 1; refreshAll(g.A); ok(Math.abs(m.mods.def - on - 0.04) < 1e-9, 'DEF -4% (2턴 누적)'); }
+// 김수진 (시트 12/4): 전부 액티브 · 적 전체 (성별 무관)
+{ R = 0.99; const g = fresh('10525'); const hp0 = g.fs.map(t => t.hp); use(g.u, '10525', '백의의 천사가 꿈이었어'); ok(g.fs.every((t, i) => t.hp < hp0[i]), '백의의 천사가 꿈이었어: 남녀 구분 없이 적 전체 타격'); }
+{ R = 0; const g = fresh('10525'); use(g.u, '10525', '꿈은 이룰 수 있어'); ok(g.fs.every(t => t.st.bleed) && g.fs.every(t => t.hp < 99999), '꿈은 이룰 수 있어: 적 전체 타격 + 70% 출혈'); }
+{ R = 0; const g = fresh('10525'); g.fs.forEach(t => { t.st.regen = { kind: 'regen', pct: 0.1, t: 3 }; t.st.sh = { kind: 'mod', def: 0.2, t: 3, label: 'x' }; }); const hp0 = g.fs.map(t => t.hp); const r = use(g.u, '10525', '하지만 넌 안 될 거야'); ok(r.ok && g.fs.every((t, i) => !t.st.regen && !t.st.sh && t.hp < hp0[i] && t.st.para), '하지만 넌 안 될 거야: 액티브 · 버프 해제 · 30%×4 · 마비'); ok(sk('10525', '하지만 넌 안 될 거야').mode === 'active' && sk('10525', '하지만 넌 안 될 거야').mp === 60, 'S3 액티브 MP 60'); }
 // 임재만: 딸 + 빛 아닌 적
 { const g = fresh('10517', [C('10325'), C('10324')]); const [y] = g.fs; turnStart(g.B); ok(y.hp === 99999 - 2 * Math.round(y.maxHp * 0.05), '임재만: 딸은 5%+5%');
   const h = fresh('10517', [C('10325')]); h.fs[0].hp = Math.round(h.fs[0].maxHp * 0.04); turnStart(h.B); ok(!h.B.field.length, '5% 미만이면 사망'); }

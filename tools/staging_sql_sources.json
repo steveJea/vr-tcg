@@ -310,6 +310,8 @@
     "yuri_jisu_age_hash_check_staging.sql": "Read-only single-SELECT check for yuri_jisu_age_hash_staging.sql. Not a fresh installer.",
     "min_age18_hash_staging.sql": "Owner-pasted staging-only engine hash rotation after character ages 15-17 and 0 became 18 (cards.csv 265, npc_cards.csv 24; 7-14 year-old child characters keep original ages; 12/2). Rotates from sheet_skills1127_staging.sql hashes or the #796 hashes. Guard 7703759698107299042. Not a fresh installer.",
     "min_age18_hash_check_staging.sql": "Read-only single-SELECT check for min_age18_hash_staging.sql. Not a fresh installer.",
+    "skills1204_hash_staging.sql": "Owner-pasted staging-only engine hash rotation after the 12/4 skill sheet edits (김수진·이수영·하승진·임예리·이진경·인창수 and text fixes). Rotates from the 12/2 min_age18 / raid_hitcap30k_weak hashes or earlier. Guard 7703759698107299042. Not a fresh installer.",
+    "skills1204_hash_check_staging.sql": "Read-only single-SELECT check for skills1204_hash_staging.sql. Not a fresh installer.",
     "skill_lv_pstep_hash_staging.sql": "Owner-pasted staging-only engine hash rotation after skill level proc chance +0.3%p → +1%p (SKILL_LV_PSTEP 0.01). Guard 7703759698107299042. Not a fresh installer.",
     "skill_lv_pstep_hash_check_staging.sql": "Read-only single-SELECT check for skill_lv_pstep_hash_staging.sql. Not a fresh installer.",
     "skill_lv_pstep_hash_production.sql": "Production copy of skill_lv_pstep_hash_staging.sql (guard 7692130048193495360). Next prod release after #683·#686 hash SQL, owner OK only.",
