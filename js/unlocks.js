@@ -88,9 +88,9 @@
     const h = document.createElement('h2'); h.id = 'unlock-title'; h.textContent = e.title;
     const text = document.createElement('p'); text.textContent = e.text;
     const reward = document.createElement('p'); reward.className = 'ul-rewards';
-    const labels = {gold:'골드', blood:'순수한 피', soul:'혼', tickets:'소환권', boxes:'희귀 장비상자',sigil_boxes:'증표조각 선택상자'};
+    const labels = {gold:'골드', blood:'순수한 피', soul:'혼', tickets:'프리미엄 소환권', boxes:'희귀 장비상자',sigil_boxes:'증표조각 선택상자'};
     reward.textContent = Object.entries(e.reward).map(([k,n])=>`${labels[k] || k} ${n.toLocaleString('ko-KR')}`).join(' · ');
-    if (e.key === 'ch0') reward.textContent = '소환권 10 (챕터 클리어 보상)';
+    if (e.key === 'ch0') reward.textContent = '프리미엄 소환권 10 (챕터 클리어 보상)';
     const buttons = document.createElement('div'); buttons.className = 'ul-actions';
     const done = document.createElement('button'); done.textContent = '확인';
     const go = document.createElement('button'); go.textContent = '살펴보기';
