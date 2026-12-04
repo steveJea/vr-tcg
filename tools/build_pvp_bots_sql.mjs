@@ -133,28 +133,30 @@ export const PATCHES = [
 const dq = (tag, s) => { if (s.includes('$' + tag + '$')) throw new Error('quote clash'); return `$${tag}$${s}$${tag}$`; };
 // 같은 함수의 문장들은 한 번에 바꿔서 실행 (괄호가 두 곳에 걸친 경우도 안전)
 export const GROUPS = [...new Set(PATCHES.map(p => p.fn))].map(fn => ({ fn, edits: PATCHES.filter(p => p.fn === fn) }));
-const fwd = g => `do $pb$ declare src text; k int; o text[] := array[${g.edits.map(e => dq('o', e.old)).join(', ')}]; n text[] := array[${g.edits.map(e => dq('n', e.new)).join(', ')}]; begin
- src := pg_get_functiondef('${g.fn}'::regprocedure);
- if position(n[1] in src) > 0 then return; end if;
- for i in 1 .. array_length(o, 1) loop
-  k := (length(src) - length(replace(src, o[i], ''))) / length(o[i]);
-  if k <> 1 then raise exception 'STOP: pvp bots patch % (%번째 문장): 바꿀 문장이 % 번 보임 (1번이어야 함)', '${g.fn}', i, k; end if;
- end loop;
- for i in 1 .. array_length(o, 1) loop src := replace(src, o[i], n[i]); end loop;
- execute src;
-end $pb$;`;
-const back = g => `do $pb$ declare src text; o text[] := array[${g.edits.map(e => dq('o', e.old)).join(', ')}]; n text[] := array[${g.edits.map(e => dq('n', e.new)).join(', ')}]; begin
- src := pg_get_functiondef('${g.fn}'::regprocedure);
- if position(n[1] in src) = 0 then return; end if;
- for i in reverse array_length(o, 1) .. 1 loop src := replace(src, n[i], o[i]); end loop;
- execute src;
-end $pb$;`;
-const guard = what => `do $guard$
-begin
-  if (select system_identifier::text from pg_catalog.pg_control_system()) is distinct from '${STAGING_ID}' then
-    raise exception 'STOP: ${what} is staging cuyqchmdcnsgzkwyclji only; production htarwisgkkphutxxnuak forbidden';
+// 아래 모든 SQL 은 파일 전체가 DO 블록 문장 하나 (임시표·begin/commit 없음) → 편집기가 문장·연결을 나눠도 통째로 성공하거나 통째로 취소
+const fwd = g => ` declare src text; k int; o text[] := array[${g.edits.map(e => dq('o', e.old)).join(', ')}]; n text[] := array[${g.edits.map(e => dq('n', e.new)).join(', ')}];
+ begin
+  src := pg_get_functiondef('${g.fn}'::regprocedure);
+  if position(n[1] in src) = 0 then
+   for i in 1 .. array_length(o, 1) loop
+    k := (length(src) - length(replace(src, o[i], ''))) / length(o[i]);
+    if k <> 1 then raise exception 'STOP: pvp bots patch % (%번째 문장): 바꿀 문장이 % 번 보임 (1번이어야 함)', '${g.fn}', i, k; end if;
+   end loop;
+   for i in 1 .. array_length(o, 1) loop src := replace(src, o[i], n[i]); end loop;
+   execute src;
   end if;
-end $guard$;`;
+ end;`;
+const back = g => ` declare src text; o text[] := array[${g.edits.map(e => dq('o', e.old)).join(', ')}]; n text[] := array[${g.edits.map(e => dq('n', e.new)).join(', ')}];
+ begin
+  src := pg_get_functiondef('${g.fn}'::regprocedure);
+  if position(n[1] in src) > 0 then
+   for i in reverse array_length(o, 1) .. 1 loop src := replace(src, n[i], o[i]); end loop;
+   execute src;
+  end if;
+ end;`;
+const guardIn = what => ` if (select system_identifier::text from pg_catalog.pg_control_system()) is distinct from '${STAGING_ID}' then
+  raise exception 'STOP: ${what} is staging cuyqchmdcnsgzkwyclji only; production htarwisgkkphutxxnuak forbidden';
+ end if;`;
 
 export function buildPatch() {
   return `-- =====================================================================
@@ -162,179 +164,182 @@ export function buildPatch() {
 --   pvp_bots 표(봇 계정 id 목록) · _pvp_is_bot() · 우편 차단 트리거 · 아래 함수의 문장 1곳씩 교체
 ${PATCHES.map(p => `--   ${p.fn.replace('public.', '')}: ${p.what}`).join('\n')}
 --   PvP 엔진 해시(pvp_policy_v3)·엔진 JS 는 건드리지 않음. 여러 번 실행해도 안전 (이미 바뀐 곳은 건너뜀).
+--   파일 전체가 DO 문장 하나: 중간에 실패하면 아무것도 안 바뀜 (편집기가 문장을 나눠 실행해도 안전)
 --   다음: pvp_bots_seed_staging.sql → pvp_bots_check_staging.sql. 되돌리기: pvp_bots_rollback_staging.sql
 -- STAGING ONLY (cuyqchmdcnsgzkwyclji). 운영 금지.
 -- =====================================================================
-begin;
-${guard('pvp bots patch')}
+do $pvpbots_patch$
+begin
+${guardIn('pvp bots patch')}
 
-create table if not exists public.pvp_bots (
+ create table if not exists public.pvp_bots (
   user_id uuid primary key references auth.users(id) on delete cascade,
   no int not null unique check (no between 1 and ${N_BOTS}),
   nickname text not null unique,
   created_at timestamptz not null default now());
-alter table public.pvp_bots enable row level security;
-revoke all on public.pvp_bots from public, anon, authenticated;
+ alter table public.pvp_bots enable row level security;
+ revoke all on public.pvp_bots from public, anon, authenticated;
 
-create or replace function public._pvp_is_bot(p_uid uuid) returns boolean language sql stable security definer
-set search_path = pg_catalog, public, pg_temp as $$ select exists (select 1 from public.pvp_bots where user_id = p_uid) $$;
-revoke all on function public._pvp_is_bot(uuid) from public, anon, authenticated;
+ execute $f$create or replace function public._pvp_is_bot(p_uid uuid) returns boolean language sql stable security definer
+  set search_path = pg_catalog, public, pg_temp as $$ select exists (select 1 from public.pvp_bots where user_id = p_uid) $$$f$;
+ revoke all on function public._pvp_is_bot(uuid) from public, anon, authenticated;
 
--- 우편: 봇 앞으로 들어오는 우편 줄은 버림 (전체 우편 복사·시즌패스·관리자 개별 우편 모두)
-create or replace function public._pvp_bot_mail_block() returns trigger language plpgsql security definer
-set search_path = pg_catalog, public, pg_temp as $$
-begin
-  if public._pvp_is_bot(new.user_id) then return null; end if;
-  return new;
-end $$;
-revoke all on function public._pvp_bot_mail_block() from public, anon, authenticated;
-drop trigger if exists pvp_bot_mail_block on public.player_mail;
-create trigger pvp_bot_mail_block before insert on public.player_mail for each row execute function public._pvp_bot_mail_block();
+ -- 우편: 봇 앞으로 들어오는 우편 줄은 버림 (전체 우편 복사·시즌패스·관리자 개별 우편 모두)
+ execute $f$create or replace function public._pvp_bot_mail_block() returns trigger language plpgsql security definer
+  set search_path = pg_catalog, public, pg_temp as $$
+  begin
+   if public._pvp_is_bot(new.user_id) then return null; end if;
+   return new;
+  end $$$f$;
+ revoke all on function public._pvp_bot_mail_block() from public, anon, authenticated;
+ drop trigger if exists pvp_bot_mail_block on public.player_mail;
+ create trigger pvp_bot_mail_block before insert on public.player_mail for each row execute function public._pvp_bot_mail_block();
 
 ${GROUPS.map(fwd).join('\n')}
 
-do $after$
-begin
-  if not exists (select 1 from public.pvp_policy_v3 where singleton and engine_hash = '${ENGINE_HASH}') then
-    raise exception 'STOP: PvP 엔진 해시가 예상(0817368c)과 다름 — 봇 패치 중단';
-  end if;
-end $after$;
-commit;
+ if not exists (select 1 from public.pvp_policy_v3 where singleton and engine_hash = '${ENGINE_HASH}') then
+  raise exception 'STOP: PvP 엔진 해시가 예상(0817368c)과 다름 — 봇 패치 중단';
+ end if;
+end $pvpbots_patch$;
 `;
 }
 
 const lit = s => `'${String(s).replace(/'/g, "''")}'`;
+const SRC_COLS = 'no int, id uuid, name text, plv int, leader text, owned jsonb, ratings jsonb, record jsonb, decks jsonb';
+const SRC = `jsonb_to_recordset(src) as s(${SRC_COLS})`;
+// 봇 계정에 딸린 행 지우기 (시드 전 정리·되돌림 공용). ids 는 uuid[] 변수
+const wipe = ids => ` delete from public.pvp_ratings_v3 where user_id = any(${ids});
+ delete from public.pvp_decks where user_id = any(${ids});
+ delete from public.player_state where user_id = any(${ids});
+ delete from public.story_progress where user_id = any(${ids});
+ delete from public.profiles where id = any(${ids});
+ delete from public.pvp_bots where user_id = any(${ids});
+ delete from auth.users where id = any(${ids}) and email like 'pvp-bot-%@bots.invalid';`;
+
 export function buildSeed(gen = generate()) {
-  const rows = gen.bots.map(b => `(${b.i}, ${lit(b.id)}::uuid, ${lit(b.name)}, ${b.plv}, ${lit(b.leader)}, ${lit(JSON.stringify(b.owned))}::jsonb, ${lit(JSON.stringify(b.ratings))}::jsonb, ${lit(JSON.stringify(b.record))}::jsonb, ${lit(JSON.stringify(b.decks))}::jsonb)`);
+  const rows = gen.bots.map(b => ({ no: b.i, id: b.id, name: b.name, plv: b.plv, leader: b.leader, owned: b.owned, ratings: b.ratings, record: b.record, decks: b.decks }));
   const ids = [...new Set(gen.bots.flatMap(b => b.owned.map(o => o[0])))].sort();
   const want = ids.map(id => `(${lit(id)}, ${lit(gen.card(id).grade)})`).join(',');
   return `-- =====================================================================
 -- PvP 봇(불량배001~100) 2단계: 계정·덱·점수 넣기 (테섭 전용). 생성: node tools/build_pvp_bots_sql.mjs (직접 고치지 마세요)
---   선행: pvp_bots_patch_staging.sql. 한 번만 실행 (이미 봇이 있으면 STOP). 되돌리기: pvp_bots_rollback_staging.sql
+--   선행: pvp_bots_patch_staging.sql. 되돌리기: pvp_bots_rollback_staging.sql
+--   파일 전체가 DO 문장 하나 (임시표·begin/commit 없음): 중간에 실패하면 아무것도 안 바뀌고, 편집기가 문장·연결을 나눠도 안전
+--   다시 실행해도 안전: 앞서 (부분) 실행으로 남은 불량배 봇 행은 먼저 지우고 새로 넣음 (봇 id·메일 주소가 맞는 것만)
 --   계정: auth.users (비밀번호 없음 · 로그인 막힘(banned_until) · 메일 주소 @bots.invalid) + profiles(닉네임 고정) + player_state + story_progress(보유 카드)
 --   덱: 무제한·HR × 1v1·3v3·보스 전부, 점수: 지금 시즌(_pvp_season) 800~1400, games_verified>0 이라 순위표에 보임
 --   MR 없음 · UR 은 최상위 일부 봇의 무제한 리그 첫 덱 1장만 · 장비·증표 없음 · 레벨 5~37
---   닉네임 '불량배001'~'불량배100' 을 이미 쓰는 계정이 있으면 STOP (아무것도 안 바뀜)
+--   닉네임 '불량배001'~'불량배100' 을 봇이 아닌 계정이 쓰고 있으면 STOP (아무것도 안 바뀜)
 -- STAGING ONLY (cuyqchmdcnsgzkwyclji). 운영 금지.
 -- =====================================================================
-begin;
-${guard('pvp bots seed')}
-
-create temp table _pvp_bot_src (no int, id uuid, name text, plv int, leader text, owned jsonb, ratings jsonb, record jsonb, decks jsonb) on commit drop;
-insert into _pvp_bot_src values
-${rows.join(',\n')};
-
-do $pre$
-declare taken text; c text; miss text;
+do $pvpbots_seed$
+declare
+ src jsonb := ${dq('src', JSON.stringify(rows))}::jsonb;
+ bot_ids uuid[]; taken_ text; col_ text; miss_ text; rec record; lm record; slot_ int; ids_ jsonb; uids_ jsonb; snap_ jsonb; lg_ text; md_ text; dk_ jsonb; bad_ text;
 begin
-  if to_regclass('public.pvp_bots') is null or to_regprocedure('public._pvp_is_bot(uuid)') is null then
-    raise exception 'STOP: pvp_bots_patch_staging.sql 를 먼저 실행하세요';
-  end if;
-  if position('_pvp_is_bot' in pg_get_functiondef('public.pvp_start_v3(text,text,uuid,text,text)'::regprocedure)) = 0
-     or position('_pvp_is_bot' in pg_get_functiondef('public.pvp_engine_settle_v3(uuid,bigint,text,jsonb,jsonb)'::regprocedure)) = 0 then
-    raise exception 'STOP: 봇 점수 고정 패치가 없음 — pvp_bots_patch_staging.sql 를 먼저 실행하세요';
-  end if;
-  if exists (select 1 from public.pvp_bots) or exists (select 1 from auth.users u join _pvp_bot_src s on s.id = u.id) then
-    raise exception 'STOP: 봇이 이미 있음 — 다시 넣으려면 pvp_bots_rollback_staging.sql 먼저';
-  end if;
-  select string_agg(p.nickname || ' (' || p.id || ')', ', ') into taken
-    from public.profiles p join _pvp_bot_src s on lower(btrim(p.nickname)) = lower(btrim(s.name));
-  if taken is not null then raise exception 'STOP: 닉네임을 이미 쓰는 계정이 있음: %', taken; end if;
-  if exists (select 1 from auth.users u join _pvp_bot_src s on lower(u.email) = 'pvp-bot-' || lpad(s.no::text, 3, '0') || '@bots.invalid') then
-    raise exception 'STOP: 봇 메일 주소를 이미 쓰는 계정이 있음';
-  end if;
-  foreach c in array array['instance_id','aud','role','encrypted_password','email_confirmed_at','banned_until','raw_app_meta_data','raw_user_meta_data','created_at','updated_at'] loop
-    if not exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = c) then
-      raise exception 'STOP: auth.users 에 % 열이 없음', c; end if;
-  end loop;
-  select string_agg(w.id || ':' || w.g, ', ') into miss from (values ${want}) w(id, g)
-    left join public.pvp_card_meta m on m.id = w.id where m.id is null or m.grade <> w.g;
-  if miss is not null then raise exception 'STOP: pvp_card_meta 에 없거나 등급이 다른 카드: %', miss; end if;
-  if not exists (select 1 from public.pvp_policy_v3 where singleton and engine_hash = '${ENGINE_HASH}') then
-    raise exception 'STOP: PvP 엔진 해시가 예상(0817368c)과 다름';
-  end if;
-end $pre$;
+${guardIn('pvp bots seed')}
+ if to_regclass('public.pvp_bots') is null or to_regprocedure('public._pvp_is_bot(uuid)') is null then
+  raise exception 'STOP: pvp_bots_patch_staging.sql 를 먼저 실행하세요';
+ end if;
+ if position('_pvp_is_bot' in pg_get_functiondef('public.pvp_start_v3(text,text,uuid,text,text)'::regprocedure)) = 0
+    or position('_pvp_is_bot' in pg_get_functiondef('public.pvp_engine_settle_v3(uuid,bigint,text,jsonb,jsonb)'::regprocedure)) = 0 then
+  raise exception 'STOP: 봇 점수 고정 패치가 없음 — pvp_bots_patch_staging.sql 를 먼저 실행하세요';
+ end if;
+ foreach col_ in array array['instance_id','aud','role','encrypted_password','email_confirmed_at','banned_until','raw_app_meta_data','raw_user_meta_data','created_at','updated_at'] loop
+  if not exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = col_) then
+   raise exception 'STOP: auth.users 에 % 열이 없음', col_; end if;
+ end loop;
+ select string_agg(w.id || ':' || w.g, ', ') into miss_ from (values ${want}) w(id, g)
+  left join public.pvp_card_meta cm on cm.id = w.id where cm.id is null or cm.grade <> w.g;
+ if miss_ is not null then raise exception 'STOP: pvp_card_meta 에 없거나 등급이 다른 카드: %', miss_; end if;
+ if not exists (select 1 from public.pvp_policy_v3 where singleton and engine_hash = '${ENGINE_HASH}') then
+  raise exception 'STOP: PvP 엔진 해시가 예상(0817368c)과 다름';
+ end if;
 
--- 1) 계정: 비밀번호 없음, 로그인 영구 차단, 받을 수 없는 메일 주소
-insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, banned_until, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
-select s.id, '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'pvp-bot-' || lpad(s.no::text, 3, '0') || '@bots.invalid', '',
-       now(), '2999-12-31 00:00:00+00'::timestamptz, '{"provider":"email","providers":["email"],"pvp_bot":true}'::jsonb,
-       jsonb_build_object('name', s.name, 'pvp_bot', true), now(), now()
-  from _pvp_bot_src s order by s.no;
-do $tok$
-declare c text;
-begin   -- GoTrue 가 NULL 문자열을 못 읽는 열은 빈 문자열로 (있는 열만)
-  foreach c in array array['confirmation_token','recovery_token','email_change_token_new','email_change','email_change_token_current','reauthentication_token','phone_change','phone_change_token'] loop
-    if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = c) then
-      execute format('update auth.users set %I = '''' where id in (select id from _pvp_bot_src) and %I is null', c, c);
-    end if;
-  end loop;
-end $tok$;
-insert into public.pvp_bots (user_id, no, nickname) select id, no, name from _pvp_bot_src order by no;
+ -- 0) 시드 전 정리: 이전 (부분) 실행으로 남은 봇 행 (같은 봇 id)
+ select coalesce(array_agg(s.id), '{}') into bot_ids from ${SRC};
+${wipe('bot_ids')}
+ if exists (select 1 from auth.users where id = any(bot_ids)) then
+  raise exception 'STOP: 봇 id 를 봇이 아닌 계정이 쓰고 있음';
+ end if;
+ if exists (select 1 from public.pvp_bots) then
+  raise exception 'STOP: 이 파일의 봇이 아닌 pvp_bots 행이 남아 있음 — pvp_bots_rollback_staging.sql 먼저';
+ end if;
+ select string_agg(p.nickname || ' (' || p.id || ')', ', ') into taken_
+  from public.profiles p join ${SRC} on lower(btrim(p.nickname)) = lower(btrim(s.name));
+ if taken_ is not null then raise exception 'STOP: 닉네임을 이미 쓰는 계정이 있음: %', taken_; end if;
+ if exists (select 1 from auth.users u join ${SRC} on lower(u.email) = 'pvp-bot-' || lpad(s.no::text, 3, '0') || '@bots.invalid') then
+  raise exception 'STOP: 봇 메일 주소를 이미 쓰는 계정이 있음';
+ end if;
 
--- 2) 프로필: 닉네임 고정 (직접 정한 닉네임 취급 → 다른 계정이 같은 이름을 못 씀)
-select set_config('app.nick_rpc', '1', true);
-insert into public.profiles (id, nickname, nick_set) select id, name, true from _pvp_bot_src
+ -- 1) 계정: 비밀번호 없음, 로그인 영구 차단, 받을 수 없는 메일 주소
+ insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, banned_until, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+ select s.id, '00000000-0000-0000-0000-000000000000'::uuid, 'authenticated', 'authenticated', 'pvp-bot-' || lpad(s.no::text, 3, '0') || '@bots.invalid', '',
+        now(), '2999-12-31 00:00:00+00'::timestamptz, '{"provider":"email","providers":["email"],"pvp_bot":true}'::jsonb,
+        jsonb_build_object('name', s.name, 'pvp_bot', true), now(), now()
+  from ${SRC} order by s.no;
+ -- GoTrue 가 NULL 문자열을 못 읽는 열은 빈 문자열로 (있는 열만)
+ foreach col_ in array array['confirmation_token','recovery_token','email_change_token_new','email_change','email_change_token_current','reauthentication_token','phone_change','phone_change_token'] loop
+  if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = col_) then
+   execute format('update auth.users set %I = '''' where id = any($1) and %I is null', col_, col_) using bot_ids;
+  end if;
+ end loop;
+ insert into public.pvp_bots (user_id, no, nickname) select s.id, s.no, s.name from ${SRC} order by s.no;
+
+ -- 2) 프로필: 닉네임 고정 (직접 정한 닉네임 취급 → 다른 계정이 같은 이름을 못 씀)
+ perform set_config('app.nick_rpc', '1', true);
+ insert into public.profiles (id, nickname, nick_set) select s.id, s.name, true from ${SRC}
   on conflict (id) do update set nickname = excluded.nickname, nick_set = true, updated_at = now();
-select set_config('app.nick_rpc', '', true);
+ perform set_config('app.nick_rpc', '', true);
 
--- 3) 계정 레벨 · 보유 카드 (레벨만, EX·강화·장비·증표 없음)
-insert into public.player_state (user_id, level) select id, plv from _pvp_bot_src
+ -- 3) 계정 레벨 · 보유 카드 (레벨만, EX·강화·장비·증표 없음)
+ insert into public.player_state (user_id, level) select s.id, s.plv from ${SRC}
   on conflict (user_id) do update set level = excluded.level;
-insert into public.story_progress (user_id, data)
-select s.id, jsonb_build_object('owned', (select jsonb_agg(jsonb_build_object('uid', 'pvpbot-' || lpad(s.no::text, 3, '0') || '-' || (o->>0), 'id', o->>0, 'level', (o->>1)::int, 'exp', 0) order by k)
-                                           from jsonb_array_elements(s.owned) with ordinality t(o, k)),
-                         'leader', 'pvpbot-' || lpad(s.no::text, 3, '0') || '-' || s.leader, 'pvp_bot', true)
-  from _pvp_bot_src s
+ insert into public.story_progress (user_id, data)
+ select s.id, jsonb_build_object('owned', (select jsonb_agg(jsonb_build_object('uid', 'pvpbot-' || lpad(s.no::text, 3, '0') || '-' || (o->>0), 'id', o->>0, 'level', (o->>1)::int, 'exp', 0) order by k)
+                                            from jsonb_array_elements(s.owned) with ordinality t(o, k)),
+                          'leader', 'pvpbot-' || lpad(s.no::text, 3, '0') || '-' || s.leader, 'pvp_bot', true)
+  from ${SRC}
   on conflict (user_id) do update set data = excluded.data, updated_at = now();
 
--- 4) PvP 덱: 서버 덱 검사(_pvp_snap_mode: 보유·중복·등급·코스트 150·보스 리더)를 그대로 통과한 것만 저장
-do $decks$
-declare s record; lm record; slot_ int; ids jsonb; uids jsonb; snap jsonb;
-begin
-  for s in select * from _pvp_bot_src order by no loop
-    for lm in select split_part(k, ':', 1) l, split_part(k, ':', 2) m, v from jsonb_each(s.decks) e(k, v) loop
-      for slot_ in 0 .. jsonb_array_length(lm.v) - 1 loop
-        ids := lm.v -> slot_;
-        select jsonb_agg('pvpbot-' || lpad(s.no::text, 3, '0') || '-' || x order by k) into uids from jsonb_array_elements_text(ids) with ordinality t(x, k);
-        snap := public._pvp_snap_mode(s.id, uids, lm.l, lm.m);
-        insert into public.pvp_decks (user_id, league, mode, slot, uids, snap, cost, updated_at)
-        values (s.id, lm.l, lm.m, slot_, uids, snap -> 'cards', (snap ->> 'cost')::int, now());
-      end loop;
-    end loop;
+ -- 4) PvP 덱: 서버 덱 검사(_pvp_snap_mode: 보유·중복·등급·코스트 150·보스 리더)를 그대로 통과한 것만 저장
+ for rec in select * from ${SRC} order by s.no loop
+  for lm in select split_part(k, ':', 1) l, split_part(k, ':', 2) m, v from jsonb_each(rec.decks) e(k, v) loop
+   for slot_ in 0 .. jsonb_array_length(lm.v) - 1 loop
+    ids_ := lm.v -> slot_;
+    select jsonb_agg('pvpbot-' || lpad(rec.no::text, 3, '0') || '-' || x order by k) into uids_ from jsonb_array_elements_text(ids_) with ordinality t(x, k);
+    snap_ := public._pvp_snap_mode(rec.id, uids_, lm.l, lm.m);
+    insert into public.pvp_decks (user_id, league, mode, slot, uids, snap, cost, updated_at)
+    values (rec.id, lm.l, lm.m, slot_, uids_, snap_ -> 'cards', (snap_ ->> 'cost')::int, now());
+   end loop;
   end loop;
-end $decks$;
+ end loop;
 
--- 5) 점수: 지금 시즌, 검증 경기 수 > 0 (순위표 노출). 방어 기록 0. 점수는 봇 패치로 고정
-insert into public.pvp_ratings_v3 (user_id, league, mode, season, rating, wins, losses, def_wins, def_losses, streak, games_verified, updated_at)
-select s.id, split_part(e.k, ':', 1), split_part(e.k, ':', 2), public._pvp_season(), (e.v)::int,
-       (s.record -> e.k ->> 'wins')::int, (s.record -> e.k ->> 'losses')::int, 0, 0, 0,
-       (s.record -> e.k ->> 'wins')::int + (s.record -> e.k ->> 'losses')::int, now()
-  from _pvp_bot_src s, jsonb_each_text(s.ratings) e(k, v);
+ -- 5) 점수: 지금 시즌, 검증 경기 수 > 0 (순위표 노출). 방어 기록 0. 점수는 봇 패치로 고정
+ insert into public.pvp_ratings_v3 (user_id, league, mode, season, rating, wins, losses, def_wins, def_losses, streak, games_verified, updated_at)
+ select s.id, split_part(e.k, ':', 1), split_part(e.k, ':', 2), public._pvp_season(), (e.v)::int,
+        (s.record -> e.k ->> 'wins')::int, (s.record -> e.k ->> 'losses')::int, 0, 0, 0,
+        (s.record -> e.k ->> 'wins')::int + (s.record -> e.k ->> 'losses')::int, now()
+  from ${SRC}, jsonb_each_text(s.ratings) e(k, v);
 
--- 6) 매칭이 실제로 쓰는 덱 읽기(_pvp_decks_v3)가 모든 봇·리그·모드에서 되는지 + 규칙 재확인
-do $verify$
-declare bot_ record; l text; m text; d jsonb; bad text;
-begin
-  for bot_ in select user_id from public.pvp_bots loop
-    foreach l in array array['open','hr'] loop foreach m in array array['1v1','3v3','boss'] loop
-      d := public._pvp_decks_v3(bot_.user_id, l, m);
-    end loop; end loop;
-  end loop;
-  select string_agg(distinct x.nickname, ', ') into bad from (
-    select pb.nickname, d.league, d.mode,
-           count(*) filter (where cm.grade = 'ULTRA RARE') ur, count(*) filter (where cm.grade in ('MYTHIC RARE','LEGENDARY RARE')) mr
-      from public.pvp_decks d join public.pvp_bots pb on pb.user_id = d.user_id
-      cross join lateral jsonb_array_elements(d.snap) c join public.pvp_card_meta cm on cm.id = c->>'id'
-     group by pb.nickname, d.league, d.mode) x
-   where x.mr > 0 or x.ur > 1 or (x.league = 'hr' and x.ur > 0);
-  if bad is not null then raise exception 'STOP: UR/MR 상한 위반 봇: %', bad; end if;
-  if (select count(*) from public.pvp_bots) <> ${N_BOTS} or (select count(*) from public.pvp_decks d join public.pvp_bots b on b.user_id = d.user_id) <> ${N_BOTS * 10}
-     or (select count(*) from public.pvp_ratings_v3 r join public.pvp_bots b on b.user_id = r.user_id) <> ${N_BOTS * 6} then
-    raise exception 'STOP: 봇 수/덱 수/점수 행 수가 예상과 다름';
-  end if;
-end $verify$;
-commit;
+ -- 6) 매칭이 실제로 쓰는 덱 읽기(_pvp_decks_v3)가 모든 봇·리그·모드에서 되는지 + 규칙 재확인
+ for rec in select b.user_id from public.pvp_bots b loop
+  foreach lg_ in array array['open','hr'] loop foreach md_ in array array['1v1','3v3','boss'] loop
+   dk_ := public._pvp_decks_v3(rec.user_id, lg_, md_);
+  end loop; end loop;
+ end loop;
+ select string_agg(distinct x.nickname, ', ') into bad_ from (
+  select pb.nickname, d.league, d.mode,
+         count(*) filter (where cm.grade = 'ULTRA RARE') ur, count(*) filter (where cm.grade in ('MYTHIC RARE','LEGENDARY RARE')) mr
+    from public.pvp_decks d join public.pvp_bots pb on pb.user_id = d.user_id
+    cross join lateral jsonb_array_elements(d.snap) c join public.pvp_card_meta cm on cm.id = c->>'id'
+   group by pb.nickname, d.league, d.mode) x
+  where x.mr > 0 or x.ur > 1 or (x.league = 'hr' and x.ur > 0);
+ if bad_ is not null then raise exception 'STOP: UR/MR 상한 위반 봇: %', bad_; end if;
+ if (select count(*) from public.pvp_bots) <> ${N_BOTS} or (select count(*) from public.pvp_decks d join public.pvp_bots b on b.user_id = d.user_id) <> ${N_BOTS * 10}
+    or (select count(*) from public.pvp_ratings_v3 r join public.pvp_bots b on b.user_id = r.user_id) <> ${N_BOTS * 6} then
+  raise exception 'STOP: 봇 수/덱 수/점수 행 수가 예상과 다름';
+ end if;
+end $pvpbots_seed$;
 `;
 }
 
@@ -367,32 +372,35 @@ export function buildRollback() {
 -- PvP 봇(불량배001~100) 되돌리기 (테섭 전용). 생성: node tools/build_pvp_bots_sql.mjs (직접 고치지 마세요)
 --   봇 계정·프로필·레벨·보유 카드·PvP 덱·점수 삭제 → 함수 패치 원문으로 → 우편 트리거·_pvp_is_bot·pvp_bots 표 삭제
 --   플레이어가 봇과 싸운 기록(pvp_attempts 의 opp_user·opp_snap)과 그때 바뀐 플레이어 점수는 그대로 둠
---   여러 번 실행해도 안전.
+--   시드가 중간에 끊겨 남은 봇 행(메일 pvp-bot-NNN@bots.invalid 인 계정)도 같이 지움
+--   파일 전체가 DO 문장 하나 (임시표·begin/commit 없음). 여러 번 실행해도 안전.
 -- STAGING ONLY (cuyqchmdcnsgzkwyclji). 운영 금지.
 -- =====================================================================
-begin;
-${guard('pvp bots rollback')}
-
-do $del$
+do $pvpbots_rollback$
+declare bot_ids uuid[];
 begin
-  if to_regclass('public.pvp_bots') is null then return; end if;
-  create temp table _pvp_bot_ids on commit drop as select user_id from public.pvp_bots;
-  delete from public.pvp_ratings_v3 where user_id in (select user_id from _pvp_bot_ids);
-  delete from public.pvp_decks where user_id in (select user_id from _pvp_bot_ids);
-  delete from public.player_state where user_id in (select user_id from _pvp_bot_ids);
-  delete from public.story_progress where user_id in (select user_id from _pvp_bot_ids);
-  delete from public.profiles where id in (select user_id from _pvp_bot_ids);
-  delete from public.pvp_bots;
-  delete from auth.users where id in (select user_id from _pvp_bot_ids) and email like 'pvp-bot-%@bots.invalid';
-end $del$;
+${guardIn('pvp bots rollback')}
+ if to_regclass('public.pvp_bots') is not null then
+  select coalesce(array_agg(x), '{}') into bot_ids from (select user_id x from public.pvp_bots
+   union select id from auth.users where email ~ '^pvp-bot-[0-9]{3}@bots\\.invalid$' and raw_app_meta_data ->> 'pvp_bot' = 'true') t;
+ else
+  select coalesce(array_agg(id), '{}') into bot_ids from auth.users where email ~ '^pvp-bot-[0-9]{3}@bots\\.invalid$' and raw_app_meta_data ->> 'pvp_bot' = 'true';
+ end if;
+ delete from public.pvp_ratings_v3 where user_id = any(bot_ids);
+ delete from public.pvp_decks where user_id = any(bot_ids);
+ delete from public.player_state where user_id = any(bot_ids);
+ delete from public.story_progress where user_id = any(bot_ids);
+ delete from public.profiles where id = any(bot_ids);
+ if to_regclass('public.pvp_bots') is not null then delete from public.pvp_bots where user_id = any(bot_ids); end if;
+ delete from auth.users where id = any(bot_ids) and email like 'pvp-bot-%@bots.invalid';
 
 ${GROUPS.slice().reverse().map(back).join('\n')}
 
-drop trigger if exists pvp_bot_mail_block on public.player_mail;
-drop function if exists public._pvp_bot_mail_block();
-drop function if exists public._pvp_is_bot(uuid);
-drop table if exists public.pvp_bots;
-commit;
+ drop trigger if exists pvp_bot_mail_block on public.player_mail;
+ drop function if exists public._pvp_bot_mail_block();
+ drop function if exists public._pvp_is_bot(uuid);
+ drop table if exists public.pvp_bots;
+end $pvpbots_rollback$;
 `;
 }
 

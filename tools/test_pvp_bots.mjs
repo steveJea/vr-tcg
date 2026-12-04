@@ -82,16 +82,44 @@ await db.exec(`alter table auth.users add column instance_id uuid, add column au
 const sys = await val('select system_identifier::text v from pg_control_system()');
 const src = {}; for (const f of Object.keys(FILES)) src[f.split('/')[1]] = (await rd(f));
 const local = s => s.replaceAll("'7703759698107299042'", `'${sys}'`);
+// ---- Supabase SQL 편집기 흉내: 문장 분리기(달러 인용 인식) + 실행 방식 3가지 ----
+function splitStatements(sql) {
+  const out = []; let cur = '', i = 0, tag = null;
+  while (i < sql.length) {
+    const ch = sql[i];
+    if (tag) { if (sql.startsWith(tag, i)) { cur += tag; i += tag.length; tag = null; } else cur += sql[i++]; continue; }
+    if (ch === '-' && sql[i + 1] === '-') { const e = sql.indexOf('\n', i); const j = e < 0 ? sql.length : e; i = j; continue; }
+    if (ch === "'") { let j = i + 1; while (j < sql.length && !(sql[j] === "'" && sql[j + 1] !== "'")) j += sql[j] === "'" ? 2 : 1; cur += sql.slice(i, j + 1); i = j + 1; continue; }
+    const m = ch === '$' && /^\$[A-Za-z_0-9]*\$/.exec(sql.slice(i, i + 80));
+    if (m) { tag = m[0]; cur += tag; i += tag.length; continue; }
+    if (ch === ';') { if (cur.trim()) out.push(cur.trim() + ';'); cur = ''; i++; continue; }
+    cur += sql[i++];
+  }
+  if (cur.trim()) out.push(cur.trim() + ';');
+  return out;
+}
+// whole: 통째 exec · onequery: 한 번의 query(문장 하나만 허용) · split: 문장마다 따로, 사이마다 DISCARD ALL (= 새 세션: 임시표·세션 설정 사라짐)
+async function editorRun(sql, mode) {
+  if (mode === 'whole') return db.exec(sql);
+  if (mode === 'onequery') return db.query(sql);
+  for (const st of splitStatements(sql)) { await db.exec(st); await db.exec('discard all'); }
+}
 for (const f of ['pvp_bots_patch_staging.sql', 'pvp_bots_seed_staging.sql', 'pvp_bots_rollback_staging.sql']) {
   await assert.rejects(db.exec(src[f]), /STOP: pvp bots .* staging/); await db.exec('rollback');
 }
 ok(true, '테섭 DB 식별번호가 아니면 패치·시드·되돌림 모두 STOP');
+for (const [f, t] of Object.entries(src)) {
+  const st = splitStatements(t);
+  assert.ok(f.includes('check') ? st.length === 1 : st.length === 1 && /^do \$pvpbots_\w+\$/.test(st[0]), `${f}: 문장이 하나(DO 블록)여야 함 — ${st.length}개`);
+  assert.ok(!/\btemp(orary)?\s+table\b|\bon commit\b|^\s*(begin|commit|start transaction)\s*;/im.test(t.replace(/--.*$/gm, '')), `${f}: 임시표·begin/commit 없음`);
+}
+ok(true, 'SQL 4개 모두 문장 하나 · 임시표(TEMP)·begin/commit 없음 → 편집기가 문장·세션을 나눠도 안전');
 const sigs = [...new Set(PATCHES.map(p => p.fn))];
 const defs = async () => Object.fromEntries(await Promise.all(sigs.map(async s => [s, await val(`select pg_get_functiondef('${s}'::regprocedure) v`)])));
 const before = await defs(), policy0 = await val(`select engine_hash v from pvp_policy_v3 where singleton`);
 await assert.rejects(db.exec(local(src['pvp_bots_seed_staging.sql'])), /STOP: pvp_bots_patch_staging.sql/); await db.exec('rollback');
 ok(true, '패치 전 시드 → STOP');
-await db.exec(local(src['pvp_bots_patch_staging.sql'])); const once = await defs(); await db.exec(local(src['pvp_bots_patch_staging.sql']));
+await editorRun(local(src['pvp_bots_patch_staging.sql']), 'whole'); const once = await defs(); await editorRun(local(src['pvp_bots_patch_staging.sql']), 'split');
 ok(JSON.stringify(await defs()) === JSON.stringify(once), '패치 재실행 안전 (두 번째는 그대로)');
 ok(sigs.every(s => once[s].includes('_pvp_is_bot') && once[s] !== before[s]), '함수 6개 패치됨');
 ok(policy0 === ENGINE_HASH && await val(`select engine_hash v from pvp_policy_v3 where singleton`) === ENGINE_HASH, 'PvP 엔진 해시 0817368c 그대로');
@@ -108,9 +136,13 @@ await assert.rejects(db.exec(local(src['pvp_bots_seed_staging.sql'])), /STOP: �
 await q(`update profiles set nickname='다른이름' where id=$1`, [other]);
 ok(true, '불량배NNN 닉네임을 이미 쓰는 계정이 있으면 STOP');
 
-await db.exec(local(src['pvp_bots_seed_staging.sql']));
-await assert.rejects(db.exec(local(src['pvp_bots_seed_staging.sql'])), /STOP: 봇이 이미 있음/); await db.exec('rollback');
-ok(true, '시드 1회 · 두 번째는 STOP');
+await editorRun(local(src['pvp_bots_seed_staging.sql']), 'whole');
+const botRows = () => val(`select count(*)::int v from pvp_bots`);
+ok(await botRows() === 100, '시드 (통째 실행)');
+// 다시 실행: 이미 있는 봇은 지우고 새로 (결과 동일, 100명)
+await q(`update pvp_ratings_v3 set rating = 1 where user_id in (select user_id from pvp_bots)`);
+await editorRun(local(src['pvp_bots_seed_staging.sql']), 'whole');
+ok(await botRows() === 100 && await val(`select min(rating)::int v from pvp_ratings_v3 where user_id in (select user_id from pvp_bots)`) >= 800, '시드 재실행 안전 (봇 100명 그대로, 점수 새로)');
 const chk = (await q(local(src['pvp_bots_check_staging.sql'])))[0];
 ok(chk.ok === true && +chk.bots === 100 && +chk.ur_bots === urBots, `확인 SQL ok (봇 ${chk.bots}, UR 보유 ${chk.ur_bots})`);
 ok(await val(`select count(*)::int v from auth.users u join pvp_bots b on b.user_id=u.id where u.banned_until > now() and u.encrypted_password = '' and u.email like '%@bots.invalid' and u.confirmation_token = ''`) === 100, '봇 로그인 불가: 비밀번호 없음 · 영구 차단 · 받을 수 없는 메일');
@@ -193,6 +225,37 @@ ok(sigs.every(s => after[s] === before[s]), '되돌림: 함수 6개 원문 그�
 ok(await val(`select count(*)::int v from auth.users where email like '%@bots.invalid'`) === 0 && await val(`select to_regclass('public.pvp_bots') is null v`)
   && await val(`select count(*)::int v from pg_trigger where tgname='pvp_bot_mail_block'`) === 0 && await val(`select count(*)::int v from profiles where nickname like '불량배%'`) === 0, '되돌림: 봇 계정·표·트리거 삭제 (두 번 실행 안전)');
 ok(await val(`select engine_hash v from pvp_policy_v3 where singleton`) === ENGINE_HASH, '되돌림 뒤에도 엔진 해시 그대로');
-await db.exec(local(src['pvp_bots_patch_staging.sql'])); await db.exec(local(src['pvp_bots_seed_staging.sql']));
-ok((await q(local(src['pvp_bots_check_staging.sql'])))[0].ok === true, '되돌린 뒤 다시 패치·시드 가능');
+const checkOk = async () => (await q(local(src['pvp_bots_check_staging.sql'])))[0].ok === true;
+// 편집기 방식 3가지: 한 번의 query / 문장별 새 세션(DISCARD ALL) / 통째 exec — 패치·시드·되돌림 전부
+for (const mode of ['onequery', 'split', 'whole']) {
+  await editorRun(local(src['pvp_bots_patch_staging.sql']), mode); await editorRun(local(src['pvp_bots_seed_staging.sql']), mode);
+  ok(await checkOk() && await botRows() === 100, `편집기 방식 ${mode}: 패치→시드→확인 ok`);
+  await editorRun(local(src['pvp_bots_rollback_staging.sql']), mode);
+  ok(await val(`select to_regclass('public.pvp_bots') is null v`) && await val(`select count(*)::int v from auth.users where email like '%@bots.invalid'`) === 0, `편집기 방식 ${mode}: 되돌림 ok`);
+}
+// 시드가 중간에 끊겨 일부만 남은 상태: 계정 몇 개 · 프로필 · pvp_bots 행 · 덱 일부
+await db.exec(local(src['pvp_bots_patch_staging.sql']));
+const leftover = async () => {
+  for (const k of [1, 2, 7]) {
+    const id = `b0700000-0000-4000-8000-${String(k).padStart(12, '0')}`, nm = '불량배' + String(k).padStart(3, '0');
+    await q(`insert into auth.users(id,email,raw_app_meta_data,raw_user_meta_data) values($1,$2,'{"pvp_bot":true}'::jsonb,$3::jsonb)`, [id, `pvp-bot-${String(k).padStart(3, '0')}@bots.invalid`, JSON.stringify({ name: nm })]);
+    if (k !== 7) await q(`insert into pvp_bots(user_id,no,nickname) values($1,$2,$3)`, [id, k, nm]);
+    await q(`update profiles set nickname=$2, nick_set=true where id=$1`, [id, nm]);
+  }
+};
+await leftover();
+await editorRun(local(src['pvp_bots_seed_staging.sql']), 'split');
+ok(await checkOk() && await botRows() === 100, '일부만 남은 상태에서 시드 재실행 → 정상 100명');
+await editorRun(local(src['pvp_bots_rollback_staging.sql']), 'whole'); await db.exec(local(src['pvp_bots_patch_staging.sql']));
+await leftover(); await q(`delete from pvp_bots`);
+await editorRun(local(src['pvp_bots_rollback_staging.sql']), 'split');
+ok(await val(`select count(*)::int v from auth.users where email like '%@bots.invalid'`) === 0 && await val(`select count(*)::int v from profiles where nickname like '불량배%'`) === 0, '일부만 남은 상태(pvp_bots 비어 있음)도 되돌림이 정리');
+// 봇이 아닌 계정이 봇 id 를 쓰면 STOP (남의 계정은 안 지움)
+await db.exec(local(src['pvp_bots_patch_staging.sql']));
+await q(`insert into auth.users(id,email) values('b0700000-0000-4000-8000-000000000003','real@x.invalid')`);
+await assert.rejects(db.exec(local(src['pvp_bots_seed_staging.sql'])), /STOP: 봇 id 를 봇이 아닌 계정이 쓰고 있음/);
+ok(await val(`select count(*)::int v from auth.users where email = 'real@x.invalid'`) === 1 && await botRows() === 0, '봇이 아닌 계정이 봇 id 를 쓰면 STOP (그 계정·다른 행은 그대로)');
+await q(`delete from auth.users where email = 'real@x.invalid'`);
+await db.exec(local(src['pvp_bots_seed_staging.sql']));
+ok(await checkOk(), '되돌린 뒤 다시 패치·시드 가능');
 console.log(`ALL PASS (${n})`);
