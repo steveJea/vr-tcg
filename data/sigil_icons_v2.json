@@ -1,0 +1,272 @@
+[
+  {
+    "no": 1,
+    "file": "img/gear/sigil_v2/s01.webp",
+    "name": "동생의 머리핀",
+    "character": "민홍기",
+    "rarity": "SR",
+    "shape": "분홍색 머리핀",
+    "card_id": 10118
+  },
+  {
+    "no": 2,
+    "file": "img/gear/sigil_v2/s02.webp",
+    "name": "조각난 쿠키",
+    "character": "최윤희",
+    "rarity": "SR",
+    "shape": "조각난 곰돌이 모양의 쿠키",
+    "card_id": 10415
+  },
+  {
+    "no": 3,
+    "file": "img/gear/sigil_v2/s03.webp",
+    "name": "카르밀라의 편지",
+    "character": "임유리",
+    "rarity": "UR",
+    "shape": "장미문양의 봉인이 된 피 묻은 편지봉투",
+    "card_id": 10325
+  },
+  {
+    "no": 4,
+    "file": "img/gear/sigil_v2/s04.webp",
+    "name": "잊혀진 챔프의 절망",
+    "character": "김기림",
+    "rarity": "UR",
+    "shape": "피가 묻은 낡은 핑거오픈 글러브 2개",
+    "card_id": 10051
+  },
+  {
+    "no": 5,
+    "file": "img/gear/sigil_v2/s05.webp",
+    "name": "어두운 자의 자취",
+    "character": "김대욱",
+    "rarity": "UR",
+    "shape": "피가 뚝뚝 떨어지는 낡은 망치",
+    "card_id": 10053
+  },
+  {
+    "no": 6,
+    "file": "img/gear/sigil_v2/s06.webp",
+    "name": "도살자의 향기",
+    "character": "김동욱",
+    "rarity": "UR",
+    "shape": "매그넘과 마테체가 크로스 되어 있음.",
+    "card_id": 10054
+  },
+  {
+    "no": 7,
+    "file": "img/gear/sigil_v2/s07.webp",
+    "name": "무너진 세상의 희망",
+    "character": "김백중",
+    "rarity": "UR",
+    "shape": "붉은 기운을 내뿜는 검(미래형으로 생김) 한자루",
+    "card_id": 10058
+  },
+  {
+    "no": 8,
+    "file": "img/gear/sigil_v2/s08.webp",
+    "name": "태평요술서",
+    "character": "서성민",
+    "rarity": "UR",
+    "shape": "아주 오래된 동양의 고서 한 권",
+    "card_id": 10176
+  },
+  {
+    "no": 9,
+    "file": "img/gear/sigil_v2/s09.webp",
+    "name": "바알의 심장",
+    "character": "[각성] 윤진아",
+    "rarity": "UR",
+    "shape": "푸른 스파크를 뿜어대고 푸른색 피가 뚝뚝 떨어지는 심장",
+    "card_id": 10291
+  },
+  {
+    "no": 10,
+    "file": "img/gear/sigil_v2/s10.webp",
+    "name": "어둠의 성경",
+    "character": "이성호",
+    "rarity": "UR",
+    "shape": "검정색 오래된 고서(성경). 검정색 유령 오러가 둘러싸고 있음.",
+    "card_id": 10304
+  },
+  {
+    "no": 11,
+    "file": "img/gear/sigil_v2/s11.webp",
+    "name": "어둠의 장난감",
+    "character": "이진경",
+    "rarity": "UR",
+    "shape": "붉게 빛나는 수정. 악마의 기운이 느껴짐.",
+    "card_id": 10312
+  },
+  {
+    "no": 12,
+    "file": "img/gear/sigil_v2/s12.webp",
+    "name": "절망의 증표",
+    "character": "임규리",
+    "rarity": "UR",
+    "shape": "임규리 모양의 인형. 악마의 날개가 달림. 두 눈은 붉게 빛남.",
+    "card_id": 10322
+  },
+  {
+    "no": 13,
+    "file": "img/gear/sigil_v2/s13.webp",
+    "name": "쌍둥이 단검",
+    "character": "임나리",
+    "rarity": "UR",
+    "shape": "검붉은 단검 두자루.",
+    "card_id": 10323
+  },
+  {
+    "no": 14,
+    "file": "img/gear/sigil_v2/s14.webp",
+    "name": "절규의 채찍",
+    "character": "임예리",
+    "rarity": "UR",
+    "shape": "꽃 모양의 손잡이. 가시 넝쿨 모양의 채찍.",
+    "card_id": 10324
+  },
+  {
+    "no": 15,
+    "file": "img/gear/sigil_v2/s15.webp",
+    "name": "교황의 묵주",
+    "character": "임혜리",
+    "rarity": "UR",
+    "shape": "바닥에 놓인 묵주. 금색 오러가 방출됨.",
+    "card_id": 10331
+  },
+  {
+    "no": 16,
+    "file": "img/gear/sigil_v2/s16.webp",
+    "name": "구원자의 심장",
+    "character": "정석윤",
+    "rarity": "UR",
+    "shape": "최첨단 건들릿. 홀로그램 화면이 표출됨.",
+    "card_id": 10358
+  },
+  {
+    "no": 17,
+    "file": "img/gear/sigil_v2/s17.webp",
+    "name": "깨어난 그림자",
+    "character": "정아람",
+    "rarity": "UR",
+    "shape": "정아람 형상의 검정색 인형. 눈은 붉게 빛남.",
+    "card_id": 10359
+  },
+  {
+    "no": 18,
+    "file": "img/gear/sigil_v2/s18.webp",
+    "name": "광인의 위스키",
+    "character": "하승진",
+    "rarity": "UR",
+    "shape": "위스키 병과 잔. 병과 잔에 피가 묻음.",
+    "card_id": 10435
+  },
+  {
+    "no": 19,
+    "file": "img/gear/sigil_v2/s19.webp",
+    "name": "저주받은 브로치",
+    "character": "하지혜",
+    "rarity": "UR",
+    "shape": "붉은색 방패 모양의 브로치. 검붉은 오러 방출.",
+    "card_id": 10440
+  },
+  {
+    "no": 20,
+    "file": "img/gear/sigil_v2/s20.webp",
+    "name": "낡은 밴드",
+    "character": "[각성] 고세연",
+    "rarity": "UR",
+    "shape": "가운데 별 모양이 있는 귀여운 밴드. 피가 묻어있으며 낡았음.",
+    "card_id": 10513
+  },
+  {
+    "no": 21,
+    "file": "img/gear/sigil_v2/s21.webp",
+    "name": "차가운 맹독",
+    "character": "이수영",
+    "rarity": "UR",
+    "shape": "삼각플라스크 안에 들어있는 검은 액체.",
+    "card_id": 10522
+  },
+  {
+    "no": 22,
+    "file": "img/gear/sigil_v2/s22.webp",
+    "name": "오래된 머신건",
+    "character": "이동주",
+    "rarity": "UR",
+    "shape": "녹이 슬어있는 M60",
+    "card_id": 10524
+  },
+  {
+    "no": 23,
+    "file": "img/gear/sigil_v2/s23.webp",
+    "name": "검은천사의 절규",
+    "character": "김수진",
+    "rarity": "UR",
+    "shape": "수술용 매스. 피가 묻어있으며 오염됨.",
+    "card_id": 10525
+  },
+  {
+    "no": 24,
+    "file": "img/gear/sigil_v2/s24.webp",
+    "name": "혹한의 불꽃",
+    "character": "김한철",
+    "rarity": "UR",
+    "shape": "푸른 오라를 내뿜은 얼음덩어리.",
+    "card_id": 10527
+  },
+  {
+    "no": 25,
+    "file": "img/gear/sigil_v2/s25.webp",
+    "name": "화호의 간장",
+    "character": "김진호",
+    "rarity": "UR",
+    "shape": "불타오르는 간(肝). 피 대신 불이 뚝뚝 떨어진다.",
+    "card_id": 10528
+  },
+  {
+    "no": 26,
+    "file": "img/gear/sigil_v2/s26.webp",
+    "name": "이자나미의 포옹",
+    "character": "김신현",
+    "rarity": "MR",
+    "shape": "두 눈이 금색으로 빛나고 있는 한냐가면",
+    "card_id": 10062
+  },
+  {
+    "no": 27,
+    "file": "img/gear/sigil_v2/s27.webp",
+    "name": "잊혀진 영혼들",
+    "character": "이지영",
+    "rarity": "MR",
+    "shape": "검은날개, 하얀날개(캐릭터시트 참고)가 서로 부둥켜 안고 울고 있는 모습.",
+    "card_id": 10311
+  },
+  {
+    "no": 28,
+    "file": "img/gear/sigil_v2/s28.webp",
+    "name": "메피스토의 배회",
+    "character": "김성진",
+    "rarity": "MR",
+    "shape": "눈이 금색으로 빛나는 붉은 악마의 형상. 주변으로 검붉은 오러 방출.",
+    "card_id": 10060
+  },
+  {
+    "no": 29,
+    "file": "img/gear/sigil_v2/s29.webp",
+    "name": "바보들의 가르침",
+    "character": "[각성] 임유리",
+    "rarity": "MR",
+    "shape": "쓰러진 임유리 주변에 소녀의 영혼들이 감싸고 있음.",
+    "card_id": 10326
+  },
+  {
+    "no": 30,
+    "file": "img/gear/sigil_v2/s30.webp",
+    "name": "텅 빈 영혼의 교향곡",
+    "character": "[각성] 임나리",
+    "rarity": "MR",
+    "shape": "쓰러진 임나리를 김성진이 공주안기로 안고 있는 모습.",
+    "card_id": 10546
+  }
+]
