@@ -81,3 +81,7 @@ button.gear-drop{cursor:pointer}
 .gear-big{position:relative}
 .gear-who{position:absolute;right:-12px;bottom:-10px;width:44px;height:58px;border-radius:9px;overflow:hidden;border:2px solid var(--rc,#71717a);background:#18181b;box-shadow:0 2px 6px rgba(0,0,0,.6)}
 .gear-who img{width:100%!important;height:100%!important;object-fit:cover;object-position:top;display:block}
+/* 증표 뽑기 */
+.gear-drop.sg-ur{border-color:#a78bfa;box-shadow:0 0 10px rgba(167,139,250,.5)}.gear-drop.sg-mr{border-color:#fbbf24;box-shadow:0 0 12px rgba(251,191,36,.6)}
+.sg-rate{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;font-size:13px}.sg-rate small{color:#a1a1aa;font-size:11px}
+.shop-sgacha{display:block;width:100%;margin:10px 0}

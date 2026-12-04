@@ -32,7 +32,7 @@
     "test:ur-ticket": "node tools/test_ur_ticket_mail.mjs && node tools/build_ur_ticket_mail.mjs --check",
     "test:pvp-bots": "node tools/build_pvp_bots_sql.mjs --check && node tools/test_pvp_bots.mjs",
     "test:guild-quests": "node --check js/guild.js && node tools/test_guild_quest_claim_enable.mjs && node tools/test_guild_quest_stamina_phase_log.mjs",
-    "test:sigil": "python3 tools/build_sigil_v2.py --check && python3 tools/build_sigil1204_hash_sql.py --check && node tools/test_gear_battle.mjs && node tools/test_sigil_v2_sql.mjs"
+    "test:sigil": "python3 tools/build_sigil_v2.py --check && python3 tools/build_sigil1204_hash_sql.py --check && node tools/test_gear_battle.mjs && node tools/test_sigil_v2_sql.mjs && python3 tools/build_sigil_gacha.py --check && node tools/test_sigil_gacha_sql.mjs && node tools/test_sigil_gacha_ui.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.15",
