@@ -98,6 +98,21 @@ const MOD_IMG = (atk, def) => (atk > 0 || def > 0) ? 'buff_up' : 'buff_down';
 export function addStatus(u, key, turns, data = {}, kind = key) {
   if (SKC && (typeof data.atk === 'number' || typeof data.def === 'number')) data = { ...data, ...(typeof data.atk === 'number' ? { atk: skScale(data.atk) } : {}), ...(typeof data.def === 'number' ? { def: skScale(data.def) } : {}) };   // 스킬 레벨
   const def = STATUS[kind] || {};
+  const g = SKC && ACTOR === SKC.u ? SKC.g : null;
+  if (g && Object.keys(g).length) {   // 증표 v2 (시전 중인 스킬의 개조값)
+    const foe = u.owner !== SKC.u.owner;
+    if (turns < 50) turns = Math.max(1, turns + (g.dur | 0) + (g.durK?.[kind] | 0));
+    data = { ...data };
+    if (foe) { if (g.dAtk && data.atk < 0) data.atk -= g.dAtk; if (g.dDef && data.def < 0) data.def -= g.dDef; if (g.dotAdd && kind === 'dot' && typeof data.pct === 'number') data.pct += g.dotAdd; }
+    else {
+      if (g.bDef && data.def > 0) data.def += g.bDef;
+      if (g.heal && kind === 'regen' && typeof data.pct === 'number') data.pct *= g.heal;
+      if (g.eh && typeof data.endHeal === 'number') data.endHeal += g.eh;
+      if (kind === 'decoy') { if (g.subDmg) data.subDmg = g.subDmg; if (g.subBleed) data.subBleed = g.subBleed; }
+      if (kind === 'pleading' || kind === 'thorns') { const P = kind === 'pleading';
+        if (g.red) data.red = (data.red ?? (P ? 0.5 : 0)) + g.red; if (g.cm) data.cm = (data.cm ?? (P ? 2.5 : 1)) + g.cm; if (g.cmKill) data.canKill = true; }
+    }
+  }
   const isDebuff = def.debuff || (data.atk < 0 || data.def < 0);
   if (isDebuff && (u.st.debuffImmune || hasPassive(u, '반야'))) { emit({ type: 'resist', unit: u, text: '디버프 면역' }); return false; }
   if (isDebuff && u.base?.gear?.debRes && chance(u.base.gear.debRes / 100)) { emit({ type: 'resist', unit: u, text: '장비 저항' }); return false; }
@@ -166,7 +181,7 @@ function refreshSide(p) {
     for (const s of Object.values(u.st)) { a += s.atk || 0; d += s.def || 0; }
     if (u.st.esoteric) a -= 0.03 * (u.st.esoteric.stack || 0);
     a += auraA; d += auraD;
-    if (u.cry) { a += 0.05 * u.cry; d += 0.05 * u.cry; }
+    if (u.cry) { const c = 0.05 + (sigM(u, idxOf(u, '천사의 절규'))?.cryStat || 0); a += c * u.cry; d += c * u.cry; }   // 증표 v2: 상승 +%p
     if (hasPassive(u, '부덕의 괴력')) a += 0.1;   // 서태우
     if (hasPassive(u, '마르쉐')) d += 0.05;       // 유아리
     if (tough) { a -= 0.1; d -= 0.1; }   // 천혜영 [쉽게 보면 죽을 걸?]: 적 전체 ATK·DEF -10%
@@ -184,6 +199,8 @@ function refreshSide(p) {
 let noCounter = 0;
 /** 스킬 타격: pct = 공격력 배율. DEF는 배율만큼 비례 차감 (10회×20% = 1회×200%) */
 export function skillDamage(src, target, pct, { ignoreDef = 0, extra = 1 } = {}) {
+  const g = SKC && SKC.u === src ? SKC.g : null;   // 증표 v2: 배율 +%p · 방어 무시 +%p · 추가 피해 +%p
+  if (g) { if (g.pa) pct += g.pa; if (g.ign) ignoreDef = Math.min(1, ignoreDef + g.ign); if (g.xa && extra > 1) extra += g.xa; }
   const mult = target ? cardElemMult(src.card, target.card) : 1;
   const def = target ? target.card.DEF * (1 - ignoreDef) : 0;
   return Math.max(1, Math.floor(src.card.ATK * pct * RULES.DAMAGE_MULT * mult * extra - def / 2 * pct));
@@ -200,19 +217,40 @@ export function skillLvOf(u, s) {
   const i = (u.sk || []).indexOf(s), m = u.base?.skillLv || u.card?.skillLv;
   return i < 0 || !m ? 1 : Math.min(SKILL_LV_MAX, Math.max(1, m[i + 1] | 0 || 1));
 }
-export const skillCd = (u, s) => { const sg = sigilFor(u, s.name), c = skillCdAt(sg?.cooldown ?? s.cooldown, skillLvOf(u, s)); return c <= 0 ? c : Math.max(sg ? 2 : 1, c - (u.base?.gear?.cd || 0)); };   // 증표 쿨타임 최소 2 · 장비 쿨타임 -1
-/** 스킬 MP (증표가 바꾼 값 우선) */
-export const skillMp = (u, s) => sigilFor(u, s.name)?.mp ?? s.mp;
+/** 증표 v2: 유닛 u 의 스킬 번호 i(1~4) 개조값 (gear-core sigilMods). 없으면 null */
+export const sigM = (u, i) => { const g = u?.base?.sigil || u?.card?.sigil; return g?.v2 && i ? (g.mods?.[i] || null) : null; };
+/** 스킬 s 의 번호 (1부터, u.sk 순서 = 시트 스킬 순서) */
+export const skIdx = (u, s) => { const l = u?.sk || []; let i = l.indexOf(s); if (i < 0 && s) i = l.findIndex(x => x.name === (s.name || s)); return i + 1; };
+export const skillCd = (u, s) => { const sg = sigilFor(u, s.name), v2 = sigM(u, skIdx(u, s)), c = skillCdAt(sg?.cooldown ?? s.cooldown, skillLvOf(u, s)); if (c <= 0) return c; const r = Math.max(sg ? 2 : 1, c - (u.base?.gear?.cd || 0)); return v2?.cd ? Math.max(1, r - v2.cd) : r; };   // 증표 쿨타임 최소 2 · 장비 쿨타임 -1 · 증표 v2 쿨타임 -N (최소 1)
+/** 스킬 MP (증표가 바꾼 값 우선, 증표 v2 MP -N) */
+export const skillMp = (u, s) => { const m = sigilFor(u, s.name)?.mp ?? s.mp, v2 = sigM(u, skIdx(u, s)); return v2?.mp ? Math.max(0, m - v2.mp) : m; };
 /** 스킬 실행 중 배율 ({ u: 시전자, m: 배율 }). 시전자가 주는 피해·자기 편 회복·ATK/DEF 버프/디버프 수치에만 적용 */
 let SKC = null;
 let TICK = null;
 let CRIT_HOOK = null;   // 조태진 [터프한 사나이다]: 스킬 중 치명타 맞은 대상 기록 ({ u, hit:Set })   // 지속 피해 틱 종류 (poison·curse) → 'dmg' 이벤트에 실어 화면 연출 구분
 const skScale = v => SKC ? v * SKC.m : v;
+/** 실행 중인 스킬의 증표 v2 개조값 (시전자가 src 일 때만) */
+const SG = src => SKC && src && SKC.u === src ? SKC.g : null;
+/** 증표 v2 타격 횟수 +N */
+const NH = (src, n) => n + (SG(src)?.hits | 0);
+/** 스킬 실행 맥락: 스킬 레벨(액티브) + 증표 v2 (스킬 번호 i). 둘 다 없으면 null */
+function mkSKC(u, s, i) {
+  const slv = s ? skillLvOf(u, s) : 1, g = sigM(u, i || (s ? skIdx(u, s) : 0));
+  if (slv <= 1 && !g) return null;
+  return { u, m: skillLvMult(slv), p: skillLvProb(slv) + (g?.prob || 0) / 100, g: g || {} };
+}
+/** 패시브·반격 등 스킬 밖 발동을 그 스킬 번호의 증표 맥락으로 실행 */
+function withSig(u, i, fn) {
+  const k = mkSKC(u, null, i); if (!k) return fn();   // 증표 없으면 예전과 똑같이
+  const prevS = SKC, prevA = ACTOR; SKC = k; ACTOR = u;
+  try { return fn(); } finally { SKC = prevS; ACTOR = prevA; }
+}
+const idxOf = (u, name) => skIdx(u, { name });
 
 export function damageUnit(target, dmg, src = null, { silent = false } = {}) {
   if (!target.owner.field.includes(target)) return 0;
   if (target.noDamage) { emit({ type: 'immune', unit: target }); return 0; }   // 스토리 규칙: 피해를 입지 않음 (챕터 4 각성 이민채)
-  if (SKC && src === SKC.u && src.owner !== target.owner && dmg > 0) dmg = Math.max(1, Math.round(skScale(dmg)));   // 스킬 레벨
+  if (SKC && src === SKC.u && src.owner !== target.owner && dmg > 0) { dmg = Math.max(1, Math.round(skScale(dmg))); const g = SKC.g; if (g.fixed) dmg += g.fixed; if (g.dmg) dmg = Math.max(1, Math.round(dmg * (1 + g.dmg / 100))); }   // 스킬 레벨 · 증표 v2 (고정 +N, 피해 +%)
   if (target.st.immune) { emit({ type: 'immune', unit: target }); return 0; }
   // 성별 간 피해 (모든 모드·기본 공격·스킬·반격 공통): 남→여 85%, 여→남 105%
   if (src?.card && src.owner !== target.owner && dmg > 0) { const gm = genderMult(src.card, target.card); if (gm !== 1) dmg = Math.max(1, Math.round(dmg * gm)); }
@@ -224,7 +262,7 @@ export function damageUnit(target, dmg, src = null, { silent = false } = {}) {
     if (tg?.dr) dmg = Math.max(1, Math.round(dmg * (1 - tg.dr / 100)));   // 장비: 피해 감소
     if (RULES.EL_PASSIVE_ON && target.card?.class === 'ICE' && chance(RULES.ICE_GUARD_P)) { dmg = Math.max(1, Math.round(dmg * RULES.ICE_GUARD_MULT)); emit({ type: 'elfx', unit: target, kind: 'guard' }); }   // 얼음 방어
   }
-  if (target.st.pleading) dmg = Math.round(dmg * 0.5);
+  if (target.st.pleading) dmg = Math.round(dmg * (1 - (target.st.pleading.red ?? 0.5)));
   if (target.st.thorns?.red) dmg = Math.round(dmg * (1 - target.st.thorns.red));   // 이게 프로야·에메랄드 쇼크
   target.hp -= dmg;
   if (target.undying && target.hp < 1) target.hp = 1;   // 스토리 보스: 쓰러지지 않음
@@ -232,17 +270,18 @@ export function damageUnit(target, dmg, src = null, { silent = false } = {}) {
   if (src && dmg > 0 && src.owner !== target.owner) emit({ type: 'dealt', src, dmg });
   if (!silent) emit(TICK ? { type: 'dmg', unit: target, dmg, tick: TICK } : { type: 'dmg', unit: target, dmg });
   if (target.guard && src && src.owner && src.owner !== target.owner && dmg > 0 && target.owner.field.includes(target)) staggerHit(target, dmg, src);
-  if (src && src.hp > 0 && hasPassive(src, '우습네요') && heal(src, Math.round(dmg * 0.3), '흡혈')) stats.count('우습네요');
+  if (src && src.hp > 0 && hasPassive(src, '우습네요') && heal(src, Math.round(dmg * (0.3 + (sigM(src, idxOf(src, '우습네요'))?.lifesteal || 0))), '흡혈')) stats.count('우습네요');
+  { const g = SG(src); if (g?.drain && dmg > 0 && src.hp > 0 && src.owner !== target.owner) heal(src, Math.round(dmg * g.drain), '증표 흡수'); }
   if (src && src.hp > 0 && src.owner !== target.owner && hasPassive(src, '플레쉬') && heal(src, Math.round(dmg * 0.1), '플레쉬')) stats.count('플레쉬');
   return dmg;
 }
 export function heal(u, amt, why = '') {
   if (!u.owner.field.includes(u) || amt <= 0 || u.st.noheal) return 0;
-  if (SKC && u.owner === SKC.u.owner) amt = skScale(amt);   // 스킬 레벨
+  if (SKC && u.owner === SKC.u.owner) { amt = skScale(amt); if (SKC.g.heal) amt *= SKC.g.heal; }   // 스킬 레벨 · 증표 v2 회복 배율
   const h = Math.min(u.maxHp - u.hp, Math.round(amt)); if (h <= 0) return 0;
   u.hp += h; emit({ type: 'heal', unit: u, amt: h, why }); return h;
 }
-export function healHero(p, amt) { if (SKC && p === SKC.u.owner) amt = skScale(amt); const b = p.hp; p.hp = Math.min((p.maxHp || RULES.HERO_HP), p.hp + Math.round(amt)); if (p.hp > b) emit({ type: 'heroHeal', p, amt: p.hp - b }); return p.hp - b; }
+export function healHero(p, amt) { if (SKC && p === SKC.u.owner) { amt = skScale(amt); if (SKC.g.heal) amt *= SKC.g.heal; } const b = p.hp; p.hp = Math.min((p.maxHp || RULES.HERO_HP), p.hp + Math.round(amt)); if (p.hp > b) emit({ type: 'heroHeal', p, amt: p.hp - b }); return p.hp - b; }
 
 /** 수비대장 흔들림: 큰 한 방 → 1턴 ATK·DEF 감소 (수비대장마다 쿨타임), 흔들리는 동안 받는 피해 일부가 진영 HP로 */
 function staggerHit(t, dmg, src) {
@@ -264,13 +303,13 @@ export function damageHero(p, dmg, srcOwner, kind = 'hit', srcUnit = null) {
   }
   if (srcOwner && srcOwner !== p && heroLocked(srcOwner)) return 0;
   if (p.st.heroInvuln) { emit({ type: 'heroImmune', p }); return 0; }
-  if (SKC && srcOwner === SKC.u.owner && srcOwner !== p && kind !== 'self' && dmg > 0) dmg = Math.max(1, Math.round(skScale(dmg)));   // 스킬 레벨 (보스 진영)
+  if (SKC && srcOwner === SKC.u.owner && srcOwner !== p && kind !== 'self' && dmg > 0) { dmg = Math.max(1, Math.round(skScale(dmg))); if (srcUnit === SKC.u && SKC.g.dmg) dmg = Math.max(1, Math.round(dmg * (1 + SKC.g.dmg / 100))); }   // 스킬 레벨 (보스 진영) · 증표 v2 피해 +%
   if (srcUnit && srcOwner && srcOwner !== p && srcUnit.card?.grade === 'MYTHIC RARE') dmg = Math.max(1, Math.round(dmg * RULES.MR_HERO_DMG_RATIO));
   if (p.st.heroShield) dmg = Math.max(1, Math.round(dmg / (1 + p.st.heroShield.def)));
   p.hp -= dmg;
   if (srcUnit && dmg > 0 && srcUnit.owner !== p) emit({ type: 'dealt', src: srcUnit, dmg });
   if (kind !== 'attack' && kind !== 'overflow') emit({ type: 'hero', p, dmg, kind });
-  if (srcUnit && srcUnit.hp > 0 && hasPassive(srcUnit, '우습네요')) heal(srcUnit, Math.round(dmg * 0.3), '흡혈');
+  if (srcUnit && srcUnit.hp > 0 && hasPassive(srcUnit, '우습네요')) heal(srcUnit, Math.round(dmg * (0.3 + (sigM(srcUnit, idxOf(srcUnit, '우습네요'))?.lifesteal || 0))), '흡혈');
   if (srcUnit && srcUnit.hp > 0 && hasPassive(srcUnit, '플레쉬')) heal(srcUnit, Math.round(dmg * 0.1), '플레쉬');
   if (p.hp <= 0) {
     const zen = !p.once['참선'] && findPassiveUnit(p, '참선');
@@ -304,12 +343,12 @@ export function checkDeath(u, killer = null) {
     if (src) { src.fired[nm + ':rev'] = 1; stats.count(nm); u.hp = Math.max(1, Math.round(u.maxHp * WISH_REVIVE_HP));
       emit({ type: 'passive', unit: src, name: nm, text: `${u.card.name} 부활! HP ${WISH_REVIVE_HP * 100}%` }); emit({ type: 'heal', unit: u, amt: u.hp, why: nm }); refreshAll(p); return false; } }
   // 제발…그만 (문유선): 사망 시 1회 부활, HP 100%, 디버프 제거, 1턴 면역 + 도발
-  if (hasPassive(u, '제발…그만') && !u.fired['제발…그만']) {
-    u.fired['제발…그만'] = 1; stats.count('제발…그만');
+  if (hasPassive(u, '제발…그만') && (u.fired['제발…그만'] | 0) < 1 + (sigM(u, idxOf(u, '제발…그만'))?.revive | 0)) {   // 증표 v2: 부활 횟수 +N
+    u.fired['제발…그만'] = (u.fired['제발…그만'] | 0) + 1; stats.count('제발…그만');
     emit({ type: 'passive', unit: u, name: '제발…그만', skill: (u.sk || []).find(s => s.name === '제발…그만') });
     for (const [k, s] of Object.entries(u.st)) if (STATUS[s.kind]?.debuff || s.atk < 0 || s.def < 0) delete u.st[k];
     u.curse = 0; u.hp = u.maxHp;
-    addStatus(u, 'immune', 1, {}, 'immune'); addStatus(u, 'taunt', 1, {}, 'taunt');
+    addStatus(u, 'immune', 1 + (sigM(u, idxOf(u, '제발…그만'))?.reviveImm | 0), {}, 'immune'); addStatus(u, 'taunt', 1, {}, 'taunt');
     emit({ type: 'heal', unit: u, amt: u.maxHp, why: '제발…그만' }); refreshAll(p);
     return false;
   }
@@ -364,7 +403,7 @@ export function checkDeath(u, killer = null) {
   // 표식: 사망 시 시전자 MP 회복
   for (const s of Object.values(u.st)) if (s.mpOnDeath && s.caster && s.caster.owner.field.includes(s.caster)) gainMp(s.caster, s.caster.maxMp * s.mpOnDeath, s.label);
   // 천사의 절규: 아군 사망마다
-  for (const a of p.field) if (hasPassive(a, '천사의 절규')) { stats.count('천사의 절규'); a.cry++; heal(a, a.maxHp * 0.2, '천사의 절규'); emit({ type: 'passive', unit: a, name: '천사의 절규' }); }
+  for (const a of p.field) if (hasPassive(a, '천사의 절규')) { stats.count('천사의 절규'); a.cry++; heal(a, a.maxHp * (0.2 + (sigM(a, idxOf(a, '천사의 절규'))?.cryHeal || 0)), '천사의 절규'); emit({ type: 'passive', unit: a, name: '천사의 절규' }); }
   if (killer && killer.owner !== p) {
     const o = killer.owner, before = o.mana || 0;
     o.mana = Math.min(o.manaPool ? o.maxMana : RULES.MANA_MAX, before + Math.round(u.card.cost * RULES.KILL_MANA_RATIO));   // 제한 마나: 시작 마나까지
@@ -407,7 +446,7 @@ function onUnlockCheck(u) {
     if (u.fired[s.name] || (onceGame && u.owner.once[s.name])) continue;
     u.fired[s.name] = 1; if (onceGame) u.owner.once[s.name] = 1;
     emit({ type: 'passive', unit: u, name: s.name, skill: s });
-    PASSIVE_ONCE[s.name](u, u.owner, u.owner.foe, s);
+    withSig(u, skIdx(u, s), () => PASSIVE_ONCE[s.name](u, u.owner, u.owner.foe, s));   // 증표 v2 (본투킬 지속 +N 등)
     stats.count(s.name);
     refreshAll(u.owner);
   }
@@ -478,26 +517,33 @@ const isBuffSt = s => BUFF_KINDS.has(s.kind) || (s.kind === 'mod' && !isDebuffSt
 function cleanseAll(u) { let n = 0; for (const [k, s] of Object.entries(u.st)) if (isDebuffSt(s)) { delete u.st[k]; n++; } if (n && u.owner) refreshAll(u.owner); return n; }
 /** 다회 타격: 대상 하나에 n회. 반환: 죽였는지 */
 function multiHit(src, t, n, pct, opt = {}) {
+  n = NH(src, n);
+  if (SG(src)?.sides) {   // 증표 v2: 대상 확대 (양 옆도 같은 타격)
+    const f = t.owner, nb = sides(f, t).filter(x => !spares(src, x));
+    for (let i = 0; i < n; i++) { if (f.field.includes(t) && t.hp > 0) damageUnit(t, skillDamage(src, t, pct, opt), src); for (const x of nb) if (f.field.includes(x) && x.hp > 0) damageUnit(x, skillDamage(src, x, pct, opt), src); }
+    nb.forEach(x => checkDeath(x, src));
+    return checkDeath(t, src);
+  }
   for (let i = 0; i < n; i++) { if (!t.owner.field.includes(t) || t.hp <= 0) break; damageUnit(t, skillDamage(src, t, pct, opt), src); }
   return checkDeath(t, src);
 }
 /** 적 전체 n회 타격. 반환: 사망자 수 */
 function hitAll(src, f, n, pct, opt = {}) {
-  const targets = live(f); let dead = 0;
+  const targets = live(f); let dead = 0; n = NH(src, n);
   for (let i = 0; i < n; i++) for (const t of targets) if (f.field.includes(t) && t.hp > 0) damageUnit(t, skillDamage(src, t, pct, opt), src);
   for (const t of targets) if (checkDeath(t, src)) dead++;
   return dead;
 }
 /** 조건에 맞는 적만 n회 타격. 반환: 사망자 수 */
 function hitAllWhere(src, f, n, pct, pred) {
-  const targets = live(f).filter(pred); let dead = 0;
+  const targets = live(f).filter(pred); let dead = 0; n = NH(src, n);
   for (let i = 0; i < n; i++) for (const t of targets) if (f.field.includes(t) && t.hp > 0) damageUnit(t, skillDamage(src, t, pct), src);
   for (const t of targets) if (checkDeath(t, src)) dead++;
   return dead;
 }
 /** 적 전체 n회 타격, 대상별 옵션(optFn(t) → { extra, ignoreDef }). 반환: 사망자 수 */
 function hitAllBy(src, f, n, pct, optFn) {
-  const targets = live(f); let dead = 0;
+  const targets = live(f); let dead = 0; n = NH(src, n);
   for (let i = 0; i < n; i++) for (const t of targets) if (f.field.includes(t) && t.hp > 0) damageUnit(t, skillDamage(src, t, pct, optFn(t)), src);
   for (const t of targets) if (checkDeath(t, src)) dead++;
   return dead;
@@ -524,7 +570,7 @@ const freezeOn = t => { if (!t.freezeBlock && !t.st.freeze && !t.undying && !t.b
 const ccEach = (f, ts, p, apply) => ts.forEach(t => { if (f.field.includes(t) && t.hp > 0 && sChance(p)) apply(t); });
 /** 지정 대상 n회 타격 (extra(t): 대상별 피해 배율). 반환 { dead, dmg, ts } */
 function hitSet(src, f, ts, n, pct, opt = {}, extra = null) {
-  let dead = 0, dmg = 0;
+  let dead = 0, dmg = 0; n = NH(src, n);
   for (let i = 0; i < n; i++) for (const t of ts) if (f.field.includes(t) && t.hp > 0) dmg += damageUnit(t, skillDamage(src, t, pct, extra ? { ...opt, extra: extra(t) } : opt), src);
   for (const t of ts) if (checkDeath(t, src)) dead++;
   return { dead, dmg, ts };
@@ -546,10 +592,11 @@ const tauntSelf = (u, name, turns, def, endHeal = 0) => { addStatus(u, 'taunt', 
 /** 고정 피해 + 양 옆 고정 피해, 사망자 있으면 MP 회복 */
 const fixedBlast = (u, f, t, main, side, mp) => { if (!t) return; const nb = sides(f, t); damageUnit(t, main, u); nb.forEach(x => damageUnit(x, side, u)); let d = 0; [t, ...nb].forEach(x => { if (checkDeath(x, u)) d++; }); if (d) gainMp(u, u.maxMp * mp, '사망자 발생'); };
 /** 주 대상 피해 + 양 옆에 그 피해의 r */
-const splash = (u, f, t, pct, r) => { if (!t) return; const nb = sides(f, t); const d = damageUnit(t, skillDamage(u, t, pct), u); nb.forEach(x => damageUnit(x, Math.max(1, Math.round(d * r)), u)); [t, ...nb].forEach(x => checkDeath(x, u)); };
+const splash = (u, f, t, pct, r) => { if (!t) return; r += SG(u)?.split || 0; const nb = sides(f, t); const d = damageUnit(t, skillDamage(u, t, pct), u); nb.forEach(x => damageUnit(x, Math.max(1, Math.round(d * r)), u)); [t, ...nb].forEach(x => checkDeath(x, u)); };
 /** 주 대상 n회 타격, 매 타격마다 양 옆에 그 피해의 r. 반환 { dead, ts } (주 대상+양 옆) */
 function multiSplash(u, f, t, n, pct, r) {
   if (!t) return { dead: true, ts: [] };
+  n = NH(u, n); r += SG(u)?.split || 0;   // 증표 v2: 타격 +N · 분산율 +%p
   for (let i = 0; i < n; i++) {
     if (!t.owner.field.includes(t) || t.hp <= 0) break;
     const d = damageUnit(t, skillDamage(u, t, pct), u);
@@ -570,7 +617,7 @@ function hitAllOverflow(src, f, pct) {
 }
 /** 다회 타격 + 중간에 대상이 쓰러지면 다음 대상으로 (전이마다 남은 횟수 -1) */
 function retargetHits(src, f, n, pct, pick) {
-  let t = pick(live(f)), left = n;
+  let t = pick(live(f)), left = NH(src, n);
   while (t && left > 0) {
     damageUnit(t, skillDamage(src, t, pct), src); left--;
     if (checkDeath(t, src)) { left--; t = pick(live(f)); if (t && left > 0) emit({ type: 'log', text: `${src.card.name}: ${t.card.name}에게 전이 (남은 ${left}회)` }); }
@@ -580,7 +627,7 @@ function retargetHits(src, f, n, pct, pick) {
 const fixedAll = (u, f, n) => { const ts = live(f); ts.forEach(t => damageUnit(t, n, u)); ts.forEach(t => checkDeath(t, u)); };
 /** 하지혜 [죽지 않으려면 죽여] 1회분: 대상들에게 30%×4, 그 뒤 HP 50% 미만이면 1턴 출혈 */
 function jihyeStrike(u, ts) {
-  for (let i = 0; i < 4; i++) ts.forEach(t => { if (t.owner.field.includes(t) && t.hp > 0) damageUnit(t, skillDamage(u, t, 0.3), u); });
+  for (let i = 0, n = NH(u, 4); i < n; i++) ts.forEach(t => { if (t.owner.field.includes(t) && t.hp > 0) damageUnit(t, skillDamage(u, t, 0.3), u); });
   ts.forEach(t => { if (!checkDeath(t, u) && t.owner.field.includes(t) && t.hp < t.maxHp * 0.5) bleedOn(t, u, 1); });
 }
 const pickRandom = arr => arr.length ? arr[Math.floor(rng() * arr.length)] : null;
@@ -632,7 +679,9 @@ export const ACTIVE = {
   '언니가...잘할게': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.15, {}, t => t.base.gender === 'MALE' ? 1.1 : 1); ccEach(f, o.ts, 0.2, t => paraOn(t)); },
   '네가...범인이니?': (u, p, f) => { const o = hitSet(u, f, live(f), 4, 0.2); ccEach(f, o.ts, 0.5, t => bleedOn(t, u, 1)); },
   '네가...그랬니?': (u, p, f) => { const o = hitSet(u, f, live(f), 4, 0.2); ccEach(f, o.ts, 0.25, t => paraOn(t)); },
-  '용서...못해...': (u, p, f) => { const t = by(males(f), x => x.hp, -1); if (t) multiHit(u, t, 2, 1.0, { ignoreDef: 0.5 }); },
+  '용서...못해...': (u, p, f) => { const g = SG(u);   // 증표 v2: 조건 해제(성별 무관) · 랜덤 3인
+    if (g?.tgt === 'rand3') { const pool = g.anyGender ? live(f) : males(f), ts = []; while (pool.length && ts.length < 3) ts.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]); ts.forEach(t => multiHit(u, t, 2, 1.0, { ignoreDef: 0.5 })); return; }
+    const t = by(g?.anyGender ? live(f) : males(f), x => x.hp, -1); if (t) multiHit(u, t, 2, 1.0, { ignoreDef: 0.5 }); },
   // 강두식 10514 (NPC)
   '내가 더 강해!': (u, p, f) => { const t = by(live(f), x => x.card.ATK); if (t && !multiHit(u, t, 5, 0.2) && sChance(0.1)) bleedOn(t, u, 1); },
   // 이예지 10516 (NPC)
@@ -683,7 +732,7 @@ export const ACTIVE = {
   '쓸데없는 생각은 그만해': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.4); o.ts.forEach(t => { if (f.field.includes(t) && t.hp > 0) addStatus(t, 'poison', 2, { pct: 0.15, caster: u }, 'poison'); }); },
   '살고 싶은거야? 진짜?': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.4); o.ts.forEach(t => { if (f.field.includes(t) && t.hp > 0) paraOn(t); }); },
   '지옥 구경...시켜줄까?': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.4); o.ts.forEach(t => { if (!f.field.includes(t) || t.hp <= 0) return; const m = Math.round(t.mp * 0.95); if (m > 0) { t.mp -= m; emit({ type: 'mp', unit: t, amt: -m }); } }); },
-  '아니야. 그냥 사라지자.': (u, p, f) => live(f).filter(t => (t.card.cost || 0) < 45).forEach(t => instaKill(t, u, true)),
+  '아니야. 그냥 사라지자.': (u, p, f) => { const th = 45 + (SG(u)?.costTh || 0); live(f).filter(t => (t.card.cost || 0) < th).forEach(t => instaKill(t, u, true)); },   // 증표 v2: 기준 코스트 +N
   '난 착한 어린이가 아니야!': (u, p, f) => hitAll(u, f, 3, 0.2),
   '빠르고 쉽게 가시죠?': (u, p, f) => hitAll(u, f, 3, 0.2),
   // 어린 임예리 10535: 적 전체 30%×5, 처치 수만큼 쿨타임 -1
@@ -697,7 +746,7 @@ export const ACTIVE = {
   // 시트 12/4: [저를 아시나요?] 2턴 DEF +20% · 즉시 HP 20% / [우리 만난 적 있죠?] 2턴 피해 면역 · 매 턴 HP 10% / [다음에 또 볼까요?] 2턴 피해 면역 · 2턴 간 아군 반격 처치. 면역은 겹치면 시간만 새로 채움(addStatus 가 더 긴 쪽 유지)
   '저를 아시나요?': (u, p) => live(p).forEach(a => { addStatus(a, '저를 아시나요?', 2, { def: 0.2, label: 'DEF +20%' }, 'mod'); heal(a, a.maxHp * 0.2, '저를 아시나요?'); }),
   '우리 만난 적 있죠?': (u, p) => live(p).forEach(a => { addStatus(a, 'immune', 2, {}, 'immune'); addStatus(a, 'regen', 2, { pct: 0.1 }, 'regen'); }),
-  '다음에 또 볼까요?': (u, p) => { live(p).forEach(a => addStatus(a, 'immune', 2, {}, 'immune')); p.st.counterKill = { t: Math.max(p.st.counterKill?.t || 0, 2 + (TURN.p === p ? 1 : 0)) }; emit({ type: 'log', text: `${u.card.name}: 2턴 간 아군 반격으로도 상대가 쓰러집니다` }); },
+  '다음에 또 볼까요?': (u, p) => { live(p).forEach(a => addStatus(a, 'immune', 2, {}, 'immune')); p.st.counterKill = { t: Math.max(p.st.counterKill?.t || 0, 2 + (SG(u)?.dur | 0) + (TURN.p === p ? 1 : 0)) }; emit({ type: 'log', text: `${u.card.name}: 2턴 간 아군 반격으로도 상대가 쓰러집니다` }); },
   // 천혜영 10523
   '만만하게 보면 큰일나': (u, p, f) => { const o = hitSet(u, f, live(f), 3, 0.2); ccEach(f, o.ts, 0.2, t => bleedOn(t, u, 1)); },
   // 이동주 10524
@@ -761,7 +810,7 @@ export const ACTIVE = {
   'Nullus Deus est': (u, p, f) => { const d = hitAll(u, f, 1, 1.0, { ignoreDef: 0.4 }); if (d) gainMp(u, 15 * d, '처치'); },
   // 김동욱
   '잘린다': (u, p, f) => { const ts = live(f); hitAll(u, f, 3, 0.2); ts.forEach(t => f.field.includes(t) && sChance(0.4) && bleedOn(t, u)); },
-  '러시안룰렛': (u, p, f) => { const t = by(live(f), x => x.card.cost); if (t) instaKill(t, u);
+  '러시안룰렛': (u, p, f) => { const t = by(live(f), x => x.card.cost); if (t) { if (SG(u)?.pierce) { delete t.st.immune; delete t.st.endure; } instaKill(t, u); }   // 증표 v2: 피해 면역·불사 무시
     if (u.hp > 1) damageUnit(u, Math.floor(u.hp * 0.99), null); },   // 대가: 자신의 현재 HP 99% 하락 (피해 면역·불사는 뚫지 않음, 최소 1 남음)
   // 하승진
   // 시트 12/4 (형님: 크게 버프): S1 10%×2 · MP 50% 제거 · 40% 마비 / S2 버프 제거 · ATK·DEF -15%(1턴) · 10%×2 · 30% 마비 / S3 적 전체 버프 제거 · 30%×4 · 준 피해의 20% MP 회복 · 70% 1턴 중독
@@ -821,7 +870,7 @@ export const ACTIVE = {
   '人鬼相半': (u, p, f) => { const ts = live(f); hitAll(u, f, 3, 0.2); ts.forEach(t => f.field.includes(t) && t.hp > 0 && sChance(0.3) && freezeOn(t)); },   // 시트 11/17: 20%×3, 30% 동결
   '夜不談鬼': (u, p, f) => { const ts = live(f); hitAll(u, f, 6, 0.2); ts.forEach(t => f.field.includes(t) && t.hp > 0 && sChance(0.3) && freezeOn(t)); },   // 시트 11/17: 20%×6, 30% 동결
   // 김신현
-  '신기하네요': (u, p, f, s) => { const t = by(live(f), x => x.card.ATK); if (!t) return; const ts = [t, ...sides(f, t)]; for (let i = 0; i < 5; i++) for (const x of ts) if (f.field.includes(x) && x.hp > 0) damageUnit(x, skillDamage(u, x, 0.2), u); let d = 0; ts.forEach(x => { if (checkDeath(x, u)) d++; }); u.cd[s.name] = Math.max(0, u.cd[s.name] - d); },   // 시트 11/17: 공격력 최저 + 양 옆 20%×5, 처치 수만큼 쿨타임 -1
+  '신기하네요': (u, p, f, s) => { const t = by(live(f), x => x.card.ATK); if (!t) return; const ts = [t, ...sides(f, t)]; for (let i = 0, n = NH(u, 5); i < n; i++) for (const x of ts) if (f.field.includes(x) && x.hp > 0) damageUnit(x, skillDamage(u, x, 0.2), u); let d = 0; ts.forEach(x => { if (checkDeath(x, u)) d++; }); u.cd[s.name] = Math.max(0, u.cd[s.name] - d); },   // 시트 11/17: 공격력 최저 + 양 옆 20%×5, 처치 수만큼 쿨타임 -1
   '진멸의 여제': (u, p, f) => { const ts = live(f); hitAll(u, f, 2, 0.4); ts.forEach(t => { if (f.field.includes(t) && t.hp > 0) bleedOn(t, u, 2); }); },
   '존재의 증명': (u, p, f) => { live(f).forEach(t => { const cls = String(t.card.class || '').toUpperCase(); if (cls === 'ABYSS' || cls === 'LIGHT') return; addStatus(t, '존재의 증명', 3, { hpCut: 0.8, caster: u, label: '존재의 증명: 3턴 후 현재 HP 80% 상실' }, '존재의 증명'); }); },
   // 임예리
@@ -843,9 +892,12 @@ export const ACTIVE = {
   '죽을지도 몰라': (u, p, f, s) => { const d = hitAll(u, f, 5, 0.2, { ignoreDef: 0.3 }); u.cd[s.name] = Math.max(0, u.cd[s.name] - d); },   // 시트 11/17: 본진 타격·MP 제거, 처치 수만큼 쿨타임 -1
   '죽는다…': (u, p, f) => { const d = hitAll(u, f, 5, 0.2, { ignoreDef: 0.5 }); if (d) gainMp(u, 10 * d, '처치'); },   // 시트 11/17: 본진 타격 → 적 전체 20%×5
   // [각성] 윤진아
-  '여기는 뇌입니다': (u, p, f) => { const t = by(live(f), x => x.card.cost, -1); if (!t) return; let killed = false, heroHits = 0; for (let i = 0; i < 3; i++) { if (!killed) { damageUnit(t, skillDamage(u, t, 0.5, { ignoreDef: 0.3 }), u); killed = checkDeath(t, u); } else { heroHitOr(u, f, 0.5); heroHits++; } } if (killed && !heroHits) heroHitOr(u, f, 0.5); },
-  '이게 심장인가요?': (u, p, f) => { let t = by(live(f), x => x.card.cost); for (let i = 0; i < 4 && t; i++) { damageUnit(t, skillDamage(u, t, 0.5, { ignoreDef: 0.3 }), u); if (checkDeath(t, u)) t = by(live(f), x => x.card.cost); } },
-  '감당…해주세요.': (u, p, f) => { const t = by(live(f), x => x.card.ATK, -1); if (t && multiHit(u, t, 5, 0.5, { ignoreDef: 0.3 })) { u.mp = u.maxMp; emit({ type: 'mp', unit: u, amt: 'MAX' }); } },
+  '여기는 뇌입니다': (u, p, f) => { const t = by(live(f), x => x.card.cost, -1); if (!t) return; let killed = false, heroHits = 0; for (let i = 0, n = NH(u, 3); i < n; i++) { if (!killed) { damageUnit(t, skillDamage(u, t, 0.5, { ignoreDef: 0.3 }), u); killed = checkDeath(t, u); } else { heroHitOr(u, f, 0.5); heroHits++; } } if (killed && !heroHits) heroHitOr(u, f, 0.5); },
+  '이게 심장인가요?': (u, p, f) => { const g = SG(u);   // 증표 v2: 대상 랜덤 3인 → 전원 (효과 동일)
+    if (g?.tgt) { const pool = live(f), ts = g.tgt === 'all' ? pool : []; if (g.tgt === 'rand3') while (pool.length && ts.length < 3) ts.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]); ts.forEach(t => multiHit(u, t, 4, 0.5, { ignoreDef: 0.3 })); return; }
+    let t = by(live(f), x => x.card.cost); for (let i = 0, n = NH(u, 4); i < n && t; i++) { damageUnit(t, skillDamage(u, t, 0.5, { ignoreDef: 0.3 }), u); if (checkDeath(t, u)) t = by(live(f), x => x.card.cost); } },
+  '감당…해주세요.': (u, p, f) => { if (SG(u)?.tgt === 'all') { let k = 0; live(f).forEach(t => { if (multiHit(u, t, 5, 0.5, { ignoreDef: 0.3 })) k++; }); if (k) { u.mp = u.maxMp; emit({ type: 'mp', unit: u, amt: 'MAX' }); } return; }   // 증표 v2: 대상 전원
+    const t = by(live(f), x => x.card.ATK, -1); if (t && multiHit(u, t, 5, 0.5, { ignoreDef: 0.3 })) { u.mp = u.maxMp; emit({ type: 'mp', unit: u, amt: 'MAX' }); } },
   // [각성] 임유리
   '아름다운 고통의 키스(眞)': (u, p, f) => { fixedAll(u, f, 120); yuriKiss(u, f, 0.7, 'confuse'); },
   '더 울어, 예쁘게!(眞)': (u, p, f) => { fixedAll(u, f, 250); yuriKiss(u, f, 0.7, 'confuse'); },
@@ -853,7 +905,7 @@ export const ACTIVE = {
   // 정석윤
   '분리한다': (u, p, f) => { hitAll(u, f, 3, 0.15); debuffAll(f, '분리한다', 2, { def: -0.15, label: 'DEF -15%' }); },
   '결합한다': (u, p, f) => { hitAll(u, f, 3, 0.15); live(f).forEach(t => { if (sChance(0.4)) addStatus(t, 'disrupt', 1, {}, 'disrupt'); else emit({ type: 'miss', unit: t, text: '확률 실패' }); }); },
-  '파괴한다': (u, p, f) => { hitAll(u, f, 3, 0.15); live(f).forEach(t => { for (let i = 0; i < 2 && t.level > 1; i++) levelDown(t); const m = Math.round(t.mp * 0.4); t.mp -= m; emit({ type: 'mp', unit: t, amt: -m }); onLevelChange(t); }); },
+  '파괴한다': (u, p, f) => { const g = SG(u), L = 2 + (g?.lvDown | 0), mc = 0.4 + (g?.mpCut || 0); hitAll(u, f, 3, 0.15); live(f).forEach(t => { for (let i = 0; i < L && t.level > 1; i++) levelDown(t); const m = Math.round(t.mp * Math.min(1, mc)); t.mp -= m; emit({ type: 'mp', unit: t, amt: -m }); onLevelChange(t); }); },
   // ===== v2 신규 =====
   // 민홍기 [용서는 없다]: 적 전체 20%×2, 각 30% 확률 1턴 출혈
   '용서는 없다': (u, p, f) => { const ts = live(f); hitAll(u, f, 2, 0.2); ts.forEach(t => { if (f.field.includes(t) && t.hp > 0 && sChance(0.3)) bleedOn(t, u, 1); }); },
@@ -871,7 +923,7 @@ export const ACTIVE = {
   '배신의 향연': (u, p, f) => { const t = by(live(f), x => x.base.MOR || 0); if (t) addStatus(u, 'decoy', 1, { proxy: t, healOnKill: 1, label: `${t.card.name} 대신 맞기` }, 'decoy'); },
   '제발 그냥 가줘': (u, p, f) => { const m = sigilFor(u, '제발 그냥 가줘'), ms = males(f).sort((a, b) => b.card.cost - a.card.cost).slice(0, m?.targets ?? 1);   // 증표: 대상 수, 남성 없으면 코스트 최고 적 HP 일부
     if (!ms.length) { const t = m?.fallback_hp_pct && by(live(f), x => x.card.cost, -1); if (t) { damageUnit(t, Math.ceil(t.hp * m.fallback_hp_pct / 100), u); checkDeath(t, u); } return; }
-    ms.forEach(t => damageUnit(t, Math.ceil(t.hp * 0.8), u)); ms.forEach(t => checkDeath(t, u)); },
+    const cut = SG(u)?.cut ?? 0.8; ms.forEach(t => damageUnit(t, Math.ceil(t.hp * cut), u)); ms.forEach(t => checkDeath(t, u)); },   // 증표 v2: 80% → 90%
   '피눈물': (u, p, f) => { const t = by(males(f), x => x.base.MOR || 0); if (!t) return; const i = f.field.indexOf(t); const nb = [f.field[i - 1], f.field[i + 1]].filter(Boolean); damageUnit(t, Math.round(u.maxHp * 0.4), u); nb.forEach(x => damageUnit(x, Math.max(1, Math.round(u.maxHp * 0.16)), u)); [t, ...nb].forEach(x => checkDeath(x, u)); },
   '너는 몰라': (u, p, f) => debuffAll(f, '너는 몰라', 1, { atk: -0.15, def: -0.15, label: 'ATK·DEF -15%' }),
   '너의 이름은?': (u, p, f) => { const t = by(live(f), x => x.base.MOR || 0, -1); if (t && sChance(0.4) && addStatus(t, 'para', 2, {}, 'para')) addStatus(t, '너의 이름은?', 2, { def: -0.15, label: 'DEF -15%' }, 'mod'); else emit({ type: 'miss', unit: u, text: '확률 실패' }); },
@@ -885,7 +937,7 @@ export const ACTIVE = {
   '드와트': (u, p, f) => { const t = by(live(f), x => x.card.cost); if (t && !multiHit(u, t, 3, 0.2) && sChance(0.2)) bleedOn(t, u); },
   '프리즈 드 페르': (u, p, f) => { const t = by(live(f), x => x.base.MOR || 0); if (t) multiHit(u, t, 3, 0.3, { ignoreDef: 0.2 }); },
   '사랑해': (u, p, f) => live(f).forEach(t => addStatus(t, 'dot', 2, { pct: 0.05, caster: u, label: '사랑해' }, 'dot')),
-  '다 괜찮아': (u, p, f) => live(f).forEach(t => { if (t.level > 1) { levelDown(t); onLevelChange(t); } }),
+  '다 괜찮아': (u, p, f) => { const L = 1 + (SG(u)?.lvDown | 0); live(f).forEach(t => { if (t.level > 1) { for (let i = 0; i < L && t.level > 1; i++) levelDown(t); onLevelChange(t); } }); },   // 증표 v2: 배틀 레벨 -N
   '헤에~ 그게 최선이야?': (u, p, f) => { const t = by(live(f), x => x.card.cost); if (!t) return; const i = f.field.indexOf(t); const nb = [f.field[i - 1], f.field[i + 1]].filter(Boolean); damageUnit(t, 150, u); if (checkDeath(t, u)) { nb.forEach(x => damageUnit(x, 40, u)); nb.forEach(x => checkDeath(x, u)); } },
   'variable smash': (u, p, f) => { const ts = live(f).sort((a, b) => a.card.cost - b.card.cost).slice(0, 2); if (ts.length === 1) multiHit(u, ts[0], 4, 0.3); else ts.forEach(t => multiHit(u, t, 2, 0.3)); },
   'deep database': (u, p, f) => { const t = by(live(f), x => x.base.MOR || 0); if (t) multiHit(u, t, 3, 0.4); addStatus(u, 'immune', 1, {}, 'immune'); },
@@ -981,7 +1033,7 @@ export const ACTIVE = {
   // ===== 2026-10-22 신규 =====
   // 황예영
   '누나니까!': u => tauntSelf(u, '누나니까!', 1, 0.2, 0.2),
-  '언니니까!': u => { addStatus(u, 'thorns', 2, { cm: 2.4, label: '언니니까!: 반격 +140%' }, 'thorns'); addStatus(u, 'endure', 2, { label: '언니니까!: 불사' }, 'endure'); },
+  '언니니까!': u => { addStatus(u, 'thorns', 2, { cm: 2.4, label: '언니니까!: 반격 +140%' }, 'thorns'); if (SG(u)?.immSwap) addStatus(u, 'immune', 2, {}, 'immune'); else addStatus(u, 'endure', 2, { label: '언니니까!: 불사' }, 'endure'); },   // 증표 v2: 불사 → 피해 면역
   '내 동생 건드리지마!': (u, p) => addStatus(u, 'guard', 2, { ids: [YEEUN_ID, JUNTAE_ID], heal: { [YEEUN_ID]: 0.1 }, label: '예은·준태 대신 맞기' }, 'guard'),
   // 하지혜
   '죽이지 않으면 죽어': u => { addStatus(u, 'taunt', 2, {}, 'taunt'); addStatus(u, 'thorns', 2, { cm: 2.4, endHeal: 0.3, label: '죽이지 않으면 죽어: 반격 = 피해의 120%, 종료 시 HP 30% 회복' }, 'thorns'); },
@@ -1082,7 +1134,7 @@ export function provoker(u) {
   return b && b.hp > 0 && u.owner?.foe?.field.includes(b) && !b.undying ? b : null;
 }
 /** 대상 조건이 있는 스킬 (상대 필드에 해당 성별이 없으면 비활성) */
-const REQ = { '용서...못해...': f => males(f).length, '따라오시지?': f => females(f).length, '그녀를 따라와요': f => males(f).length, '그녀가 따라가요': f => males(f).length, '누나가 더 강해요': f => males(f).length, '누나가 더 멋져요': f => males(f).length, '피곤한 아침입니다': f => males(f).length, '피곤한 저녁이 왔습니다': f => males(f).length,
+const REQ = { '용서...못해...': (f, u) => sigM(u, idxOf(u, '용서...못해...'))?.anyGender ? live(f).length : males(f).length, '따라오시지?': f => females(f).length, '그녀를 따라와요': f => males(f).length, '그녀가 따라가요': f => males(f).length, '누나가 더 강해요': f => males(f).length, '누나가 더 멋져요': f => males(f).length, '피곤한 아침입니다': f => males(f).length, '피곤한 저녁이 왔습니다': f => males(f).length,
   '나? 폭격기야~': f => bomberTargets(f).length, '약해보이냐? 진짜?': (f, u) => lowMorMales(u.owner).length, '너한테만 통하는 기술이야': f => females(f).length, '에이스의 힘이다': f => females(f).length,
   '껌밟기': f => females(f).length, '나쁜 남자': f => females(f).length, '진짜 악당': f => females(f).length,
   '너는 내가 끝낸다!': f => f.field.some(x => String(x.base.id) === CHANGWON_ID), '되겠냐?': f => females(f).length, '귀여운 고문자': f => females(f).length,
@@ -1132,7 +1184,7 @@ export function redirectAttack(attacker, target) {
 }
 /** 장미가시: 표식된 공격자가 임예리를 기본 공격 → 일반 반격 대신 기본 공격 100% (= 50% × 2) */
 export const roseCounter = (target, attacker) => !!attacker?.st?.['장미가시의 세레나데'] && String(attacker.st['장미가시의 세레나데'].rose?.base?.id) === String(target.base.id);
-export const counterMult = (target, attacker) => (target.st.pleading ? 2.5 : 1) * (hasPassive(target, '이게 반격이야') ? 1.5 : 1) * (target.st.thorns?.cm || 1) * (roseCounter(target, attacker) ? 2 : 1);
+export const counterMult = (target, attacker) => (target.st.pleading ? (target.st.pleading.cm ?? 2.5) : 1) * (hasPassive(target, '이게 반격이야') ? 1.5 : 1) * (target.st.thorns?.cm || 1) * (roseCounter(target, attacker) ? 2 : 1);
 /** 정치욱 [그렇게 느려도 되겠어?]: 기본 공격 회피 판정 */
 export function evadeChance(target) {
   return Math.min(RULES.EVADE_CAP, baseEvade(target.card) + (target.card?.gear?.evade || 0) + (target.st.evade?.p || 0));
@@ -1169,7 +1221,7 @@ export function useSkill(u, s) {
   emit({ type: 'skill', unit: u, skill: s });
   stats.count(s.name);
   refreshAll(p);
-  const prevSKC = SKC, slv = skillLvOf(u, s); SKC = slv > 1 ? { u, m: skillLvMult(slv), p: skillLvProb(slv) } : null;
+  const prevSKC = SKC; SKC = mkSKC(u, s);   // 스킬 레벨 + 증표 v2
   const prevA = ACTOR; ACTOR = u;
   try { ACTIVE[s.name](u, p, p.foe, s); } finally { SKC = prevSKC; ACTOR = prevA; }
   refreshAll(p);
@@ -1193,14 +1245,16 @@ export function afterBasicHit(attacker, target) {
     const tp = target.owner;
     // 정아람 水火相剋: 불속성 적이 아군 공격 → 人鬼相半 반격 (MP 30 소모, 30 미만이면 미발동)
     if (attacker.card.class === 'FIRE') for (const a of [...tp.field]) if (hasPassive(a, '水火相剋') && a.mp >= 30 && attacker.owner.field.includes(attacker)) {
-      a.mp -= 30; emit({ type: 'passive', unit: a, name: '水火相剋' }); stats.count('水火相剋'); ACTIVE['人鬼相半'](a, tp, tp.foe);
+      a.mp -= 30; emit({ type: 'passive', unit: a, name: '水火相剋' }); stats.count('水火相剋');
+      for (let i = 0, n = 1 + (sigM(a, idxOf(a, '水火相剋'))?.counterN | 0); i < n && attacker.owner.field.includes(attacker); i++) withSig(a, idxOf(a, '人鬼相半'), () => ACTIVE['人鬼相半'](a, tp, tp.foe));   // 증표 v2: 반격 횟수 +N, 1스킬 개조 적용
     }
     // 임예리 장미가시 반격은 resolveAttack의 반격 배율(×2 = 기본 공격 100%)로 처리 — 일반 반격을 대체
     if (roseCounter(target, attacker)) { emit({ type: 'passive', unit: target, name: '장미가시 반격', text: '일반 반격 대신 기본 공격 100%' }); stats.count('장미가시 반격'); }
     // 하지혜 [너도 언젠간 죽어]: 아군 여성이 기본 공격을 받으면 공격자에게 [죽지 않으려면 죽여] (MP·쿨타임 무관)
     if (target.base.gender === 'FEMALE' && attacker.owner.field.includes(attacker)) {
       const jh = tp.field.find(x => x !== target && hasPassive(x, '너도 언젠간 죽어') && !x.st.para && !x.st.freeze && !x.st.confuse);
-      if (jh) { emit({ type: 'passive', unit: jh, name: '너도 언젠간 죽어', text: `${attacker.card.name}에게 [죽지 않으려면 죽여] 반격` }); stats.count('너도 언젠간 죽어'); jihyeStrike(jh, [attacker]); }
+      if (jh) { emit({ type: 'passive', unit: jh, name: '너도 언젠간 죽어', text: `${attacker.card.name}에게 [죽지 않으려면 죽여] 반격` }); stats.count('너도 언젠간 죽어');
+        for (let i = 0, n = 1 + (sigM(jh, idxOf(jh, '너도 언젠간 죽어'))?.counterN | 0); i < n && attacker.owner.field.includes(attacker); i++) withSig(jh, idxOf(jh, '죽지 않으려면 죽여'), () => jihyeStrike(jh, [attacker])); }   // 증표 v2: 반격 횟수 +N, 2스킬 개조 적용
     }
     // 정다윤 영혼을 강탈합니다: 기본 공격한 상대 MP 20% 제거
     const ss = target.st.soulsteal;
@@ -1243,7 +1297,7 @@ export function turnStart(p) {
   for (const u of p.field) { const g = u.st.guard; if (g?.heal) for (const a of [...p.field]) { const r = g.heal[String(a.base.id)]; if (r) heal(a, a.maxHp * r, '내 동생 건드리지마!'); } }
   // 임혜리 주님의 기적: 아군 최대 HP 10% 회복, 품성(MOR) 50 이상 +5%p. 본진은 회복하지 않음
   const hy = findPassiveUnit(p, '주님의 기적');
-  if (hy) { emit({ type: 'passive', unit: hy, name: '주님의 기적' }); stats.count('주님의 기적'); p.field.forEach(a => heal(a, a.maxHp * ((a.base.MOR || 0) >= 50 ? 0.15 : 0.10))); }
+  if (hy) { emit({ type: 'passive', unit: hy, name: '주님의 기적' }); stats.count('주님의 기적'); withSig(hy, idxOf(hy, '주님의 기적'), () => p.field.forEach(a => heal(a, a.maxHp * ((a.base.MOR || 0) >= 50 ? 0.15 : 0.10)))); }
   // [염원] 최윤아 지켜주고 싶어: 매 턴 아군 전체 HP 10% 회복
   const wy = findPassiveUnit(p, '지켜주고 싶어');
   if (wy) { emit({ type: 'passive', unit: wy, name: '지켜주고 싶어' }); stats.count('지켜주고 싶어'); p.field.forEach(a => heal(a, a.maxHp * 0.1, '지켜주고 싶어')); }
@@ -1255,7 +1309,10 @@ export function turnStart(p) {
   for (const u of [...p.field]) { const ps = u.st.poison; if (ps && p.field.includes(u)) { TICK = 'poison'; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * (ps.pct || 0.15))), null); } finally { TICK = null; } checkDeath(u, ps.caster || null); } }
   // 김성진 Noli spem tibi erigere (시트 11/17): 김성진이 상대 필드에 있는 동안 출혈 유지 (새로 나온 카드 포함). 김성진이 없으면 이 출혈은 풀림
   { const noli = findPassiveUnit(f, 'Noli spem tibi erigere');
-    for (const u of [...p.field]) { if (noli && !u.st.bleed) { bleedOn(u, noli, 99, 0.05, { noli: true }); if (u.st.bleed) stats.count('Noli spem tibi erigere'); } else if (!noli && u.st.bleed?.noli) delete u.st.bleed; } }
+    for (const u of [...p.field]) { if (noli && !u.st.bleed) { bleedOn(u, noli, 99, 0.05, { noli: true }); if (u.st.bleed) stats.count('Noli spem tibi erigere'); } else if (!noli && u.st.bleed?.noli) delete u.st.bleed; }
+    // 증표 v2 (메피스토의 배회 LV5): 김성진이 있는 동안 중독(매 턴 HP -3%)도 유지
+    const np = noli && sigM(noli, idxOf(noli, 'Noli spem tibi erigere'))?.noliPoison;
+    for (const u of [...p.field]) { if (np && !u.st.dot) addStatus(u, 'dot', 99, { pct: RULES.DOT_BB_PCT, caster: noli, noli: true, label: '중독: 매 턴 HP -3%' }, 'dot'); else if (!np && u.st.dot?.noli) delete u.st.dot; } }
   // v2: 체력 고갈 / 재생
   for (const u of [...p.field]) {
     const dt = u.st.dot; if (dt) { let d = Math.max(1, Math.round(u.maxHp * dt.pct)); if (dt.minOne) d = Math.min(d, u.hp - 1); if (d > 0) { TICK = 'poison'; try { damageUnit(u, d, null); } finally { TICK = null; } checkDeath(u, dt.caster || null); } }
@@ -1283,7 +1340,7 @@ export function turnStart(p) {
   // [각성] 임유리 공허의 제왕: 턴 시작 시 적 전체 + 본진 10% 자동 공격 (시트 11/17)
   for (const u of [...p.field]) if (hasPassive(u, '공허의 제왕') && p.field.includes(u)) {
     emit({ type: 'passive', unit: u, name: '공허의 제왕' }); stats.count('공허의 제왕');
-    hitAll(u, f, 1, 0.1); heroHit(u, f, 0.1);
+    withSig(u, idxOf(u, '공허의 제왕'), () => { hitAll(u, f, 1, 0.1); heroHit(u, f, 0.1); });
   }
   // 오설화 [이래서 제가 유명해요]·김재신 [리얼 아이돌!]: 턴 시작 시 적 전체 8% 자동 타격
   for (const u of [...p.field]) for (const nm of ['이래서 제가 유명해요', '리얼 아이돌!']) if (hasPassive(u, nm) && p.field.includes(u) && f.field.length) {
@@ -1291,13 +1348,13 @@ export function turnStart(p) {
     if (hitAll(u, f, 1, 0.08) && nm === '리얼 아이돌!') gainMp(u, u.maxMp * 0.1, '처치');
   }
   // 이동주 [친절하고 멋집니다.]: 턴 시작 시 적 전체 10% 타격, 준 피해의 5% 회복
-  for (const u of [...p.field]) if (hasPassive(u, '친절하고 멋집니다.') && p.field.includes(u) && f.field.length) { emit({ type: 'passive', unit: u, name: '친절하고 멋집니다.' }); stats.count('친절하고 멋집니다.'); drainAll(u, f, 1, 0.1, 0.05, '친절하고 멋집니다.'); }
+  for (const u of [...p.field]) if (hasPassive(u, '친절하고 멋집니다.') && p.field.includes(u) && f.field.length) { emit({ type: 'passive', unit: u, name: '친절하고 멋집니다.' }); stats.count('친절하고 멋집니다.'); withSig(u, idxOf(u, '친절하고 멋집니다.'), () => drainAll(u, f, 1, 0.1, 0.05, '친절하고 멋집니다.')); }
   // 임예리 [자수정 눈물의 지옥 교향곡] (시트 12/4): 매 턴 시작 시 모든 적을 공격력 10%로 타격, 준 피해는 임예리 체력으로 흡수 (이전: 적 ATK·DEF -2%·HP -5% 누적)
-  for (const u of [...p.field]) if (hasPassive(u, '자수정 눈물의 지옥 교향곡') && p.field.includes(u) && f.field.length) { emit({ type: 'passive', unit: u, name: '자수정 눈물의 지옥 교향곡' }); stats.count('자수정 눈물의 지옥 교향곡'); drainAll(u, f, 1, 0.1, 1, '자수정 눈물의 지옥 교향곡'); }
+  for (const u of [...p.field]) if (hasPassive(u, '자수정 눈물의 지옥 교향곡') && p.field.includes(u) && f.field.length) { emit({ type: 'passive', unit: u, name: '자수정 눈물의 지옥 교향곡' }); stats.count('자수정 눈물의 지옥 교향곡'); withSig(u, idxOf(u, '자수정 눈물의 지옥 교향곡'), () => drainAll(u, f, 1, 0.1, 1, '자수정 눈물의 지옥 교향곡')); }
   // 이진경 [the incarnation of SATAN] (시트 12/4): 매 턴 시작 시 모든 적을 공격력 10%로 타격, 이 타격으로 쓰러진 적 1명마다 이진경 모든 스킬 쿨타임 -1 (이전: 턴 끝 적 HP 3% 흡수)
   for (const u of [...p.field]) if (hasPassive(u, 'the incarnation of SATAN') && p.field.includes(u) && f.field.length) {
     emit({ type: 'passive', unit: u, name: 'the incarnation of SATAN' }); stats.count('the incarnation of SATAN');
-    const d = hitAll(u, f, 1, 0.1);
+    const d = withSig(u, idxOf(u, 'the incarnation of SATAN'), () => hitAll(u, f, 1, 0.1));
     if (d) { for (const k of Object.keys(u.cd)) u.cd[k] = Math.max(0, u.cd[k] - d); emit({ type: 'log', text: `${u.card.name}: 처치 ${d}명 · 모든 스킬 쿨타임 -${d}` }); }
   }
   // 유나리 [나만의 드와트입니다!] (시트 11/27): 턴 시작 시 적 전체 5% 타격, 살아남은 적마다 10% 출혈 1턴
