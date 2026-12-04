@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { execSync } from 'node:child_process';
 import { PGlite } from '@electric-sql/pglite';
+import {gitShow} from './git_show.mjs';
 const rd = f => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
 const ids = ['7703759698107299042', '7692130048193495360'];
 const files = await Promise.all(['staging', 'production'].map(e => rd(`supabase/special_summon_${e}.sql`)));
@@ -190,7 +191,7 @@ for (const [i, sql] of files.entries()) {
   const db = new PGlite(); await baseDb(db);
   const prep = q => q.replace('pg_catalog.pg_control_system()', 'public.test_control()').replace("notify pgrst, 'reload schema';", '');
   await db.exec(`create function public.test_control() returns table(system_identifier text) language sql as $$select '${ids[0]}'::text$$;`);
-  await db.exec(prep(execSync('git show 86a6388b01aa1741eeda724b8b257c98177a429e:supabase/special_summon_staging.sql', { cwd: new URL('..', import.meta.url), encoding: 'utf8' })));   // #583 v1
+  await db.exec(prep(gitShow('86a6388b01aa1741eeda724b8b257c98177a429e','supabase/special_summon_staging.sql')));   // #583 v1
   const a = crypto.randomUUID(); await db.query('insert into auth.users values($1)', [a]);
   await db.query("select public._shop_apply($1, '{\"special_tickets\":20}', 'test', 'r')", [a]);
   const pull = async n => { await db.exec(`begin; set local role authenticated; set local request.jwt.claim.sub = '${a}';`); const r = (await db.query(`select public.special_summon_draw('hajihye-20261113', ${n}) r`)).rows[0].r; await db.exec('commit'); return r; };
