@@ -7,10 +7,13 @@
 import re, sys
 G = '7703759698107299042'
 def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
+# 12/4 스킬 수정(#818) 직후 값으로 고정 (증표 v2 이후 엔진은 build_sigil1204_hash_sql.py)
 NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'), 'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'), 'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+    'pvp_policy_v3': 'aa3d6ac55de302a6f9873968fd3687c552ea0d20e844dc87c84e8731c1785837',
+    'guildbattle_policy_v4': '72ca7d47731a7497c78c6de72919e026b2cff3085a1c0fb41ff67ce60a61f462',
+    'arcade_policy_v5': '67472a23ef888b2467bec983983a154a2ebf1fe682b807f414d298c9e6f567fd',
+    'battle_replay_policy_v6': '7878cf4f385996d631da39eede19191f5d6da8127b34319e36f8913230233993',
+    'battle_replay_policy_v7': '46f7afb1a411ab1a7d570a68db1cf1f4aca46f829280902dda6bcf438d840d94',
 }
 # 직전 값 = 현재 staging 기준 (12/2 나이 정리 후 + guildbattle 은 12/2 균열 토벌 30k 후)
 PREV = {

@@ -299,7 +299,7 @@ export function equip(type, unit, p) {
 export function counterHit(u, dmg, src) {
   if (dmg <= 0 || u.hp <= 0) return 0;
   const before = u.hp, r = damageUnit(u, dmg, src, { silent: true });
-  if (u.hp < 1 && !src?.owner?.st?.counterKill) u.hp = 1;   // 정한서 [이게 반격입니다!] (시트 11/27): 2턴 간 반격으로도 쓰러짐
+  if (u.hp < 1 && !src?.owner?.st?.counterKill && !src?.st?.thorns?.canKill) u.hp = 1;   // 증표 v2 (선미영 LV5): 반격으로 처치 가능   // 정한서 [이게 반격입니다!] (시트 11/27): 2턴 간 반격으로도 쓰러짐
   return Math.min(r, before - Math.max(0, u.hp));
 }
 export function resolveAttack(me, opp, unit, target) {
@@ -319,7 +319,9 @@ export function resolveAttack(me, opp, unit, target) {
   const rd = redirectAttack(unit, target);
   if (rd.decoyOf) {   // 대신 맞기: 공격자 쪽 카드가 맞고 반격 없음, 처치 XP는 시전자
     const proxy = rd.target, caster = rd.decoyOf;
-    const r1 = damageUnit(proxy, calcDamage(unit.card, proxy.card), unit, { silent: true });
+    const dc = caster.st.decoy || {};   // 증표 v2 (최윤희·이혜경): 대신 맞는 상대 피해 +% · 확률 출혈 1턴 (누적 없음)
+    const r1 = damageUnit(proxy, Math.round(calcDamage(unit.card, proxy.card) * (1 + (dc.subDmg || 0) / 100)), unit, { silent: true });
+    if (dc.subBleed && proxy.hp > 0 && !proxy.st.bleed && chance(dc.subBleed / 100)) bleedOn(proxy, caster, 1);
     ev.push({ type: 'hit', unit, target: proxy, d1: r1, d2: 0, mult: elementMultiplier(unit.card.class, proxy.card.class) });
     if (proxy.hp <= 0 && checkDeath(proxy, caster) && caster.st.decoy?.healOnKill) heal(caster, caster.maxHp, '배신의 향연');
     return ev;

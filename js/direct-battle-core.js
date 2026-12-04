@@ -143,7 +143,7 @@ function applyBossCd(stage, enemies) {
 
 function combatCard(raw) {
   const src = raw?.loan && typeof raw.loan === 'object'
-    ? { ...raw.loan, id: raw.id, uid: raw.uid, gear: raw.gear || raw.loan.gear || [], sigil: raw.sigil ?? raw.loan.sigil ?? null }
+    ? { ...raw.loan, id: raw.id, uid: raw.uid, gear: raw.gear || raw.loan.gear || [], sigil: raw.sigil ?? raw.loan.sigil ?? null, gsig: raw.gsig ?? raw.loan.gsig ?? null }
     : raw;
   const card = snapCard(src, id => byId.get(String(id)), 'tower');
   if (!card) return null;

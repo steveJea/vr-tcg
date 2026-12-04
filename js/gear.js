@@ -6,7 +6,7 @@
   const TIER = ['', '낡은', '일반', '고급', '희귀', '영웅', '전설', '심연'];
   const STAT = { atk: '공격력', hp: '체력', def: '방어력', crit: '치명타', evade: '회피', mp: '시작 MP' };
   const OPT = { crit_dmg: '치명 피해', elem_dmg: '속성 피해', crit: '치명타', dmg_reduce: '피해 감소', debuff_resist: '디버프 저항', evade: '회피', mp_regen: 'MP 회복', kill_mp: '처치 시 MP', cooldown: '쿨타임' };
-  const SIGIL_ICON = { '10118': 'sigil_1_1', '10415': 'sigil_1_2', '10325': 'sigil_1_3' };
+  const V2 = () => window.VRGearCore?.SIGIL_V2 || {}, GEN = () => window.VRGearCore?.SIGIL_GEN || {};   // 증표 v2 (js/sigil-v2.js): 전용 40종 · 범용
   const SR_UP = ['SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'];
   const file = s => s === 'acc' ? 'accessory' : s;
   const iconOf = d => d ? `img/gear/${file(d.slot)}_${d.tier}_${d.id.split('_')[2]}.webp` : '';
@@ -30,7 +30,9 @@
           sig: Object.fromEntries((sc.data || []).map(x => [x.plus, x.frags])), src: ss.data || [], xr: +((sx.data || []).find(x => x.key === 'exchange_rate')?.v || 3), storyOn: +((sx.data || []).find(x => x.key === 'story_boss_on')?.v ?? 0) === 1 };
       }
       const { data, error } = await sb().rpc('gear_status'); if (error) throw error;
-      st = data; return st;
+      st = data;
+      try { const g = await sb().from('player_gsigils').select('gid,plus,frags,equipped_card'); st.gsigils = g.error ? [] : (g.data || []); } catch { st.gsigils = []; }   // 범용 증표 (sigil_v2_staging.sql 전이면 빈 목록)
+      return st;
     } catch (e) { if (/PGRST20[25]|42883|42P01|does not exist|Could not find/i.test(`${e?.code} ${e?.message}`)) off = true; console.warn('[gear]', e?.message); return null; }
   }
   const mine = cardId => (st?.gear || []).filter(g => g.card === String(cardId));
@@ -57,17 +59,19 @@
   async function rpc(fn, args) {
     const { data, error } = await sb().rpc(fn, args);
     if (error) { const m = error.message || ''; toast(/not enough gold/.test(m) ? '🪙 골드가 부족해요' : /not enough dust/.test(m) ? '✨ 장비 가루가 부족해요' : `⚠️ ${m}`); return null; }
-    if (data && data.ok === false) { toast(`⚠️ ${({ 'card not owned': '서버에 없는 인재예요', gem: `보석이 부족해요 (${data.need})`, max: '가방이 최대예요', 'not found': '장비를 찾을 수 없어요', 'bag full': '🎒 가방이 꽉 찼어요. 정리한 뒤 받아 주세요', 'locked or equipped': '🔒 잠금·장착 중인 장비는 팔거나 분해할 수 없어요', 'max plus': '이미 +5예요', 'not enough frags': '조각이 부족해요', 'already crafted': '이미 만든 증표예요', 'not crafted': '먼저 증표를 만들어 주세요', 'not selectable': '이 인재는 고를 수 없어요', 'no exchange': '교환할 수 없는 인재예요', 'no options': '부옵션이 없는 장비예요', 'event only': '이벤트 전용이에요', unsupported: '아직 받을 수 없는 우편이에요' })[data.reason] || data.reason}`); return null; }
+    if (data && data.ok === false) { toast(`⚠️ ${({ 'card not owned': '서버에 없는 인재예요', exclusive: '전용 증표 장착 중', 'not crafted': '미제작', gem: `보석이 부족해요 (${data.need})`, max: '가방이 최대예요', 'not found': '장비를 찾을 수 없어요', 'bag full': '🎒 가방이 꽉 찼어요. 정리한 뒤 받아 주세요', 'locked or equipped': '🔒 잠금·장착 중인 장비는 팔거나 분해할 수 없어요', 'max plus': '이미 +5예요', 'not enough frags': '조각이 부족해요', 'already crafted': '이미 만든 증표예요', 'not crafted': '먼저 증표를 만들어 주세요', 'not selectable': '이 인재는 고를 수 없어요', 'no exchange': '교환할 수 없는 인재예요', 'no options': '부옵션이 없는 장비예요', 'event only': '이벤트 전용이에요', unsupported: '아직 받을 수 없는 우편이에요' })[data.reason] || data.reason}`); return null; }
     await load(true); return data || {};
   }
 
   // 인재 정보의 4칸
   function slotsHTML(cardId, grade) {
     if (!st) return '';
-    const eq = mine(cardId), sr = SR_UP.includes(grade);
+    const eq = mine(cardId), sr = true;   // 증표 칸: 모든 등급
     const t = (slot, label, g) => { const d = g && defs[g.def]; return `<button class="gear-slot ${d ? 'gt' + d.tier : 'empty'}" data-gslot="${slot}" title="${esc(d ? d.name : label)}">${img(d && iconOf(d), slot)}${g?.plus ? `<i>+${g.plus}</i>` : ''}<span>${esc(d ? d.name : label)}</span></button>`; };
-    const sg = sr && sigils[cardId], own = (st.sigils || []).find(s => s.card === String(cardId));
-    const sigTile = sr ? `<button class="gear-slot sigil ${own?.plus != null ? 'on' : 'empty'}" data-gslot="sigil" title="증표">${img(sg && own?.plus != null ? `img/gear/${SIGIL_ICON[cardId]}.webp` : '', 'sigil')}${own?.plus != null ? `<i>+${own.plus}</i>` : ''}<span>${sg ? esc(sg.name) : '증표'}</span></button>` : '';
+    const sg = sigils[cardId] && V2()[String(cardId)], own = (st.sigils || []).find(s => s.card === String(cardId)), ex = sg && own?.plus != null;
+    const gs = !ex && (st.gsigils || []).find(x => x.equipped_card === String(cardId) && x.plus != null), gd = gs && GEN()[gs.gid];
+    const on = ex || gd, nm = ex ? sg.name : gd ? gd.name : sg ? sg.name : '증표';
+    const sigTile = `<button class="gear-slot sigil ${on ? 'on' : 'empty'}" data-gslot="sigil" title="증표">${img(ex ? sg.icon : gd ? gd.icon : '', 'sigil')}${on ? `<i>LV${(ex ? own.plus : gs.plus) + 1}</i>` : ''}<span>${esc(nm)}</span></button>`;
     return `<div class="gear-slots ${sr ? 'four' : 'three'}">${SLOTS.map(([s, l]) => t(s, l, eq.find(g => slotOf(g) === s))).join('')}${sigTile}</div>`;
   }
   function bind(root, cardId, grade, reopen) {
@@ -79,29 +83,56 @@
   }
 
   // 증표: 조각 → 제작(+0) → 강화(+1~+5). 교환: 다른 인재 조각 3개 → 1개
-  const CHAR = { '10118': '민홍기', '10415': '최윤희', '10325': '임유리' };
+  const CHAR = new Proxy({}, { get: (_, c) => V2()[String(c)]?.char || '' });
   const SRC_TXT = { story_boss: '스토리 보스 소탕', raid_select: '조직 토벌 순위', guild_shop: '조직 상점', pvp_shop: 'PvP 상점', event: '이벤트', exchange: '조각 교환' };
-  const sigIcon = c => SIGIL_ICON[c] ? `img/gear/${SIGIL_ICON[c]}.webp` : '';
+  const sigIcon = c => V2()[String(c)]?.icon || '';
+  const pctTxt = o => [['atk', '공'], ['def', '방'], ['hp', '체']].filter(([k]) => o[k]).map(([k, l]) => `${l} +${o[k]}%`).join(' · ');
+  const sum = (steps, lv) => { const t = { atk: 0, def: 0, hp: 0 }; for (let i = 0; i <= lv; i++) for (const k in t) t[k] += steps[i][k] || 0; return t; };
+  /** 단계표: LV1~6 (지금 단계 강조) */
+  const stepsHTML = (steps, cur) => `<div class="gear-sig">${cur != null ? `<div><b>${pctTxt(sum(steps, cur)) || '-'}</b></div>` : ''}${steps.map((x, i) => `<div class="${cur != null && i <= cur ? '' : 'gear-dim'}"><small>LV${i + 1}</small> ${pctTxt(x)}${x.txt ? ` · ${esc(x.txt)}` : ''}</div>`).join('')}</div>`;
   function sigilPop(cardId) {
     if (window.VRUnlocks && !window.VRUnlocks.guard('sigil')) return;
     cardId = String(cardId);
-    const sg = sigils[cardId], own = (st.sigils || []).find(s => s.card === cardId);
-    if (!sg) return pop(`<div class="gear-big">${img('', 'sigil')}</div><b>증표</b><p class="gear-dim">🔒</p>`);
+    const sg = sigils[cardId], own = (st.sigils || []).find(s => s.card === cardId), v2 = V2()[cardId];
+    if (!sg || !v2) return genList(cardId);   // 전용 증표가 없는 카드 → 범용 증표
     const cur = own?.plus ?? null, fr = own?.frags || 0, step = (sg.steps || [])[cur ?? 0], nx = cur == null ? 0 : cur + 1, need = cost.sig[nx], max = cur === 5;
     const srcs = cost.src.filter(x => x.card_id === cardId && (x.source !== 'story_boss' || cost.storyOn)).map(x => SRC_TXT[x.source] || x.source);
-    const m = pop(`<div class="gear-big">${img(sigIcon(cardId), 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(sg.name)}</b> ${cur != null ? `<span class="gear-plus">+${cur}</span>` : ''}
+    const m = pop(`<div class="gear-big">${img(sigIcon(cardId), 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(v2.name)}</b> ${cur != null ? `<span class="gear-plus">LV${cur + 1}</span>` : ''}
       <div class="gear-dim">${esc(CHAR[cardId] || '')}</div>
-      <div class="gear-sig">${cur == null ? '<small>만들면 (+0)</small>' : ''}${sigTxt(step)}</div>${cur != null && sg.steps[cur + 1] ? `<div class="gear-sig next"><small>다음 +${cur + 1}</small>${sigTxt(sg.steps[cur + 1])}</div>` : ''}
-      ${max ? '<div class="gear-dim"><img class="ui-ic" src="img/ui/cur_dust.webp" alt="">완성 (+5)</div>' : `<div class="sig-bar"><i style="width:${Math.min(100, fr / need * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>`}
-      <div class="gear-acts">${max ? '' : `<button class="gear-btn main" data-s="up" ${fr >= need ? '' : 'disabled'}>${cur == null ? '🔨 증표 만들기' : `⬆️ +${nx} 강화`}<small>조각 ${need}</small></button>`}
-        <button class="gear-btn" data-s="ex">🔄 조각 교환</button></div>
+      ${stepsHTML(v2.steps, cur)}
+      ${max ? '<div class="gear-dim">LV6</div>' : `<div class="sig-bar"><i style="width:${Math.min(100, fr / need * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>`}
+      <div class="gear-acts">${max ? '' : `<button class="gear-btn main" data-s="up" ${fr >= need ? '' : 'disabled'}>${cur == null ? '🔨 만들기' : `⬆️ LV${nx + 1}`}<small>조각 ${need}</small></button>`}
+        <button class="gear-btn" data-s="ex">🔄 조각 교환</button>${cur == null ? '<button class="gear-btn" data-s="gen">범용</button>' : ''}</div>
       ${srcs.length ? `<div class="gear-dim">얻는 곳: ${srcs.join(' · ')}</div>` : ''}`, 'item');
     m.querySelector('[data-s="up"]')?.addEventListener('click', async e => {
       const b = e.currentTarget;
-      if (!await ask(`<div class="gear-big">${img(sigIcon(cardId), 'sigil')}</div><div>${cur == null ? `조각 ${need}개로 <b>${esc(sg.name)}</b>을 만들까요?` : `조각 ${need}개로 <b>+${cur} → +${nx}</b> 강화할까요? (확정 성공)`}</div>`)) return;
+      if (!await ask(`<div class="gear-big">${img(sigIcon(cardId), 'sigil')}</div><div>${cur == null ? `조각 ${need}개로 <b>${esc(v2.name)}</b> 제작` : `조각 ${need}개 · LV${cur + 1} → LV${nx + 1}`}</div>`)) return;
       b.disabled = true; const r = await rpc(cur == null ? 'sigil_craft' : 'sigil_enhance', { p_card: cardId });
-      if (r) { m.remove(); toast(cur == null ? `🔨 ${sg.name} 완성!` : `⬆️ ${sg.name} +${nx}`); sigilPop(cardId); } else b.disabled = false; });
+      if (r) { m.remove(); toast(cur == null ? `🔨 ${v2.name}` : `⬆️ ${v2.name} LV${nx + 1}`); sigilPop(cardId); } else b.disabled = false; });
     m.querySelector('[data-s="ex"]').onclick = () => { m.remove(); exchangePop(cardId); };
+    m.querySelector('[data-s="gen"]')?.addEventListener('click', () => { m.remove(); genList(cardId); });
+  }
+  // 범용 증표: 목록 → 상세 (제작·강화·이 카드에 장착/해제)
+  function genList(cardId) {
+    const G = GEN(), mineG = id => (st.gsigils || []).find(x => x.gid === id);
+    const m = pop(`<b>범용 증표</b><div class="gear-drops">${Object.entries(G).map(([id, d]) => { const o = mineG(id);
+      return `<button class="gear-drop" data-g="${id}">${img(d.icon, 'sigil', o?.plus != null ? '' : 'dim')}<span>${esc(d.name)}${o?.plus != null ? ` LV${o.plus + 1}` : ''}${o?.equipped_card === cardId ? ' ✔' : ''}</span></button>`; }).join('')}</div>`, 'item');
+    m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { m.remove(); genPop(b.dataset.g, cardId); });
+  }
+  function genPop(id, cardId) {
+    const d = GEN()[id]; if (!d) return;
+    const o = (st.gsigils || []).find(x => x.gid === id), cur = o?.plus ?? null, fr = o?.frags || 0, nx = cur == null ? 0 : cur + 1, need = cost.sig[nx], max = cur === 5;
+    const exOn = (st.sigils || []).some(s => s.card === cardId && s.plus != null), here = o?.equipped_card === cardId;
+    const who = o?.equipped_card && !here ? (window.TCG?.cardById?.(o.equipped_card)?.name || '') : '';
+    const m = pop(`<div class="gear-big">${img(d.icon, 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(d.name)}</b> <span class="gear-plus">${esc(d.rarity)}${cur != null ? ` · LV${cur + 1}` : ''}</span>
+      ${who ? `<div class="gear-dim">${esc(who)}</div>` : ''}${stepsHTML(d.steps, cur)}
+      ${max ? '<div class="gear-dim">LV6</div>' : `<div class="sig-bar"><i style="width:${Math.min(100, fr / (need || 1) * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>`}
+      <div class="gear-acts">${max ? '' : `<button class="gear-btn main" data-s="up" ${fr >= need ? '' : 'disabled'}>${cur == null ? '🔨 만들기' : `⬆️ LV${nx + 1}`}<small>조각 ${need}</small></button>`}
+        ${cur != null && cardId && !exOn ? `<button class="gear-btn" data-s="eq">${here ? '해제' : '장착'}</button>` : ''}</div>`, 'item');
+    m.querySelector('[data-s="up"]')?.addEventListener('click', async e => { const b = e.currentTarget;
+      if (!await ask(`<div class="gear-big">${img(d.icon, 'sigil')}</div><div>${cur == null ? `조각 ${need}개로 <b>${esc(d.name)}</b> 제작` : `조각 ${need}개 · LV${cur + 1} → LV${nx + 1}`}</div>`)) return;
+      b.disabled = true; const r = await rpc(cur == null ? 'gsigil_craft' : 'gsigil_enhance', { p_gid: id }); if (r) { m.remove(); genPop(id, cardId); } else b.disabled = false; });
+    m.querySelector('[data-s="eq"]')?.addEventListener('click', async () => { const r = await rpc('gsigil_equip', { p_gid: id, p_card: here ? null : cardId }); if (r) { m.remove(); deckNote(); genPop(id, cardId); } });
   }
   // 교환: 다른 증표 조각 (rate) → 이 인재 1
   function exchangePop(to) {
@@ -354,7 +385,8 @@
   function forCard(cardId) {
     const gear = mine(cardId).map(g => { const d = defs?.[g.def]; return d && { stat: d.main_stat, pct: +d.main_pct, plus: g.plus | 0, opts: g.opts || [] }; }).filter(Boolean);
     const sg = (st?.sigils || []).find(s => s.card === String(cardId));
-    return { gear, sigil: sg?.plus ?? null };
+    const gs = (st?.gsigils || []).find(x => x.equipped_card === String(cardId) && x.plus != null);
+    return { gear, sigil: sg?.plus ?? null, gsig: gs ? { id: gs.gid, plus: gs.plus } : null };
   }
   // 장비 바뀜 → PvP 방어 덱·구역 전쟁 덱은 저장할 때 서버가 장비를 담아 둠 (supabase/gear_snap.sql) → 다시 저장 안내
   const deckNote = () => toast('⚠️ PvP 방어·구역 전쟁 덱 재저장');

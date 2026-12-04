@@ -7,12 +7,38 @@ export const GEAR_MODE = {
 };
 export const PLUS_MULT = [1, 1.10, 1.20, 1.35, 1.50, 1.70];
 export const STAT_CAP = 45;   // 장비로 오르는 HP·ATK·DEF 각각 상한 (퍼센트, 모드 배율 적용 전)
-// 증표 단계표 (supabase/gear_v1.sql sigil_defs 와 같은 값)
-export const SIGILS = {"10118": [{"plus": 0, "skill": "무답무용", "hit_pct": 35, "hits": 6, "bleed_pct": 40}, {"plus": 1, "skill": "무답무용", "hit_pct": 40, "hits": 6, "bleed_pct": 45}, {"plus": 2, "skill": "무답무용", "hit_pct": 40, "hits": 7, "bleed_pct": 50, "cooldown": 3}, {"plus": 3, "skill": "무답무용", "hit_pct": 45, "hits": 7, "bleed_pct": 60, "cooldown": 3}, {"plus": 4, "skill": "무답무용", "hit_pct": 50, "hits": 7, "bleed_pct": 70, "cooldown": 3}, {"plus": 5, "skill": "무답무용", "hit_pct": 50, "hits": 7, "bleed_pct": 70, "cooldown": 3, "vs_bleed_dmg_pct": 30, "on_kill_extra_hits": 3}], "10415": [{"plus": 0, "skill": "제발 그냥 가줘", "cooldown": 6, "mp": 75, "fallback_hp_pct": 40}, {"plus": 1, "skill": "제발 그냥 가줘", "cooldown": 6, "mp": 70, "fallback_hp_pct": 50}, {"plus": 2, "skill": "제발 그냥 가줘", "cooldown": 5, "mp": 65, "fallback_hp_pct": 50, "also": {"skill": "나 좀 내버려둬", "cooldown": 4}}, {"plus": 3, "skill": "제발 그냥 가줘", "cooldown": 4, "mp": 60, "fallback_hp_pct": 60, "also": {"skill": "나 좀 내버려둬", "cooldown": 4}}, {"plus": 4, "skill": "제발 그냥 가줘", "cooldown": 4, "mp": 55, "fallback_hp_pct": 60, "also": {"skill": "나 좀 내버려둬", "cooldown": 4, "duration": 2}}, {"plus": 5, "skill": "제발 그냥 가줘", "cooldown": 3, "mp": 50, "fallback_hp_pct": 60, "targets": 2, "also": {"skill": "나 좀 내버려둬", "cooldown": 4, "duration": 2}}], "10325": [{"plus": 0, "a": {"skill": "천천히 찢는 사랑", "hit_pct": 55, "hits": 2, "bleed_pct": 70}, "b": {"hp_pct": [10, 15], "cap": [160, 240], "cc_pct": 40}}, {"plus": 1, "a": {"skill": "천천히 찢는 사랑", "hit_pct": 60, "hits": 2, "bleed_pct": 75}, "b": {"hp_pct": [10, 15], "cap": [180, 270], "cc_pct": 45}}, {"plus": 2, "a": {"skill": "천천히 찢는 사랑", "hit_pct": 50, "hits": 3, "bleed_pct": 80}, "b": {"hp_pct": [12, 18], "cap": [200, 300], "cc_pct": 50}}, {"plus": 3, "a": {"skill": "천천히 찢는 사랑", "hit_pct": 55, "hits": 3, "bleed_pct": 80, "bleed_dmg_pct": 8}, "b": {"hp_pct": [12, 18], "cap": [200, 300], "cc_pct": 50, "mp": 35}}, {"plus": 4, "a": {"skill": "천천히 찢는 사랑", "hit_pct": 60, "hits": 3, "bleed_pct": 90, "bleed_dmg_pct": 8}, "b": {"hp_pct": [14, 20], "cap": [230, 340], "cc_pct": 55, "mp": 35}}, {"plus": 5, "a": {"skill": "천천히 찢는 사랑", "hit_pct": 65, "hits": 3, "bleed_pct": 100, "bleed_dmg_pct": 8, "vs_bleed_dmg_pct": 30}, "b": {"hp_pct": [15, 22], "cap": [230, 340], "cc_pct": 60, "mp": 35, "cc_then_bleed": true}}]};
+// 증표 v2 (40종 · LV1~6, js/sigil-v2.js). 예전 3종 단계표(무답무용·제발 그냥 가줘·피어난 키스)는 v2 로 교체 — 같은 카드 id·보유 단계 그대로
+import { SIGIL_V2, SIGIL_GEN } from './sigil-v2.js';
+export const SIGILS = {};   // (예전 형식, 비어 있음) sigilFor 는 예전 형식만 읽음
+export { SIGIL_V2, SIGIL_GEN };
+// 범용 증표 장비 보정 키 (g_*) → card.gear 키
+const GEN_GEAR = { g_crit: 'crit', g_evade: 'evade', g_critDmg: 'critDmg', g_dr: 'dr', g_mpStart: 'mpStart', g_mpRegen: 'mpRegen', g_killMp: 'killMp', g_debRes: 'debRes' };
+/** 증표 v2 단계 lv(0~5)까지의 효과를 스킬 번호(1~4)별로 합침. 숫자는 더하고, durK 는 상태별로 더하고, tgt 는 나중 단계 우선 */
+export function sigilMods(def, lv) {
+  const out = { 1: {}, 2: {}, 3: {}, 4: {} }, hp = { 1: {}, 2: {}, 3: {}, 4: {} };
+  for (let i = 0; i <= lv && i < def.steps.length; i++) for (const f of def.steps[i].fx) {
+    const ss = f.s === 0 ? [1, 2, 3, 4] : [].concat(f.s);
+    for (const k of ss) {
+      const o = out[k]; if (!o || f.k.startsWith('g_')) continue;
+      if (f.k === 'healP') { hp[k].b = f.base; hp[k].v = (hp[k].v || 0) + f.v; }
+      else if (f.k === 'durK') { o.durK = { ...(o.durK || {}) }; for (const [st, n] of Object.entries(f.v)) o.durK[st] = (o.durK[st] || 0) + n; }
+      else if (typeof f.v === 'number' && f.k !== 'cut') o[f.k] = (o[f.k] || 0) + f.v;
+      else o[f.k] = f.v;
+    }
+  }
+  for (const k of [1, 2, 3, 4]) if (hp[k].b) out[k].heal = (hp[k].b + hp[k].v) / hp[k].b;
+  return out;
+}
+/** 증표 v2 단계 lv 까지 더한 공·방·체 % */
+export function sigilStats(def, lv) {
+  const t = { atk: 0, def: 0, hp: 0 };
+  for (let i = 0; i <= lv && i < def.steps.length; i++) for (const k in t) t[k] += +def.steps[i][k] || 0;
+  return t;
+}
 const KISS = ['아름다운 고통의 키스', '더 울어, 예쁘게!'];
 /** 유닛 u 가 스킬 name 에 쓰는 증표 개조값 (없으면 null) */
 export function sigilFor(u, name) {
-  const s = u?.base?.sigil || u?.card?.sigil; if (!s) return null;
+  const s = u?.base?.sigil || u?.card?.sigil; if (!s || s.v2) return null;
   if (s.skill === name) return s;
   if (s.also?.skill === name) return s.also;
   if (s.a?.skill === name) return s.a;
@@ -20,8 +46,8 @@ export function sigilFor(u, name) {
   return null;
 }
 const OPTK = { crit: 'crit', evade: 'evade', crit_dmg: 'critDmg', elem_dmg: 'elem', dmg_reduce: 'dr', debuff_resist: 'debRes', mp_regen: 'mpRegen', kill_mp: 'killMp', cooldown: 'cd' };
-/** gear: [{ stat, pct, plus, opts:[{opt,v}] }], sigil: 증표 강화 단계(null = 없음) */
-export function applyGear(c, { gear = [], sigil = null } = {}, mode = 'story') {
+/** gear: [{ stat, pct, plus, opts:[{opt,v}] }], sigil: 증표 강화 단계(null = 없음), gsig: 범용 증표 { id, plus } (전용 증표가 있으면 무시) */
+export function applyGear(c, { gear = [], sigil = null, gsig = null } = {}, mode = 'story') {
   if (!c) return c;
   const M = GEAR_MODE[mode] || GEAR_MODE.story, f = M.gear;
   const out = { ...c };
@@ -37,11 +63,22 @@ export function applyGear(c, { gear = [], sigil = null } = {}, mode = 'story') {
     const gg = {};
     for (const k in g) if (g[k]) gg[k] = k === 'cd' ? Math.min(1, Math.round(g[k])) : (k === 'crit' || k === 'evade') ? g[k] * f / 100 : g[k] * f;   // crit·evade = 확률(0~1), 나머지 = 퍼센트
     if (Object.keys(gg).length) out.gear = gg;
-    const pw = ((out.ATK || 0) + (out.HP || 0) + (out.DEF || 0)) / Math.max(1, (c.ATK || 0) + (c.HP || 0) + (c.DEF || 0));
-    if (c.power && pw > 1) out.power = Math.round(c.power * pw);
   }
-  const st = SIGILS[String(c.id)];
-  if (st && sigil != null && M.sigilMax >= 0) out.sigil = { ...st[Math.min(sigil | 0, M.sigilMax, 5)] };
+  const st = SIGILS[String(c.id)], ex = SIGIL_V2[String(c.id)], gd = gsig && SIGIL_GEN[gsig.id];
+  const v2 = ex && sigil != null ? ex : gd && gsig.plus != null && !(ex && sigil != null) ? gd : null;
+  if (v2 === gd && gd) sigil = gsig.plus;
+  if (v2 && M.sigilMax >= 0) {   // 증표 v2: 단계 공·방·체 (모드 배율 f 적용) + 스킬 개조
+    const lv = Math.min(sigil | 0, M.sigilMax, 5), ss = sigilStats(v2, lv);
+    if (f > 0) for (const [k, K] of [['atk', 'ATK'], ['hp', 'HP'], ['def', 'DEF']]) if (ss[k] && out[K] != null) out[K] = Math.round(out[K] * (1 + ss[k] * f / 100));
+    out.sigil = { v2: 1, lv, mods: sigilMods(v2, lv), ...(v2 === gd ? { gen: gsig.id } : {}) };
+    if (f > 0) {   // 범용 증표 장비 보정 (치명타·회피 = 확률, 나머지 = %) — 장비와 같은 모드 배율
+      const gg = { ...(out.gear || {}) };
+      for (let i = 0; i <= lv; i++) for (const x of v2.steps[i].fx) { const k = GEN_GEAR[x.k]; if (k) gg[k] = (gg[k] || 0) + ((k === 'crit' || k === 'evade') ? x.v * f / 100 : x.v * f); }
+      if (Object.keys(gg).length) out.gear = gg;
+    }
+  } else if (st && sigil != null && M.sigilMax >= 0) out.sigil = { ...st[Math.min(sigil | 0, M.sigilMax, 5)] };
+  const pw = ((out.ATK || 0) + (out.HP || 0) + (out.DEF || 0)) / Math.max(1, (c.ATK || 0) + (c.HP || 0) + (c.DEF || 0));
+  if (c.power && pw > 1) out.power = Math.round(c.power * pw);
   return out;
 }
-if (typeof window !== 'undefined') window.VRGearCore = { applyGear, sigilFor, GEAR_MODE, SIGILS };
+if (typeof window !== 'undefined') window.VRGearCore = { applyGear, sigilFor, GEAR_MODE, SIGILS, SIGIL_V2, SIGIL_GEN, sigilMods, sigilStats };
