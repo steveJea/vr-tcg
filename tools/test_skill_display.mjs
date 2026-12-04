@@ -13,7 +13,7 @@ const find = (id, name) => {
 assert.equal(find('10311', 'Maledictio vel benedictio').desc, '필드 내 코스트 53 이상의 적을 40% 확률로 즉사 시킨다.');
 assert.equal(find('10311', 'Maledictio vel benedictio').mode, 'active');
 assert.equal(find('10311', 'Maledictio vel benedictio').type, '공격');
-assert.equal(find('10312', 'My Black Sun').desc, '모든 적을 50% 확률로 교란한다.');
+assert.equal(find('10312', 'My Black Sun').desc, '모든 적을 공격력 10%로 2회 타격하며, 50% 확률로 교란한다.');
 assert.equal(find('10322', '천사의 시').target, '적 전체');
 assert.equal(find('10322', '천사의 자장가').target, '적 전체');
 assert.equal(find('10301', '사랑해!!!').target, '적 2명 무작위');

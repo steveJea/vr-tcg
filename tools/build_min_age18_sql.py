@@ -5,10 +5,13 @@
 import re, sys
 G = '7703759698107299042'
 def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
+# 12/2 당시 엔진 해시로 고정 (이후 12/4 스킬 수정은 skills1204_hash_staging.sql 이 이 값을 직전 해시로 사용)
 NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'), 'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'), 'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+    'pvp_policy_v3': '0817368ce9d9565a34e092ca9a6634dc0c72981ad7ac59744fb401662f380c31',
+    'guildbattle_policy_v4': 'dcfa5aa136fd712b43ea4fb14946a5a80127bd1b8ad5c248e15a42882a9a8fea',
+    'arcade_policy_v5': '470e744e0c059ddc5f44ee9a9d836c83940821f71949940caa57038a485bc9bb',
+    'battle_replay_policy_v6': '99388503fd688bf0a934589f4eae863afa5f3af47d40a23348901abe8fc831fb',
+    'battle_replay_policy_v7': '5ccec27dbb623794c3704060570dd3ed9d1874a9cfcbaf07dec3bae5e47c5762',
 }
 # #796 직후(어린이까지 18로 올린) 값 — 형님이 그 SQL 을 이미 실행했어도 이어서 갱신되도록 허용
 MID = {

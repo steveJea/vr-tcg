@@ -40,7 +40,7 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '5d472350016c2f6c54fe8f7f6005816100fce54a6c2370264a17f2bb87395975' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 9) then
@@ -1696,7 +1696,7 @@ end $$;$vr_statement$;
 drop function if exists public.cosmetics_equip(text, text);$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (9, 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099', '73ba481af914a14460fc32fafb92be533d159f9c263288395696e99350f538b4', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (9, '5d472350016c2f6c54fe8f7f6005816100fce54a6c2370264a17f2bb87395975', '73ba481af914a14460fc32fafb92be533d159f9c263288395696e99350f538b4', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '09_install.sql: 완료 또는 이미 완료 (9/15)' as result;
