@@ -71,15 +71,21 @@ export async function startArcadeVerified(options){
  try{return await startSession(options);}finally{starting=false;}
 }
 async function startSession(options){
- const owner=cloud().user.id;let p=JSON.parse(localStorage.getItem(key(owner))||'null');
+ const owner=cloud().user.id;let recovered=false,p=JSON.parse(localStorage.getItem(key(owner))||'null');
  // 예전 전투 버전으로 저장된 미완료 시작은 서버가 영원히 409로 거절하므로 버리고 새로 시작한다.
  if(p?.phase==='start'&&p.body?.version!==version){save(owner,null);p=null;}
  if(p){if(p.phase==='start'){let s;try{s=await rpc(p.body,owner);}catch(e){if(/새 전투 버전/.test(String(e?.message||''))){save(owner,null);p=null;}else throw e;}if(p){p={phase:'active',session:s};save(owner,p);}}
   if(p){
   if(p.phase==='active'){p={phase:'finish',body:{op:'forfeit',id:p.session.id}};save(owner,p);}
-  receiptOf(await settle(p.body,owner));save(owner,null);refresh(owner);
+  receiptOf(await settle(p.body,owner));save(owner,null);refresh(owner);recovered=true;
  }}
- const body={op:'start',request:crypto.randomUUID(),options,version};save(owner,{phase:'start',body});const s={...await rpc(body,owner),_owner:owner};save(owner,{phase:'active',session:s});return s;
+ const body={op:'start',request:crypto.randomUUID(),options,version};save(owner,{phase:'start',body});
+ let r;try{r=await rpc(body,owner);}catch(e){
+  // 방금 남은 전투를 정리했다면 서버의 2초 연속 시작 제한에 걸리므로 잠깐 기다렸다 같은 요청으로 한 번 더.
+  if(!recovered||!/rate limited/.test(String(e?.message||'')))throw e;
+  await new Promise(ok=>setTimeout(ok,2300));r=await rpc(body,owner);
+ }
+ const s={...r,_owner:owner};save(owner,{phase:'active',session:s});return s;
 }
 export async function finishArcadeVerified(session,actions){
  const owner=session._owner;cloud(owner);const body=actions===null?{op:'forfeit',id:session.id}:{op:'finish',id:session.id,actions};save(owner,{phase:'finish',body});
