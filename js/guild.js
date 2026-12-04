@@ -9,7 +9,7 @@
   const gi = (n, e, c = '') => `<img class="gi ${c}" src="img/ui/guild/${n}.webp" alt="${e}" draggable="false" onerror="this.replaceWith(this.alt)">`;
   const ROLE = { boss: [gi('role_boss', '👑'), '보스'], officer: [gi('role_officer', '⚔️'), '간부'], member: ['', '조직원'] };
   const MODE = { open: [gi('join_open', '🔓'), '공개'], approval: [gi('join_approval', '✋'), '승인제'], closed: [gi('ic_lock', '🔒'), '초대만'] };
-  const SHOP = { ticket: [gi('cur_ticket', '🎟️'), '소환권'], stamina30: [gi('item_stamina', '🔋'), '행동력 30'], gold5k: [gi('cur_gold', '🪙'), '골드 5,000'], shard5: [gi('item_shard', '💠'), '조각 ×5'], soul3: [gi('item_soul', '🔥'), '혼 ×3'], frame: [gi('item_frame', '🖼️'), '엠블럼 프레임'] };
+  const SHOP = { ticket: [gi('cur_ticket', '🎟️'), '프리미엄 소환권'], stamina30: [gi('item_stamina', '🔋'), '행동력 30'], gold5k: [gi('cur_gold', '🪙'), '골드 5,000'], shard5: [gi('item_shard', '💠'), '조각 ×5'], soul3: [gi('item_soul', '🔥'), '혼 ×3'], frame: [gi('item_frame', '🖼️'), '엠블럼 프레임'] };
   const LOY = '🩸';
   const LOYI = gi('cur_loyalty', LOY);
   const ERR = { 'reward verification pending': '지급 보류', 'level required': '계정 Lv.15부터 창설할 수 있어요', 'not enough gold': '🪙 골드가 부족해요', 'not enough gem': '🔮 심연석이 부족해요', 'bad name': '이름은 한글·영문·숫자 2~8자 (금칙어 불가)',

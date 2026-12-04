@@ -63,7 +63,7 @@
     stamina: { src: 'stamina.webp', alt: '행동력' },
     player_xp: { src: 'player_xp.webp', alt: '플레이어 경험치' },
     level_up: { src: 'level_up.webp', alt: '레벨업' },
-    ticket: { src: 'ticket.webp', alt: '소환권' },
+    ticket: { src: 'ticket.webp', alt: '프리미엄 소환권' },
     gacha: { src: 'gacha.webp', alt: '인재영입' },
     my_cards: { src: 'my_cards.webp', alt: '보유 인재' },
     sweep: { src: 'sweep.webp', alt: '소탕' },
