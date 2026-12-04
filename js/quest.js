@@ -1,7 +1,7 @@
 // ===== 퀘스트 모드: 시련의 탑 =====
 // 스토리 보유 카드 5장으로 층마다 적 5장(data/quest.json + js/quest-gen.js, 층 번호 시드로 고정)과 싸움.
 // 진영 없음: 적 카드를 모두 쓰러뜨리면 승리 · 내 카드 전멸 또는 40턴 초과면 패배. 재도전 무제한.
-// 진행·보상은 서버(supabase/tower_v2.sql: tower_status / tower_start / tower_complete / tower_sweep_*, p_tower='normal'). 첫 클리어만 보상 (10층마다 소환권 5, 50층마다 10)
+// 진행·보상은 서버(supabase/tower_v2.sql: tower_status / tower_start / tower_complete / tower_sweep_*, p_tower='normal'). 첫 클리어만 보상 (10층마다 프리미엄 소환권 5, 50층마다 10)
 // 하루 30층(소탕 포함, KST 자정 초기화)·유저 레벨 5 이상. tower_v2 리셋 후 1층부터 첫 클리어 보상 다시
 // 확장 훅: 층 rewards(골드 등), 층 enemies/boss 고정, stamina(도전 비용) — QUEST_HOOKS
 (() => {
@@ -92,8 +92,8 @@
     }
     genCache.set(key, g); return g;
   }
-  const rewardOf = n => { const r = window.VRQuestGen.rewardOf(cfg, floorOf(n)); return tCls() ? null : r; };   // 속성 탑: 소환권 없음 (골드·피·조각은 서버 재화)
-  const rewardTxt = r => r ? [r.tickets ? `🎟️ 소환권 ${r.tickets}` : '', r.gold ? `🪙 골드 ${fmt(r.gold)}` : ''].filter(Boolean).join(' · ') : '';
+  const rewardOf = n => { const r = window.VRQuestGen.rewardOf(cfg, floorOf(n)); return tCls() ? null : r; };   // 속성 탑: 프리미엄 소환권 없음 (골드·피·조각은 서버 재화)
+  const rewardTxt = r => r ? [r.tickets ? `🎟️ 프리미엄 소환권 ${r.tickets}` : '', r.gold ? `🪙 골드 ${fmt(r.gold)}` : ''].filter(Boolean).join(' · ') : '';
   const best = () => status?.best_floor | 0;
   const maxF = () => Math.min(cfg.floors.length, status?.max_floor || cfg.floors.length);
   const unlocked = n => n <= Math.min(best() + 1, maxF());
@@ -355,7 +355,7 @@
     sel = Math.min(best() + 1, maxF()); render();
     const rp = api.popup(`<div class="text-lg font-black text-center">${SW()} 소탕 결과</div>
       <div class="text-center mt-2 text-2xl font-black ${res.cleared ? 'text-emerald-300' : 'text-zinc-300'}">${res.cleared ? `${from}~${to}층 · ${res.cleared}층 클리어` : '클리어한 층 없음'}</div>
-      ${res.cleared ? `<div class="mt-3 story-drops">🎁 첫 클리어 보상 ${window.VRPlayer?.curTxt?.(cur) || ''}${tk ? ` · 🎟️ 소환권 ${tk}` : ''}</div>` : ''}
+      ${res.cleared ? `<div class="mt-3 story-drops">🎁 첫 클리어 보상 ${window.VRPlayer?.curTxt?.(cur) || ''}${tk ? ` · 🎟️ 프리미엄 소환권 ${tk}` : ''}</div>` : ''}
       <div class="q-sw-stop">${why}</div>
       <div class="q-sw-prog small">${prog.join('')}</div>
       <div class="flex gap-2 mt-4">${stop.why === 'boss' ? `<button class="story-btn flex-1" id="q-sw-boss">👑 ${stop.floor}층 도전</button>` : ''}<button class="story-back flex-1" data-close-pop>닫기</button></div>`, () => window.VRGear?.showDrops?.());

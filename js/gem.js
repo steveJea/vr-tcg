@@ -1,11 +1,13 @@
 // ===== 심연석 🔮 (유료 재화) — 서버: supabase/gem.sql =====
-// 화면: 상단 재화 칩(VRPlayer.chip 에 붙음) · 탭하면 상점 페이지(js/shop.js). 페이지가 없으면 예전 팝업
-// 사용처: 카드 뽑기(소환권 1장 150 / 10회 1500) · 행동력 충전 · PvP 추가 도전 · 골드 10,000 (가격은 서버 gem_shop 이 기준)
+// 화면: 상단 재화 칩(VRPlayer.chip 에 붙음) · 탭하면 상점 페이지(js/shop.js). 새 상점이 켜진 환경(테섭)에서는 예전 즉시 구매 팝업·버튼이 전부 막히고 새 상점으로만 간다 (심연석 잔액 칩은 그대로).
+// 새 상점이 꺼진 환경(운영, 상점 개편 전)에서만 예전 팝업이 남아 있다 — 새 상점이 운영에 켜지면 이 폴백과 gem_buy 를 지운다
+// 사용처: 카드 뽑기(프리미엄 소환권 1장 150 / 10회 1500) · 행동력 충전 · PvP 추가 도전 · 골드 10,000 (가격은 서버 gem_shop 이 기준)
 // SQL 실행 전이거나 비로그인이면 칩·버튼이 안 보임
 (() => {
   const ICON = '🔮', NAME = '심연석';
   const missing = e => /PGRST202|PGRST205|42883|42P01|Could not find|does not exist/i.test(`${e?.code} ${e?.message}`);
   let cache = null, at = 0, pending = null, off = false;
+  const v2 = () => window.VRShop?.enabled === true;   // 새 상점(shop_gem_buy · 우편 지급)이 켜진 환경
   async function rpc(name, args) {
     const m = window.__GEM_MOCK; if (m) return m(name, args);
     const c = window.VRCloud, sb = c?.sb; if (!sb || !c?.user) return null;
@@ -18,7 +20,7 @@
   const errText = e => { const m = String(e?.message || e); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : m.slice(0, 60); };
   function toast(t) { const el = document.createElement('div'); el.className = 'gem-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
   const REASON = { chapter_clear: '챕터 첫 클리어', login_7: '7일 연속 접속', pvp_tier: 'PvP 시즌 보상', pvp_streak: 'PvP 10연승', admin: '운영 지급', daily: '일일 미션', attend: '출석 보상', iap: '충전', refund: '환불',
-    'buy:ticket': '소환권 1장', 'buy:pull10': '소환권 10장', 'buy:stamina': '행동력 충전', 'buy:pvp_try': 'PvP 추가 도전', 'buy:gold10k': '골드 10,000' };
+    'buy:ticket': '프리미엄 소환권 1장', 'buy:pull10': '프리미엄 소환권 10장', 'buy:stamina': '행동력 충전', 'buy:pvp_try': 'PvP 추가 도전', 'buy:gold10k': '골드 10,000' };
   const ITEM = { ticket: ['🎟️', '×1'], pull10: ['🎟️', '×10'], stamina: ['🔋', 'MAX'], pvp_try: ['⚔️', '+1'], gold10k: ['🪙', '10,000'] };
   function set(s) {
     if (!s || !s.ok) return cache;
@@ -32,9 +34,10 @@
     if (!pending) pending = rpc('gem_status').then(set).catch(e => { console.warn('[gem]', e?.message); return null; }).finally(() => { pending = null; });
     return pending;
   }
-  const item = k => cache?.shop?.find(s => s.item === k) || null;
+  const item = k => v2() ? null : cache?.shop?.find(s => s.item === k) || null;   // 새 상점 환경: 예전 상품 없음
   /** 구매. 성공하면 서버 응답(잔액·지급 결과), 실패하면 토스트 후 null */
   async function buy(key, league, mode) {
+    if (v2()) { open(); return null; }   // 예전 gem_buy(즉시 지급)는 새 상점 환경에서 호출 안 함
     try { const r = await rpc('gem_buy', { p_item: key, p_league: league ?? null, p_mode: mode ?? null }); if (!r) throw new Error('offline'); set({ ...r, granted: [] });
       if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); if (r.stamina != null) window.VRPlayer?.status?.(true);
       return r; }
@@ -46,11 +49,12 @@
     return `<button type="button" class="gem-chip" data-gem-open title="${NAME}" aria-label="${NAME} ${n(cache.gem)}"><span class="gem-ic">${ICON}</span><b>${n(cache.gem)}</b><i>+</i></button>`;
   }
   function paint() { document.querySelectorAll('[data-vr-gem]').forEach(e => { e.innerHTML = chip(); }); window.VRPlayer?.paint?.(); }
-  /** 가격 버튼 HTML (상품 정보가 없으면 빈 문자열) */
+  /** 가격 버튼 HTML (상품 정보가 없으면 빈 문자열 — 새 상점 환경에서는 item 이 없어 항상 빈 문자열) */
   const priceBtn = (k, cls = '', label = '') => { const s = item(k); if (!s) return ''; const [ic, q] = ITEM[k] || ['', ''];
     return `<button type="button" class="gem-buy ${cls}" data-gem-buy="${k}" ${s.left === 0 ? 'disabled' : ''}><span class="gem-buy-get">${label || `${ic}<b>${q}</b>`}</span><span class="gem-buy-p">${ICON}${n(s.price)}</span>${s.left != null ? `<small>${s.left}</small>` : ''}</button>`; };
-  function open() {
-    if (window.VRShop?.enabled && window.VRShop.open) return window.VRShop.open();
+  function open(tab) {
+    if (v2()) return window.VRShop.open?.(tab);   // 새 상점 환경: 예전 팝업 없음
+    if (window.VRShop?.enabled && window.VRShop.open) return window.VRShop.open(tab);
     document.querySelector('.gem-pop:not(.vr-in-page):not(.friend-pop):not(.daily-pop)')?.remove();
     const m = document.createElement('div'); m.className = 'gem-pop';
     const draw = () => { m.innerHTML = `<div class="gem-panel" data-clarity-mask="true" role="dialog" aria-label="${NAME}"><button class="gem-x" data-x aria-label="닫기">✕</button>

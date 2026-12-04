@@ -14,9 +14,9 @@
   const save = o => { try { localStorage.setItem(key(), JSON.stringify(o)); } catch {} };
   const cleared = n => !!load()[n] || !!srv?.claimed?.includes(n) || !!srv?.completed?.includes(n);
   const unlocked = st => st.ready && (st.n === 1 || cleared(st.n - 1));
-  // 첫 클리어 보상 (서버 supabase/arcade_tut.sql + arcade_tut_gem.sql · 계정당 단계별 1회): 초급 영입권 10 · 중급 심연석 100 · 상급 심연석 300. 로그인 안 하면 안내만
+  // 첫 클리어 보상 (서버 supabase/arcade_tut.sql + arcade_tut_gem.sql · 계정당 단계별 1회): 초급 프리미엄 소환권 10 · 중급 심연석 100 · 상급 심연석 300. 로그인 안 하면 안내만
   const REWARD = { 1: { kind: 'tickets', n: 10 }, 2: { kind: 'gem', n: 100 }, 3: { kind: 'gem', n: 300 } };
-  const CUR = { tickets: { icon: '🎟️', name: '영입권', unit: '장' }, gem: { icon: '🔮', name: '심연석', unit: '개' } };
+  const CUR = { tickets: { icon: '🎟️', name: '프리미엄 소환권', unit: '장' }, gem: { icon: '🔮', name: '심연석', unit: '개' } };
   const rwLabel = (n, plus) => { const r = REWARD[n], c = CUR[r.kind]; return `${c.icon} ${c.name} ${plus ? '+' : ''}${r.n}`; };
   const sb = () => window.VRCloud?.user ? window.VRCloud.sb : null;
   const pending = {};
@@ -29,7 +29,7 @@
     try { const { data, error } = pending[n] ? await window.VRBattleSession.finish(pending[n].session, pending[n].report).then(data => ({ data }), error => ({ error })) : await c.rpc('arcade_tut_claim', { p_stage: n }); if (error) throw error; if (data?.ok !== true) throw new Error('reward verification pending'); delete pending[n]; srv = { ...(srv || {}), claimed: [...new Set([...(srv?.claimed || []), n])] }; try { if (data?.kind === 'gem') window.VRGem?.status?.(true); else if (data?.tickets != null) window.dispatchEvent(new CustomEvent('vr:tickets', { detail: { tickets: data.tickets } })); } catch {} return data; }
     catch (e) { return { error: String(e?.message || e) }; }
   }
-  const rewardText = (r, n) => r.login ? '🔑 로그인 후 재클리어 → 보상' : r.error ? (/reward verification pending/.test(r.error) ? '지급 보류' : /previous/.test(r.error) ? '앞 단계 보상을 먼저 받아야 해요' : '⏳ 잠시 후 받기') : r.already ? '보상은 이미 받았어요' : r.kind === 'gem' ? `🔮 심연석 +${r.gave}${r.gem != null ? ` (보유 ${r.gem})` : ''}` : `🎟️ 영입권 +${r.gave}${r.tickets != null ? ` (보유 ${r.tickets})` : ''}`;
+  const rewardText = (r, n) => r.login ? '🔑 로그인 후 재클리어 → 보상' : r.error ? (/reward verification pending/.test(r.error) ? '지급 보류' : /previous/.test(r.error) ? '앞 단계 보상을 먼저 받아야 해요' : '⏳ 잠시 후 받기') : r.already ? '보상은 이미 받았어요' : r.kind === 'gem' ? `🔮 심연석 +${r.gave}${r.gem != null ? ` (보유 ${r.gem})` : ''}` : `🎟️ 프리미엄 소환권 +${r.gave}${r.tickets != null ? ` (보유 ${r.tickets})` : ''}`;
   let ov = null;
   const close = () => { ov?.remove(); ov = null; };
   function panel(html, onClick) {
@@ -102,7 +102,7 @@
     panel(`<div class="yt-promo"><img class="yt-promo-img" src="/img/bt_img/10325.webp" alt="임유리">
       <b class="yt-promo-t">📖 유리의 특강</b>
       <p>"하… 아케이드도 모르면서 들어온 거야? 언니가 딱 한 번만 알려줄게."</p>
-      <p class="yt-note">초급·중급·상급 · 🎁 영입권 10 + 🔮 400</p>
+      <p class="yt-note">초급·중급·상급 · 🎁 프리미엄 소환권 10 + 🔮 400</p>
       <button class="yt-main yt-promo-go" data-promo-go>바로 시작 (게스트)</button>
       <label class="yt-promo-off"><input type="checkbox" data-promo-off> 다시 보지 않기</label></div>`,
       e => { if (e.target.closest('[data-promo-go]')) { offIf(); play(1); } });

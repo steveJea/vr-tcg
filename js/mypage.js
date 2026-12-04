@@ -1,5 +1,5 @@
 // ===== 마이페이지 =====
-// 로그인 유저: 리더 카드(크게) · [보유 카드]/[덱 설정] 이동 · 마이 덱(최대 10) · 즐겨찾기 · 재화(소환권 · 골드 · 순수한 피 · 이상한 조각 · 각성자의 혼) · 전적(아케이드 승/패, 스토리 진행, 갤러리 수집률)
+// 로그인 유저: 리더 카드(크게) · [보유 카드]/[덱 설정] 이동 · 마이 덱(최대 10) · 즐겨찾기 · 재화(프리미엄 소환권 · 골드 · 순수한 피 · 이상한 조각 · 각성자의 혼) · 전적(아케이드 승/패, 스토리 진행, 갤러리 수집률)
 // 게스트: 로그인 안내. 팝업은 바깥을 누르면 닫힘.
 // 확장: VRMyPage.addSection({ id, title, order, render(ctx) => html }) / CURRENCIES 에 재화 추가
 // 리더 영상 훅: data/movie/<id>.mp4 가 있으면 리더 카드를 탭할 때 음소거 인라인 재생
@@ -12,7 +12,7 @@
   const user = () => cloud()?.user || null;
   /** 재화 목록: value(ctx) 가 null 이면 '준비 중' 으로 표시 */
   const CURRENCIES = [
-    { key: 'tickets', icon: '🎟️', label: '소환권', value: ctx => ctx.story?.tickets ?? null },
+    { key: 'tickets', icon: '🎟️', label: '프리미엄 소환권', value: ctx => ctx.story?.tickets ?? null },
     { key: 'gold', icon: '🪙', label: '골드', value: ctx => ctx.wallet?.gold ?? null },
     { key: 'blood', icon: '🩸', label: '순수한 피', value: ctx => ctx.wallet?.blood ?? null },
     { key: 'shard', icon: '💠', label: '이상한 조각', value: ctx => ctx.wallet?.shard ?? null },

@@ -44,9 +44,9 @@ document.querySelector('[data-sku="gem_100"]').click();await wait(()=>calls.some
 assert.deepEqual(JSON.parse(JSON.stringify(calls.find(c=>c.name==='shop_buy').args)),{p_sku:'gem_100'});
 assert.equal(checkouts.length,0,'shop never opens the Toss checkout');
 await wait(()=>document.querySelector('.gem-toast'));assert.match([...document.querySelectorAll('.gem-toast')].map(e=>e.textContent).join(),/우편함/);
-// pass: 30 days copy, active pass disabled
+// pass: 31 days copy, active pass disabled
 await tab('pass');
-assert.match(document.body.textContent,/30일/);assert.doesNotMatch(document.body.textContent,/31일/);
+assert.match(document.body.textContent,/31일/);assert.doesNotMatch(document.body.textContent,/30일/);
 assert.equal(document.querySelector('[data-sku="pass_3"]').disabled,true);assert.match(document.querySelector('[data-sku="pass_3"]').textContent,/이용 중/);
 assert.ok(document.querySelector('.shop-banner img[src="img/ui/shop/pass_banner.webp"]'));
 // pack: monthly limit
@@ -85,4 +85,4 @@ const gearSrc=await read('js/gear.js');for(const k of ['gem_paid','special_ticke
  window.VRCloud=cloud;window.__SHOP_MOCK=mock;}
 for(const f of ['js/gem.js','js/topnav.js'])assert.match(await read(f),/window\.VRShop\?\.enabled && window\.VRShop\.open/);
 assert.match(await read('js/cloud.js'),/get isStaging\(\) \{ return config\.isStaging === true; \}/);
-console.log('Shop UI: 6 tabs (no skins), KRW test grant via mail, no Toss, pass 30d, monthly/account limits, gem shop qty + 9 gear slots, summon outlink, popup, production gate OK');
+console.log('Shop UI: 6 tabs (no skins), KRW test grant via mail, no Toss, pass 31d, monthly/account limits, gem shop qty + 9 gear slots, summon outlink, popup, production gate OK');

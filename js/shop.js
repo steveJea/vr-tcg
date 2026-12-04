@@ -108,7 +108,7 @@
     const list = (cache.products || []).filter(p => p.tab === tab);
     const banner = BANNER[tab] ? `<div class="shop-banner shop-banner-${tab}"><img src="${BANNER[tab]}" alt="" onerror="this.parentNode.classList.add('miss')"></div>` : '';
     const note = tab === 'pack' ? '<div class="shop-pack-head"><span class="shop-note">스페셜 소환권은 픽업 소환에 써요</span><button type="button" class="shop-rates" data-sp-rates>확률</button></div>'
-      : tab === 'pass' ? '<p class="shop-note">30일 이용 · 다른 패스와 함께 쓸 수 있어요.</p>'
+      : tab === 'pass' ? '<p class="shop-note">31일 이용 · 다른 패스와 함께 쓸 수 있어요.</p>'
       : tab === 'popup' ? '<p class="shop-note">1일차 보상은 바로, 2·3일차는 그날 우편함으로 와요.</p>'
       : '';
     return `${banner}${note}<div class="shop-grid">${list.map(card).join('') || '<div class="shop-empty">상품이 없어요.</div>'}</div>${tab === 'pass' ? passRows() : ''}`;
