@@ -97,6 +97,7 @@
         <span class="shop-gear-g">${esc(g.grade)}</span><img src="${gearIcon(g)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(g.name)}</b>
         <small>${g.bought ? '구매 완료' : `${GEM}${n(g.price)}`}</small></button>`).join('');
     return `<p class="shop-note">무료 심연석을 먼저 써요 · 원하는 수량을 골라 사세요.</p><div class="shop-qlist">${rows}</div>
+      <button type="button" class="shop-go shop-sgacha" data-sgacha>증표 뽑기</button>
       <h3 class="shop-sub">오늘의 장비 <small>매일 00시(한국 시간) 바뀌어요 · 칸마다 하루 1번</small></h3>
       <div class="shop-gears">${cells || '<div class="shop-empty">장비를 불러오지 못했어요.</div>'}</div>`;
   }
@@ -158,6 +159,7 @@
     host.querySelectorAll('[data-sku]').forEach(b => b.onclick = () => buy(b.dataset.sku));
     host.querySelectorAll('[data-gem-item]').forEach(b => b.onclick = () => buyGem(b.dataset.gemItem));
     host.querySelectorAll('[data-gear]').forEach(b => b.onclick = () => buyGear(+b.dataset.gear));
+    host.querySelector('[data-sgacha]')?.addEventListener('click', () => window.VRGear?.sigilGacha?.());
     host.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const g = (cache?.gem_items || []).find(x => x.sku === b.dataset.q); if (!g) return; qty[g.sku] = Math.max(1, Math.min(g.max_qty | 0 || 99, (qty[g.sku] || 1) + (+b.dataset.d))); paint(); });
     host.querySelectorAll('[data-qi]').forEach(i => i.onchange = () => { const g = (cache?.gem_items || []).find(x => x.sku === i.dataset.qi); if (!g) return; qty[g.sku] = Math.max(1, Math.min(g.max_qty | 0 || 99, Math.floor(+i.value) || 1)); paint(); });
     host.querySelectorAll('[data-mail]').forEach(b => b.onclick = openMail);
