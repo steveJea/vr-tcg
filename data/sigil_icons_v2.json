@@ -268,5 +268,95 @@
     "rarity": "MR",
     "shape": "쓰러진 임나리를 김성진이 공주안기로 안고 있는 모습.",
     "card_id": 10546
+  },
+  {
+    "no": 31,
+    "file": "img/gear/sigil_v2/s31.webp",
+    "name": "지켜야만 하는 것",
+    "character": "조윤이",
+    "rarity": "SR",
+    "shape": "조윤이 인형이 조윤하 인형을 안고 있음. 조윤이 인형에 피가 흠뻑 묻음.",
+    "card_id": 10383
+  },
+  {
+    "no": 32,
+    "file": "img/gear/sigil_v2/s32.webp",
+    "name": "사라진 동생의 기억",
+    "character": "강준철",
+    "rarity": "SR",
+    "shape": "강재아를 닮은 인형. 한쪽 팔과 다리가 찢겨 늘어져 있고 흙과 먼지가 묻음.",
+    "card_id": 10013
+  },
+  {
+    "no": 33,
+    "file": "img/gear/sigil_v2/s33.webp",
+    "name": "잊혀진 기억의 파편",
+    "character": "이혜경",
+    "rarity": "SR",
+    "shape": "깨진 거울 속 이진경은 어두운 실루엣. 붉은 눈만 빛남.",
+    "card_id": 10317
+  },
+  {
+    "no": 34,
+    "file": "img/gear/sigil_v2/s34.webp",
+    "name": "골고다의 언덕",
+    "character": "금어진",
+    "rarity": "SR",
+    "shape": "가시 면류관 안의 녹슨 십자가.",
+    "card_id": 10045
+  },
+  {
+    "no": 35,
+    "file": "img/gear/sigil_v2/s35.webp",
+    "name": "부서진 순백의 영혼",
+    "character": "문유선",
+    "rarity": "SR",
+    "shape": "불에 그을린 문유선 인형. 피와 흙이 묻음. 보라색 오러가 방출됨.",
+    "card_id": 10108
+  },
+  {
+    "no": 36,
+    "file": "img/gear/sigil_v2/s36.webp",
+    "name": "강철과 같은 신념",
+    "character": "선우민철",
+    "rarity": "SR",
+    "shape": "배나빛의 SD 얼굴이 담긴 낡은 사진이 봉인된 로켓 목걸이.",
+    "card_id": 10189
+  },
+  {
+    "no": 37,
+    "file": "img/gear/sigil_v2/s37.webp",
+    "name": "세상 끝에서의 방황",
+    "character": "황예영",
+    "rarity": "SR",
+    "shape": "피 묻은 낡은 돈봉투. 붉은 오러가 방출됨.",
+    "card_id": 10465
+  },
+  {
+    "no": 38,
+    "file": "img/gear/sigil_v2/s38.webp",
+    "name": "최상의 가치",
+    "character": "소민섭",
+    "rarity": "SR",
+    "shape": "우는 소녀들이 그려진 껌 팩. 포장에 GUM 글자만 있음.",
+    "card_id": 10200
+  },
+  {
+    "no": 39,
+    "file": "img/gear/sigil_v2/s39.webp",
+    "name": "꺼져버린 빛의 흔적",
+    "character": "선미영",
+    "rarity": "SR",
+    "shape": "앉아서 핫도그를 먹으며 우는 통통한 선나영 인형. 인형이 불에 탐.",
+    "card_id": 10186
+  },
+  {
+    "no": 40,
+    "file": "img/gear/sigil_v2/s40.webp",
+    "name": "기척을 숨기는 방법",
+    "character": "인창수",
+    "rarity": "SR",
+    "shape": "피가 떨어지는 날카로운 단검과 검은 선글라스.",
+    "card_id": 10321
   }
 ]
