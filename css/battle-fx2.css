@@ -20,6 +20,10 @@
 @keyframes bfxHitEdge { 0% { opacity: 1; } 100% { opacity: 0; } }
 .bfx #field-box.bfx-zoom { animation: bfxZoom .26s ease-out; }
 @keyframes bfxZoom { 0% { scale: 1; } 35% { scale: 1.025; } 100% { scale: 1; } }
+/* PC 아케이드: 타격 시 전장 줌인·줌아웃 없이 구도 유지 (모바일·스토리 등은 기존) */
+@media (min-width: 768px) {
+  .bfx #game:not(.story-field) #field-box.bfx-zoom { animation: none; }
+}
 
 /* 2-2 필드 카드: HP 숫자 하나 크게, 뱃지는 두 모서리에 세로로 (왼쪽 = 비용·등급, 오른쪽 = 속성·스킬 수) */
 .bfx #game .unit:not(.base-unit) .u-hpnum { text-align: center; font-size: 13px; line-height: 15px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(239,68,68,.8); margin-top: 1px; font-variant-numeric: tabular-nums; }

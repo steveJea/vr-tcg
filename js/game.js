@@ -918,12 +918,15 @@ function shake(el, o = {}) {
   }, stop);
 }
 
-/** 치명타·큰 피해: 화면 가장자리 섬광 + 전장 살짝 줌 + 휴대폰 짧은 진동. CSS 애니메이션만 (턴 길이 그대로) */
+/** 치명타·큰 피해: 화면 가장자리 섬광 + 전장 살짝 줌 + 휴대폰 짧은 진동. CSS 애니메이션만 (턴 길이 그대로).
+ *  PC 아케이드(비모바일, #game 에 story-field 없음)는 줌인·줌아웃 없이 구도를 처음부터 유지 */
 let bigHitTimer;
 function bigHitFx(strong) {
   if (IS_IOS()) return;   // iOS 치명타는 작은 CRIT 링만 (전체 화면 flash/zoom 없음)
   const g = $('game'), fb = $('field-box'); if (!g) return;
-  g.classList.toggle('bfx-hit-strong', !!strong); restartCls(g, 'bfx-hit'); restartCls(fb, 'bfx-zoom');
+  g.classList.toggle('bfx-hit-strong', !!strong); restartCls(g, 'bfx-hit');
+  const pcArcade = !g.classList.contains('story-field') && matchMedia('(min-width: 768px)').matches;
+  if (!pcArcade) restartCls(fb, 'bfx-zoom');
   clearTimeout(bigHitTimer); bigHitTimer = setTimeout(() => { g.classList.remove('bfx-hit', 'bfx-hit-strong'); fb?.classList.remove('bfx-zoom'); }, 320);
   try { if (navigator.vibrate && matchMedia('(pointer: coarse)').matches) navigator.vibrate(strong ? 35 : 20); } catch {}
 }
