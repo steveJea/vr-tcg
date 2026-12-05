@@ -7,12 +7,12 @@
 
 ## 미리 실행 vs 12/5 당일만
 - **언제든(읽기 전용)**: 모든 `*_check_production.sql`. 적용 전에도 실행 가능(아직이면 ok=false 일 수 있음).
-- **12/5 09:00에만, 함수 재배포 후**: `05` · `06`(guildbattle 새 번들 + 05 다음. 미리 실행하면 전투 검증이 어긋남) · `20` · `21` · `22` · `23` · 기존 시트/소환/클리어 보상 SQL.
+- **12/5 09:00에만, 함수 재배포 후**: `05` · `06`(guildbattle 새 번들 + 05 다음. 미리 실행하면 전투 검증이 어긋남) · `20` · `21` · `22` · `23` · 기존 시트/소환/클리어 보상 SQL · `fix_acquisitions_multi_reward`(클리어 보상 다음).
 - **22·23은 엔진 해시를 바꾸지 않지만**, 미리 실행하면 잠금 중에도 들어갈 수 있는 계정(형님·심의용)이 의뢰 보상을 먼저 받을 수 있어 **12/5 09:00에만** 실행하는 것을 권장.
 - **12/4까지 준비만**: 심의용 계정 로그인, Secrets(단 `IDV_ENABLED` 제외), 백업 확인. 적용 SQL은 돌리지 않음.
 - **게이트(30)·본인인증(10·11)**: 당일 10:00 코드 배포 이후, 런북 4~5단계.
 
-권장 09:00 순서: 함수 5개 재배포(새 guildbattle 포함) → sheet_skills1127 → 05 → 06+확인 → 스토리 시트 → 스페셜 소환 풀 → 20 → 21 → 22+확인 → 23+확인 → story_clear_rewards.
+권장 09:00 순서: 함수 5개 재배포(새 guildbattle 포함) → sheet_skills1127 → 05 → 06+확인 → 스토리 시트 → 스페셜 소환 풀 → 20 → 21 → 22+확인 → 23+확인 → story_clear_rewards → fix_acquisitions_multi_reward.
 
 ## Edge Functions (운영 htarwisgkkphutxxnuak 만, JWT verification ON)
 `functions/<이름>/dashboard_single_file.ts` 전체를 각 함수 index.ts 에 붙여넣고 Deploy.

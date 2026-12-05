@@ -370,7 +370,9 @@
     "guild_quest_claim_enable_staging.sql": "Owner-pasted staging-only 조직 의뢰 보상 열기 (12/3): guild_quest_claim / guild_weekly_claim / guild_quests / guild_dots now count server-written evidence only (guild_attendance, story_gacha_log kinds daily/ticket/special/ur_ticket, verified pvp_events_v3 wins, verified battle_events_v2 tower wins, paid wallet_log card_levelup, existing raid count) and expose verified/held/claimable; stamina and weekly phase stay held. Requires security_phase4_raid_guildwar.sql. Not a fresh installer.",
     "guild_quest_claim_enable_check_staging.sql": "Read-only single-SELECT check for guild_quest_claim_enable_staging.sql. Not a fresh installer.",
     "guild_quest_stamina_phase_log_staging.sql": "Owner-pasted staging-only 조직 의뢰 2차 (12/3): new server-only ledger guild_quest_ledger_v5 (stamina/phase) fed by a trigger on verified story wins in battle_events_v2 (session snapshot cost, 1 phase) and by the story_sweep wrapper (server stamina, runs); stamina and weekly phase quests become claimable from that ledger only. Requires guild_quest_claim_enable_staging.sql. Not a fresh installer.",
-    "guild_quest_stamina_phase_log_check_staging.sql": "Read-only single-SELECT check for guild_quest_stamina_phase_log_staging.sql. Not a fresh installer."
+    "guild_quest_stamina_phase_log_check_staging.sql": "Read-only single-SELECT check for guild_quest_stamina_phase_log_staging.sql. Not a fresh installer.",
+    "fix_acquisitions_multi_reward_production.sql": "PRODUCTION ONLY (12/5). battle_acquisitions_v2 primary key (session_id) -> (session_id, card_id) so two-reward story phases (9-18, 17-15) settle. Guard 7692130048193495360. Run in the production SQL Editor after story_clear_rewards_20261129_production.sql; never part of staging_install.",
+    "fix_acquisitions_multi_reward_check_production.sql": "Read-only production check for fix_acquisitions_multi_reward_production.sql."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"
