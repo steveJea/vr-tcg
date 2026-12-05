@@ -596,7 +596,7 @@
     if (ch.start?.length && !routeStartSeen(ch)) return markRouteStart(ch), playLines(ch.start, [], () => { try { localStorage.setItem(RS_KEY(ch), '1'); } catch {} go(); }, 'story', ch.hero);
     go();
   }
-  function routeStart(ch) { contentWarn(ch, () => routeStart0(ch)); }
+  function routeStart(ch) { if (document.querySelector('.story-warn')) return; contentWarn(ch, () => routeStart0(ch)); }
   function routeStart0(ch) { markRouteStart(ch); playLines([...(ch.single && ch.tagline ? [{ speaker: '내레이션', text: ch.tagline.replace(/\n/g, ' ') }] : []), ...ch.start], [], () => { try { localStorage.setItem(RS_KEY(ch), '1'); } catch {} renderMap(); }, 'story', ch.hero); }
 
   // 시작 스토리: 캐릭터 선택 직후 1번
@@ -660,7 +660,7 @@
     const ch = chapterFor(base), done = clearedOf(ch);
     if (base.id >= 1 && !save.starter) return renderSelect();   // 챕터 0(튜토리얼) 뒤 첫 캐릭터 고르기
     if (base.id === 1 && ch.start?.length && !save.startSeen) return startStory(ch);
-    if ((ch.route || ch.single) && ch.start?.length && !routeStartSeen(ch)) return routeStart(ch);
+    const needStart = (ch.route || ch.single) && ch.start?.length && !routeStartSeen(ch);   // 지도를 먼저 그린 뒤 그 위에 콘텐츠 주의 (이전 결과 화면 위에 뜨지 않게)
     const nextNo = ch.phases.find(p => !done.includes(p.no))?.no;
     const hero = ch.hero && card(ch.hero);
     const swOn = serverMode && done.length, swP = window.VRPlayer?.now?.(), swNeed = swP?.unlocks?.sweep ?? SWEEP_LV, swLock = !!swP && (swP.level | 0) < swNeed;
@@ -700,6 +700,7 @@
         if (P && (P.level | 0) < need) return toast(`${SW()} 소탕은 플레이어 Lv.${need}부터 (현재 Lv.${P.level | 0})`);
         pp.close(true); sweepPop(ch, ph); });
     });
+    if (needStart) routeStart(ch);
   }
 
   // ----- 소탕 (phaseE_5.sql story_sweep): 클리어한 페이즈를 1/5/10회 자동 정산. 플레이어 Lv5+, 1회 행동력 6 -----

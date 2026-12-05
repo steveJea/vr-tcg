@@ -70,8 +70,8 @@
     const t = (slot, label, g) => { const d = g && defs[g.def]; return `<button class="gear-slot ${d ? 'gt' + d.tier : 'empty'}" data-gslot="${slot}" title="${esc(d ? d.name : label)}">${img(d && iconOf(d), slot)}${g?.plus ? `<i>+${g.plus}</i>` : ''}<span>${esc(d ? d.name : label)}</span></button>`; };
     const sg = sigils[cardId] && V2()[String(cardId)], own = (st.sigils || []).find(s => s.card === String(cardId)), ex = sg && own?.plus != null;
     const gs = !ex && (st.gsigils || []).find(x => x.equipped_card === String(cardId) && x.plus != null), gd = gs && GEN()[gs.gid];
-    const on = ex || gd, nm = ex ? sg.name : gd ? gd.name : sg ? sg.name : '증표';
-    const sigTile = `<button class="gear-slot sigil ${on ? 'on' : 'empty'}" data-gslot="sigil" title="증표">${img(ex ? sg.icon : gd ? gd.icon : '', 'sigil')}${on ? `<i>LV${(ex ? own.plus : gs.plus) + 1}</i>` : ''}<span>${esc(nm)}</span></button>`;
+    const on = ex || gd;
+    const sigTile = `<button class="gear-slot sigil ${on ? 'on' : 'empty'}" data-gslot="sigil" title="증표">${img(ex ? sg.icon : gd ? gd.icon : '', 'sigil')}${on ? `<i>LV${(ex ? own.plus : gs.plus) + 1}</i>` : ''}<span>증표</span></button>`;
     return `<div class="gear-slots ${sr ? 'four' : 'three'}">${SLOTS.map(([s, l]) => t(s, l, eq.find(g => slotOf(g) === s))).join('')}${sigTile}</div>`;
   }
   function bind(root, cardId, grade, reopen) {
@@ -153,7 +153,8 @@
     if (error) { const m = error.message || ''; toast(/not enough gem/.test(m) ? '🔮 심연석이 부족해요' : /not enough ticket/.test(m) ? '뽑기권이 부족해요' : /already claimed|not done|not ready/.test(m) ? '지금은 받을 수 없어요' : `⚠️ ${m}`); return null; }
     await load(true); window.VRGem?.status?.(true); return data;
   }
-  const rTile = r => `<div class="gear-drop sg-${RC[r.rarity] || 'sr'}">${img(icn(r.id), 'sigil')}<span>${esc(lbl(r.id))} ×${r.n}</span></div>`;
+  const PUZZLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V22H4z" fill="currentColor"/></svg>';   // 조각 표시 (직소 퍼즐)
+  const rTile = r => `<div class="gear-drop sg-${RC[r.rarity] || 'sr'}"><b class="sg-pz" title="조각">${PUZZLE}</b><div class="sg-ic">${img(icn(r.id), 'sigil')}<em>×${+r.n}</em></div><span>${esc(lbl(r.id))}</span></div>`;
   function gachaRates(S) {
     const pc = x => `${+(+x).toFixed(4)}%`, cfg = S.cfg || {};
     const rows = S.rates.map(c => { const per = c.pct / c.items.length;

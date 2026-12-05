@@ -29,7 +29,7 @@
 .gal-modal:not(.hidden),
 .gal-detail:not(.hidden),
 #detail:not(.hidden),
-#story-pop:not(.hidden):not(.story-pop-page),
+#story-pop:not(.hidden):not(.story-pop-page):not([data-vr-under]),
 #camp-ov:not(.vr-in-page),
 #main-settings-pop:not(.hidden),
 #arcade-opts:not(.hidden),
