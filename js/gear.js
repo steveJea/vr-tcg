@@ -1,3 +1,5 @@
+// 범용 증표 아이콘 (화면 전용 · 엔진 sigil-v2.js 는 그대로 두어 해시 불변): gsNN → img/gear/sigil_gen/gsNN.webp
+window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!src.__gi) { for (const k of Object.keys(src)) if (/^gs\d\d$/.test(k) && src[k]) src[k].icon = `img/gear/sigil_gen/${k}.webp`; Object.defineProperty(src, '__gi', { value: 1 }); } return src; });
 // ===== 장비 (PR2: 화면) — supabase/gear_v1.sql 의 gear_status / gear_equip / gear_unequip / gear_lock / gear_expand 사용 =====
 // 인재 정보에 2×2 칸(무기·방어구·액세서리·증표). 증표 칸은 SR 이상만. 가방(100~200칸). 팝업은 바깥 누르면 닫힘
 // 아이콘: img/gear/{weapon|armor|accessory}_{tier}_{n}.webp (1~7등급 전부 있음, 심연 방어구는 armor_7_1·7_2만), 없으면 {slot}_0_1 실루엣. 증표: sigil_1_1~3, 없으면 sigil_0_1
@@ -6,7 +8,7 @@
   const TIER = ['', '낡은', '일반', '고급', '희귀', '영웅', '전설', '심연'];
   const STAT = { atk: '공격력', hp: '체력', def: '방어력', crit: '치명타', evade: '회피', mp: '시작 MP' };
   const OPT = { crit_dmg: '치명 피해', elem_dmg: '속성 피해', crit: '치명타', dmg_reduce: '피해 감소', debuff_resist: '디버프 저항', evade: '회피', mp_regen: 'MP 회복', kill_mp: '처치 시 MP', cooldown: '쿨타임' };
-  const V2 = () => window.VRGearCore?.SIGIL_V2 || {}, GEN = () => window.VRGearCore?.SIGIL_GEN || {};   // 증표 v2 (js/sigil-v2.js): 전용 40종 · 범용
+  const V2 = () => window.VRGearCore?.SIGIL_V2 || {}, GEN = () => window.VRGenIcons?.(window.VRGearCore?.SIGIL_GEN) || {};   // 증표 v2 (js/sigil-v2.js): 전용 40종 · 범용
   const SR_UP = ['SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'];
   const file = s => s === 'acc' ? 'accessory' : s;
   const iconOf = d => d ? `img/gear/${file(d.slot)}_${d.tier}_${d.id.split('_')[2]}.webp` : '';

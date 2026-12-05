@@ -12,7 +12,7 @@
   const FALLBACK = 'img/gear/sigil_0_1.webp';
   /** 증표 정보 (범용 gsNN · 전용 = 카드 id) */
   function info(id) {
-    const g = core().SIGIL_GEN?.[id]; if (g) return { name: g.name, icon: g.icon, rarity: g.rarity };
+    const g = (window.VRGenIcons ? window.VRGenIcons(core().SIGIL_GEN) : core().SIGIL_GEN)?.[id]; if (g) return { name: g.name, icon: g.icon, rarity: g.rarity };
     const v = core().SIGIL_V2?.[id]; if (v) return { name: v.name, icon: v.icon, rarity: v.rarity, char: v.char };
     return { name: String(id), icon: FALLBACK, rarity: '' };
   }
