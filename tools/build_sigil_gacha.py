@@ -402,15 +402,20 @@ insert into public.sigil_gen_defs (gid, name, rarity, icon, steps) values
 {gvals}
 on conflict (gid) do update set name = excluded.name, rarity = excluded.rarity, icon = excluded.icon, steps = excluded.steps;
 -- 2) 보유 옮기기 (예전 → 새): 단계는 더 높은 쪽, 조각은 더함, 장착 카드 그대로
-create temp table _gsig_mig on commit drop as
-  select x.user_id, m.new_gid, x.plus, x.frags, x.equipped_card from public.player_gsigils x join (values {mig_v}) m(old_gid, new_gid) on m.old_gid = x.gid;
-delete from public.player_gsigils where gid in ({old_ids});
-insert into public.player_gsigils (user_id, gid, plus, frags, equipped_card)
-  select user_id, new_gid, plus, frags, equipped_card from _gsig_mig
-on conflict (user_id, gid) do update set
-  plus = case when public.player_gsigils.plus is null then excluded.plus when excluded.plus is null then public.player_gsigils.plus else greatest(public.player_gsigils.plus, excluded.plus) end,
-  frags = public.player_gsigils.frags + excluded.frags,
-  equipped_card = coalesce(public.player_gsigils.equipped_card, excluded.equipped_card);
+do $gsig_mig$
+declare v jsonb;
+begin
+  -- 임시 표 없이 한 블록에서 옮김 (SQL 편집기·풀러에서도 안전)
+  select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'new_gid', m.new_gid, 'plus', x.plus, 'frags', x.frags, 'equipped_card', x.equipped_card)), '[]'::jsonb) into v
+    from public.player_gsigils x join (values {mig_v}) m(old_gid, new_gid) on m.old_gid = x.gid;
+  delete from public.player_gsigils where gid in ({old_ids});
+  insert into public.player_gsigils (user_id, gid, plus, frags, equipped_card)
+    select r.user_id, r.new_gid, r.plus, r.frags, r.equipped_card from jsonb_to_recordset(v) r(user_id uuid, new_gid text, plus int, frags int, equipped_card text)
+  on conflict (user_id, gid) do update set
+    plus = case when public.player_gsigils.plus is null then excluded.plus when excluded.plus is null then public.player_gsigils.plus else greatest(public.player_gsigils.plus, excluded.plus) end,
+    frags = public.player_gsigils.frags + excluded.frags,
+    equipped_card = coalesce(public.player_gsigils.equipped_card, excluded.equipped_card);
+end $gsig_mig$;
 -- 3) 예전 정의 지우기 (보유는 위에서 옮김)
 delete from public.sigil_gen_defs d where d.gid not in ({new_ids}) and not exists (select 1 from public.player_gsigils x where x.gid = d.gid);
 -- 4) 증표 뽑기
