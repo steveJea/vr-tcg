@@ -14,7 +14,7 @@ const C = id => pool.find(c => String(c.id) === String(id));
 ok(cards.some(c => c.id == 10533) && !npcs.some(c => c.id == 10533) && C(10533).grade === 'RARE' && !SK['10533'], '우승찬 10533: 플레이어 카드(시트 NPC 칸 빈칸) · R · 스킬 없음');
 const NPC = Array.from({ length: 10 }, (_, i) => String(10534 + i));
 ok(NPC.every(id => npcs.some(c => String(c.id) === id && c.npc == 1)) && NPC.every(id => !cards.some(c => String(c.id) === id)), 'NPC 10534~10543 npc_cards.csv (뽑기 아님)');
-ok(C(10537).age == 7 && C(10538).age == 7 && C(10535).age == 9 && C(10536).age == 9, '어린 민지은·장초롱 7살 · 어린 임예리·최국선 9살 (시트)');
+ok(C(10537).age == 7 && C(10538).age == 7 && C(10535).age == 9 && C(10536).age == 9, '어린 민지은·장초롱 7살 · 어린 임예리·최국선 9살 (시트; 어린이 캐릭터는 원래 나이 유지, 12/2)');
 ok(['경호원A', '경호원B', '경호원C', '경호원D', '경호원E'].every((n, i) => C(10539 + i).name === n) && C(10543).grade === 'SUPER RARE' && C(10542).HP == 240, '경호원A~E 시트 스탯');
 ok(C(10534).base_id == 10118 && C(10536).base_id == 10406, '[상념] 민홍기·어린 최국선 base_id');
 const fallback = rd('js/img-fallback.js');
@@ -57,7 +57,7 @@ ok([...c18.phases, ...c19.phases].filter(p => !p.scene).every(p => p.enemies.ids
 ok(P(c18, 15).type === 'boss' && P(c18, 15).bossId === '10324' && P(c18, 15).enemies.ids.join() === '10324,10341,10117' && P(c18, 15).party.solo, '18-15 임예리 진영 보스 · 김성진 단독');
 ok(P(c19, 13).type === 'boss' && P(c19, 13).enemies.ids.every(id => id === '10534') && P(c19, 13).enemies.ids.length === 4 && P(c19, 13).rules.revive[0].id === '10534' && P(c19, 13).rules.revive[0].delay === 2 && !P(c19, 13).rules.revive[0].times && !P(c19, 13).rules.maxTurns && P(c19, 13).party.mustLive.join() === '10062' && P(c19, 13).party.levels['10062'] === 100 && P(c19, 13).party.battleLevels['10062'] === 10, '19-13 [상념] 민홍기 ×4 진영 보스 · 2턴 후 부활 · 턴 제한 없음 · 패배는 김신현 사망 · Lv100 · 전투레벨 10');
 ok(P(c18, 3).party.forced[0] === '10535' && P(c18, 3).party.solo && !P(c18, 3).party.maxGrade && !P(c18, 3).party.exclude && P(c18, 4).party.solo && P(c18, 4).party.forced.join() === '10535,10538' && !P(c18, 4).party.exclude, '18-3·18-4 어린 임예리(·장초롱) 필수 · 추가 편성 불가 (11/25 시트 257~258행)');
-ok(P(c18, 5).rules.survive === 6 && !P(c18, 5).rules.maxTurns && P(c18, 5).party.mustLive.length === 0 && P(c18, 5).party.solo && !P(c18, 5).party.noMale && !P(c18, 5).party.maxGrade, '18-5 6턴 생존 · 추가 편성 불가 (11/25 시트 259행)');
+ok(P(c18, 5).rules.survive === 12 && !P(c18, 5).rules.maxTurns && P(c18, 5).party.mustLive.length === 0 && P(c18, 5).party.solo && !P(c18, 5).party.noMale && !P(c18, 5).party.maxGrade, '18-5 12턴 생존 · 추가 편성 불가');
 ok(P(c18, 1).mana === 60 && P(c18, 3).mana === 150 && P(c19, 1).mana === 100 && P(c19, 13).mana === 60, '초기 마나 (전투정리2)');
 ok(P(c19, 8).party.exclude.join() === '10115' && P(c19, 9).enemies.ids.join() === '10542,10539,10539,10539,10539', '19-8 민유연 금지 · 19-9 경호원D+A');
 ok(P(c16, 1).party.forced.join() === '10536' && P(c16, 1).party.mustLive.join() === '10536' && P(c16, 2).party.forced.join() === '10406', '16-1(강두식전) 어린 최국선 필수 · 16-2부터 최국선');

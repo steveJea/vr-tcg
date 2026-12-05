@@ -7,6 +7,9 @@ window.STORY_DATA.chapters.push({
  "id": 2,
  "title": "CHAPTER 2",
  "subtitle": "검은 밴",
+ "rewardCards": {
+  "10": "10247"
+ },
  "rewardCard": null,
  "routeTitle": "챕터 2: 누구의 이야기를 따라갈까요?",
  "routeNote": "고른 루트의 주인공은 출전 카드에 자동으로 들어가요 (없으면 게스트). 페이즈를 하나라도 깨면 루트를 바꿀 수 없어요.",
@@ -47,6 +50,7 @@ window.STORY_DATA.chapters.push({
  "phases": [
   {
    "no": 1,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -63,6 +67,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -79,6 +84,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -95,6 +101,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -111,6 +118,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -127,6 +135,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -143,6 +152,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -159,6 +169,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 110,
    "type": "normal",
    "enemyName": "적군",
    "title": "",
@@ -175,6 +186,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 110,
    "type": "normal",
    "enemyName": "정치성",
    "title": "그리고 아무도 없었다",
@@ -199,7 +211,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "이명진",
-      "text": "너희가...그랬지? 영아도...오류도...."
+      "text": "너희가...그랬지? 영아도...오류도....",
+      "expr": "분노"
      },
      {
       "speaker": "불량배-G",
@@ -215,7 +228,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "정치환",
-      "text": "야 비켜. (남자는 여자를 발로 찼다.)"
+      "text": "야 비켜. (남자는 여자를 거칠게 밀었다.)",
+      "expr": "분노"
      },
      {
       "speaker": "불량배-K",
@@ -223,7 +237,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "정치환",
-      "text": "엄살은...병신..그나저나 저 덩어리는 뭐냐?"
+      "text": "엄살은...X신..그나저나 저 덩어리는 뭐냐?",
+      "expr": "보통"
      },
      {
       "speaker": "불량배-G",
@@ -231,19 +246,23 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "정치환",
-      "text": "아..걔 오빠야? ㅋㅋㅋㅋ 야야~ 니 동생 무릎 꿇고 빌던 거 진짜 볼만했는데..."
+      "text": "아..걔 오빠야? ㅋㅋㅋㅋ 야야~ 니 동생 무릎 꿇고 빌던 거 진짜 볼만했는데...",
+      "expr": "기쁨"
      },
      {
       "speaker": "이명진",
-      "text": "이 개새O들...다 죽여버린다."
+      "text": "이 개새O들...다 죽여버린다.",
+      "expr": "분노"
      },
      {
       "speaker": "정치성",
-      "text": "아 시끄러워서 잘 수가 없네. 형. 저거 치워버리자. 치욱이 또 지랄할라."
+      "text": "아 시끄러워서 잘 수가 없네. 형. 저거 치워버리자. 치욱이 또 X랄할라.",
+      "expr": "분노"
      },
      {
       "speaker": "정치환",
-      "text": "ㅋㅋㅋ 그래~"
+      "text": "ㅋㅋㅋ 그려~",
+      "expr": "기쁨"
      }
     ]
    },
@@ -268,6 +287,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 110,
    "type": "boss",
    "enemyName": "정치욱",
    "title": "잔상",
@@ -284,15 +304,18 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "이명진",
-      "text": "헉헉......"
+      "text": "헉헉......",
+      "expr": "다침"
      },
      {
       "speaker": "정치성",
-      "text": "우와~ 이걸 버티네~ 너 좀 친다? ㅋㅋㅋㅋ"
+      "text": "우와~ 이걸 버티네~ 너 좀 친다? ㅋㅋㅋㅋ",
+      "expr": "기쁨"
      },
      {
       "speaker": "정치환",
-      "text": "야야야...저렇게 피를 많이 흘려도 살 수 있나봐? ㅋㅋㅋ"
+      "text": "야야야...저렇게 피를 많이 흘려도 살 수 있나봐? ㅋㅋㅋ",
+      "expr": "기쁨"
      },
      {
       "speaker": "불량배-G",
@@ -300,7 +323,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "이명진",
-      "text": "너희...내가..기필코...죽일거야..."
+      "text": "너희...내가..기필코...죽일거야...",
+      "expr": "다침"
      },
      {
       "speaker": "내레이션",
@@ -308,31 +332,38 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "정치욱",
-      "text": "아 씨X, 이거 뭐야? 왜 이렇게 더러워?"
+      "text": "아 씨X, 이거 뭐야? 왜 이렇게 더러워?",
+      "expr": "분노"
      },
      {
       "speaker": "정치환",
-      "text": "아...치욱아...."
+      "text": "아...치욱아....",
+      "expr": "보통"
      },
      {
       "speaker": "정치성",
-      "text": "....."
+      "text": ".....",
+      "expr": "보통"
      },
      {
       "speaker": "정치욱",
-      "text": "아...씨X 형님들. 뭐하고 있는거야? 저런 등신도 하나 처리 못해?"
+      "text": "아...씨X 형님들. 뭐하고 있는거야? 저런 X신도 하나 처리 못해?",
+      "expr": "분노"
      },
      {
       "speaker": "정치성",
-      "text": "아..미안..진짜.."
+      "text": "아..미안..진짜..",
+      "expr": "슬픔"
      },
      {
       "speaker": "정치욱",
-      "text": "하아..진짜 이런 인간들이랑 내가 사업을 어떻게 해...내가 직접 끝내버릴게."
+      "text": "하아..진짜 이런 인간들이랑 내가 사업을 어떻게 해...내가 직접 끝내버릴게.",
+      "expr": "분노"
      },
      {
       "speaker": "이명진",
-      "text": "정치욱..이..개...."
+      "text": "정치욱..이..개....",
+      "expr": "다침"
      }
     ]
    },
@@ -384,19 +415,23 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "…다음 주까지 꼭 마련할게요."
+       "text": "…다음 주까지 꼭 마련할게요.",
+       "expr": "슬픔"
       },
       {
        "speaker": "불량배-B",
-       "text": "장난하냐? (그는 오류의 뒷통수를 세게 쳤다.)"
+       "text": "장난하냐? (그는 오류의 뒷통수를 세게 쳤다.)",
+       "expr": "분노"
       },
       {
        "speaker": "이명진",
-       "text": "그만하시죠. 제 친구입니다."
+       "text": "그만하시죠. 제 친구입니다.",
+       "expr": "분노"
       },
       {
        "speaker": "박오류",
-       "text": "명진아…! 왜 따라왔어!"
+       "text": "명진아…! 왜 따라왔어!",
+       "expr": "놀람"
       },
       {
        "speaker": "불량배-C",
@@ -404,7 +439,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "오류 데리고 가겠습니다. 비켜 주세요."
+       "text": "오류 데리고 가겠습니다. 비켜 주세요.",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-D",
@@ -432,11 +468,13 @@ window.STORY_DATA.chapters.push({
      "lines": [
       {
        "speaker": "박오류",
-       "text": "명진아, 그냥 가. 너까지 엮이지 마."
+       "text": "명진아, 그냥 가. 너까지 엮이지 마.",
+       "expr": "다침"
       },
       {
        "speaker": "이명진",
-       "text": "친구가 맞고 있는데 어떻게 가."
+       "text": "친구가 맞고 있는데 어떻게 가.",
+       "expr": "보통"
       },
       {
        "speaker": "내레이션",
@@ -452,7 +490,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "싸우고 싶지 않습니다. 길만 열어 주세요."
+       "text": "싸우고 싶지 않습니다. 길만 열어 주세요.",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-E",
@@ -460,11 +499,13 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "…명진아, 미안해. 진짜 미안해."
+       "text": "…명진아, 미안해. 진짜 미안해.",
+       "expr": "슬픔"
       },
       {
        "speaker": "이명진",
-       "text": "사과는 나중에. 등 뒤만 봐 줘."
+       "text": "사과는 나중에. 등 뒤만 봐 줘.",
+       "expr": "보통"
       }
      ],
      "party": {
@@ -500,7 +541,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "칼 들었어, 명진아!"
+       "text": "칼 들었어, 명진아!",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-F",
@@ -512,7 +554,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "칼 내려놓으세요. 다칩니다."
+       "text": "칼 내려놓으세요. 다칩니다.",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-F",
@@ -520,7 +563,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "…오류야, 물러나 있어."
+       "text": "…오류야, 물러나 있어.",
+       "expr": "분노"
       }
      ],
      "afterTitle": "막간 「판결」",
@@ -539,7 +583,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "…오류야, 구급차! 구급차 불러!"
+       "text": "…오류야, 구급차! 구급차 불러!",
+       "expr": "놀람"
       },
       {
        "speaker": "내레이션",
@@ -547,19 +592,23 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이영아",
-       "text": "우리 오빠 잘못 없잖아요! 오빠!"
+       "text": "우리 오빠 잘못 없잖아요! 오빠!",
+       "expr": "슬픔"
       },
       {
        "speaker": "이명진",
-       "text": "영아야. 엄마 아빠 말씀 잘 듣고."
+       "text": "영아야. 엄마 아빠 말씀 잘 듣고.",
+       "expr": "슬픔"
       },
       {
        "speaker": "이명진",
-       "text": "오류야. 영아 좀… 부탁한다."
+       "text": "오류야. 영아 좀… 부탁한다.",
+       "expr": "슬픔"
       },
       {
        "speaker": "박오류",
-       "text": "…내 목숨 걸고 지킬게."
+       "text": "…내 목숨 걸고 지킬게.",
+       "expr": "보통"
       }
      ],
      "party": {
@@ -591,7 +640,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이영아",
-       "text": "오빠 없어요! 나가세요!"
+       "text": "오빠 없어요! 나가세요!",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-G",
@@ -599,23 +649,27 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "야 이 미친x들아!!!!!"
+       "text": "야 이 미친x들아!!!!!",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-D",
-       "text": "엥? 뭐야? 이 등신이 왜 여기서 나와?"
+       "text": "엥? 뭐야? 이 병X이 왜 여기서 나와?"
       },
       {
        "speaker": "불량배-B",
-       "text": "아오 이 돼지가 일 못해서 저 꼬맹이가 대신 갚아야 하잖아~ 평생 우리 밑에서 ㅋㅋㅋ"
+       "text": "아오 이 돼지가 일 못해서 저 꼬맹이가 대신 갚아야 하잖아~ 평생 우리 밑에서 ㅋㅋㅋ",
+       "expr": "기쁨"
       },
       {
        "speaker": "박오류",
-       "text": "이 쓰레기 같은 놈들아! 영아는 빼줘!!"
+       "text": "이 쓰레기 같은 놈들아! 영아는 빼줘!!",
+       "expr": "분노"
       },
       {
        "speaker": "이영아",
-       "text": "오류 오빠, 나도 할 수 있어! 저 나쁜놈들!!"
+       "text": "오류 오빠, 나도 할 수 있어! 저 나쁜놈들!!",
+       "expr": "분노"
       }
      ],
      "hero": [
@@ -651,11 +705,13 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이영아",
-       "text": "오류 오빠, 학교까지 안 따라와도 돼."
+       "text": "오류 오빠, 학교까지 안 따라와도 돼.",
+       "expr": "웃음"
       },
       {
        "speaker": "박오류",
-       "text": "명진이랑 약속했어. 그냥 걸어."
+       "text": "명진이랑 약속했어. 그냥 걸어.",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-K",
@@ -671,15 +727,17 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "영아한테 손대면… 다 부숴 버린다."
+       "text": "영아한테 손대면… 다 부숴 버린다.",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-K",
-       "text": "어머, 우리 흙돼지, 미치셨어요?"
+       "text": "어머, 우리 흙돼지씨, 미치셨어요?"
       },
       {
        "speaker": "이영아",
-       "text": "야! 너 진짜 우리한테 왜 그러는거야!!!"
+       "text": "야! 너 진짜 우리한테 왜 그러는거야!!!",
+       "expr": "분노"
       }
      ],
      "hero": [
@@ -719,7 +777,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "이대로면 끝이 없겠어... 그래, 내가 직접 간다."
+       "text": "이대로면 끝이 없겠어... 그래, 내가 직접 간다.",
+       "expr": "보통"
       },
       {
        "speaker": "내레이션",
@@ -731,7 +790,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "경고하러 왔어. 이제 그만해. 특히, 영아한테서 손 떼."
+       "text": "경고하러 왔어. 이제 그만해. 특히, 영아한테서 손 떼.",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-L",
@@ -743,7 +803,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "내가 할 수 있는 건 다 할거야."
+       "text": "내가 할 수 있는 건 다 할거야.",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-L",
@@ -787,15 +848,18 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이영아",
-       "text": "오빠. 내일 개교기념일이니까, 내가 도시락 싸서 갈게."
+       "text": "오빠. 내일 개교기념일이니까, 내가 도시락 싸서 갈게.",
+       "expr": "기쁨"
       },
       {
        "speaker": "이명진",
-       "text": "아냐아냐...그러지마. 오는 길도 너무 위험해."
+       "text": "아냐아냐...그러지마. 오는 길도 너무 위험해.",
+       "expr": "놀람"
       },
       {
        "speaker": "이영아",
-       "text": "헤헤..아냐. 나 되게 강해졌어~ 그리고 오류오빠랑 같이 갈게~"
+       "text": "헤헤..아냐. 나 되게 강해졌어~ 그리고 오류오빠랑 같이 갈게~",
+       "expr": "기쁨"
       },
       {
        "speaker": "내레이션",
@@ -811,11 +875,11 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "불량배-K",
-       "text": "저년 잡아가면 치욱이 오빠가 나 더 예뻐하겠지?"
+       "text": "저X 잡아가면 치욱이오빠가 나 더 예뻐하겠지?"
       },
       {
        "speaker": "불량배-L",
-       "text": "미친년...ㅋㅋㅋ 가자."
+       "text": "미친X...ㅋㅋㅋ 가자."
       },
       {
        "speaker": "내레이션",
@@ -823,7 +887,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이영아",
-       "text": "너희들 뭐야???"
+       "text": "너희들 뭐야???",
+       "expr": "놀람"
       },
       {
        "speaker": "불량배-G",
@@ -838,15 +903,18 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "박오류",
-       "text": "크윽… 영아… 영아야…."
+       "text": "크윽… 영아… 영아야….",
+       "expr": "다침"
       },
       {
        "speaker": "이영아",
-       "text": "오류 오빠! 놔! 놓으라고!"
+       "text": "오류 오빠! 놔! 놓으라고!",
+       "expr": "분노"
       },
       {
        "speaker": "밴에서 내린 남자",
-       "text": "끈질긴 새X네. 애만 실어."
+       "text": "끈질긴 새X네. 애만 실어.",
+       "expr": "분노"
       },
       {
        "speaker": "내레이션",
@@ -900,7 +968,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "(설마...무슨 일이 있는 건 아니겠지??)"
+       "text": "(설마...무슨 일이 있는 건 아니겠지??)",
+       "expr": "놀람"
       },
       {
        "speaker": "내레이션",
@@ -908,19 +977,22 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "오류야! 오류야, 정신 차려!"
+       "text": "오류야! 오류야, 정신 차려!",
+       "expr": "놀람"
       },
       {
        "speaker": "박오류",
-       "text": "명진아… 영아가… 납치됐...어...그...정브로.."
+       "text": "명진아… 영아가… 납치됐...어...그...정브로..",
+       "expr": "다침"
       },
       {
        "speaker": "내레이션",
-       "text": "세차게 내리는 빗속에 오류의 옅은 숨이 끊어졌다."
+       "text": "세차게 내리는 빗 속에 오류의 옅은 숨이 끊어졌다."
       },
       {
        "speaker": "이명진",
-       "text": "아아아아아아악!!!!!!!!!!!!!!!"
+       "text": "아아아아아아악!!!!!!!!!!!!!!!",
+       "expr": "슬픔"
       },
       {
        "speaker": "불량배-L",
@@ -932,7 +1004,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "으아아아아악!!! 너희들 전부 죽여버릴 거야!!!!!"
+       "text": "으아아아아악!!! 너희들 전부 없애버릴 거야!!!!!",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-G",
@@ -943,7 +1016,7 @@ window.STORY_DATA.chapters.push({
      "after": [
       {
        "speaker": "내레이션",
-       "text": "며칠 후 영아는 집으로 돌아왔다. 온몸은 멍투성이였고, 긴 머리는 누군가 함부로 잘라 놓은 듯 엉망이었다."
+       "text": "며칠 후 영아는 집으로 돌아왔다. 온몸은 멍투성이였고, 머리는 누군가 함부로 잘라 놓은 듯 엉망이었다."
       },
       {
        "speaker": "내레이션",
@@ -951,7 +1024,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이명진",
-       "text": "영아야......오류야............."
+       "text": "영아야......오류야.............",
+       "expr": "슬픔"
       },
       {
        "speaker": "내레이션",
@@ -959,11 +1033,13 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "이영아",
-       "text": "(오빠 나는 이제 더 버틸 수가 없어. 미안해)"
+       "text": "(오빠 나는 이제 더 버틸 수가 없어. 미안해)",
+       "expr": "슬픔"
       },
       {
        "speaker": "이명진",
-       "text": "으아아아아악!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!"
+       "text": "으아아아아악!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+       "expr": "슬픔"
       }
      ],
      "party": {
@@ -994,23 +1070,28 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "이명진",
-     "text": "오류야 너 요즘 무슨일 있어?"
+     "text": "오류야 너 요즘 무슨일 있어?",
+     "expr": "보통"
     },
     {
      "speaker": "박오류",
-     "text": "응? 아냐아냐, 이거 우리 아버지가 또..."
+     "text": "응? 아냐아냐, 이거 우리 아버지가 또...",
+     "expr": "슬픔"
     },
     {
      "speaker": "이명진",
-     "text": "아...그래, 더 묻지 않을게. 오늘 우리 집에서 자고 갈래?"
+     "text": "아...그래, 더 묻지 않을게. 오늘 우리 집에서 자고 갈래?",
+     "expr": "보통"
     },
     {
      "speaker": "박오류",
-     "text": "아냐..나 오늘 어디 좀 가야해서. 나 먼저 일어설게"
+     "text": "아냐..나 오늘 어디 좀 가야해서. 나 먼저 일어설게",
+     "expr": "슬픔"
     },
     {
      "speaker": "이명진",
-     "text": "....."
+     "text": ".....",
+     "expr": "보통"
     },
     {
      "speaker": "내레이션",
@@ -1021,7 +1102,8 @@ window.STORY_DATA.chapters.push({
    "ending": [
     {
      "speaker": "정치욱",
-     "text": "야야...넌 안 될거야. 그냥 여기서 뒤져."
+     "text": "야야...넌 안 될거야. 그냥 여기서 뒤져.",
+     "expr": "기쁨"
     },
     {
      "speaker": "내레이션",
@@ -1029,23 +1111,28 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "이명진",
-     "text": "....저건...김후?"
+     "text": "....저건...후?",
+     "expr": "놀람"
     },
     {
      "speaker": "김후",
-     "text": "명진아! 진짜 늦어서 미안하다!"
+     "text": "명진아! 진짜 늦어서 미안하다!",
+     "expr": "슬픔"
     },
     {
      "speaker": "이명진",
-     "text": "...."
+     "text": "....",
+     "expr": "다침"
     },
     {
      "speaker": "김후",
-     "text": "저 개OO들은 내가 처리한다!"
+     "text": "저 개OO들은 내가 처리한다!",
+     "expr": "분노"
     },
     {
      "speaker": "정치욱",
-     "text": "ㅋㅋㅋㅋ 이제 별 게 다 설치네..."
+     "text": "ㅋㅋㅋㅋ 이제 별 게 다 설치네...",
+     "expr": "기쁨"
     }
    ],
    "endingVideo": "EwJcOHqGFck"
@@ -1073,11 +1160,13 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "오명준",
-       "text": "진짜 없어요… 오늘은 진짜로…."
+       "text": "진짜 없어요… 오늘은 진짜로….",
+       "expr": "다침"
       },
       {
        "speaker": "김후",
-       "text": "어이, 그거 내 똘마니거든?"
+       "text": "어이, 그거 내 똘마니거든?",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-B",
@@ -1085,7 +1174,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "다치는 건 싫지. 그러니까 빨리 끝내자."
+       "text": "다치는 건 싫지. 그러니까 빨리 끝내자.",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-C",
@@ -1093,11 +1183,13 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "명준아, 구석에 짱박혀 있어. 거슬려."
+       "text": "명준아, 구석에 짱박혀 있어. 거슬려.",
+       "expr": "보통"
       },
       {
        "speaker": "오명준",
-       "text": "…고, 고마워, 후야~"
+       "text": "후힝...무서웠어...",
+       "expr": "슬픔"
       }
      ],
      "party": {
@@ -1124,19 +1216,23 @@ window.STORY_DATA.chapters.push({
      "lines": [
       {
        "speaker": "김후",
-       "text": "명준아, 넌 왜 맨날 맞고 다니냐?"
+       "text": "명준아, 넌 왜 맨날 맞고 다니냐?",
+       "expr": "보통"
       },
       {
        "speaker": "김후",
-       "text": "약해 빠져 가지고. 쪽팔리지도 않냐?"
+       "text": "약해 빠져 가지고. 쪽팔리지도 않냐?",
+       "expr": "보통"
       },
       {
        "speaker": "오명준",
-       "text": "....근데..그게 전부가 아닌디..."
+       "text": "근데...후야 미안...쟤네가 전부가 아니여...",
+       "expr": "슬픔"
       },
       {
        "speaker": "김후",
-       "text": "아 시댕아, 그걸 왜 이제 말해?"
+       "text": "아 시X아, 그걸 왜 이제 말해?",
+       "expr": "분노"
       },
       {
        "speaker": "불량배-C",
@@ -1148,11 +1244,12 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "간이 큰 게 아니라 귀찮은 거야. 한 번에 와."
+       "text": "간이 큰 게 아니라 귀찮은 거야. 한 번에 와.",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-E",
-       "text": "너 오늘 뒤졌다."
+       "text": "넌 오늘 좀 제대로 맞아야겠다."
       }
      ],
      "party": {
@@ -1183,11 +1280,13 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "오명준",
-       "text": "요즘 애들이 너 골목대장이래. 김후 형님."
+       "text": "요즘 애들이 너 골목대장이래. 김후님!!",
+       "expr": "기쁨"
       },
       {
        "speaker": "김후",
-       "text": "형님은 무슨. 담배나 사 와."
+       "text": "김후님은 무슨. 담배나 사 와.",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-E",
@@ -1199,7 +1298,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "또 너네냐? 질리지도 않냐?"
+       "text": "또 너네냐? 질리지도 않냐?",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-B",
@@ -1207,7 +1307,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "가져가 봐. 대신 맞는 건 각오하고."
+       "text": "가져가 봐. 대신 맞는 건 각오하고.",
+       "expr": "기쁨"
       }
      ],
      "party": {
@@ -1234,23 +1335,28 @@ window.STORY_DATA.chapters.push({
      "lines": [
       {
        "speaker": "오명준",
-       "text": "김후… 들었어? 명진이 잡혀갔대."
+       "text": "김후… 들었어? 명진이 잡혀갔대.",
+       "expr": "슬픔"
       },
       {
        "speaker": "김후",
-       "text": "…뭐? 명진이가? 걔가 왜?"
+       "text": "…뭐? 명진이가? 걔가 왜?",
+       "expr": "놀람"
       },
       {
        "speaker": "오명준",
-       "text": "박오류 돕다가 칼 든 놈을 메쳤대."
+       "text": "박오류 돕다가 칼 든 놈을 메쳤대.",
+       "expr": "보통"
       },
       {
        "speaker": "김후",
-       "text": "말이 돼? 그 성실한 놈이? 걘 나랑 달라."
+       "text": "말이 돼? 그 성실한 놈이? 걘 나랑 달라.",
+       "expr": "놀람"
       },
       {
        "speaker": "김후",
-       "text": "(나 같은 놈은 멀쩡하고, 명진이가….)"
+       "text": "(나 같은 놈은 멀쩡하고, 명진이가….)",
+       "expr": "슬픔"
       },
       {
        "speaker": "불량배-F",
@@ -1262,7 +1368,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "잘 왔다. 나 지금 기분 진짜 X같거든."
+       "text": "잘 왔다. 나 지금 기분 진짜 X같거든.",
+       "expr": "분노"
       }
      ],
      "party": {
@@ -1293,23 +1400,28 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "어? 쟤 명진이 동생 아냐? 영아?"
+       "text": "어? 쟤 명진이 동생 아냐? 영아?",
+       "expr": "놀람"
       },
       {
        "speaker": "오명준",
-       "text": "…어, 맞네. 종이백 들고 어디 가지?"
+       "text": "…어, 맞네. 종이백 들고 어디 가지?",
+       "expr": "보통"
       },
       {
        "speaker": "김후",
-       "text": "웃는 거 봐라. 많이 컸네. 예쁘다."
+       "text": "웃는 거 봐라. 많이 컸네. 예쁘다.",
+       "expr": "기쁨"
       },
       {
        "speaker": "김후",
-       "text": "야, 가서 이따 같이 놀자고 해 봐."
+       "text": "야, 가서 이따 같이 놀자고 해 봐.",
+       "expr": "기쁨"
       },
       {
        "speaker": "오명준",
-       "text": "아 왜… 잘 모른다니까… 지가 하든가."
+       "text": "아 왜… 잘 모른다니까… 지가 하든가.",
+       "expr": "보통"
       },
       {
        "speaker": "내레이션",
@@ -1317,15 +1429,18 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "오명준",
-       "text": "김후! 영아가… 영아가 납치됐어!"
+       "text": "김후! 영아가… 영아가 납치됐어!",
+       "expr": "놀람"
       },
       {
        "speaker": "김후",
-       "text": "뭐? 장난치지 마, 새X야."
+       "text": "뭐? 장난치지 마, 새X야.",
+       "expr": "놀람"
       },
       {
        "speaker": "오명준",
-       "text": "진짜야! 박오류도 쓰러져 있어! 빨리!"
+       "text": "진짜야! 박오류도 쓰러져 있어! 빨리!",
+       "expr": "놀람"
       },
       {
        "speaker": "불량배-G",
@@ -1360,7 +1475,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "저기 검은 밴! 명준아, 뛰어!"
+       "text": "저기 검은 밴! 명준아, 뛰어!",
+       "expr": "보통"
       },
       {
        "speaker": "내레이션",
@@ -1372,19 +1488,23 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "오명준",
-       "text": "김후… 우리 그냥 도망가자… 응?"
+       "text": "김후… 우리 그냥 도망가자… 응?",
+       "expr": "슬픔"
       },
       {
        "speaker": "김후",
-       "text": "(다리가 떨린다. 도망치고 싶다.)"
+       "text": "(다리가 떨린다. 도망치고 싶다.)",
+       "expr": "슬픔"
       },
       {
        "speaker": "김후",
-       "text": "(근데 여기서 튀면… 평생 튀는 놈이야.)"
+       "text": "(근데 여기서 튀면… 평생 튀는 놈이야.)",
+       "expr": "보통"
       },
       {
        "speaker": "김후",
-       "text": "명준아. 오늘만 약해 빠지지 말자."
+       "text": "명준아. 오늘만 약해 빠지지 말자.",
+       "expr": "보통"
       },
       {
        "speaker": "불량배-F",
@@ -1416,15 +1536,17 @@ window.STORY_DATA.chapters.push({
      "lines": [
       {
        "speaker": "김후",
-       "text": "밴 놓쳤어… O발, 어디로 간 거야."
+       "text": "밴 놓쳤어… O발, 어디로 간 거야.",
+       "expr": "분노"
       },
       {
        "speaker": "내레이션",
-       "text": "김후와 명준은 어쩔 수 없이 집으로 돌아왔다."
+       "text": "김후와 명준은 어쩔수 없이 집으로 돌아왔다."
       },
       {
        "speaker": "김후",
-       "text": "하아...난 또 아무도 구하지 못했어. 바보같이..."
+       "text": "하아...난 또 아무도 구하지 못했어. 바보같이...",
+       "expr": "슬픔"
       },
       {
        "speaker": "내레이션",
@@ -1432,7 +1554,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "어..명준쓰 왜?"
+       "text": "어..명준쓰 왜?",
+       "expr": "보통"
       },
       {
        "speaker": "내레이션",
@@ -1440,7 +1563,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "며..명준이까지?"
+       "text": "며..명준이까지?",
+       "expr": "놀람"
       },
       {
        "speaker": "내레이션",
@@ -1448,23 +1572,28 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "나...이제 어떡하지?"
+       "text": "나...이제 어떡하지?",
+       "expr": "슬픔"
       },
       {
        "speaker": "김후 환영",
-       "text": "겁쟁이"
+       "text": "겁쟁이",
+       "expr": "기쁨"
       },
       {
        "speaker": "김후",
-       "text": "뭐..뭐야 너희들은?"
+       "text": "뭐..뭐야 너희들은?",
+       "expr": "놀람"
       },
       {
        "speaker": "김후 환영",
-       "text": "븅X...넌 왜사냐?"
+       "text": "븅X...넌 왜사냐?",
+       "expr": "기쁨"
       },
       {
        "speaker": "김후",
-       "text": "죽고싶냐!!!?"
+       "text": "죽고싶냐!!!?",
+       "expr": "분노"
       }
      ],
      "party": {
@@ -1513,7 +1642,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "나 이제 어떡하지...."
+       "text": "나 이제 어떡하지....",
+       "expr": "슬픔"
       },
       {
        "speaker": "내레이션",
@@ -1521,7 +1651,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "하아...후야..후야..이 등신아..도대체 넌 뭐냐? 하아..."
+       "text": "하아...후야..후야..이 등신아..도대체 넌 뭐냐? 하아...",
+       "expr": "슬픔"
       },
       {
        "speaker": "내레이션",
@@ -1529,7 +1660,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "(와....진짜 예쁘네....)"
+       "text": "(와....진짜 예쁘네....)",
+       "expr": "놀람"
       },
       {
        "speaker": "내레이션",
@@ -1537,7 +1669,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김신현",
-       "text": "너...걱정이 많구나?"
+       "text": "너...걱정이 많구나?",
+       "expr": "기쁨"
       },
       {
        "speaker": "내레이션",
@@ -1545,11 +1678,13 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김신현",
-       "text": "내가...도와줄까?"
+       "text": "내가...도와줄까?",
+       "expr": "기쁨"
       },
       {
        "speaker": "김후",
-       "text": "(예쁘게 미친 여자인가??)"
+       "text": "(예쁘게 미친 여자인가??)",
+       "expr": "놀람"
       }
      ],
      "party": {
@@ -1595,7 +1730,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "이건...무슨 힘이지?"
+       "text": "이건...무슨 힘이지?",
+       "expr": "놀람"
       },
       {
        "speaker": "내레이션",
@@ -1603,7 +1739,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "그래...난 이제 예전의 내가 아냐. 명준이 복수부터 먼저 하자."
+       "text": "그래...난 이제 예전의 내가 아냐. 명준이 복수부터 먼저 하자.",
+       "expr": "보통"
       },
       {
        "speaker": "내레이션",
@@ -1615,7 +1752,8 @@ window.STORY_DATA.chapters.push({
       },
       {
        "speaker": "김후",
-       "text": "이 들개같은 것들아! 내가 처리해줄게!!!"
+       "text": "이 들개같은 것들아! 내가 처리해줄게!!!",
+       "expr": "분노"
       }
      ],
      "party": {
@@ -1639,6 +1777,7 @@ window.STORY_DATA.chapters.push({
     },
     "10": {
      "title": "몬테크리스토 백작",
+     "mana": 120,
      "enemyName": "정치욱",
      "enemies": {
       "ids": [
@@ -1652,31 +1791,38 @@ window.STORY_DATA.chapters.push({
      "lines": [
       {
        "speaker": "김후",
-       "text": "명진아! 진짜 늦어서 미안하다!"
+       "text": "명진아! 진짜 늦어서 미안하다!",
+       "expr": "슬픔"
       },
       {
        "speaker": "이명진",
-       "text": "...."
+       "text": "....",
+       "expr": "보통"
       },
       {
        "speaker": "김후",
-       "text": "저 개OO들은 내가 처리한다!"
+       "text": "저 개OO들은 내가 처리한다!",
+       "expr": "분노"
       },
       {
        "speaker": "정치욱",
-       "text": "ㅋㅋㅋㅋ 이제 별 게 다 설치네..."
+       "text": "ㅋㅋㅋㅋ 이제 별 게 다 설치네...",
+       "expr": "기쁨"
       },
       {
        "speaker": "김후",
-       "text": "내가 진짜 무서운 게 뭔지 알려줄게. 각오해."
+       "text": "내가 진짜 무서운 게 뭔지 알려줄게. 각오해.",
+       "expr": "기쁨"
       },
       {
        "speaker": "정치성",
-       "text": "ㅋㅋㅋㅋㅋㅋ 쟤 그때 튄 병X 아니냐? ㅋㅋㅋㅋ"
+       "text": "ㅋㅋㅋㅋㅋㅋ 쟤 그때 튄 병X 아니냐? ㅋㅋㅋㅋ",
+       "expr": "기쁨"
       },
       {
        "speaker": "불량배-G",
-       "text": "그러게 말입니다 형님..ㅋㅋㅋㅋ"
+       "text": "그러게 말입니다 형님..ㅋㅋㅋㅋ",
+       "expr": "기쁨"
       }
      ],
      "party": {
@@ -1712,7 +1858,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "김후",
-     "text": "아, 심심해. 오늘은 또 뭐 하고 시간 죽이냐."
+     "text": "아, 심심해. 오늘은 또 뭐 하고 시간 죽이냐.",
+     "expr": "보통"
     },
     {
      "speaker": "내레이션",
@@ -1720,70 +1867,84 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "김후",
-     "text": "…저거 명준이 목소리 아냐?"
+     "text": "…저거 명준이 목소리 아냐?",
+     "expr": "보통"
     },
     {
      "speaker": "오명준",
-     "text": "후야~~ 아이고 나 죽네~~~ 살려다오!!!!"
+     "text": "후야~~ 아이고 나 죽네~~~ 살려다오!!!!",
+     "expr": "다침"
     },
     {
      "speaker": "김후",
-     "text": "아이 진짜, 귀찮게 하네."
+     "text": "아이 진짜, 귀찮게 하네.",
+     "expr": "보통"
     }
    ],
    "subtitle": "검은 밴",
    "ending": [
     {
      "speaker": "정치욱",
-     "text": "커억...이게..마..말이...되나?"
+     "text": "커억...이게..마..말이...되나?",
+     "expr": "다침"
     },
     {
      "speaker": "정치환",
-     "text": "으....다 부러진 거...(쿨럭)...같아...."
+     "text": "으....다 부러진 거...(쿨럭)...같아....",
+     "expr": "다침"
     },
     {
      "speaker": "김후",
-     "text": "이 들개들아 이제 그만 뒤져라."
+     "text": "이 들개들아 이제 그만 사라져라.",
+     "expr": "분노"
     },
     {
      "speaker": "내레이션",
      "text": "그때 문이 스르르 열리며 누군가 그들의 아지트로 들어왔다."
     },
     {
-     "speaker": "???",
-     "text": "여긴 또 왜 이렇게 개판이야?"
+     "speaker": "김대욱",
+     "text": "여긴 왜 이렇게 지저분한 거지?",
+     "expr": "보통"
     },
     {
      "speaker": "김후",
-     "text": "헉..너..너는?"
+     "text": "헉..다...당신은?",
+     "expr": "놀람"
     },
     {
      "speaker": "김대욱",
-     "text": "아...정치욱 이 등신새끼 뭐 제대로 하는 게 없노?"
+     "text": "치욱...너는 잘 하는 게 뭐지?",
+     "expr": "보통"
     },
     {
      "speaker": "정치욱",
-     "text": "(쿨럭)...창원형님..제가..잘못했습니다."
+     "text": "(쿨럭)...회장님..제가..잘못했습니다.",
+     "expr": "다침"
     },
     {
      "speaker": "김대욱",
-     "text": "쓰레기는 그냥 뒤져야지."
+     "text": "하아...쓰레기는 치우는 게 맞는데...",
+     "expr": "보통"
     },
     {
      "speaker": "내레이션",
-     "text": "눈에 보이지도 않는 속도의 섬광이 스쳤고, 정치욱은 자신의 목을 부여잡고 쓰러졌다."
+     "text": "대욱은 영혼 없는 눈으로 치욱을 내려 보았다."
     },
     {
      "speaker": "정치욱",
-     "text": "꺽...꺽........"
+     "text": "회...회장님. 제발 자비를...",
+     "expr": "다침"
     },
     {
      "speaker": "김후",
-     "text": "이..이런 괴물이 왜 여기서 나와...."
+     "text": "이..이런 괴물이 왜 여기서 나와....",
+     "expr": "놀람"
     },
     {
      "speaker": "김대욱",
-     "text": "자, 그럼 우리 소년만화 주인공들...이게 현실인지 만화인지 한 번 해봐야지? ㅋㅋㅋㅋ"
+     "text": "그나저나 이 소년들은...누구인가? ㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋㅋ",
+     "expr": "기쁨"
     }
    ],
    "endingVideo": "lCEzr-YLL84"

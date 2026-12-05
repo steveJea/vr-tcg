@@ -7,7 +7,7 @@
   /** 첫 스페셜 배너 (SQL insert 와 같아야 함 · tools/test_special_summon.mjs 가 확인) */
   const CONFIG = {
     banner_id: 'hajihye-20261113', pickup_id: '10440', pickup_name: '하지혜',
-    starts_at: '2026-11-13T00:00:00+09:00', ends_at: '2026-11-30T23:59:59+09:00', pity: 50, pickup_after: 2,
+    starts_at: '2026-11-13T00:00:00+09:00', ends_at: '2026-12-30T23:59:59+09:00', pity: 50, pickup_after: 2,
     rates: { 'NORMAL': 5000, 'RARE': 3000, 'HIGH RARE': 1000, 'SUPER RARE': 800, pickup: 100, other_ur: 100 },
   };
   /** 배너별 화면 설정 (배너 id 기준 · 여기만 고치면 됨)
@@ -20,8 +20,9 @@
       intro: ['공격도 방어도 다 되는 공방 특화 UR!', '버티면서 반격까지 몰아치는 전략형 에이스예요.'],
     },
   };
-  /** 프리미엄 UR 목록 (supabase/gacha_premium_ur.sql story_premium_ur 와 같아야 함). 스페셜 "그 외 UR" = 이 목록 − 픽업 */
-  const PREMIUM_UR = ['10051', '10053', '10054', '10058', '10176', '10312', '10323', '10324', '10325', '10331', '10358'];
+  /** 스페셜 "그 외 UR" 화면 안내(로그인 전). 서버 special_summon_status.premium_ur 가 기준.
+   *  = story_card_pool UR 중 (gacha=true 또는 story_special_ur_extra) − 픽업. 프리미엄 목록(story_premium_ur 11명)과 다름. */
+  const PREMIUM_UR = ['10051','10053','10054','10058','10176','10291','10304','10312','10322','10323','10324','10325','10331','10358','10359','10435','10513','10522','10524','10525','10527','10528'];
   let status = null, missing = false;
   const cloud = () => window.VRCloud;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -113,7 +114,7 @@
     const end = b.ends_at ? new Date(b.ends_at).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' (KST)' : '종료일 미정';
     return `<div class="sp-rates"><div class="text-lg font-black mb-2">확률 안내</div>
       ${table(`스페셜 소환 · 픽업 ${pick.name}`, sp, `스페셜 소환권 1장 = 1회 · 10회 = 10장<br>UR 천장: UR 없이 ${b.pity || CONFIG.pity}회째 소환은 UR 확정 (어떤 UR이든 나오면 초기화 · 확정 UR도 픽업:그 외 = 1:1)<br>픽업 확정: 픽업 아닌 UR이 ${after}번 나오면 다음 UR은 <b>${esc(pick.name)}</b> 확정 (${esc(pick.name)}가 나오면 초기화 · 처음부터 나올 수도 있어요) · 배너별 · 서버 기록<br>기간: ${new Date(b.starts_at || CONFIG.starts_at).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })} ~ ${esc(end)}`)}
-      ${table('프리미엄 소환', std(G.special, STD_DEF.special), '소환권 1장 = 1회 · 10회 소환은 HR 이상 1장 보장 · UR은 프리미엄 UR 목록에서만<br>UR 천장: UR 없이 50회째 소환은 UR 확정 (어떤 UR이든 나오면 초기화 · 목록에서 무작위) · 일반 소환(하루 1회 무료)에는 천장이 없어요')}
+      ${table('프리미엄 소환', std(G.special, STD_DEF.special), '프리미엄 소환권 1장 = 1회 · 10회 소환은 HR 이상 1장 보장 · UR은 프리미엄 UR 목록에서만<br>UR 천장: UR 없이 50회째 소환은 UR 확정 (어떤 UR이든 나오면 초기화 · 목록에서 무작위) · 일반 소환(하루 1회 무료)에는 천장이 없어요')}
       ${table('일반 소환 (하루 1회 무료)', std(G.rates, STD_DEF.rates), '매일 자정(KST) 초기화 · UR은 프리미엄 UR 목록에서만')}
       <div class="sp-rate-note">${P.server ? '인재 목록은 서버 기준입니다.' : '인재 목록은 게임 데이터 기준(참고)입니다. 로그인하면 서버 목록을 보여 줘요.'} 각 표를 누르면 인재별 확률이 보여요.</div>
       <button data-sp-close class="w-full mt-2 py-2 rounded-xl bg-white/10">닫기</button></div>`;

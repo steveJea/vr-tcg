@@ -12,14 +12,15 @@
     return data;
   }
   const n = v => Number(v || 0).toLocaleString('ko-KR');
+  const C = k => window.VRIcon?.cur?.(k) || '';
   const rwText = r => [
-    r?.gold && `🪙 ${n(r.gold)}`,
-    r?.shard && `💠 ${n(r.shard)}`,
-    r?.blood && `🩸 ${n(r.blood)}`,
-    r?.dust && `✨ ${n(r.dust)}`,
-    r?.drink && `🥤 무료 드링크 ${n(r.drink)}`,
+    r?.gold && `${C('gold') || '🪙'} ${n(r.gold)}`,
+    r?.shard && `${C('shard') || '💠'} ${n(r.shard)}`,
+    r?.blood && `${C('blood') || '🩸'} ${n(r.blood)}`,
+    r?.dust && `${C('dust') || '✨'} ${n(r.dust)}`,
+    r?.drink && `${window.VRIcon?.icon?.('drink_item') || '🥤'} 무료 드링크 ${n(r.drink)}`,
   ].filter(Boolean).join(' · ');
-  function toast(t) { const el = document.createElement('div'); el.className = 'gem-toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+  function toast(t) { const el = document.createElement('div'); el.className = 'gem-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
   const ERR = {
     'not done': '아직 쌓인 보상이 없어요', 'login required': '로그인이 필요해요',
     'daily limit': '오늘은 빠른 보상을 다 썼어요', 'not enough gem': '심연석이 부족해요 (빠른 보상은 유료예요)',
@@ -75,11 +76,11 @@
         <div class="idle-bar-wrap"><div class="daily-bar idle-bar"><i style="width:${pct}%"></i></div>
           <small>${hrsTxt(s.hours)} / ${s.max_hours}시간${s.full ? ' · 가득' : ''}</small></div>
         <div class="idle-got">${rwText(p) || '—'}</div>
-        <div class="idle-rate">시간당 ${rwText(rate)}${rate.drink_every_h ? ` · <img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크"><span class="drk-name free">무료 드링크</span> ${rate.drink_every_h}시간당 1` : ''}</div>
-        ${s.drink ? `<div class="idle-drink-note">무료 드링크 (거래 불가) · ${s.full ? '가득 찼어요' : `다음 1개까지 ${hrsTxt(s.drink.next_in_h)}`} · 한 번에 최대 ${s.drink.max_per_claim}개</div>` : ''}
+        <div class="idle-rate">시간당 ${rwText(rate)}${rate.drink_every_h ? `<br><img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크"><span class="drk-name free">무료 드링크</span> ${rate.drink_every_h}시간당 1` : ''}</div>
+        ${s.drink ? `<div class="idle-drink-note">드링크는 거래할 수 없어요<br>${s.full ? '가득 찼어요' : `다음 1개까지 ${hrsTxt(s.drink.next_in_h)}`} · 한 번에 최대 ${s.drink.max_per_claim}개</div>` : ''}
         <button class="daily-claim" data-claim ${s.ready ? '' : 'disabled'}>쌓인 보상 받기 (무료)</button>
         <div class="idle-boost">
-          <div class="idle-boost-h"><b>⚡ 빠른 보상 (심연석 사용)</b><small>오늘 ${b.left ?? 0}/${b.max ?? 2}</small></div>
+          <div class="idle-boost-h"><b>${window.VRIcon?.icon('quick_reward', { alt: '' }) || '⚡'} 빠른 보상 (심연석 사용)</b><small>오늘 ${b.left ?? 0}/${b.max ?? 2}</small></div>
           <div class="idle-boost-r">${rwText(b.reward)}</div>
           <button class="daily-claim idle-boost-btn" data-boost ${(b.left | 0) < 1 ? 'disabled' : ''}>심연석 ${n(b.cost ?? 30)}개로 ${b.hours ?? 4}시간분 받기</button>
         </div></div>`;

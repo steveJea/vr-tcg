@@ -83,10 +83,10 @@ console.log('PASS #14 pending summary/save/status, navigation/back and account s
  const d=document.createElement('div');document.body.appendChild(d);let r=ctx.fxStackSlot('boss','-6,000','hits');r.push(d);assert(ctx.fxStackSlot('boss','-6,000','hits').merged);assert.equal(d.dataset.n,'2타');assert(ctx.fxStackSlot('boss','-6,000','hits').merged);assert.equal(d.dataset.n,'3타');now=1000;assert(!ctx.fxStackSlot('boss','-6,000','hits').merged);
  r=ctx.fxStackSlot('normal','-10');const n=document.createElement('div');document.body.appendChild(n);r.push(n);ctx.fxStackSlot('normal','-10');assert.equal(n.dataset.n,'×2');
  assert(game.includes("extra.split(/\\s+/).includes('fx-dmg-raid') ? 'hits' : 'times'"));assert(game.includes('행동당 상한 ${fmt(raid.cap)}'));
- assert.equal(hitCap(1),6000);assert.equal(hitCap(2),6600);assert.equal(hitCap(3),7260);
+ assert.equal(hitCap(1),30000);assert.equal(hitCap(2),33000);assert.equal(hitCap(3),36300);
  const strong=pool.filter(c=>c.grade==='MYTHIC RARE').slice(0,5).map((c,i)=>({uid:'raid'+i,id:String(c.id),level:70,ex:2}));assert(strong.length);
- const deck=strong.map(o=>warCard(o,byReal));const local=runRaid(deck,1,'normal',37,byReal);assert(local.damage>6000);assert.deepEqual(verifyBattle({kind:'raid',control:'auto',seed:37,stage:1,difficulty:'normal',deck:strong},null),local);
+ const deck=strong.map(o=>warCard(o,byReal));const local=runRaid(deck,1,'normal',37,byReal);assert(local.damage>hitCap(1));assert.deepEqual(verifyBattle({kind:'raid',control:'auto',seed:37,stage:1,difficulty:'normal',deck:strong},null),local);
 }
 const css=fs.readFileSync('css/pages.css','utf8');assert(/#detail:not\(\.hidden\)\s*\{\s*z-index: 9660 !important/.test(css));assert(/#zoom-view.open\s*\{\s*z-index: 9680 !important/.test(css));
 assert(game.includes('hp: opt.hp, level: opt.level ?? c.slv ?? c.level ?? 1'));assert(game.includes('skillListHTML(live, uInfo, myTurn, level, { skillLv: live.skillLv })'));
-console.log('PASS #9/#10 stage action caps 6000/6600/7260, total >6000 and identical Edge replay, repeat-hit badge 2타/3타 with no arithmetic changes; detail/zoom layering and read-only skill levels');
+console.log('PASS #9/#10 stage action caps 30000/33000/36300, total >30000 and identical Edge replay, repeat-hit badge 2타/3타 with no arithmetic changes; detail/zoom layering and read-only skill levels');

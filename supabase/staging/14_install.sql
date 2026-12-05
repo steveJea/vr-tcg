@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 14) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = '78aa3a3758d335422c9a901dc474d2d18bac634f58bd90bebb5a89ae07fb8e27') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = '0acf9e52ee7a8bf73bfd8c78666294c98151cf8200115e60b9a17a45319e334b') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '14_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,15 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'9d4498b01571341aefd769d4a6e360d52814c68ab172e8135db9b22248db135e') on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
+  execute $vr_statement$do $$ begin
+ if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
+end $$;$vr_statement$;
+  execute $vr_statement$create table if not exists public.guildbattle_test_clock_v4(singleton boolean primary key default true check(singleton),at timestamptz,set_at timestamptz not null default clock_timestamp(),expires_at timestamptz,run int not null default 0,guild_ids bigint[] not null default '{}');$vr_statement$;
+  execute $vr_statement$insert into public.guildbattle_test_clock_v4(singleton) values(true) on conflict do nothing;$vr_statement$;
+  execute $vr_statement$create or replace function public._guildbattle_now_v4() returns timestamptz language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select coalesce((select at+(clock_timestamp()-set_at) from guildbattle_test_clock_v4 where singleton and expires_at>clock_timestamp()),now()) $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_day_v4() returns date language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select (_guildbattle_now_v4() at time zone 'Asia/Seoul')::date $$;$vr_statement$;
+  execute $vr_statement$create or replace function public._raid_week_v4() returns date language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$ select date_trunc('week',_raid_day_v4()::timestamp)::date $$;$vr_statement$;
   execute $vr_statement$create or replace function public._guildbattle_guard_v4() returns void language plpgsql stable security definer set search_path=pg_catalog,public,pg_temp as $$ begin if not exists(select 1 from guildbattle_policy_v4 where singleton and enabled) then raise exception 'reward verification pending'; end if; end $$;$vr_statement$;
   execute $vr_statement$create table if not exists public.guildbattle_sessions_v4(
  id bigint generated always as identity primary key,user_id uuid not null references auth.users(id),kind text not null check(kind in('raid','war')),attempt_id bigint not null,
@@ -147,7 +156,7 @@ end $$;$vr_statement$;
   "attempts_per_day": 3, "sweep_pct": 90, "min_secs": 3, "open_minutes": 20,
   "hp_per_member": {"normal": 500000, "hard": 1250000, "abyss": 3000000}, "hp_min_members": 5, "hp_growth": 1.35,
   "diff_level": {"normal": 1, "hard": 3, "abyss": 5}, "diff_mult": {"normal": 1, "hard": 1.6, "abyss": 2.5},
-  "hit_cap": 6000, "hit_cap_growth": 1.1, "attempt_hits": 200,
+  "hit_cap": 30000, "tick_cap": 6000, "hit_cap_growth": 1.1, "attempt_hits": 200,
   "attempt": {"loyalty": 5, "gold_base": 200, "gold_per_damage": 200, "gold_max": 2000, "exp": 5},
   "stage": {"loyalty": 20, "gold": 2000, "gem": 30, "gem_every3": 150, "tickets_every5": 1, "exp_per_stage": 30},
   "last_hit": {"loyalty": 10},
@@ -1214,23 +1223,9 @@ begin
  end loop;
  return jsonb_build_object('ok',true,'gave',rw,'wallet',wallet);
 end $$;$vr_statement$;
-  execute $vr_statement$-- Facilities are account-Lv20 features, NOT training-building upgrades.
--- Preserve every existing receipt, building level, EXP rate, price, material and job.
-do $facility_policy$
-declare levels jsonb:=public._unlock_levels(); intros jsonb:=public._unlock_intros(); e jsonb:='{"key":"facilities","level":20,"title":"연마소 · 도장","text":"⚒️ 연마소 · 🥋 도장 오픈","reward":{"gold":5000},"route":"camp","trigger":"","source_text":"연마소, 도장 설명"}'::jsonb;
-begin
- levels:=levels||'{"forge":20,"dojo":20}'::jsonb;
- if not exists(select 1 from jsonb_array_elements(intros) x where x->>'key'=e->>'key') then
-  intros:=intros||jsonb_build_array(e);
-  select jsonb_agg(x order by (x->>'level')::int,ord) into intros from jsonb_array_elements(intros) with ordinality a(x,ord);
- end if;
- -- CREATE OR REPLACE retains existing function OIDs and ACLs.
- execute format('create or replace function public._unlock_levels() returns jsonb language sql immutable as %L','select '||quote_literal(levels::text)||'::jsonb');
- execute format('create or replace function public._unlock_intros() returns jsonb language sql immutable as %L','select '||quote_literal(intros::text)||'::jsonb');
-end $facility_policy$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (14, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', '78aa3a3758d335422c9a901dc474d2d18bac634f58bd90bebb5a89ae07fb8e27', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (14, 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099', '0acf9e52ee7a8bf73bfd8c78666294c98151cf8200115e60b9a17a45319e334b', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '14_install.sql: 완료 또는 이미 완료 (14/15)' as result;

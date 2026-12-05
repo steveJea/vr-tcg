@@ -38,7 +38,9 @@ ok([4, 5, 6, 7].every(n => P_(n).rules.mustLive[0] === MC) && [1, 2, 3, 8, 9, 10
 ok(P_(8).rules.revive[0].id === '10072' && P_(8).rules.revive[0].level === 1 && P_(8).rules.revive[0].delay === 2 && !P_(8).rules.revive[0].times && P_(9).rules.revive.every(r => r.delay === 2 && !r.times) && P_(9).rules.revive.map(r => nm(r.id) + r.level).join() === '김지수keep,오유나keep', '8 김지수 Lv1 · 9 김지수·오유나 레벨 승계: 2턴 후 부활(무제한)');
 ok(P_(10).rules.invuln === AW && P_(10).rules.expire === 10 && P_(10).rules.revive[0].id === YW && P_(10).rules.revive[0].level === 1 && !P_(10).rules.revive[0].times && P_(10).final && P_(10).party.forced[0] === YR, '10 각성 무적·10턴 자동 사망·염원 부활 · 임유리 조작');
 ok([2, 4, 6, 9, 10].every(n => P_(n).after?.length) && ch.ending?.length && ch.start?.length && ch.tagline, '전투 후 대사 · 시작 · 엔딩');
-ok(ch.phases.flatMap(p => p.lines.default).filter(l => l.expr).length > 20 && ch.phases.flatMap(p => p.lines.default).every(l => !l.expr || ['화남', '웃음'].includes(l.expr)), '표정 태그');
+const EXPR_OK = ['보통', '기쁨', '슬픔', '분노', '놀람', '다침', '웃음'];
+const storyLines = c => [...(c.start || []), ...(c.ending || []), ...c.phases.flatMap(p => [...(p.lines?.default || []), ...(p.after || [])])];
+ok(ch.phases.flatMap(p => p.lines.default).filter(l => l.expr).length > 20 && storyLines(ch).every(l => !l.expr || EXPR_OK.includes(l.expr)), '표정 태그');
 // --- SQL ---
 async function as(role, claims, sql) {
   await db.exec(`reset role; select set_config('request.jwt.claims', '${JSON.stringify(claims || {})}', false); set role ${role};`);

@@ -4,12 +4,16 @@ window.STORY_DATA.chapters.push({
  "id": 6,
  "title": "CHAPTER 6",
  "subtitle": "마지막 대답",
+ "rewardCards": {
+  "10": "10267"
+ },
  "rewardCard": null,
  "hero": "10110",
  "single": true,
  "phases": [
   {
    "no": 1,
+   "mana": 130,
    "type": "normal",
    "enemyName": "수상한 남자",
    "title": "그림자",
@@ -48,7 +52,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10112",
      "10111"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10112"
@@ -57,6 +62,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-D",
    "title": "왜 우리를?",
@@ -131,7 +137,9 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10111"
-    ]
+    ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10111"
@@ -140,6 +148,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 3,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-J",
    "title": "SS급 안전지대로",
@@ -197,7 +206,9 @@ window.STORY_DATA.chapters.push({
    "party": {
     "forced": [
      "10111"
-    ]
+    ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10111"
@@ -206,6 +217,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-U",
    "title": "비 오는 밤에",
@@ -271,9 +283,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10111"
     ],
-    "exclude": [
-     "10325"
-    ]
+    "noMale": true,
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10111"
@@ -290,6 +301,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-X",
    "title": "실종",
@@ -369,6 +381,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10110"
     ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
     "exclude": [
      "10111"
     ]
@@ -380,6 +394,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 130,
    "type": "normal",
    "enemyName": "불량배-X",
    "title": "재판",
@@ -450,8 +465,9 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10110"
     ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
     "exclude": [
-     "10325",
      "10111"
     ]
    },
@@ -484,6 +500,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 130,
    "type": "normal",
    "enemyName": "최진규",
    "title": "첫 번째 싸움",
@@ -541,10 +558,10 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10110"
     ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
     "exclude": [
-     "10325",
-     "10111",
-     "10112"
+     "10111"
     ]
    },
    "hero": [
@@ -554,6 +571,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 130,
    "type": "normal",
    "enemyName": "곽진영",
    "title": "두 번째 싸움",
@@ -594,10 +612,10 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10110"
     ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
     "exclude": [
-     "10325",
-     "10111",
-     "10112"
+     "10111"
     ]
    },
    "hero": [
@@ -607,6 +625,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 130,
    "type": "normal",
    "enemyName": "인창수",
    "title": "세 번째 싸움",
@@ -650,10 +669,10 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10110"
     ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
     "exclude": [
-     "10325",
-     "10111",
-     "10112"
+     "10111"
     ]
    },
    "hero": [
@@ -663,6 +682,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 130,
    "type": "boss",
    "enemyName": "임유리",
    "title": "마지막 대답",
@@ -717,10 +737,10 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10110"
     ],
+    "noMale": true,
+    "maxGrade": "HIGH RARE",
     "exclude": [
-     "10325",
-     "10111",
-     "10112"
+     "10111"
     ]
    },
    "hero": [
@@ -792,7 +812,7 @@ window.STORY_DATA.chapters.push({
    "afterTitle": "전투 후"
   }
  ],
- "tagline": "배척지에서 [여왕벌 클럽]이라는 조직을 형성해 질서를 확립했다. 불과 17세의 나이에...지금은 BAR를 운영하며 활기차게 지내는데...",
+ "tagline": "배척지에서 [여왕벌 클럽]이라는 조직을 형성해 질서를 확립했다. 불과 18세의 나이에...지금은 BAR를 운영하며 활기차게 지내는데...",
  "warning": "이 챕터에는 폭력·죽음 묘사가 포함되어 있어요.",
  "start": [
   {

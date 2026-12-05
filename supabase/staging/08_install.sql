@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 8) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 8 and part_hash = '1dc30ce8b6081e4aae4e65981699aa2b9033012620f0c325c80900bfb7756f36') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 8 and part_hash = 'bb26d8376a011671d901ef21ba4d51c06fee44406ae29b7e733253549464176a') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '08_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -1812,6 +1812,36 @@ on conflict (id) do update set grade = excluded.grade, cost = excluded.cost;$vr_
 insert into public.story_skill_meta (card_id, idx, unlock) values
   ('10362',1,2)
 on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$;
+  execute $vr_statement$-- ===== SOURCE: sheet_skills1127_meta.sql =====
+-- 2026-11-27 스킬 시트: 카드 30장 새 스킬 중 액티브 23개 해금 레벨 (스킬 레벨업). 패시브 3개(강나빛·나윤아·나윤영 사망 패시브)와
+-- 김한결·유나리·권지아·남고은 패시브는 레벨업 대상 아님.
+-- staging installer 에 포함. 기존 staging DB 에는 sheet_skills1127_staging.sql 로 같이 반영 (이 파일만 따로 실행할 필요 없음).
+-- 생성: python3 tools/build_sheet1127_skills_sql.py (직접 고치지 말 것)
+insert into public.story_skill_meta (card_id, idx, unlock) values
+  ('10015',1,2),
+  ('10017',1,2),
+  ('10136',1,4),
+  ('10205',1,3),
+  ('10338',1,2),
+  ('10336',1,2),
+  ('10035',1,2),
+  ('10036',1,2),
+  ('10041',1,2),
+  ('10047',1,5),
+  ('10065',1,5),
+  ('10078',1,2),
+  ('10102',1,2),
+  ('10123',1,2),
+  ('10371',1,2),
+  ('10288',1,2),
+  ('10374',1,4),
+  ('10203',1,5),
+  ('10239',1,5),
+  ('10138',1,2),
+  ('10137',1,2),
+  ('10400',1,5),
+  ('10282',1,5)
+on conflict (card_id, idx) do update set unlock = excluded.unlock;$vr_statement$;
   execute $vr_statement$-- ===== SOURCE: gacha_premium_ur.sql =====
 -- =====================================================================
 -- 고급 소환(소환권 뽑기) UR 고정 목록. 새 UR 카드는 자동으로 들어가지 않음 (이 표에 넣어야 나옴)
@@ -1872,34 +1902,9 @@ begin
 end $$;$vr_statement$;
   execute $vr_statement$revoke all on function public.story_ticket_draw(int) from public, anon;$vr_statement$;
   execute $vr_statement$grant execute on function public.story_ticket_draw(int) to authenticated;$vr_statement$;
-  execute $vr_statement$create or replace function public.story_daily_draw() returns jsonb language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); today date := (now() at time zone 'Asia/Seoul')::date; last date; r double precision; g text; cid text; d jsonb; owned jsonb; e jsonb; cnt int;
-begin
-  if uid is null then raise exception 'login required'; end if;
-  insert into story_gacha (user_id, last_draw) values (uid, today - 1) on conflict (user_id) do nothing;
-  select last_draw into last from story_gacha where user_id = uid for update;
-  if last >= today then return jsonb_build_object('ok', false, 'reason', 'already', 'day', today); end if;
-  r := random();
-  g := case when r < 0.70 then 'NORMAL' when r < 0.90 then 'RARE' when r < 0.965 then 'HIGH RARE' when r < 0.995 then 'SUPER RARE' else 'ULTRA RARE' end;
-  if g = 'ULTRA RARE' then   -- 무료 뽑기 UR도 고급 소환과 같은 목록(story_premium_ur)에서만
-    select p.id into cid from story_card_pool p join story_premium_ur w on w.id = p.id where p.grade = g order by random() limit 1;
-  else
-    select id into cid from story_card_pool where grade = g and coalesce(gacha, true) order by random() limit 1;
-  end if;
-  if cid is null then raise exception 'empty pool for %', g; end if;
-  d := _story_lock(uid);
-  e := _story_new_card(cid);
-  owned := _story_owned(d) || jsonb_build_array(e);
-  select count(*) into cnt from jsonb_array_elements(owned) o where o->>'id' = cid;
-  d := jsonb_set(jsonb_set(d, '{owned}', owned), '{gachaLast}', to_jsonb(today::text));
-  d := _story_save(uid, d);
-  update story_gacha set last_draw = today, updated_at = now() where user_id = uid;
-  insert into story_gacha_log (user_id, card_id, grade) values (uid, cid, g);
-  return jsonb_build_object('ok', true, 'card_id', cid, 'uid', e->>'uid', 'grade', g, 'count', cnt, 'day', today);
-end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (8, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', '1dc30ce8b6081e4aae4e65981699aa2b9033012620f0c325c80900bfb7756f36', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (8, 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099', 'bb26d8376a011671d901ef21ba4d51c06fee44406ae29b7e733253549464176a', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '08_install.sql: 완료 또는 이미 완료 (8/15)' as result;

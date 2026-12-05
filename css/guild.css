@@ -56,7 +56,7 @@
 .gd-pop-panel.wide{width:min(420px,100%)}
 .gd-gp,.gd-mp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .gd-gp-n,.gd-mp-n{font-size:20px;font-weight:900;color:#fde68a}.gd-gp-s,.gd-mp-s{font-size:12px;opacity:.7}.gd-gp-i{font-size:13px;margin:4px 0}.gd-gp-b{font-size:12px;opacity:.6}
-.gd-big{width:100%;margin-top:8px;padding:11px;border-radius:12px;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(90deg,#991b1b,#dc2626)}
+.gd-big{width:100%;margin-top:8px;padding:11px;border-radius:12px;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(90deg,#991b1b,#dc2626);display:inline-flex;align-items:center;justify-content:center;gap:8px}.gd-big .ui-ic{width:32px;height:32px}
 .gd-mp-img{width:120px;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;border:1px solid rgba(212,175,55,.5)}.gd-mp-no{font-size:60px;opacity:.4}
 .gd-mp-a{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}.gd-mp-a button{padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:700;font-size:13px}.gd-mp-a .bad{background:#7f1d1d}
 .gd-embs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.gd-embs .gd-emb{width:38px;height:38px}.gd-embs .gd-emb i{font-size:20px}.gd-embs button{display:grid;place-items:center;padding:2px;min-width:0;border-radius:12px;border:2px solid transparent}.gd-embs button.on{border-color:#fbbf24;background:rgba(251,191,36,.12)}
@@ -102,6 +102,7 @@
 .gd-rw{font-size:11px}.gd-rw span{margin-right:5px}.gd-q-a button{padding:7px 10px;border-radius:10px;font-weight:800;background:rgba(255,255,255,.08)}
 .gd-top{display:flex;flex-wrap:wrap;gap:3px 8px;font-size:10px;opacity:.75}
 .gd-all{margin-top:2px}
+.gd-held{display:block;font-size:10.5px;color:#fbbf24;opacity:.9}
 .gd-mp-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px}.gd-mp-g span{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:9px;background:rgba(255,255,255,.05);font-size:12px}.gd-mp-g small{font-size:9.5px;opacity:.65}
 .gd-mp-top{display:flex;gap:6px;justify-content:center;margin-top:6px}.gd-mp-top span{position:relative;width:62px;height:84px;border-radius:9px;overflow:hidden;background:#222}.gd-mp-top img{width:100%;height:100%;object-fit:cover;object-position:top}.gd-mp-top small{position:absolute;bottom:0;inset-inline:0;text-align:center;font-size:10px;background:rgba(0,0,0,.6)}
 .gd-tabic{width:20px;height:20px;vertical-align:middle;margin-right:3px}

@@ -1,0 +1,11 @@
+release 2026-12-05 (after 2026-11-28 = main 1b821d8, Worker e0b11f32-25a7-4535-8b00-a299ce87180f)
+staging source: 4aaae228 (PR #813) — includes #747-#813 (raid caps #798+#799, guild quests #807+#808, hosting #809, encounters m0060-m0074 #813). Coming-soon lock kept on release.
+generator: node tools/build_release_20261205.mjs (--check) · test: node tools/test_release_20261205.mjs
+Edge (JWT ON, production htarwisgkkphutxxnuak only): pvp-verify-v3 0817368c · guildbattle-verify-v4 9d4498b0 · arcade-verify-v5 470e744e · story-tower-verify-v6 99388503 · story-direct-verify-v7 5ccec27d
+Hash chain: 11/28 → sheet_skills1127_production (#747) → 05_min_age18_hash_production (#796+#797) → 06_raid_hitcap30k_weak_production (#799, guildbattle only)
+Guildbattle rollback bundle: functions/guildbattle-verify-v4/dashboard_single_file.min_age18_dcfa5aa1.ts (05-era dcfa5aa1)
+Edge identity-verify: supabase/functions/identity-verify/dashboard_single_file.ts (unchanged, production origin built in)
+Existing production SQL (supabase/): sheet_skills1127 · story_sheet1128 · story_sheet1128b · story_clear_rewards_20261129 · fix_acquisitions_multi_reward (+ check, after story_clear_rewards) · special_summon_ur_pool_20261130 (+ checks)
+This folder: 05 min_age18 hash · 06 raid hit cap 30k (#799) + rollback · 10 identity_verify · 11 review accounts · 20 ach player_lv (#783) · 21 dispatch uid fix (#804) · 22 guild quest claim (#807) + rollback · 23 stamina/phase ledger (#808) + rollback · 30 age gate on/off · 31 after-check
+12/5 09:00 only for apply SQL 05+06+20+21+22+23 (06 after new guildbattle deploy + 05) and supabase/fix_acquisitions_multi_reward_production.sql (after story_clear_rewards). Check SQL is read-only anytime. Do not run 06/22/23 early.
+Coming-soon kept ON; release after GCRB submission: supabase/maintenance_off_production.sql

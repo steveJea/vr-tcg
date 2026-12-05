@@ -97,7 +97,7 @@ export function paintSettings() {
   const on = readConsent() === 'granted';
   box.classList.remove('hidden');
   box.innerHTML = `<div class="set-row"><span class="set-label">📊 방문 통계(Google Analytics)</span><button id="main-ga-consent" class="set-toggle${on ? ' on' : ''}" type="button" role="switch" aria-checked="${on}" aria-label="방문 통계 수집">${on ? 'ON' : 'OFF'}</button></div>
-    <div class="consent-status" style="font-size:11px;opacity:.7;margin:2px 4px 0;line-height:1.5">선택 동의 · 거부해도 게임은 그대로 이용할 수 있어요</div>`;
+    <div class="consent-status" style="font-size:11px;opacity:.7;margin:2px 4px 0;line-height:1.5">선택 사항 · 꺼도 게임은 그대로예요</div>`;
   box.querySelector('#main-ga-consent').onclick = () => setConsent(on ? 'denied' : 'granted');
 }
 

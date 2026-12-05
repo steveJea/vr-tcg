@@ -32,7 +32,7 @@ ok(ch.phases.map(p => nm(p.bossId)).join() === '수상한 남자,불량배-D,불
 const F = ch.phases.map(p => p.party.forced.map(nm).join('+'));
 ok(JSON.stringify(F) === JSON.stringify(['문지철+문지예', '문지예', '문지예', '문지예', ...Array(6).fill('문지아')]), `강제 배정 ${F}`);
 const EX = ch.phases.map(p => (p.party.exclude || []).map(nm).sort().join('+'));
-ok(JSON.stringify(EX) === JSON.stringify(['', '', '', '임유리', '문지예', '문지예+임유리', ...Array(4).fill('문지예+문지철+임유리')]), `출전 금지 ${EX}`);
+ok(JSON.stringify(EX) === JSON.stringify(['', '', '', '', '문지예', '문지예', '문지예', '문지예', '문지예', '문지예']), `출전 금지 ${EX}`);
 ok(P_(10).type === 'boss' && P_(10).final && ch.phases.slice(0, 9).every(p => p.type === 'normal') && P_(10).after.at(-1).speaker === '임유리', '10 보스전 · 승리 후 대사(지아 사망)');
 const all = [...ch.start, ...ch.phases.flatMap(p => [...p.lines.default, ...(p.after || [])])];
 ok(all.every(l => l.speaker && !/^(NA|M\d|[A-Z]{1,2})$/.test(l.speaker)) && all.some(l => l.text.includes('네가 내 동생 죽였냐고')) && !all.some(l => /선그라스|둘러 쌓|감쌓|제가 내 동생/.test(l.text)), '화자 이름 · 맞춤법');

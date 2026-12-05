@@ -109,7 +109,7 @@
     document.querySelector('.mm-compose')?.remove();
     const pop = document.createElement('div'); pop.className = 'gem-pop mm-compose';
     pop.innerHTML = `<div class="gem-panel mm-panel" role="dialog" aria-label="쪽지 보내기"><button class="gem-x" data-x aria-label="닫기">✕</button>
-      <h3 class="daily-h">✉️ 쪽지 보내기</h3>
+      <h3 class="daily-h"><img class="ui-ic" src="img/ui/icon/mail.webp" alt=""> 쪽지 보내기</h3>
       <p class="mm-to" data-clarity-mask="true">${esc(name || '플레이어')}님에게</p>
       ${sanction === 'mute' ? '<div class="mm-warn">쪽지 이용이 잠시 제한되어 있어요</div>' : ''}
       <textarea class="mm-body" maxlength="200" rows="5" placeholder="내용을 적어 주세요 (200자)"></textarea>
@@ -140,7 +140,7 @@
     const who = box === 'sent' ? m.to : m.from;
     const pop = document.createElement('div'); pop.className = 'gem-pop mm-read';
     pop.innerHTML = `<div class="gem-panel mm-panel" role="dialog" aria-label="쪽지"><button class="gem-x" data-x aria-label="닫기">✕</button>
-      <h3 class="daily-h">✉️ 쪽지</h3>
+      <h3 class="daily-h"><img class="ui-ic" src="img/ui/icon/mail.webp" alt=""> 쪽지</h3>
       <p class="mm-to" data-clarity-mask="true">${box === 'sent' ? '받는 사람' : '보낸 사람'} · ${esc(nameOf(who))}<small> · ${ago(m.created_at)}</small></p>
       <div class="mm-text" data-clarity-mask="true">${esc(m.body)}</div>
       <div class="mm-acts">${box === 'inbox' ? `<button class="fr-b" data-reply>답장</button><button class="fr-b ghost" data-rep>신고</button><button class="fr-b ghost" data-blk>차단</button>` : ''}</div></div>`;

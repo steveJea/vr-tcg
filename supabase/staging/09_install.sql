@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 9) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 9 and part_hash = 'e59a6b739883030e872e3f1e0f4b40fe9fca1750301ec4183c03c8ad0dc1f977') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 9 and part_hash = '73ba481af914a14460fc32fafb92be533d159f9c263288395696e99350f538b4') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '09_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,6 +55,31 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
+  execute $vr_statement$create or replace function public.story_daily_draw() returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); today date := (now() at time zone 'Asia/Seoul')::date; last date; r double precision; g text; cid text; d jsonb; owned jsonb; e jsonb; cnt int;
+begin
+  if uid is null then raise exception 'login required'; end if;
+  insert into story_gacha (user_id, last_draw) values (uid, today - 1) on conflict (user_id) do nothing;
+  select last_draw into last from story_gacha where user_id = uid for update;
+  if last >= today then return jsonb_build_object('ok', false, 'reason', 'already', 'day', today); end if;
+  r := random();
+  g := case when r < 0.70 then 'NORMAL' when r < 0.90 then 'RARE' when r < 0.965 then 'HIGH RARE' when r < 0.995 then 'SUPER RARE' else 'ULTRA RARE' end;
+  if g = 'ULTRA RARE' then   -- 무료 뽑기 UR도 고급 소환과 같은 목록(story_premium_ur)에서만
+    select p.id into cid from story_card_pool p join story_premium_ur w on w.id = p.id where p.grade = g order by random() limit 1;
+  else
+    select id into cid from story_card_pool where grade = g and coalesce(gacha, true) order by random() limit 1;
+  end if;
+  if cid is null then raise exception 'empty pool for %', g; end if;
+  d := _story_lock(uid);
+  e := _story_new_card(cid);
+  owned := _story_owned(d) || jsonb_build_array(e);
+  select count(*) into cnt from jsonb_array_elements(owned) o where o->>'id' = cid;
+  d := jsonb_set(jsonb_set(d, '{owned}', owned), '{gachaLast}', to_jsonb(today::text));
+  d := _story_save(uid, d);
+  update story_gacha set last_draw = today, updated_at = now() where user_id = uid;
+  insert into story_gacha_log (user_id, card_id, grade) values (uid, cid, g);
+  return jsonb_build_object('ok', true, 'card_id', cid, 'uid', e->>'uid', 'grade', g, 'count', cnt, 'day', today);
+end $$;$vr_statement$;
   execute $vr_statement$grant execute on function public.story_daily_draw() to authenticated;$vr_statement$;
   execute $vr_statement$-- 확인용: 고급 소환에서 나올 수 있는 UR (11명)
 select w.id, w.name, p.grade from public.story_premium_ur w left join public.story_card_pool p on p.id = w.id order by w.id;$vr_statement$;
@@ -1669,46 +1694,9 @@ end $$;$vr_statement$;
   from public, anon, authenticated;$vr_statement$;
   execute $vr_statement$-- drop old 2-arg equip so 4-arg replaces cleanly for PostgREST
 drop function if exists public.cosmetics_equip(text, text);$vr_statement$;
-  execute $vr_statement$create or replace function public.cosmetics_equip(p_title text, p_frame text, p_board text default null, p_border text default null) returns jsonb
-language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); cur jsonb; t text; f text; b text; d text;
-begin
-  if uid is null then raise exception 'login required'; end if;
-  perform pg_advisory_xact_lock(hashtext('cosmo:' || uid::text));
-  cur := _cosmo_equip_get(uid);
-  t := coalesce(p_title, cur->>'title'); f := coalesce(p_frame, cur->>'frame');
-  b := coalesce(nullif(p_board, ''), cur->>'board'); d := coalesce(nullif(p_border, ''), cur->>'border');
-  if not _cosmo_owned(uid, 'title', t) then raise exception 'not owned'; end if;
-  if not _cosmo_owned(uid, 'frame', f) then raise exception 'not owned'; end if;
-  if not _cosmo_owned(uid, 'board', b) then raise exception 'not owned'; end if;
-  if not _cosmo_owned(uid, 'border', d) then raise exception 'not owned'; end if;
-  update profiles set cosmo_title = t, cosmo_frame = f, cosmo_board = b, cosmo_border = d, updated_at = now() where id = uid;
-  return _cosmo_json(uid);
-end $$;$vr_statement$;
-  execute $vr_statement$create or replace function public.cosmetics_buy(p_kind text, p_id text) returns jsonb
-language plpgsql security definer set search_path = public as $$
-declare uid uuid := auth.uid(); d jsonb; price int; ok boolean; defs jsonb;
-begin
-  if uid is null then raise exception 'login required'; end if;
-  if p_kind = 'frame' then defs := _cosmo_frame_defs();
-  elsif p_kind = 'board' then defs := _cosmo_board_defs();
-  elsif p_kind = 'border' then defs := _cosmo_border_defs();
-  else raise exception 'invalid'; end if;
-  select x into d from jsonb_array_elements(defs) x where x->>'id' = p_id;
-  if d is null then raise exception 'invalid'; end if;
-  if d->'shop' is null or jsonb_typeof(d->'shop') = 'null' then raise exception 'not for sale'; end if;
-  price := (d->>'shop')::int;
-  perform pg_advisory_xact_lock(hashtext('cosmo:' || uid::text));
-  perform pg_advisory_xact_lock(hashtext('gem:' || uid::text));
-  if _cosmo_owned(uid, p_kind, p_id) then raise exception 'already owned'; end if;
-  perform _gem_spend(uid, price, 'cosmo_buy', jsonb_build_object('kind', p_kind, 'id', p_id));
-  insert into cosmetic_purchases (user_id, kind, id) values (uid, p_kind, p_id) on conflict do nothing returning true into ok;
-  if not coalesce(ok, false) then raise exception 'already owned'; end if;
-  return _cosmo_json(uid) || jsonb_build_object('bought', p_id, 'kind', p_kind, 'price', price);
-end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (9, '2f5099593bba008e680e907a753b32e4e0d2c180d29aaf69e6195390e88b2c15', 'e59a6b739883030e872e3f1e0f4b40fe9fca1750301ec4183c03c8ad0dc1f977', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (9, 'e34fee97ec667a438f104f2ed94387a92e5232387caf3bfe93f5a5dd5ff4c099', '73ba481af914a14460fc32fafb92be533d159f9c263288395696e99350f538b4', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '09_install.sql: 완료 또는 이미 완료 (9/15)' as result;

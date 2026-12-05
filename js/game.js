@@ -1,5 +1,5 @@
 import {createArcade,arcadePool} from './arcade-core.js';
-import {startArcadeVerified,finishArcadeVerified} from './arcade-session.js';
+import {startArcadeVerified,finishArcadeVerified,arcadeUserError} from './arcade-session.js';
 import { fieldCount, GUARD_GRADES, GUARD_SWAP_TURNS, guardOf, levelUpOnce, RULES, calcPower, skillLvPowerMult, skillCountMult, ELEMENTS, elementMultiplier, calcDamage, canSummon, buildDeck, parseCSV, aiSummonOrder, aiPickTarget, recallCost, canRecall, aiShouldRecall, makeUnit, resolveAttack, refillMana, ACTIONS, canAction, doAction, clearBuff, aiWantShuffle, aiWantBuff, aiWantHeal, aiWantFieldHeal, aiPickItem, endTurnXp, ITEMS, canEquip, equip, attackTargets, canTarget, autoTarget, heroLocked, xpToNext, SKILLS, gainXp, setCardPool, canSacrifice, sacrifice, aiPickSacrifice, aiWantAccel, judgeTimeout, JUDGE_LABEL, genderMult, GRADES, GRADE_SHORT, allowedGrades, baseEvade, swapField } from './rules.js';
 import { autoNext, noteUsed } from './auto-ai.js';
 import { batchAttackReady, nextBatchAttack } from './battle-view-controls.js';
@@ -145,6 +145,7 @@ async function autoTurn() {
   try {
     for (let guard = 0; guard < 40; guard++) {
       await vidWait();
+      if (typeof cutsceneWait === 'function') await cutsceneWait();
       while ((S.busy || autoBlocked()) && !S.over) await sleep(80);
       if (gen !== autoGen || !autoActive() || S.turn !== 'me') return;
       if (S.me.manaPool) {   // 제한 마나 자동: 필수 인재 먼저, 그다음 낼 수 있는 가장 비싼 카드로 빈 칸 채우기
@@ -206,7 +207,22 @@ async function startGame(story = null, at = null) {
   if (window.VRMaint && !await window.VRMaint.ensureOk()) return;
   if (story instanceof Event || story && typeof story.then === 'function') story = null;
   let arcadeSession=null;
-  if (!story && !at && window.VRCloud?.user) { try { arcadeSession=await startArcadeVerified(ArcadeOpts.load()); } catch(e) { if (e?.code === 'account-changed') return; (window.VRGem?.toast || alert)(e.message); return; } }
+  // 진행 중·시작 중인 아케이드 전투를 다시 시작하면 서버가 그 판을 포기(패배)로 닫은 뒤,
+  // 2초 제한에 걸려 영어 'rate limited'가 뜨고, 화면의 승리는 저장되지 않는다.
+  if (!story && !at && window.VRCloud?.user) {
+    if (startGame.arcadeBusy || (typeof S !== 'undefined' && S?.arcadeSession && !S.arcadeSettled)) {
+      (window.VRGem?.toast || alert)('이미 아케이드 전투가 진행 중이에요.');
+      return;
+    }
+    startGame.arcadeBusy = true;
+    try { arcadeSession=await startArcadeVerified(ArcadeOpts.load()); }
+    catch(e) {
+      startGame.arcadeBusy = false;
+      if (e?.code === 'account-changed') return;
+      (window.VRGem?.toast || alert)(arcadeUserError(e));
+      return;
+    }
+  }
   at = at && at.arcadeTut ? at : null; if (at) story = null; rngOn(!at);
   try { window.VRArcadeHub?.close?.(); } catch {}   // 아케이드 설정 [시작]으로 바로 시작하면 허브 창이 전투 위에 남아 있었음
   applyAutoPref();
@@ -221,7 +237,7 @@ async function startGame(story = null, at = null) {
   const ao = story || at ? ArcadeOpts.DEF : (arcadeSession?.options || ArcadeOpts.load()), grades = story || at ? null : allowedGrades(ao);
   const gPool = grades ? POOL.filter(c => grades.has(c.grade)) : null;
   S = { me: newPlayer('나', first !== 'me', at ? at.me : story?.me, at?.meHp || story?.meHp, fs, grades, !!at), ai: newPlayer(story?.aiName || '적군', first !== 'ai', at ? (at.aiDeck || []) : story?.ai, at?.aiHp || story?.aiHp, fs, grades, !!at), opts: ao, at, tutorial: at?.tutorial || null, maxTurns: story ? (story.rules?.maxTurns || RULES.MAX_TURNS) : (ao.turns || Infinity), first, story, turn: first, turnNo: 0, totalTurns: 0, myTurns: 0, over: false, busy: false, fxSeen: new Set(), mercBought: 0, mercHired: null, mercOffer: [], directLog: story?.seed ? [] : null, log: { dmg: new Map(), total: 0, skills: 0, merc: null, played: new Set(), kills: {}, blocks: {} } };
-  if (!story && !at) { const core=createArcade(arcadeSession?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0],arcadeSession?.options || ao,POOL); S=Object.assign(core.state,{arcade:core,arcadeSession,story:null,at:null,busy:false,fxSeen:new Set(),account:arcadeSession?._owner||window.VRCloud?.user?.id||null}); first=S.first; }
+  if (!story && !at) { try { const core=createArcade(arcadeSession?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0],arcadeSession?.options || ao,POOL); S=Object.assign(core.state,{arcade:core,arcadeSession,story:null,at:null,busy:false,fxSeen:new Set(),account:arcadeSession?._owner||window.VRCloud?.user?.id||null}); first=S.first; } finally { startGame.arcadeBusy = false; } }
   // 아케이드 일반대전(기본 설정)만 기지 보강·필드 회복·용병 고용 가능. 스토리·퀘스트·아케이드 변형 설정은 공격력 강화만
   S.limitedAids = !!story || !ArcadeOpts.isDefault(ao);
   if (!S.arcade) S.mercOffer = S.limitedAids ? [] : at ? (at.mercs || []) : Merc.roll(gPool || POOL, S.me);
@@ -369,7 +385,7 @@ function arcadeSimple(who,a) {
 }
 async function arcadeAiTurn() {
  const battle=S; S.busy=true; render();
- try { for(const a of S.arcade.plan()) { if(S!==battle||S.over)break; await vidWait();
+ try { for(const a of S.arcade.plan()) { if(S!==battle||S.over)break; await (typeof cutsceneWait==='function'?cutsceneWait():vidWait());
    const u=S.ai.field[a.i];
    if(a.k==='atk')await attack('ai',u,a.t<0?null:S.me.field[a.t]);
    else if(a.k==='skill')await castSkill('ai',u,u.sk.find(s=>s.name===a.s));
@@ -575,6 +591,7 @@ async function attackAll() {
     for (const u of ready) {
       if (S.over || S.awakenPause) break;
       await passiveWait(); await vidWait();   // 앞 공격에서 뜬 패시브 컷인(부활 등)이 끝난 뒤 다음 공격
+      if (typeof cutsceneWait === 'function') await cutsceneWait();
       if (S.over || !S.me.field.includes(u) || !u.canAttack || u.hp <= 0) continue;
       const t = autoTarget(u, S.me, S.ai);
       if (t === undefined) continue;          // 공격할 수 있는 대상 없음 (첫 턴 등)
@@ -591,7 +608,7 @@ function setStartLabel(t) { const b = $('start-btn'), l = b?.querySelector('.mai
 function renderSkipBtn() {
   const m = $('main-skip'); if (m) { m.textContent = skipFx ? 'ON' : 'OFF'; m.setAttribute('aria-checked', String(skipFx)); m.classList.toggle('on', skipFx); }
   const b = $('fx-skip');
-  b.innerHTML = skipFx ? '⏩ 스킵 ON' : `${ic('opening', { alt: '' })} 연출`;
+  b.innerHTML = skipFx ? `${ic('skip', { alt: '스킵' }) || '⏩'} 스킵 ON` : `${ic('opening', { alt: '' })} 연출`;
   b.classList.toggle('border-amber-400', skipFx); b.classList.toggle('text-amber-300', skipFx);
 }
 
@@ -1046,6 +1063,8 @@ async function attack(who, unit, target, fromBatch = false) {
   const oWho = who === 'me' ? 'ai' : 'me';
   let aEl = null;
   try {
+    if (typeof cutsceneWait === 'function') await cutsceneWait();
+    if (S.over || unit.hp <= 0 || !p.field.includes(unit)) return;
     if (!FX_OFF()) render();
     aEl = unitEl(who, unit);
     // 남성 공격 유도(최윤희·이혜경): 진영을 노려도 유도 카드 쪽으로 돌진하도록 미리 계산
@@ -1142,7 +1161,7 @@ function finish(win, reason) {
   if(S?.arcadeSession&&!S.arcadeSettled){
    if(S.arcadeSaving)return true;const battle=S, view=battleViewEpoch;S.arcadeSaving=true;S.arcadeError=null;S.over=true;S.busy=true;
    $('end-title').textContent='';for(const id of ['end-text','end-mvp-wrap','end-stats','end-share-msg'])$(id).textContent='';S.endShare=null;$('share-btn').disabled=true;$('restart-btn').disabled=true;$('end-screen').classList.remove('end-win','end-lose','end-draw');$('end-screen').classList.add('end-pending','hidden');setArcadeWait(true);$('end-screen').setAttribute('aria-busy','true');if($('gal-end'))$('gal-end').textContent='';
-   finishArcadeVerified(S.arcadeSession,S.arcade.result?S.arcade.actions:null).then(r=>{if(S!==battle)return;S.arcadeSettled=true;S.arcadeSaving=false;S.arcadeReceipt=r;S.log.total=r.damage;S.log.skills=r.skills;S.turnNo=r.turns;S.busy=false;if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;finish(r.result==='draw'?null:r.result==='win',r.reason);}).catch(e=>{if(S!==battle)return;if(e?.code==='account-changed'){S.arcadeSettled=true;S.arcadeSaving=false;S.busy=false;$('game').classList.add('hidden');$('end-screen').classList.add('hidden');setArcadeWait(false);S=null;return;}S.arcadeSaving=false;S.busy=false;S.arcadeError={message:e.message,trace:e.trace};if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;setArcadeWait(false);$('end-screen').classList.remove('hidden');$('end-screen').setAttribute('aria-busy','false');$('end-title').textContent='검증을 완료하지 못했어요';$('end-text').textContent=e.message||'다시 시도해 주세요.';const b=document.createElement('button');b.className='main-btn';b.textContent='다시 시도';b.onclick=()=>finish(win,reason);$('end-text').appendChild(b);(window.VRGem?.toast||console.warn)(e.message);});return true;
+   finishArcadeVerified(S.arcadeSession,S.arcade.result?S.arcade.actions:null).then(r=>{if(S!==battle)return;S.arcadeSettled=true;S.arcadeSaving=false;S.arcadeReceipt=r;S.log.total=r.damage;S.log.skills=r.skills;S.turnNo=r.turns;S.busy=false;if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;finish(r.result==='draw'?null:r.result==='win',r.reason);}).catch(e=>{if(S!==battle)return;if(e?.code==='account-changed'){S.arcadeSettled=true;S.arcadeSaving=false;S.busy=false;$('game').classList.add('hidden');$('end-screen').classList.add('hidden');setArcadeWait(false);S=null;return;}S.arcadeSaving=false;S.busy=false;S.arcadeError={message:e.message,trace:e.trace};if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;setArcadeWait(false);$('end-screen').classList.remove('hidden');$('end-screen').setAttribute('aria-busy','false');$('end-title').textContent='검증을 완료하지 못했어요';$('end-text').textContent=arcadeUserError(e)||'다시 시도해 주세요.';const b=document.createElement('button');b.className='main-btn';b.textContent='다시 시도';b.onclick=()=>finish(win,reason);$('end-text').appendChild(b);(window.VRGem?.toast||console.warn)(arcadeUserError(e));});return true;
   }
 
   $('share-btn').disabled=false;$('restart-btn').disabled=false;$('end-screen').setAttribute('aria-busy','false');
@@ -1341,7 +1360,14 @@ function summonReserve() {
   const r = S?.reserve?.[0];
   if (!r || S.turn !== 'me' || S.over || S.busy) return;
   if ((r.cost || 0) > S.me.mana) return;
-  noteAct('reserve', { id: String(r.card.id) });
+  const id = String(r.card.id);
+  // 0-2: 0-1 클리어로 오유나를 이미 보유하면 서버가 snap.cards 에 넣어 시작 필드에 배치한다.
+  // 클라이언트는 예비 칸에서 소환하므로, 같은 행동을 기록하면 서버 필드에 한 장 더 올라가 '전투 기록이 맞지 않아요'가 난다.
+  // 마나 풀이 아닌 전투에서 서버 시작 필드에 이미 있는 예비 카드는 화면에서만 소환하고 기록은 생략한다.
+  const snapCards = S.story?.snapshotCards;
+  const alreadyOnServerField = !S.me.manaPool && Array.isArray(snapCards)
+    && snapCards.some(c => String(c.id) === id);
+  if (!alreadyOnServerField) noteAct('reserve', { id });
   S.me.mana -= r.cost || 0; S.reserve.shift();
   const ownHold = !S.holdPassive; if (ownHold) S.holdPassive = [];
   const u = placeUnit(S.me, { ...r.card }, makeUnit);
@@ -1713,7 +1739,7 @@ function fillDetailPortrait(img, id) {
 function cutInHTML(u, name, fx, passive) {
   const media = fx ? (/\.(mp4|webm)$/i.test(fx) ? `<video src="data/fx/${fx}" autoplay muted playsinline class="cutin-media"></video>` : `<img src="data/fx/${fx}" class="cutin-media" alt="" onerror="this.remove()">`) : '';
   const bands = BFX() ? '<i class="cut-band cut-band-t" aria-hidden="true"></i><i class="cut-band cut-band-b" aria-hidden="true"></i><i class="cut-speed" aria-hidden="true"></i>' : '';
-  return `${bands}${media}<div class="cutin-text cutin-text-bottom"><div class="cutin-skill text-xl md:text-3xl font-black tracking-tight">${passive ? '✨ ' : ic('skill', { alt: '스킬' }) + ' '}${name}</div></div>`;
+  return `${bands}${media}<div class="cutin-text cutin-text-bottom"><div class="cutin-skill text-xl md:text-3xl font-black tracking-tight">${passive ? ic('skill', { alt: '패시브' }) + ' ' : ic('skill', { alt: '스킬' }) + ' '}${name}</div></div>`;
 }
 /** 슬래시 착지 순간(약 19%) 화면 살짝 흔들기 — 모션 줄이기 설정이면 생략 */
 let impactTimer;
@@ -1831,7 +1857,9 @@ function showEvent(ev) {
     let el = $('event-layer'); if (!el) { el = document.createElement('div'); el.id = 'event-layer'; document.body.appendChild(el); }
     const lines = Array.isArray(ev.lines) ? ev.lines : [];
     let i = 0, done = false, timer = null, audio = null;
-    const say = src => { try { audio?.pause(); } catch {} audio = null; if (!src || !voiceOn) return; try { if (voiceCur) voiceCur.pause(); audio = new Audio(src); audio.volume = voiceVol; trackVoice(audio); voiceCur = audio; audio.play().catch(() => {}); } catch {} };
+    // 보이스 언어: 일본어를 고른 기기는 line.voiceJa(data/event/ja/…), 그 줄에 일본어가 없거나 못 받으면 기본(line.voice)으로
+    const say = (src, alt) => { try { audio?.pause(); } catch {} audio = null; if (!src || !voiceOn) return; try { if (voiceCur) voiceCur.pause(); const a = audio = new Audio(src); a.volume = voiceVol; trackVoice(a); voiceCur = a; if (alt && alt !== src) a.addEventListener('error', () => { if (audio !== a || a.dataset.alt) return; a.dataset.alt = '1'; a.src = alt; a.play().catch(() => {}); }); a.play().catch(() => {}); } catch {} };
+    const lineSrc = L => { const ja = window.VRVoice?.lang === 'ja' && L?.voiceJa; return ja ? [L.voiceJa, L.voice || ''] : [L?.voice || '', '']; };
     if (ev.voice) say(ev.voice);   // 예전 형식: 이벤트 전체 음성 1개
     const close = () => { if (done) return; done = true; clearTimeout(timer); el.className = 'hidden'; resetHScroll(); el.innerHTML = ''; try { audio?.pause(); } catch {} resolve(); };
     const draw = () => {
@@ -1839,8 +1867,9 @@ function showEvent(ev) {
       el.querySelector('.ev-line').innerHTML = L ? `${L.who && L.who !== 'NA' ? `<b>${escHtml(L.who)}</b>` : ''}<span class="${L.who === 'NA' ? 'ev-na' : ''}">${escHtml(L.text || '')}</span>` : '';
       el.querySelector('.ev-step').textContent = lines.length ? `${i + 1}/${lines.length} ▼` : '▼';
       clearTimeout(timer); timer = window.setTimeout(next, FX_OFF() ? 1600 : 2600);
-      if (L?.voice) {   // 대사별 음성: 재생 길이만큼 다음 대사를 기다림
-        say(L.voice); const a = audio, my = i;
+      const [vsrc, valt] = lineSrc(L);
+      if (vsrc) {   // 대사별 음성: 재생 길이만큼 다음 대사를 기다림
+        say(vsrc, valt); const a = audio, my = i;
         a?.addEventListener('loadedmetadata', () => { if (done || i !== my || !isFinite(a.duration)) return; clearTimeout(timer); timer = window.setTimeout(next, Math.max(FX_OFF() ? 1600 : 2600, a.duration * 1000 / (a.playbackRate || 1) + 400)); }, { once: true });   // 보이스 속도(VRVoice.RATE) 반영
       }
     };
@@ -1866,6 +1895,26 @@ const passiveWait = () => { const ms = passiveUntil - performance.now(); return 
 let vidGate = Promise.resolve();
 let mrCancel = null;
 const vidWait = () => vidGate;
+// 연출 ON: 등장 컷인·조우 이벤트·대기열 패시브 컷인·MR 영상이 끝날 때까지 AI/AUTO/공격을 기다림.
+// 연출 OFF·빨리감기면 바로 반환. 큐가 멈추면 전투가 멈추지 않게 20초 안전 타임아웃.
+const FX_WAIT_MAX = 20000;
+function cutsceneBusy() {
+  if (typeof FX_OFF === 'function' && FX_OFF()) return false;
+  if (fxQueueRun || (fxQueue && fxQueue.length)) return true;
+  if (typeof passiveUntil === 'number' && passiveUntil > performance.now()) return true;
+  return false;
+}
+async function cutsceneWait(maxMs) {
+  if (typeof vidWait === 'function') await vidWait();
+  if (typeof FX_OFF === 'function' && FX_OFF()) return;
+  const cap = maxMs ?? FX_WAIT_MAX;
+  const t0 = Date.now();
+  while (cutsceneBusy() && Date.now() - t0 < cap && (!S || !S.over)) {
+    const slice = Math.min(80, cap - (Date.now() - t0));
+    if (slice <= 0) break;
+    await (typeof sleep === 'function' ? sleep(slice) : new Promise(r => setTimeout(r, slice)));
+  }
+}
 function passiveCutIn(u, name) {
   if (!S || SWEEPING()) return;
   if (S.holdPassive) { S.holdPassive.push([u, name]); return; }   // 전투 시작: 등장 컷인이 먼저
@@ -1940,6 +1989,8 @@ async function castSkill(who, u, s, force = false) {
   if (who === 'me') S.undo = null;
   const prevBusy = S.busy; S.busy = true; selected = null; if (who === 'me') { S.awakenPause = false; S.meActed = true; }
   try {
+    if (typeof cutsceneWait === 'function') await cutsceneWait();
+    if (S.over || !p.field.includes(u)) return;
     render();
     if (!(await mrVideo(u, s))) await withTimeout(cutIn(u, s.name, s.fx), 3000);
     const targetWho = who === 'me' ? 'ai' : 'me';
@@ -2034,6 +2085,7 @@ async function aiTurn() {
   try {
   S.busy = true; render();
   await sleep(AI_DELAY());
+  if (typeof cutsceneWait === 'function') await cutsceneWait();
   const ai = S.ai, me = S.me;
   { const st = aiScriptStep(); if (st) { await runAiScript(st); if (st.end !== false) throw { scripted: true }; } }   // 대본 턴: 다른 행동 없이 종료
   // 1) 비싼 카드부터 낼 수 있는 만큼 소환
@@ -2057,6 +2109,7 @@ async function aiTurn() {
   }
   // 2) 스킬 또는 공격: 쓸 만한 스킬이 있으면 스킬(공격 대신), 아니면 유리한 교환 우선 공격
   await vidWait();
+  if (typeof cutsceneWait === 'function') await cutsceneWait();
   if (ai.field.some(u => u.canAttack)) scrollBottom();   // 준비 끝 → 공격은 내 쪽에서 보기
   for (const u of [...ai.field]) {
     await vidWait();
@@ -2134,7 +2187,7 @@ function cardTags(c, extra = []) {
 }
 /** ATK/DEF/HP: 아이콘 + 숫자 */
 function cardStats(c, hp = null, power = false, hideHp = false) {
-  return `${power ? `<div class="ci-power" title="전투력 (레벨 반영)">⚡ <span>POWER</span> <b>${fmt(c.power)}</b></div>` : ''}<div class="ci-stats"><span class="ci-st atk" title="ATK">${ic('atk', { alt: 'ATK' })}<b>${fmt(c.ATK)}</b></span><span class="ci-st def" title="DEF">${ic('def', { alt: 'DEF' })}<b>${fmt(c.DEF)}</b></span>${hideHp ? '' : `<span class="ci-st hp" title="HP">${ic('hp', { alt: 'HP' })}<b>${hp != null ? fmt(+hp) + '/' : ''}${fmt(c.HP)}</b></span>`}</div>`;
+  return `${power ? `<div class="ci-power" title="전투력 (레벨 반영)">${ic('power', { alt: '전투력' })} <span>POWER</span> <b>${fmt(c.power)}</b></div>` : ''}<div class="ci-stats"><span class="ci-st atk" title="ATK">${ic('atk', { alt: 'ATK' })}<b>${fmt(c.ATK)}</b></span><span class="ci-st def" title="DEF">${ic('def', { alt: 'DEF' })}<b>${fmt(c.DEF)}</b></span>${hideHp ? '' : `<span class="ci-st hp" title="HP">${ic('hp', { alt: 'HP' })}<b>${hp != null ? fmt(+hp) + '/' : ''}${fmt(c.HP)}</b></span>`}</div>`;
 }
 function cardHTML(c, { hp, size = 'md', dim = false, mine = false, uid } = {}) {
   const e = ELEMENTS[c.class] || ELEMENTS.WIND;
@@ -2151,7 +2204,7 @@ function cardHTML(c, { hp, size = 'md', dim = false, mine = false, uid } = {}) {
     ${nSk ? `<div class="sk-count absolute right-1 top-6 md:top-8" title="스킬 ${nSk}개">✦${nSk}</div>` : ''}
     <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/85 to-transparent px-1 pt-4 pb-1">
       <div class="text-[10px] md:text-xs font-bold truncate">${c.name}</div>
-      <div class="text-[9px] md:text-[10px] text-amber-400 font-bold">⚡${fmt(c.power)}</div>
+      <div class="text-[9px] md:text-[10px] text-amber-400 font-bold">${ic('power', { alt: '', cls: 'ui-ic-sm' })}${fmt(c.power)}</div>
       <div class="flex justify-between whitespace-nowrap tracking-tighter ${small ? 'text-[8px]' : 'text-[9px]'} md:text-[11px] font-bold">
         <span class="text-orange-400">${ic('atk', { cls: 'ui-ic-sm' })}${fmt(c.ATK)}</span><span class="st-hp text-red-400">${ic('hp', { cls: 'ui-ic-sm' })}${fmt(hp ?? c.HP)}</span><span class="text-sky-400">${ic('def', { cls: 'ui-ic-sm' })}${fmt(c.DEF)}</span>
       </div>
@@ -2598,7 +2651,7 @@ function showDetail(c, { fromHand = false, hp, unit = null, view = null, power =
       <div class="relative shrink-0"><img src="${cardThumb(live.id)}" data-id="${live.id}" class="card-img w-32 md:w-40 aspect-[3/4] object-cover rounded-xl ring-2 ${e.ring}">${window.rarityStars?.(live, S?.story || live.ex ? 'story' : 'base', 'rstars-over', live.ex) || ''}<button type="button" class="zoom-btn absolute bottom-1 right-1" data-zoom="${live.id}"${uInfo ? ` data-uid="${uInfo.uid}"` : ''}${S?.story || live.ex ? ' data-st="1"' : ''}${live.ex ? ` data-ex="${live.ex}" data-name="${String(live.name).replace(/[&"<>]/g, ch => `&#${ch.charCodeAt(0)};`)}"` : ''}${hp != null ? ` data-hp="${hp}"` : ''} title="크게 보기" aria-label="크게 보기">🔍</button></div>
       <div class="flex-1 min-w-0">
         <div class="text-xl font-black leading-tight ci-head">${cardTitle(live, '', true)}</div>
-        ${cardTags(live, [power ? '' : `⚡${fmt(live.power)}`])}
+        ${cardTags(live, [power ? '' : `${ic('power', { alt: '전투력' })}${fmt(live.power)}`])}
         ${cardStatRow(live, hp, power, uInfo)}
       </div>
     </div>
@@ -2614,11 +2667,11 @@ function showDetail(c, { fromHand = false, hp, unit = null, view = null, power =
       ${arcadeUi ? `<div class="grid grid-cols-2 gap-2 mt-3">${Object.entries(ITEMS).map(([type, it]) => { const ce = canEquip(type, unit, S.me); return `
         <button data-equip="${type}" ${ce.ok && myTurn ? '' : 'disabled'} class="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-black text-sm font-bold">${icOf(it)} ${it.label} ${it.desc()} <span class="text-sky-900">${ic('mana')}${it.cost()}</span><div class="text-[10px] font-normal h-3">${unit.items?.[type] ? '장착됨' : (!myTurn || ce.ok ? '' : ce.reason)}</div></button>`; }).join('')}</div>` : ''}` : ''}
     ${unit && !view && canUndoSummon(unit) ? `
-      <button id="undo-btn" class="mt-4 w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 text-black font-bold">↩ 회수 (무료 · 마나 ${S.undo.cost} 환불)</button>
+      <button id="undo-btn" class="mt-4 w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 text-black font-bold">${ic('recall_card', { alt: '회수' })} 회수 (무료 · 마나 ${S.undo.cost} 환불)</button>
       ` : ''}
     ${unit && arcadeUi ? (() => { const rc = canRecall(unit, S.me); return `
       ${rc.ok || !myTurn ? '' : `<div id="recall-reason" class="mt-3 text-sm text-red-400">${rc.reason}</div>`}
-      <button id="recall-btn" ${rc.ok && myTurn ? '' : 'disabled'} class="mt-4 w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-black font-bold">회수 (마나 ${rc.cost})</button>
+      <button id="recall-btn" ${rc.ok && myTurn ? '' : 'disabled'} class="mt-4 w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 disabled:opacity-40 text-black font-bold">${ic('recall_card', { alt: '회수' })} 회수 (마나 ${rc.cost})</button>
       <div class="text-[11px] text-zinc-500 mt-1 text-center">HP 회복 · Lv·XP·아이템 초기화</div>`; })() : ''}
     ${unit && arcadeUi ? (() => { const sc = canSacrifice(unit, S.me); return `
       <button id="sacrifice-btn" ${sc.ok && myTurn ? '' : 'disabled'} class="mt-2 w-full py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-bold">${ic('bleed', { alt: '' })} 희생 (마나 +${sc.gain})${sc.ok || !myTurn ? '' : ` — ${sc.reason}`}</button>
@@ -2798,6 +2851,11 @@ $('ai-hero').onclick = () => {
   const f = h.classList.toggle('folded'); h.setAttribute('aria-expanded', String(!f));
 };
 $('ai-boss').addEventListener('click', e => { if (!e.target.closest('[data-uid]')) onHeroClick(); });   // 빈 진영 칸 탭 = 진영 공격
+// 도움말 탭: 상성 · 전투 · 스킬·상태 · 마나·아이템 (내용은 그대로, 보여 주는 묶음만 나눔)
+$('help').addEventListener('click', e => { const t = e.target.closest('[data-help-tab]'); if (!t) return; const k = t.dataset.helpTab, h = $('help');
+  h.querySelectorAll('[data-help-tab]').forEach(b => { const on = b.dataset.helpTab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  h.querySelectorAll('[data-help-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.helpPane !== k));
+  const sc = h.querySelector('.help-scroll'); if (sc) sc.scrollTop = 0; });
 $('help-btn').onclick = () => showModal('help');
 $('main-help').onclick = () => showModal('help');
 $('main-skip').onclick = () => { skipFx = !skipFx; localStorage.setItem(SKIP_KEY, skipFx ? '1' : '0'); renderSkipBtn(); };
@@ -2940,7 +2998,7 @@ function zoomFromBtn(b) {
   const hp = unit ? unit.hp : (b.dataset.hp != null && b.dataset.hp !== '' ? +b.dataset.hp : null);
   openZoom({ src: `${IMG}${c.id}.webp`, stars: window.rarityStars?.(c, b.dataset.st || b.dataset.ex ? 'story' : 'base', 'rstars-lg', +b.dataset.ex || 0) || '',   // 스토리 EX 카드: 빨간 별
     title: cardTitle(c, '', true),
-    sub: cardTags(c, [`⚡${fmt(c.power)}`]),
+    sub: cardTags(c, [`${ic('power', { alt: '전투력' })}${fmt(c.power)}`]),
     stats: cardStatRow(c, hp, false, unit) });
 }
 // 캡처 단계에서 가로채서 카드 선택/드래그/상세창이 같이 동작하지 않게 함
@@ -2991,7 +3049,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
     RB = document.createElement('div'); RB.id = 'vb-raid';
     RB.innerHTML = `<img class="vbr-pic" src="${IMG}${raid.bossId}.webp" alt=""><div class="vbr-main"><div class="vbr-top"><b>${escHtml(raid.bossName)}</b><span class="vbr-st">${raid.stage}단계</span>${raid.weakLabel ? `<span class="vbr-weak">약점 ${escHtml(raid.weakLabel)}</span>` : ''}<span class="vbr-time"></span></div>
       <div class="vbr-bar"><i class="vbr-lag"></i><i class="vbr-fill"></i><span class="vbr-hp"></span></div>
-      <div class="vbr-dmg">이번 판 피해 <b>0</b><small>· 행동당 상한 ${fmt(raid.cap)}</small></div></div>`;
+      <div class="vbr-dmg">이번 판 피해 <b>0</b><small>· 행동당 상한 ${fmt(raid.cap)}${raid.tick ? ` · 지속 피해 턴당 ${fmt(raid.tick)}` : ''}</small></div></div>`;
     $('top-bar').before(RB);
     const t = () => { const ms = Math.max(0, (raid.deadline || 0) - Date.now()), m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60, el = RB.querySelector('.vbr-time'); if (!el) return; el.textContent = `⏱ ${m}:${String(sec).padStart(2, '0')}`; el.classList.toggle('low', ms < 120000); };
     if (raid.deadline) { t(); tick = setInterval(t, 1000); }
@@ -3001,7 +3059,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
   $('ai-name').textContent = aiName || '';
   setBattleBg(bg, { key: bgKey }); preloadHit(); preloadFx([...S.me.field, ...S.ai.field].map(u => u.base || u.card));
   if (title) log(title, 'text-amber-300');
-  log(raid ? `🐉 균열 토벌 · 내 턴 ${mt / 2}번 동안 최대한 큰 피해를 (행동 1번 상한 ${fmt(raid.cap)})` : (S.ai.noBase ? '⚔️ 마나 없음 · 상대를 모두 쓰러뜨리면 승리' : '⚔️ 상대 진영 HP를 0으로 만들면 승리'), 'text-amber-300');
+  log(raid ? `🐉 균열 토벌 · 내 턴 ${mt / 2}번 동안 최대한 큰 피해를 (행동 1번 상한 ${fmt(raid.cap)}${raid.tick ? ` · 출혈·중독 등 지속 피해는 턴 시작·끝마다 최대 ${fmt(raid.tick)}` : ''})` : (S.ai.noBase ? '⚔️ 마나 없음 · 상대를 모두 쓰러뜨리면 승리' : '⚔️ 상대 진영 HP를 0으로 만들면 승리'), 'text-amber-300');
   render();
   // SKIP: 남은 전투를 AUTO 로 연출 없이 끝까지 (같은 엔진·같은 seed → 결과는 끝까지 본 것과 같음. 수동이면 AUTO 행동도 기록돼 재생 검증 그대로). 3vs3 은 판마다
   const SKB = document.createElement('button'); SKB.id = 'vb-skip'; SKB.type = 'button'; SKB.textContent = 'SKIP ⏭';
@@ -3227,7 +3285,7 @@ function bindVArr(el) {
 }
 function bindBattleVArr() {
   bindVArr($('log'));
-  document.querySelectorAll('#detail .modal-panel, #help .modal-panel, #merc .modal-panel, #endturn-confirm .modal-panel').forEach(bindVArr);
+  document.querySelectorAll('#detail .modal-panel, #merc .modal-panel, #endturn-confirm .modal-panel').forEach(bindVArr);   // 도움말은 탭 + 자체 스크롤이라 ▲▼ 없음
   bindVArr(document.querySelector('#end-screen .end-card'));
   const end = $('end-screen');
   if (end && window.MutationObserver && !end.__varrWatch) {

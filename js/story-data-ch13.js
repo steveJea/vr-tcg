@@ -261,7 +261,7 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "17살. 아빠는 안지수를 여자고등학교에 보냈다."
+      "text": "18살. 아빠는 안지수를 여자고등학교에 보냈다."
      },
      {
       "speaker": "관장 안태호",

@@ -116,7 +116,7 @@
       anchor ? anchor.before(row) : pop.querySelector('.main-pop-card')?.append(row);
     }
     const u = user();
-    row.innerHTML = `<div class="set-row"><span class="set-label">💬 문의하기<small class="as-sum">${u ? '결제 · 게임 · 제휴 · 기타' : '로그인하면 문의할 수 있어요'}</small></span><button id="main-inquiry" class="set-toggle as-btn" type="button">문의</button></div>`;
+    row.innerHTML = `<div class="set-row"><span class="set-label">💬 문의하기<small class="as-sum">${u ? '' : '로그인하면 문의할 수 있어요'}</small></span><button id="main-inquiry" class="set-toggle as-btn" type="button">문의</button></div>`;
     $('main-inquiry').onclick = e => { e.stopPropagation(); open(); };
   }
 

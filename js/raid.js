@@ -3,7 +3,7 @@
 // 그림: img/ui/guild/raid_banner.webp · raid_bg.webp · raid_icon.webp · raid_diff_<normal|hard|abyss>.webp (없으면 이모지). 보스는 카드 그림(IMG)
 import { startVerified,finishVerified,forfeitVerified,recoverVerified,sweepVerified,recoverSweepVerified } from './guildbattle-session.js';
 import { snapCard } from './pvp-core.js';
-import { runRaid, manualRaid, hitCap, RAID_DIFF, RAID_BOSSES, RAID_TURNS } from './raid-core.js';
+import { runRaid, manualRaid, hitCap, tickCap, RAID_DIFF, RAID_BOSSES, RAID_TURNS } from './raid-core.js';
 import { modeToggle, bindMode, battleMode, playManual } from './manual-ui.js';
 
 const IMG = '/img/bt_img/';
@@ -45,7 +45,7 @@ async function decks() {
   const byUid = new Map(sum.owned.map(o => [o.uid, o]));
   const uniq = uids => { const seen = new Set(); return uids.map(u => byUid.get(u)).filter(o => o && !seen.has(o.id) && seen.add(o.id)).slice(0, 5); };
   const top = uniq(sum.owned.slice().sort((a, b) => b.power - a.power).map(o => o.uid));
-  return [{ key: 'top', name: '⚡ 전투력 상위', cards: top }, ...sum.decks.map((d, i) => ({ key: 'd' + i, name: d.name, cards: uniq(d.uids) })).filter(d => d.cards.length)];
+  return [{ key: 'top', name: '전투력 상위', cards: top }, ...sum.decks.map((d, i) => ({ key: 'd' + i, name: d.name, cards: uniq(d.uids) })).filter(d => d.cards.length)];
 }
 const pickDeck = list => list.find(d => d.key === localStorage.getItem(DECK_KEY)) || list[0];
 const thumbs = cards => cards.map(o => `<span class="rd-th"><img src="${cardThumb(o.id)}" alt="" loading="lazy" onerror="this.remove()"><small>Lv.${o.level}</small>${window.VRStory?.skBadge?.(o.id, 'sm') || ''}</span>`).join('');
@@ -71,7 +71,7 @@ function paint() {
       <span class="rd-time">${s.ended ? '정산 중' : left > 24 ? `${Math.floor(left / 24)}일 남음` : `${left}시간 남음`}</span></div>
     <div class="rd-hp"><i style="width:${pct}%"></i><span>${big(s.hp_left)} / ${big(s.hp_max)}</span></div>
     <div class="rd-next">다음: ${esc(s.next_boss.name)} · 이번 주 누적 ${big(s.total_damage)}</div>
-    <button class="rd-deck" data-deck>${dk ? `<b>${esc(dk.name)}</b><span class="rd-ths">${thumbs(dk.cards)}</span>` : '<b>덱 없음</b>'}<em>바꾸기 ›</em></button>
+    <button class="rd-deck" data-deck>${dk ? `<b>${dk.key === 'top' ? (window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡') + ' ' : ''}${esc(dk.name)}</b><span class="rd-ths">${thumbs(dk.cards)}</span>` : '<b>덱 없음</b>'}<em>바꾸기 ›</em></button>
     <div class="rd-mode">${modeToggle()}</div>
     <div class="rd-acts"><button class="gd-big rd-go" data-go ${s.attempts_left && !s.ended && dk ? '' : 'disabled'}>${gi('role_officer', '⚔️')} 토벌 <small>${s.attempts_left}/3</small></button>
       <button class="rd-sw" data-sweep ${s.can_sweep && s.attempts_left && !s.ended ? '' : 'disabled'}>${gi('ic_sweep', '⏩')} 소탕<small>${s.can_sweep ? big(s.sweep_damage) : '직접 1회 후'}</small></button></div>
@@ -89,7 +89,7 @@ function paint() {
   q('[data-diff]').onclick = diffPop;
 }
 function deckPop() {
-  const m = pop(`<div class="rd-pt">덱 고르기</div>${DL.map(d => `<button class="rd-dk ${pickDeck(DL)?.key === d.key ? 'on' : ''}" data-k="${d.key}"><b>${esc(d.name)}</b><span class="rd-ths">${thumbs(d.cards)}</span></button>`).join('') || '<div class="rd-empty">스토리 인재가 필요해요</div>'}`);
+  const m = pop(`<div class="rd-pt">덱 고르기</div>${DL.map(d => `<button class="rd-dk ${pickDeck(DL)?.key === d.key ? 'on' : ''}" data-k="${d.key}"><b>${d.key === 'top' ? (window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡') + ' ' : ''}${esc(d.name)}</b><span class="rd-ths">${thumbs(d.cards)}</span></button>`).join('') || '<div class="rd-empty">스토리 인재가 필요해요</div>'}`);
   m.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { localStorage.setItem(DECK_KEY, b.dataset.k); m.remove(); paint(); });
 }
 function infoPop() {
@@ -131,7 +131,7 @@ async function fight(e) {
     M?.style && (M.style.display = 'none');
     try {
       res = await V({ session: feed, aiName: st.boss.name, manual, maxTurns: RAID_TURNS * 2, music: window.VR_BGM?.raid, bg: 'raid', title: `🐉 균열 토벌 · ${st.stage}단계 ${st.boss.name}`,
-        raid: { stage: st.stage, bossId: st.boss.id, bossName: st.boss.name, hpLeft: +S?.hp_left || 0, hpMax: +S?.hp_max || 0, cap: hitCap(st.stage), weakLabel: ATTR[st.boss.weak] || st.boss.weak || '', deadline: new Date(st.expires_at).getTime() || started + 20 * 60000 } });
+        raid: { stage: st.stage, bossId: st.boss.id, bossName: st.boss.name, hpLeft: +S?.hp_left || 0, hpMax: +S?.hp_max || 0, cap: hitCap(st.stage), tick: tickCap(st.stage), weakLabel: ATTR[st.boss.weak] || st.boss.weak || '', deadline: new Date(st.expires_at).getTime() || started + 20 * 60000 } });
       if (res?.abandon) { if (!res.accountChanged) { try { const r = await forfeitVerified('raid', st); S = await rpc('raid_status'); result(r); } catch (er) { toast(errText(er)); } } paint(); return; }
     } finally { if (M?.style) M.style.display = ''; }
     actions=ses.acts;

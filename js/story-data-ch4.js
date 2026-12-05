@@ -4,12 +4,16 @@ window.STORY_DATA.chapters.push({
  "id": 4,
  "title": "CHAPTER 4",
  "subtitle": "카르밀라",
+ "rewardCards": {
+  "10": "10442"
+ },
  "rewardCard": null,
  "hero": "10300",
  "single": true,
  "phases": [
   {
    "no": 1,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-O",
    "title": "딴따라",
@@ -30,13 +34,11 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-K",
-      "text": "어머, 얘가 그 영상 걔야? 딴따라?",
-      "expr": "웃음"
+      "text": "어머, 얘가 그 영상 걔야? 딴따라?"
      },
      {
       "speaker": "불량배-L",
-      "text": "딴따라 주제에 여기서 공부를 하시겠다고?",
-      "expr": "웃음"
+      "text": "딴따라 주제에 여기서 공부를 하시겠다고?"
      },
      {
       "speaker": "불량배-M",
@@ -44,7 +46,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "이민채",
-      "text": "…"
+      "text": "…",
+      "expr": "슬픔"
      },
      {
       "speaker": "내레이션",
@@ -52,35 +55,33 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-N",
-      "text": "교복도 물려받은 거지? 티 다 나~",
-      "expr": "웃음"
+      "text": "교복도 물려받은 거지? 티 다 나~"
      },
      {
       "speaker": "불량배-O",
-      "text": "그 엄마에 그 딸이지 뭐. 집구석 꼴 뻔하다.",
-      "expr": "웃음"
+      "text": "그 엄마에 그 딸이지 뭐. 집구석 꼴 뻔하다."
      },
      {
       "speaker": "이민채",
       "text": "…지금 우리 엄마 얘기 했어?",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "불량배-O",
-      "text": "어쩔? 열받았어? 가난뱅이 딴따라?",
-      "expr": "웃음"
+      "text": "어쩔? 열받았어? 가난뱅이 딴따라?"
      },
      {
       "speaker": "이민채",
       "text": "그 입 다물어!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10300"
@@ -89,6 +90,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 2,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-P",
    "title": "나는 왜 여기에",
@@ -113,22 +115,20 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-K",
-      "text": "언니! 얘야, 얘. 아까 나 밀친 애!",
-      "expr": "화남"
+      "text": "언니! 얘야, 얘. 아까 나 밀친 애!"
      },
      {
       "speaker": "불량배-P",
-      "text": "이게 감히 내 동생을 건드렸어?",
-      "expr": "웃음"
+      "text": "이게 감히 내 동생을 건드렸어?"
      },
      {
       "speaker": "이민채",
-      "text": "먼저… 먼저 시비 건 건 그쪽이잖아."
+      "text": "먼저… 먼저 시비 건 건 그쪽이잖아.",
+      "expr": "슬픔"
      },
      {
       "speaker": "불량배-L",
-      "text": "B급 출신이 말대답도 하네? ㅋㅋ",
-      "expr": "웃음"
+      "text": "B급 출신이 말대답도 하네? ㅋㅋ"
      },
      {
       "speaker": "불량배-P",
@@ -136,24 +136,25 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "이민채",
-      "text": "…나는 왜 여기 온 걸까."
+      "text": "…나는 왜 여기 온 걸까.",
+      "expr": "슬픔"
      },
      {
       "speaker": "불량배-P",
-      "text": "혼잣말하냐? 개OO 같은 게.",
-      "expr": "화남"
+      "text": "혼잣말하냐? 개OO 같은 게."
      },
      {
       "speaker": "이민채",
       "text": "비켜. 안 비키면 나도 안 참아.",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300"
@@ -166,13 +167,15 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "이민채",
-     "text": "하아… 하아… 나 진짜… 왜 여기 있지."
+     "text": "하아… 하아… 나 진짜… 왜 여기 있지.",
+     "expr": "다침"
     }
    ],
    "afterTitle": "전투 후"
   },
   {
    "no": 3,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-Q",
    "title": "행복하세요?",
@@ -197,17 +200,16 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-Q",
-      "text": "어휴~ 우리 아이돌님! 행복하세요?",
-      "expr": "웃음"
+      "text": "어휴~ 우리 아이돌님! 행복하세요?"
      },
      {
       "speaker": "불량배-R",
-      "text": "S급 물 먹으니까 우리는 눈에도 안 보이지?",
-      "expr": "웃음"
+      "text": "S급 물 먹으니까 우리는 눈에도 안 보이지?"
      },
      {
       "speaker": "이민채",
-      "text": "아니야… 그런 거 아니야."
+      "text": "아니야… 그런 거 아니야.",
+      "expr": "슬픔"
      },
      {
       "speaker": "불량배-S",
@@ -215,8 +217,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-T",
-      "text": "사인 좀 해 줘요~ 나중에 팔게. ㅋㅋ",
-      "expr": "웃음"
+      "text": "사인 좀 해 줘요~ 나중에 팔게. ㅋㅋ"
      },
      {
       "speaker": "불량배-U",
@@ -224,24 +225,25 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "이민채",
-      "text": "거기서도 여기서도… 나는 어디에도 없네."
+      "text": "거기서도 여기서도… 나는 어디에도 없네.",
+      "expr": "슬픔"
      },
      {
       "speaker": "불량배-Q",
-      "text": "뭐라고 중얼거려? 사람 무시하냐?",
-      "expr": "화남"
+      "text": "뭐라고 중얼거려? 사람 무시하냐?"
      },
      {
       "speaker": "이민채",
       "text": "그만해. 진짜 그만해!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300"
@@ -250,6 +252,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 4,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-V",
    "title": "태양",
@@ -270,13 +273,11 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-V",
-      "text": "어제 B급 친구들한테도 털렸다며? ㅋㅋ",
-      "expr": "웃음"
+      "text": "어제 B급 친구들한테도 털렸다며? ㅋㅋ"
      },
      {
       "speaker": "불량배-W",
-      "text": "어디 가도 환영 못 받네. 불쌍해라~",
-      "expr": "웃음"
+      "text": "어디 가도 환영 못 받네. 불쌍해라~"
      },
      {
       "speaker": "불량배-X",
@@ -284,7 +285,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "이민채",
-      "text": "…흑…"
+      "text": "…흑…",
+      "expr": "슬픔"
      },
      {
       "speaker": "내레이션",
@@ -293,7 +295,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "임유리",
       "text": "어머, 못생긴 애들이 성격도 더럽네~",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "불량배-N",
@@ -302,7 +304,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "임유리",
       "text": "이민채, 맞지? 너 영상 봤어. 춤 예쁘더라.",
-      "expr": "장난"
+      "expr": "기쁨"
      },
      {
       "speaker": "이민채",
@@ -312,7 +314,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "임유리",
       "text": "당연하지. 자, 일어나. 같이 혼내 주자.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "내레이션",
@@ -324,7 +326,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10300",
      "10325"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300",
@@ -345,7 +348,7 @@ window.STORY_DATA.chapters.push({
     {
      "speaker": "임유리",
      "text": "장난? 나도 장난이었어. 꺼져~",
-     "expr": "웃음"
+     "expr": "기쁨"
     },
     {
      "speaker": "내레이션",
@@ -356,6 +359,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 5,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-Y",
    "title": "너만 있으면 돼",
@@ -377,12 +381,12 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "이민채",
       "text": "나는 유리, 너만 있으면 돼. 사랑해!",
-      "expr": "장난"
+      "expr": "기쁨"
      },
      {
       "speaker": "임유리",
       "text": "알아~ 너 표정에 다 써 있어.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "내레이션",
@@ -390,8 +394,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-Y",
-      "text": "쟤 뭔데 유리 옆에 딱 붙어 있어?",
-      "expr": "화남"
+      "text": "쟤 뭔데 유리 옆에 딱 붙어 있어?"
      },
      {
       "speaker": "불량배-X",
@@ -404,7 +407,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "임유리",
       "text": "모르게? 다 들리는데.",
-      "expr": "싸늘"
+      "expr": "보통"
      },
      {
       "speaker": "불량배-Y",
@@ -413,12 +416,12 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "임유리",
       "text": "너. 내 거 건드리는 거 싫어해, 나.",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "이민채",
       "text": "유리야… 이제 나 두려울 게 없어!",
-      "expr": "웃음"
+      "expr": "기쁨"
      }
     ]
    },
@@ -426,7 +429,8 @@ window.STORY_DATA.chapters.push({
     "forced": [
      "10300",
      "10325"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300",
@@ -442,6 +446,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 6,
+   "mana": 120,
    "type": "normal",
    "enemyName": "불량배-Q",
    "title": "소원",
@@ -476,13 +481,11 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-Q",
-      "text": "어라? 오늘은 공주님 경호원 없네?",
-      "expr": "웃음"
+      "text": "어라? 오늘은 공주님 경호원 없네?"
      },
      {
       "speaker": "불량배-K",
-      "text": "유리가 버렸대~ 소문 쫙 났어.",
-      "expr": "웃음"
+      "text": "유리가 버렸대~ 소문 쫙 났어."
      },
      {
       "speaker": "이민채",
@@ -495,20 +498,20 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-L",
-      "text": "장난감 유통기한 끝났나 보지. ㅋㅋ",
-      "expr": "웃음"
+      "text": "장난감 유통기한 끝났나 보지. ㅋㅋ"
      },
      {
       "speaker": "이민채",
       "text": "유리 얘기 함부로 하지 마!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300"
@@ -531,6 +534,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 7,
+   "mana": 120,
    "type": "normal",
    "enemyName": "김지수",
    "title": "1%",
@@ -555,8 +559,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-N",
-      "text": "김지수야. 대한민국 1%. 유리의 새 연인.",
-      "expr": "웃음"
+      "text": "김지수야. 대한민국 1%. 유리의 새 연인."
      },
      {
       "speaker": "이민채",
@@ -565,7 +568,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "김지수",
-      "text": "아, 네가 걔구나. 유리가 데리고 놀던 B급 애."
+      "text": "아, 네가 걔구나. 유리가 데리고 놀던 B급 애.",
+      "expr": "기쁨"
      },
      {
       "speaker": "이민채",
@@ -575,7 +579,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "김지수",
       "text": "표정 봐. 진짜 몰랐어? 귀엽다~",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "내레이션",
@@ -584,24 +588,25 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "이민채",
       "text": "난 너를… 정말 증오해.",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "김지수",
       "text": "그래서? 어쩌려고?",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "이민채",
       "text": "김지수!! 너만은 그대로 못 둬!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "NORMAL"
    },
    "hero": [
     "10300"
@@ -616,6 +621,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 8,
+   "mana": 120,
    "type": "normal",
    "enemyName": "김지수",
    "title": "one of them",
@@ -637,7 +643,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "김지수",
       "text": "하… 꽤 하네? 근데 혼자가 아니라서 어쩌지?",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "불량배-R",
@@ -645,8 +651,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-S",
-      "text": "감히 지수를 건드려?",
-      "expr": "화남"
+      "text": "감히 지수를 건드려?"
      },
      {
       "speaker": "불량배-T",
@@ -659,8 +664,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "불량배-Z",
-      "text": "너 only one 아니었어. one of them이었지.",
-      "expr": "웃음"
+      "text": "너 only one 아니었어. one of them이었지."
      },
      {
       "speaker": "내레이션",
@@ -674,19 +678,20 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "김지수",
       "text": "울지 말고 덤벼. 2차전이야.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "이민채",
       "text": "다 비켜!! 유리한테 직접 들을 거야!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10300"
@@ -705,6 +710,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 9,
+   "mana": 120,
    "type": "normal",
    "enemyName": "임유리",
    "title": "버리지 마",
@@ -730,7 +736,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "임유리",
-      "text": "그랬나? 기억 잘 안 나는데."
+      "text": "그랬나? 기억 잘 안 나는데.",
+      "expr": "보통"
      },
      {
       "speaker": "이민채",
@@ -740,12 +747,12 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "임유리",
       "text": "그게 문제야. 너무 쉽잖아. 재미없어.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "김지수",
       "text": "들었지? 재미없대.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "이민채",
@@ -755,24 +762,25 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "임유리",
       "text": "귀찮게 굴지 마. 질렸어, 너.",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "임유리",
       "text": "다들 정리해. 나도 직접 할게.",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "이민채",
       "text": "임유리!!!!!!!!!! 왜!! 왜 나한테 이래!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10300"
-    ]
+    ],
+    "maxGrade": "HIGH RARE"
    },
    "hero": [
     "10300"
@@ -808,6 +816,7 @@ window.STORY_DATA.chapters.push({
   },
   {
    "no": 10,
+   "mana": 120,
    "type": "normal",
    "enemyName": "[각성] 이민채",
    "title": "카르밀라",
@@ -840,17 +849,17 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "이민채",
       "text": "나의 사랑을 증명하는 방법은 이것뿐이야.",
-      "expr": "미침"
+      "expr": "기쁨"
      },
      {
       "speaker": "이민채",
       "text": "그래, 유리야. 나를 영원히 잊지 못하게 해 줄게.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "이민채",
       "text": "내 모든 걸 너라는 호수에 바칠게.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "내레이션",
@@ -859,33 +868,35 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "이민채",
       "text": "사랑해. 사랑해. 사랑해. 영원히.",
-      "expr": "미침"
+      "expr": "기쁨"
      },
      {
       "speaker": "김지수",
-      "text": "유, 유리야… 저거 뭐야? 각성자야?"
+      "text": "유, 유리야… 저거 뭐야? 각성자야?",
+      "expr": "놀람"
      },
      {
       "speaker": "임유리",
       "text": "아 별 게 다 귀찮게 하네...짜증나",
-      "expr": "화남"
+      "expr": "분노"
      },
      {
       "speaker": "임유리",
       "text": "알아서 지쳐 쓰러지겠지. 시간이나 끌자.",
-      "expr": "웃음"
+      "expr": "기쁨"
      },
      {
       "speaker": "이민채",
       "text": "유리야!!!!!!!! 나만 봐!!!!!!!!",
-      "expr": "화남"
+      "expr": "분노"
      }
     ]
    },
    "party": {
     "forced": [
      "10325"
-    ]
+    ],
+    "solo": true
    },
    "hero": [
     "10325"
@@ -916,12 +927,13 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "이민채",
-     "text": "유리야… 나… 잘했어…?"
+     "text": "유리야… 나… 잘했어…?",
+     "expr": "다침"
     },
     {
      "speaker": "임유리",
      "text": "…",
-     "expr": "싸늘"
+     "expr": "보통"
     },
     {
      "speaker": "내레이션",
@@ -948,7 +960,7 @@ window.STORY_DATA.chapters.push({
   {
    "speaker": "이민채",
    "text": "하나, 둘, 셋… 좋아, 이번엔 안 틀렸어!",
-   "expr": "웃음"
+   "expr": "기쁨"
   },
   {
    "speaker": "내레이션",
@@ -960,12 +972,13 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "이민채",
-   "text": "엄마, 나 진짜 S급 학교 가는 거야?"
+   "text": "엄마, 나 진짜 S급 학교 가는 거야?",
+   "expr": "보통"
   },
   {
    "speaker": "이민채",
    "text": "거기서 꼭 데뷔할게. 두고 봐!",
-   "expr": "웃음"
+   "expr": "기쁨"
   }
  ],
  "ending": [
@@ -975,17 +988,18 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "김지수",
-   "text": "유리야, 어제 그 애… 괜찮은 거야?"
+   "text": "유리야, 어제 그 애… 괜찮은 거야?",
+   "expr": "보통"
   },
   {
    "speaker": "임유리",
    "text": "누구? 아, 걔. 몰라.",
-   "expr": "웃음"
+   "expr": "기쁨"
   },
   {
    "speaker": "임유리",
    "text": "그보다 지수야, 오늘은 뭐 하고 놀까?",
-   "expr": "장난"
+   "expr": "기쁨"
   },
   {
    "speaker": "내레이션",

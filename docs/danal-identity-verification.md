@@ -1,8 +1,9 @@
 # 다날 휴대폰 본인인증 (포트원 V2) 연동 설계
 
 - 방식: **서버to서버_표준창**, 제공 정보 **DI만** (CI는 받지 않음)
-- 상태: **테섭 미리보기 화면만 있음.** 서버 함수는 코드만 있고 배포하지 않았으며 기능 플래그도 꺼져 있습니다.
-- 다날 본인인증은 테스트모드가 없습니다. 계약 후 실상점 정보(Store ID, 채널 키)를 받은 뒤 실연동합니다.
+- 상태(2026-12-02): 다날 계약 완료, 포트원 live 채널 생성. 테섭에 공개 값·서버 함수·SQL·비밀값과 클라이언트 스위치 `IDV_ENABLED=true` 까지 반영했습니다. 게임 게이트(`age_verification_required`)는 꺼져 있어서, 형님이 켜기 SQL을 실행하기 전에는 인증 창이 뜨지 않습니다.
+- 다날 본인인증은 테스트모드·테스트 CPID 가 없습니다. 발급받은 실 CPID 로 바로 연동하고, 서버 IP 등록은 필요 없다고 다날이 확인했습니다. 그래서 시험도 테섭에서 실제 휴대폰으로 합니다.
+- CSP: 게임 화면(`index.html`)과 복귀 페이지에는 CSP 가 없어 `cdn.portone.io` 허용 작업이 필요 없습니다(서비스워커도 다른 도메인은 건드리지 않음). CSP 가 있는 정적 법률 페이지(`age.html` 등)는 SDK 를 부르지 않습니다(테스트가 검사). 나중에 게임에 CSP 를 넣게 되면 `script-src https://cdn.portone.io`, 다날 창을 위한 `frame-src`/`connect-src` 를 함께 열어야 합니다.
 
 ## 1. 화면 흐름 (age.html, 제출용 캡처)
 
@@ -50,25 +51,30 @@
 ## 4. 파일
 
 - 미리보기 화면: `age.html`, `js/age-page.js`, `css/legal.css`
-- 실연동 연결 지점(꺼짐): `js/identity-verify.js` (`IDV_ENABLED = false`)
+- 공개 설정(Store ID·채널 키·SDK 주소·복귀 주소): `js/identity-config.js` (테섭 주소 + 테섭 DB 에서만 ready, 운영 주소는 항상 off)
+- 클라이언트(테섭 켬): `js/identity-verify.js` (`IDV_ENABLED = true`), 게이트 `js/age-gate.js`, 모바일 복귀 `age-verify-return.html` + `js/age-verify-return.js`
+- 게이트 켜기/끄기 SQL(테섭 전용): `supabase/age_gate_on_staging.sql`, `age_gate_off_staging.sql`
 - Edge Function(배포 안 함): `supabase/functions/identity-verify/handler.mjs`, `index.ts`, 대시보드용 `dashboard_single_file.ts` (`node tools/build_identity_verify_dashboard.mjs` 로 생성)
 - SQL(실행 안 함): `supabase/identity_verify_staging.sql`, 확인용 `supabase/identity_verify_check_staging.sql`
 - 테스트: `tools/test_identity_verify.mjs` (`npm run test:legal` 에 포함)
 
 예전 `age-verify-v1` (CI 해시 방식, PR #614)은 지우지 않았습니다. DI 방식으로 확정되면 `age-gate.js` 를 `identity-verify` 로 옮기고 `age-verify-v1` 정리는 형님께 따로 여쭙니다.
 
-## 5. 계약 후 켜는 순서 (테섭 먼저, 실섭은 형님 OK 후)
+## 5. 켜는 순서 (테섭 먼저, 실섭은 형님 OK 후)
 
-1. 형님: 테섭 SQL 편집기에서 `age_verify_staging.sql`(이미 했으면 생략) → `identity_verify_staging.sql` 실행, `identity_verify_check_staging.sql` 로 확인
+클라이언트 스위치는 서버가 준비된 **뒤에** 켭니다. 그 전에는 게이트가 켜져 있어도 "준비 중" 안내만 보이고, 기존 흐름은 그대로입니다.
+
+1. 형님: 테섭 SQL 편집기에서 `age_19plus_staging.sql`(이미 했으면 생략) → `identity_verify_staging.sql` 실행 → `identity_verify_check_staging.sql` 로 확인 (옛 CI 방식 `age_verify_staging.sql` 은 필요 없음)
 2. 형님: 테섭 Supabase **Edge Functions → Secrets** 에 직접 입력 (채팅에 붙이지 않음)
    - `PORTONE_MODE` = `live` (다날은 테스트모드가 없음)
-   - `PORTONE_API_SECRET_LIVE` (포트원 콘솔 V2 API Secret)
-   - `PORTONE_STORE_ID_LIVE`
+   - `PORTONE_API_SECRET_LIVE` (포트원 콘솔 V2 API Secret, 한 번만 보임)
+   - `PORTONE_STORE_ID_LIVE` = `store-f3e1a7b5-465b-48ca-93f5-aa17becbf5a0` (공개 값)
    - `IDV_DI_PEPPER` (32자 이상 무작위 문자열, 한 번 정하면 바꾸지 않음 — 바꾸면 기존 DI 해시와 비교 불가)
    - `IDV_ENABLED` = `true` (마지막에)
+   - 다날 비밀번호(CPPWD)는 Supabase 가 아니라 포트원 채널 설정에만 입력합니다.
 3. 형님: 대시보드에서 `identity-verify` 배포, **Verify JWT ON**, 코드는 `dashboard_single_file.ts`
-4. 딩순이: 채널 키(공개 값)를 설정에 넣고 `IDV_ENABLED`, `age-gate.js` 연결, 포트원 SDK 주소(`https://cdn.portone.io`)를 CSP에 허용, 모바일 복귀 페이지 연결
-5. 실제 휴대폰으로 성인·미성년·취소·재사용을 테섭에서 확인 → 형님 OK 후 실섭
+4. 딩순이: `js/identity-verify.js` 의 `IDV_ENABLED` 를 `true` 로 바꾸고 테섭 배포 (완료)
+5. 형님: `age_gate_on_staging.sql` 로 게이트를 켜고 실제 휴대폰으로 성인·취소·(가능하면 미성년)·다른 계정 중복을 확인한 뒤 `age_gate_off_staging.sql` 로 끔 → 형님 OK 후 실섭
 
 ### 서버 장애 시 동작
 
@@ -92,3 +98,20 @@ complete가 요청을 claim한 뒤 네트워크·DB 장애가 나면 ID는 `clai
 제출용 깨끗한 화면: `/age?clean=1`, `/age?demo=pending&clean=1` 등. `clean=1` 은 미리보기 띠와 결과 미리보기 링크만 숨깁니다(TEST 배지는 캡처 스크립트에서만 숨김).
 
 `npm run test:legal` 이 `sync_company_info.mjs --check` 로 어긋난 파일(옛 주소가 남은 곳)을 잡습니다. 되돌릴 때는 `'current'` 로 바꾸고 같은 순서를 밟으면 됩니다.
+
+## 7. 인증 창이 안 열릴 때 (진단 코드)
+
+실패하면 안내 문구 아래에 `코드: 단계:오류` 가 보이고 콘솔에도 `[identity-verify]` 로 남습니다. 개인정보·토큰은 들어가지 않습니다.
+
+| 코드 | 뜻 |
+|---|---|
+| `prepare:http401…` | 로그인 세션 문제 (다시 로그인) |
+| `prepare:http404` | `identity-verify` 함수 미배포 |
+| `prepare:http503:identity verification configuration required` | Secrets 값 누락·형식 오류 (`PORTONE_MODE`, `PORTONE_API_SECRET_LIVE`, `PORTONE_STORE_ID_LIVE`, `IDV_DI_PEPPER` 32자 이상) |
+| `prepare:http503:identity verification disabled` | `IDV_ENABLED` 가 `true` 아님 |
+| `prepare:http503:identity verify sql required` | `identity_verify_staging.sql` 미실행 |
+| `prepare:network` | 브라우저가 함수에 닿지 못함 (네트워크·CORS) |
+| `sdk-load:…` | 포트원 SDK 스크립트를 못 받음 (광고차단·네트워크) |
+| `sdk-request:<코드>` | 포트원 SDK 가 인증 창을 열기 전에 던진 오류. 예: `ALL_CHANNELS_NOT_SATISFIED` = 포트원이 이 채널 키를 본인인증 채널로 쓸 수 없다고 판단(콘솔 채널 설정 문제). `UnknownError` 는 원문 확인 필요 |
+| `sdk:<코드>` | 인증 창 안에서 실패 (취소는 별도 문구) |
+| `complete:http…` | 인증 후 서버 검증 단계 실패 (`underage`, `identity already used`, `verification mismatch` 등) |
