@@ -420,7 +420,9 @@
     "age_gate_on_staging.sql": "Owner-pasted staging-only switch: turn 만 19세 본인인증 gate ON in app_flags (unverified accounts blocked). Run in the SQL Editor. Guard 7703759698107299042. Not a fresh installer.",
     "age_gate_off_staging.sql": "Owner-pasted staging-only switch: turn 만 19세 본인인증 gate OFF in app_flags. Run in the SQL Editor. Guard 7703759698107299042. Not a fresh installer.",
     "ach_player_lv_20261202_staging.sql": "Owner-pasted staging-only patch (12/2): open achievement 「모험가의 길」(player_lv) so progress is computed from server player_state.level and 10·30·50·80Lv rewards can be claimed. Existing _ach_defs / claim path unchanged. Guard 7703759698107299042. Not a fresh installer.",
-    "ach_player_lv_20261202_check_staging.sql": "Read-only single-SELECT check for ach_player_lv_20261202_staging.sql. Not a fresh installer."
+    "ach_player_lv_20261202_check_staging.sql": "Read-only single-SELECT check for ach_player_lv_20261202_staging.sql. Not a fresh installer.",
+    "story_verify_hardening_staging.sql": "Owner-pasted staging-only: turns on the phase 6/7 replay switches and makes the legacy finish deny story/tower wins and sweeps (fail closed). Not a fresh installer.",
+    "story_verify_hardening_check_staging.sql": "Read-only single-SELECT check for story_verify_hardening_staging.sql. Not a fresh installer."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"

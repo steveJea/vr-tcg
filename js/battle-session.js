@@ -53,7 +53,11 @@
     await wait(Math.max(0, (session.readyAt || 0) - Date.now()));
     if (session.mode === 'story' || session.mode === 'tower') {
       try { return await verifyDirect(session, report); }
-      catch (e) { if (!e.replayNotReady && !e.unverifiedFight) throw e; }
+      catch (e) {
+        if (!e.replayNotReady && !e.unverifiedFight) throw e;
+        // A win is only paid after the server's own replay. Only an explicit loss may use the plain finish call.
+        if (report?.win === true) throw new Error('전투 결과를 서버가 확인하지 못했어요. 다시 도전해 주세요.');
+      }
     }
     const { actions, ...plain } = report || {};
     try { return await rpc('battle_session_finish_v2', { p_session: session.session, p_report: plain }); }
