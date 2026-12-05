@@ -6,10 +6,13 @@
 import re, sys
 G = '7703759698107299042'
 def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
+# 12/4 증표 v2(#821) 직후 값으로 고정 (12/5 범용 59종 이후 엔진은 build_gen59_hash_sql.py)
 NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'), 'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'), 'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+    'pvp_policy_v3': 'cad6989a9936908543c11c689276b43925f104c2ef6ae798638deca689e0d8ee',
+    'guildbattle_policy_v4': 'bf748daa03007bd94daaddeb4525a3ab21b0b634532285dd3d1ce5043b86afbc',
+    'arcade_policy_v5': '58f5fb421f04a0b558836d0d4783900e01d2ee7c3f92d0cc3283b8a533039e95',
+    'battle_replay_policy_v6': '1d7c28ced45c738e2411ba5145bde7afdd7360ffc686405be10000903beb0a80',
+    'battle_replay_policy_v7': '39246530031a592f1dff4ed25ece84fef5858608472be6baad3c686ce3c72a5d',
 }
 # 12/4 스킬 수정(#818) 직후 값
 S1204 = {

@@ -31,6 +31,10 @@ export function setRng(f) { rng = f; }
 
 // ---- 플레이어 / 유닛 초기화 ----
 let uidSeq = 1;
+/** 범용 증표 59종 유닛 보정 (gear-core.js applyGear → card.gsx). 없으면 null */
+export const GX = u => u?.base?.gsx || u?.card?.gsx || null;
+/** 범용 증표: 지속 피해(출혈·화상·중독·HP 고갈) 배율 — 거는 쪽 src 의 보정. 없으면 {} */
+export const gdotData = (src, kind) => { const g = GX(src); if (!g) return {}; const k = kind === 'dot' ? 'poison' : kind, x = (g.dotAll || 0) + (g[k] || 0); return x ? { gdot: 1 + x / 100 } : {}; };
 /** first: 선공 플레이어. 시작 배치(0턴) 때 생기는 상태는 선공 쪽이면 '자기 턴 진행 중'으로 보고 +1턴 (자기 턴 종료에 바로 꺼져 상대 턴을 못 막던 문제) */
 export function initPlayers(a, b, first) {
   for (const [p, f] of [[a, b], [b, a]]) Object.assign(p, { foe: f, grave: [], once: {}, st: {}, actionLock: 0, activeSyn: [], activeCombos: [] });
@@ -42,13 +46,20 @@ export function placeUnit(p, card, makeUnit, front = false) {
   const u = makeUnit(card, uidSeq++);
   initUnit(u, p);
   front ? p.field.unshift(u) : p.field.push(u);
+  gsxOnPlace(u);
   refreshAll(p);
   onUnlockCheck(u);
   return u;
 }
+/** 범용 증표: 소환(출전) 직후 — 처음 N턴 피해 면역 · 처음 N턴 디버프 면역 */
+function gsxOnPlace(u) {
+  const g = GX(u); if (!g) return;
+  if (g.dmgImm) addStatus(u, 'immune', g.dmgImm, { label: '증표: 피해 면역' }, 'immune');
+  if (g.debImmT) addStatus(u, 'debuffImmune', g.debImmT, { label: '증표: 디버프 면역' }, 'debuffImmune');
+}
 export function initUnit(u, p) {
   u.owner = p;
-  u.maxMp = Math.round(SK.MP_BASE + (u.base.MEN || 0) * SK.MP_PER_MEN);
+  u.maxMp = Math.round(SK.MP_BASE + (u.base.MEN || 0) * SK.MP_PER_MEN) + (GX(u)?.mp | 0);   // 범용 증표: MP +N
   u.mp = Math.round(u.maxMp * SK.MP_START_RATIO);
   u.mpRegen = Math.round(SK.MP_REGEN_BASE + (u.base.MOR || 0) * SK.MP_REGEN_PER_MOR);
   const g = u.base.gear;   // 장비 (gear-core.js): 시작 MP·MP 회복
@@ -89,6 +100,7 @@ export const STATUS = {
   stagger: { icon: '💫', label: '흔들림!', debuff: true, desc: '수비대장이 큰 피해를 맞아 흔들림: ATK·DEF -20%, 받는 피해 50%가 진영 HP로' },
   guard:   { icon: '🛡️', img: 'def', label: '대신 맞기', desc: '지정한 아군을 향한 기본 공격을 대신 맞음' },
   soulsteal:{ icon: '👻', img: 'st_soulsteal', label: '영혼 강탈', desc: '이 카드를 기본 공격한 상대의 MP 20% 제거' },
+  seal:    { icon: '🔒', img: 'st_noheal', label: '기술 봉인', debuff: true, desc: '액티브 스킬을 쓸 수 없음 (기본 공격은 가능)' },
   mod:     { icon: '', label: '' },
 };
 const MOD_ICON = (atk, def) => (atk > 0 || def > 0) ? '🔺' : '🔻';
@@ -113,8 +125,10 @@ export function addStatus(u, key, turns, data = {}, kind = key) {
         if (g.red) data.red = (data.red ?? (P ? 0.5 : 0)) + g.red; if (g.cm) data.cm = (data.cm ?? (P ? 2.5 : 1)) + g.cm; if (g.cmKill) data.canKill = true; }
     }
   }
+  if (kind === 'taunt' && turns < 50 && GX(u)?.tauntDur && (!ACTOR || ACTOR === u)) turns += GX(u).tauntDur;   // 범용 증표: 도발 +N턴
+  if (ACTOR && ACTOR.owner !== u.owner && (kind === 'bleed' || kind === 'burn' || kind === 'poison' || kind === 'dot') && data.gdot == null) { const gd = gdotData(ACTOR, kind); if (gd.gdot) data = { ...data, ...gd }; }   // 범용 증표: 지속 피해 +%
   const isDebuff = def.debuff || (data.atk < 0 || data.def < 0);
-  if (isDebuff && (u.st.debuffImmune || hasPassive(u, '반야'))) { emit({ type: 'resist', unit: u, text: '디버프 면역' }); return false; }
+  if (isDebuff && (u.st.debuffImmune || hasPassive(u, '반야') || GX(u)?.debImm)) { emit({ type: 'resist', unit: u, text: '디버프 면역' }); return false; }
   if (isDebuff && u.base?.gear?.debRes && chance(u.base.gear.debRes / 100)) { emit({ type: 'resist', unit: u, text: '장비 저항' }); return false; }
   // 디버프 반사 패시브 (장서현·장서아): 모든 디버프 면역 + 시전자(스킬 사용 중인 카드)에게 그대로 반환
   if (isDebuff && REFLECT_PASSIVES.some(n => hasPassive(u, n))) {
@@ -176,7 +190,7 @@ function refreshSide(p) {
   const lA = (ls?.atk || 0) - (fls?.eAtk || 0), lD = (ls?.def || 0) - (fls?.eDef || 0), lH = ls?.hp || 0;
   for (const u of p.field) {
     let a = lA, d = lD, h = lH;
-    const syn = p.activeSyn.find(s => s.cls === u.card.class); if (syn) { a += syn.pct; d += syn.pct; }
+    const syn = p.activeSyn.find(s => s.cls === u.card.class); if (syn) { const e = (GX(u)?.elem || 0) / 100; a += syn.pct + e; d += syn.pct + e; }   // 범용 증표: 속성 버프 +%
     for (const c of p.activeCombos) if (c.scope === 'all' || c.cards.includes(String(u.base.id))) { if (c.atk) a += c.value; if (c.def) d += c.value; if (c.hp) h += c.value; }
     for (const s of Object.values(u.st)) { a += s.atk || 0; d += s.def || 0; }
     if (u.st.esoteric) a -= 0.03 * (u.st.esoteric.stack || 0);
@@ -201,6 +215,7 @@ let noCounter = 0;
 export function skillDamage(src, target, pct, { ignoreDef = 0, extra = 1 } = {}) {
   const g = SKC && SKC.u === src ? SKC.g : null;   // 증표 v2: 배율 +%p · 방어 무시 +%p · 추가 피해 +%p
   if (g) { if (g.pa) pct += g.pa; if (g.ign) ignoreDef = Math.min(1, ignoreDef + g.ign); if (g.xa && extra > 1) extra += g.xa; }
+  { const gi = GX(src)?.ign; if (gi) ignoreDef = Math.min(1, ignoreDef + gi / 100); }   // 범용 증표: 방어 N% 무시
   const mult = target ? cardElemMult(src.card, target.card) : 1;
   const def = target ? target.card.DEF * (1 - ignoreDef) : 0;
   return Math.max(1, Math.floor(src.card.ATK * pct * RULES.DAMAGE_MULT * mult * extra - def / 2 * pct));
@@ -236,7 +251,7 @@ const NH = (src, n) => n + (SG(src)?.hits | 0);
 /** 스킬 실행 맥락: 스킬 레벨(액티브) + 증표 v2 (스킬 번호 i). 둘 다 없으면 null */
 function mkSKC(u, s, i) {
   const slv = s ? skillLvOf(u, s) : 1, g = sigM(u, i || (s ? skIdx(u, s) : 0));
-  if (slv <= 1 && !g) return null;
+  if (slv <= 1 && !g && !GX(u)) return null;
   return { u, m: skillLvMult(slv), p: skillLvProb(slv) + (g?.prob || 0) / 100, g: g || {} };
 }
 /** 패시브·반격 등 스킬 밖 발동을 그 스킬 번호의 증표 맥락으로 실행 */
@@ -252,6 +267,7 @@ export function damageUnit(target, dmg, src = null, { silent = false } = {}) {
   if (target.noDamage) { emit({ type: 'immune', unit: target }); return 0; }   // 스토리 규칙: 피해를 입지 않음 (챕터 4 각성 이민채)
   if (SKC && src === SKC.u && src.owner !== target.owner && dmg > 0) { dmg = Math.max(1, Math.round(skScale(dmg))); const g = SKC.g; if (g.fixed) dmg += g.fixed; if (g.dmg) dmg = Math.max(1, Math.round(dmg * (1 + g.dmg / 100))); }   // 스킬 레벨 · 증표 v2 (고정 +N, 피해 +%)
   if (target.st.immune) { emit({ type: 'immune', unit: target }); return 0; }
+  if (src && src.owner !== target.owner && dmg > 0 && GX(src)?.flat) dmg += GX(src).flat;   // 범용 증표: 피해 +N (기본 공격·스킬·반격)
   // 성별 간 피해 (모든 모드·기본 공격·스킬·반격 공통): 남→여 85%, 여→남 105%
   if (src?.card && src.owner !== target.owner && dmg > 0) { const gm = genderMult(src.card, target.card); if (gm !== 1) dmg = Math.max(1, Math.round(dmg * gm)); }
   if (src?.card && src.owner !== target.owner && dmg > 0) {
@@ -272,12 +288,16 @@ export function damageUnit(target, dmg, src = null, { silent = false } = {}) {
   if (target.guard && src && src.owner && src.owner !== target.owner && dmg > 0 && target.owner.field.includes(target)) staggerHit(target, dmg, src);
   if (src && src.hp > 0 && hasPassive(src, '우습네요') && heal(src, Math.round(dmg * (0.3 + (sigM(src, idxOf(src, '우습네요'))?.lifesteal || 0))), '흡혈')) stats.count('우습네요');
   { const g = SG(src); if (g?.drain && dmg > 0 && src.hp > 0 && src.owner !== target.owner) heal(src, Math.round(dmg * g.drain), '증표 흡수'); }
+  { const g = src && src.owner !== target.owner && dmg > 0 ? GX(src) : null;   // 범용 증표: 모든 공격 흡혈 N% · 모든 공격 화상 확률
+    if (g?.ls && src.hp > 0) heal(src, Math.round(dmg * g.ls / 100), '증표 흡혈');
+    if (g?.aBurn && target.hp > 0 && target.owner.field.includes(target) && chance(g.aBurn / 100)) addStatus(target, 'burn', RULES.BURN_TURNS, gdotData(src, 'burn'), 'burn'); }
   if (src && src.hp > 0 && src.owner !== target.owner && hasPassive(src, '플레쉬') && heal(src, Math.round(dmg * 0.1), '플레쉬')) stats.count('플레쉬');
   return dmg;
 }
 export function heal(u, amt, why = '') {
   if (!u.owner.field.includes(u) || amt <= 0 || u.st.noheal) return 0;
   if (SKC && u.owner === SKC.u.owner) { amt = skScale(amt); if (SKC.g.heal) amt *= SKC.g.heal; }   // 스킬 레벨 · 증표 v2 회복 배율
+  { const hs = SKC?.u || ACTOR, o = hs && hs.owner === u.owner ? GX(hs)?.healOut : 0, i = GX(u)?.healIn; if (o) amt *= 1 + o / 100; if (i) amt *= 1 + i / 100; }   // 범용 증표: 회복력 (줄 때 · 받을 때)
   const h = Math.min(u.maxHp - u.hp, Math.round(amt)); if (h <= 0) return 0;
   u.hp += h; emit({ type: 'heal', unit: u, amt: h, why }); return h;
 }
@@ -560,7 +580,7 @@ const heroHitOr = (src, f, pct) => {
 /** 적 전체의 버프·회복 효과 제거 (김수진 [하지만 넌 안 될 거야]·하승진 [그게...최선인가?]·[힘들면...죽어]). 제거 개수 */
 function stripBuffs(f) { let n = 0; for (const t of live(f)) for (const [k, st] of Object.entries(t.st)) if (isBuffSt(st)) { delete t.st[k]; n++; emit({ type: 'expire', unit: t, key: k }); } if (n) refreshAll(f); return n; }
 const debuffAll = (f, key, turns, data) => live(f).forEach(t => addStatus(t, key, turns, data, data.kind || 'mod'));
-export const bleedOn = (t, src, turns = 1, pct = 0.05, extra = null) => { if (addStatus(t, 'bleed', turns, extra ? { atk: -0.05, def: -0.05, ...extra } : { atk: -0.05, def: -0.05 }, 'bleed')) { damageUnit(t, Math.max(1, Math.round(t.maxHp * pct)), null); checkDeath(t, src); } };
+export const bleedOn = (t, src, turns = 1, pct = 0.05, extra = null) => { if (addStatus(t, 'bleed', turns, { atk: -0.05, def: -0.05, ...(ACTOR ? {} : gdotData(src, 'bleed')), ...(extra || {}) }, 'bleed')) { damageUnit(t, Math.max(1, Math.round(t.maxHp * pct)), null); checkDeath(t, src); } };
 
 // ===== 2026-11-11 신규 카드 (10511~10532) 공통 =====
 const paraOn = (t, extra) => addStatus(t, 'para', 1, extra || {}, 'para');
@@ -1184,14 +1204,15 @@ export function redirectAttack(attacker, target) {
 }
 /** 장미가시: 표식된 공격자가 임예리를 기본 공격 → 일반 반격 대신 기본 공격 100% (= 50% × 2) */
 export const roseCounter = (target, attacker) => !!attacker?.st?.['장미가시의 세레나데'] && String(attacker.st['장미가시의 세레나데'].rose?.base?.id) === String(target.base.id);
-export const counterMult = (target, attacker) => (target.st.pleading ? (target.st.pleading.cm ?? 2.5) : 1) * (hasPassive(target, '이게 반격이야') ? 1.5 : 1) * (target.st.thorns?.cm || 1) * (roseCounter(target, attacker) ? 2 : 1);
+export const counterMult = (target, attacker) => (1 + (GX(target)?.counter || 0) / 100) * (target.st.pleading ? (target.st.pleading.cm ?? 2.5) : 1) * (hasPassive(target, '이게 반격이야') ? 1.5 : 1) * (target.st.thorns?.cm || 1) * (roseCounter(target, attacker) ? 2 : 1);
 /** 정치욱 [그렇게 느려도 되겠어?]: 기본 공격 회피 판정 */
 export function evadeChance(target) {
   return Math.min(RULES.EVADE_CAP, baseEvade(target.card) + (target.card?.gear?.evade || 0) + (target.st.evade?.p || 0));
 }
 /** 기본 공격 회피: 속성 기본 회피(바람 7%, 그 외 4%) + 스킬 회피(정치욱 [그렇게 느려도 되겠어?] 40%), 상한 60% */
 export function rollEvade(target, attacker) {
-  const p = evadeChance(target); if (!p || !chance(p)) return false;
+  const p = Math.min(RULES.EVADE_CAP, Math.max(0, evadeChance(target) - (GX(attacker)?.acc || 0) / 100 + (RULES.EVADE_ON !== false && target.owner?.field?.some(x => GX(x)?.accDown) ? 0.03 : 0)));   // 범용 증표: 명중 +N% · 적 전체 명중 -3% (중복 없음)
+  if (!p || !chance(p)) return false;
   const sk = !!target.st.evade;
   if (sk) emit({ type: 'passive', unit: target, name: '회피', text: `${attacker.card.name}의 공격을 회피!` });
   else emit({ type: 'evade', unit: target, attacker, p });
@@ -1204,6 +1225,7 @@ export function skillState(u, s) {
   if (s.mode !== 'active') return { ok: false, reason: '패시브' };
   if (u.level < s.unlock) return { ok: false, reason: `Lv${s.unlock} 해금` };
   if (provoker(u)) return { ok: false, reason: '도발당함 (스킬 불가)' };
+  if (u.st.seal) return { ok: false, reason: '기술 봉인' };
   if (/게임 당 1회/.test(s.note) && u.owner.once['a:' + s.name]) return { ok: false, reason: '게임 당 1회 (사용함)' };
   if (u.cd[s.name] > 0) return { ok: false, reason: `쿨타임 ${u.cd[s.name]}턴` };
   if (u.mp < skillMp(u, s)) return { ok: false, reason: `MP 부족 (${u.mp}/${skillMp(u, s)})` };
@@ -1306,7 +1328,7 @@ export function turnStart(p) {
   // Esoteric Method: 매 턴 HP -10%, ATK -3% 누적
   for (const u of [...p.field]) if (u.st.esoteric) { u.st.esoteric.stack = (u.st.esoteric.stack || 0) + 1; TICK = 'curse'; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * 0.1)), null); } finally { TICK = null; } checkDeath(u, u.st.esoteric.caster || null); }
   // 이진경 Esoteric Method (시트 11/17): 중독 — 매 턴 최대 HP 15%
-  for (const u of [...p.field]) { const ps = u.st.poison; if (ps && p.field.includes(u)) { TICK = 'poison'; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * (ps.pct || 0.15))), null); } finally { TICK = null; } checkDeath(u, ps.caster || null); } }
+  for (const u of [...p.field]) { const ps = u.st.poison; if (ps && p.field.includes(u)) { TICK = 'poison'; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * (ps.pct || 0.15) * (ps.gdot || 1))), null); } finally { TICK = null; } checkDeath(u, ps.caster || null); } }
   // 김성진 Noli spem tibi erigere (시트 11/17): 김성진이 상대 필드에 있는 동안 출혈 유지 (새로 나온 카드 포함). 김성진이 없으면 이 출혈은 풀림
   { const noli = findPassiveUnit(f, 'Noli spem tibi erigere');
     for (const u of [...p.field]) { if (noli && !u.st.bleed) { bleedOn(u, noli, 99, 0.05, { noli: true }); if (u.st.bleed) stats.count('Noli spem tibi erigere'); } else if (!noli && u.st.bleed?.noli) delete u.st.bleed; }
@@ -1315,11 +1337,18 @@ export function turnStart(p) {
     for (const u of [...p.field]) { if (np && !u.st.dot) addStatus(u, 'dot', 99, { pct: RULES.DOT_BB_PCT, caster: noli, noli: true, label: '중독: 매 턴 HP -3%' }, 'dot'); else if (!np && u.st.dot?.noli) delete u.st.dot; } }
   // v2: 체력 고갈 / 재생
   for (const u of [...p.field]) {
-    const dt = u.st.dot; if (dt) { let d = Math.max(1, Math.round(u.maxHp * dt.pct)); if (dt.minOne) d = Math.min(d, u.hp - 1); if (d > 0) { TICK = 'poison'; try { damageUnit(u, d, null); } finally { TICK = null; } checkDeath(u, dt.caster || null); } }
+    const dt = u.st.dot; if (dt) { let d = Math.max(1, Math.round(u.maxHp * dt.pct * (dt.gdot || 1))); if (dt.minOne) d = Math.min(d, u.hp - 1); if (d > 0) { TICK = 'poison'; try { damageUnit(u, d, null); } finally { TICK = null; } checkDeath(u, dt.caster || null); } }
     // 출혈·화상: 매 턴 최대 HP 3% (중독과 같은 타이밍, 최소 1)
-    for (const k of ['bleed', 'burn']) if (u.st[k] && p.field.includes(u)) { TICK = k; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * RULES.DOT_BB_PCT)), null); } finally { TICK = null; } checkDeath(u, null); }
+    for (const k of ['bleed', 'burn']) if (u.st[k] && p.field.includes(u)) { TICK = k; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * RULES.DOT_BB_PCT * (u.st[k].gdot || 1))), null); } finally { TICK = null; } checkDeath(u, null); }
     const rg = u.st.regen; if (rg && p.field.includes(u)) heal(u, u.maxHp * rg.pct, '재생');
   }
+  // 범용 증표: 매 턴 체력 N% 회복 (자신 · 자신과 양 옆) · 처음 내 턴에 적 랜덤 3명 기술 봉인 N턴
+  for (const u of [...p.field]) { const g = GX(u); if (!g || !p.field.includes(u)) continue;
+    if (g.regen) heal(u, u.maxHp * g.regen / 100, '증표 재생');
+    if (g.regenSide) { const i = p.field.indexOf(u); for (const a of [p.field[i - 1], u, p.field[i + 1]]) if (a) heal(a, a.maxHp * g.regenSide / 100, '증표 재생'); }
+    if (g.seal && !u.fired['gsx:seal'] && f.field.length) { u.fired['gsx:seal'] = 1; const pool = f.field.filter(x => x.hp > 0), ts = [];
+      while (pool.length && ts.length < 3) ts.push(pool.splice(Math.floor(rng() * pool.length), 1)[0]);
+      emit({ type: 'log', text: `${u.card.name} 증표: 기술 봉인 ${ts.length}명` }); for (const t of ts) addStatus(t, 'seal', g.seal, { label: '기술 봉인' }, 'seal'); } }
   // ===== 2026-11-11 신규 패시브 =====
   // 이수영 [다음에 또 볼까요?]: ATK·DEF 매 턴 +3% (효과 끝나면 원래대로)
   for (const u of p.field) for (const s of Object.values(u.st)) if (s.grow) { s.atk = (s.atk || 0) + s.grow; s.def = (s.def || 0) + s.grow; }
@@ -1384,6 +1413,7 @@ export function turnStart(p) {
 }
 /** 상태 종료 시 효과: 종료 회복, MP 하락(저기…나랑 갈래?), 고세린 [아..기분좋아~] */
 function onExpire(u, k, s) {
+  if (s.kind === 'taunt' && GX(u)?.tauntHeal && u.owner?.field.includes(u) && u.hp > 0) heal(u, u.maxHp * GX(u).tauntHeal / 100, '증표: 도발 종료');   // 범용 증표: 도발 끝 체력 +N%
   if (k === 'sisterSwap') unswap(u, true);
   if (k === 'wingSummon' && u.summoned) unsummon(u);
   if (s.hpCut && u.owner?.field.includes(u) && u.hp > 0) {

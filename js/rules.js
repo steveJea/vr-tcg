@@ -1,5 +1,5 @@
 // ===== VR TCG 규칙 (순수 함수: UI와 분리, 테스트 가능) =====
-import { chance, cleanseOne, addStatus, emit, skillsOf, damageUnit, damageHero, checkDeath, afterBasicHit, refreshAll, onLevelChange, redirectAttack, counterMult, heal, maleLure, rollEvade, spares, bleedOn } from './skills.js';
+import { chance, cleanseOne, addStatus, emit, skillsOf, damageUnit, damageHero, checkDeath, afterBasicHit, refreshAll, onLevelChange, redirectAttack, counterMult, heal, maleLure, rollEvade, spares, bleedOn, GX, gdotData } from './skills.js';
 export const RULES = {
   HERO_HP: 3000,          // 영웅 HP
   DAMAGE_MULT: 1.5,       // ATK에 곱하는 전체 데미지 배율 (DEF 차감 전)
@@ -134,7 +134,7 @@ export const statusResistHalf = c => c?.attribute === 'BALANCE' || c?.attribute 
  *  성별 배율은 여기서 곱하지 않고 damageUnit(실제 적용 지점)에서 모든 카드 간 피해에 곱함. 예측용은 calcDamageG */
 export function calcDamage(attacker, target) {
   const mult = target ? cardElemMult(attacker, target) : 1;
-  const def = target ? target.DEF : 0;
+  const def = target ? target.DEF * (1 - (attacker.gsx?.ign || 0) / 100) : 0;   // 범용 증표: 공격 시 방어 N% 무시
   return Math.max(1, Math.floor(attacker.ATK * RULES.DAMAGE_MULT * mult - def / 2));
 }
 /** 성별 배율까지 반영한 예상 피해 (AI·일괄공격 처치 예측용) */
@@ -330,7 +330,7 @@ export function resolveAttack(me, opp, unit, target) {
   if (spares(unit, target)) return ev;   // 보호 대상으로 유도됐으면 공격 안 함
   // 명중 저하 (왼쪽 날개): 기본 공격이 확률로 빗나감 (피해·반격 없음, 스킬은 영향 없음)
   // 고정 명중 저하 (스토리 rules.blind = { 카드 id: 확률 } → card.blindP, CH12 P20 김지수 40%): 상태와 겹치면 큰 값
-  const blindP = Math.max(unit.st?.blind ? (unit.st.blind.p || 0.2) : 0, +unit.card?.blindP || 0);
+  const blindP = Math.max(0, Math.max(unit.st?.blind ? (unit.st.blind.p || 0.2) : 0, +unit.card?.blindP || 0) - (GX(unit)?.acc || 0) / 100);   // 범용 증표: 명중 +N%
   if (blindP && chance(blindP)) { ev.push({ type: 'evade', unit, target, blind: true }); emit({ type: 'miss', unit, text: '빗나감 (명중 저하)' }); return ev; }
   // 회피(정치욱 [그렇게 느려도 되겠어?]): 피해·반격 없음
   if (rollEvade(target, unit)) { ev.push({ type: 'evade', unit, target }); gainXp(unit, RULES.ATTACK_XP); return ev; }
@@ -340,18 +340,26 @@ export function resolveAttack(me, opp, unit, target) {
   // 속성 패시브 (적중 시): 불 화상 · 어둠 흡혈 · 빛 정화
   const EP = RULES.EL_PASSIVE_ON, ac = unit.card.class;
   if (EP && r1 > 0) {
-    if (ac === 'FIRE' && target.hp > 0 && chance(RULES.ELEM_FIRE_BURN_PCT)) addStatus(target, 'burn', RULES.BURN_TURNS, {}, 'burn');
+    if (ac === 'FIRE' && target.hp > 0 && chance(RULES.ELEM_FIRE_BURN_PCT)) addStatus(target, 'burn', RULES.BURN_TURNS, gdotData(unit, 'burn'), 'burn');
     if (ac === 'ICE' && target.hp > 0 && !target.freezeBlock && !target.st.freeze && !target.undying && !target.boss && chance(RULES.ELEM_ICE_FREEZE_PCT) && addStatus(target, 'freeze', RULES.FREEZE_TURNS, {}, 'freeze')) target.freezeBlock = RULES.FREEZE_TURNS + 1;
     if (ac === 'DARK' && chance(RULES.DARK_DRAIN_P) && heal(unit, Math.round(r1 * RULES.DARK_DRAIN), '흡혈')) emit({ type: 'elfx', unit, kind: 'drain' });
     if (ac === 'LIGHT' && chance(RULES.LIGHT_CLEANSE_P) && cleanseOne(unit)) emit({ type: 'elfx', unit, kind: 'cleanse' });
   }
+  // 범용 증표 (기본 공격 적중 시): 혼란 · 실명 2턴 · 동결
+  { const g = GX(unit);
+    if (g && r1 > 0 && target.hp > 0 && target.owner.field.includes(target)) {
+      if (g.bConfuse && chance(g.bConfuse / 100)) addStatus(target, 'confuse', 1, {}, 'confuse');
+      if (g.bBlind && chance(g.bBlind / 100)) addStatus(target, 'blind', 2, { p: 0.2, label: '명중률 -20%' }, 'blind');
+      if (g.bFreeze && !target.freezeBlock && !target.st.freeze && !target.undying && !target.boss && chance(g.bFreeze / 100) && addStatus(target, 'freeze', RULES.FREEZE_TURNS, {}, 'freeze')) target.freezeBlock = RULES.FREEZE_TURNS + 1;
+    } }
   // 반격: 대상이 쓰러졌으면 없음. 살아 있으면 (피해 × 반격 배율 × 50%), 공격자는 반격으로 쓰러지지 않음(HP 1 남김)
   const killed = target.hp <= 0, d2 = killed || rd.noCounter || spares(target, unit) ? 0 : Math.max(0, Math.round(calcDamage(target.card, unit.card) * counterMult(target, unit) * RULES.COUNTER_RATIO));
   let d2x = d2;
   if (EP && d2x > 0 && target.card.class === 'DARK' && chance(RULES.DARK_COUNTER_P)) { d2x = Math.round(d2x * RULES.DARK_COUNTER_MULT); emit({ type: 'elfx', unit: target, kind: 'darkCounter' }); }   // 어둠: 반격 2배
   if (EP && d2x > 0 && ac === 'LIGHT' && chance(RULES.LIGHT_NULL_P)) { d2x = 0; emit({ type: 'elfx', unit, kind: 'nullCounter' }); }   // 빛: 반격 무효
   const r2 = counterHit(unit, d2x, target);
-  if (r2 > 0 && target.st.bleedCounter && unit.hp > 0) bleedOn(unit, target);   // 장서현 [왜 그러는 건디...]: 반격 후 출혈 100%
+  if (r2 > 0 && target.st.bleedCounter && unit.hp > 0) bleedOn(unit, target);
+  if (r2 > 0 && unit.hp > 0 && GX(target)?.cBlind && chance(GX(target).cBlind / 100)) addStatus(unit, 'blind', 2, { p: 0.2, label: '명중률 -20%' }, 'blind');   // 범용 증표: 반격 시 실명   // 장서현 [왜 그러는 건디...]: 반격 후 출혈 100%
   if (r2 > 0 && target.st.thorns?.leech) heal(target, Math.round(r2 * target.st.thorns.leech), '반격 흡혈');   // 고정태 [불을 훔친 자]
   if (r2 > 0 && target.hp > 0) { const lv = gainXp(target, RULES.BLOCK_XP); if (lv) ev.push({ type: 'levelup', unit: target, ...lv }); emit({ type: 'block', unit: target }); }   // 막기: 반격한 카드 XP
   ev.push({ type: 'hit', unit, target, d1: r1, d2: r2, mult: elementMultiplier(unit.card.class, target.card.class), killed, survived: r2 > 0 && unit.hp === 1 });

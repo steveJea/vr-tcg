@@ -87,9 +87,12 @@
   const SRC_TXT = { story_boss: '스토리 보스 소탕', raid_select: '조직 토벌 순위', guild_shop: '조직 상점', pvp_shop: 'PvP 상점', event: '이벤트', exchange: '조각 교환', gacha: '증표 뽑기' };
   const sigIcon = c => V2()[String(c)]?.icon || '';
   const pctTxt = o => [['atk', '공'], ['def', '방'], ['hp', '체']].filter(([k]) => o[k]).map(([k, l]) => `${l} +${o[k]}%`).join(' · ');
-  const sum = (steps, lv) => { const t = { atk: 0, def: 0, hp: 0 }; for (let i = 0; i <= lv; i++) for (const k in t) t[k] += steps[i][k] || 0; return t; };
-  /** 단계표: LV1~6 (지금 단계 강조) */
-  const stepsHTML = (steps, cur) => `<div class="gear-sig">${cur != null ? `<div><b>${pctTxt(sum(steps, cur)) || '-'}</b></div>` : ''}${steps.map((x, i) => `<div class="${cur != null && i <= cur ? '' : 'gear-dim'}"><small>LV${i + 1}</small> ${pctTxt(x)}${x.txt ? ` · ${esc(x.txt)}` : ''}</div>`).join('')}</div>`;
+  const GC = () => window.VRGearCore || {};
+  const sum = (d, lv) => GC().sigilStats ? GC().sigilStats(d, lv) : { atk: 0, def: 0, hp: 0 };
+  /** 지금 단계 합계: 공·방·체 (전용 = LV1~지금 더함 · 범용 = 그 단계 값 + 부가효과) + 범용 부가효과 누적 */
+  const totTxt = (d, lv) => [pctTxt(sum(d, lv)), ...(d.abs && GC().genFxText ? GC().genFxText(d, lv).filter(t => !/^(공|방|체) \+/.test(t)) : [])].filter(Boolean).join(' · ') || '-';
+  /** 단계표: LV1~6 (지금 단계까지 진하게 = 부가효과 쌓임) */
+  const stepsHTML = (d, cur) => { const steps = d.steps; return `<div class="gear-sig">${cur != null ? `<div><b>${esc(totTxt(d, cur))}</b></div>` : ''}${steps.map((x, i) => `<div class="${cur != null && i <= cur ? '' : 'gear-dim'}"><small>LV${i + 1}</small> ${pctTxt(x)}${x.txt ? ` · ${esc(x.txt)}` : ''}</div>`).join('')}</div>`; };
   function sigilPop(cardId) {
     if (window.VRUnlocks && !window.VRUnlocks.guard('sigil')) return;
     cardId = String(cardId);
@@ -99,7 +102,7 @@
     const srcs = cost.src.filter(x => x.card_id === cardId && (x.source !== 'story_boss' || cost.storyOn)).map(x => SRC_TXT[x.source] || x.source);
     const m = pop(`<div class="gear-big">${img(sigIcon(cardId), 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(v2.name)}</b> ${cur != null ? `<span class="gear-plus">LV${cur + 1}</span>` : ''}
       <div class="gear-dim">${esc(CHAR[cardId] || '')}</div>
-      ${stepsHTML(v2.steps, cur)}
+      ${stepsHTML(v2, cur)}
       ${max ? '<div class="gear-dim">LV6</div>' : `<div class="sig-bar"><i style="width:${Math.min(100, fr / need * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>`}
       <div class="gear-acts">${max ? '' : `<button class="gear-btn main" data-s="up" ${fr >= need ? '' : 'disabled'}>${cur == null ? '🔨 만들기' : `⬆️ LV${nx + 1}`}<small>조각 ${need}</small></button>`}
         <button class="gear-btn" data-s="ex">🔄 조각 교환</button>${cur == null ? '<button class="gear-btn" data-s="gen">범용</button>' : ''}<button class="gear-btn" data-s="gacha">뽑기</button></div>
@@ -127,7 +130,7 @@
     const exOn = (st.sigils || []).some(s => s.card === cardId && s.plus != null), here = o?.equipped_card === cardId;
     const who = o?.equipped_card && !here ? (window.TCG?.cardById?.(o.equipped_card)?.name || '') : '';
     const m = pop(`<div class="gear-big">${img(d.icon, 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(d.name)}</b> <span class="gear-plus">${esc(d.rarity)}${cur != null ? ` · LV${cur + 1}` : ''}</span>
-      ${who ? `<div class="gear-dim">${esc(who)}</div>` : ''}${stepsHTML(d.steps, cur)}
+      ${who ? `<div class="gear-dim">${esc(who)}</div>` : ''}${stepsHTML(d, cur)}
       ${max ? '<div class="gear-dim">LV6</div>' : `<div class="sig-bar"><i style="width:${Math.min(100, fr / (need || 1) * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>`}
       <div class="gear-acts">${max ? '' : `<button class="gear-btn main" data-s="up" ${fr >= need ? '' : 'disabled'}>${cur == null ? '🔨 만들기' : `⬆️ LV${nx + 1}`}<small>조각 ${need}</small></button>`}
         ${cur != null && cardId && !exOn ? `<button class="gear-btn" data-s="eq">${here ? '해제' : '장착'}</button>` : ''}
@@ -141,7 +144,7 @@
   }
 
   // ===== 증표 뽑기 (서버: supabase/sigil_gacha_staging.sql — 추첨·천장·지급은 전부 서버) =====
-  const RC = { SR: 'sr', UR: 'ur', MR: 'mr' };
+  const RC = { N: 'n', R: 'r', HR: 'hr', SR: 'sr', UR: 'ur', MR: 'mr' };
   const gemI = '<img class="ui-ic" src="img/ui/guild/cur_gem.webp" alt="">';
   async function gstatus() {
     const { data, error } = await sb().rpc('sgacha_status');

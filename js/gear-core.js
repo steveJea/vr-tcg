@@ -11,8 +11,26 @@ export const STAT_CAP = 45;   // 장비로 오르는 HP·ATK·DEF 각각 상한 
 import { SIGIL_V2, SIGIL_GEN } from './sigil-v2.js';
 export const SIGILS = {};   // (예전 형식, 비어 있음) sigilFor 는 예전 형식만 읽음
 export { SIGIL_V2, SIGIL_GEN };
-// 범용 증표 장비 보정 키 (g_*) → card.gear 키
+// 범용 증표 유닛 보정 키 (g_*) → card.gear (예전 장비 보정과 같은 자리, 모드 배율 적용) · card.gsx (범용 증표 12/5 효과, js/skills.js · js/rules.js 가 읽음)
 const GEN_GEAR = { g_crit: 'crit', g_evade: 'evade', g_critDmg: 'critDmg', g_dr: 'dr', g_mpStart: 'mpStart', g_mpRegen: 'mpRegen', g_killMp: 'killMp', g_debRes: 'debRes' };
+const GEN_STAT = { g_atk: 'atk', g_def: 'def', g_hp: 'hp' };
+/** 범용 증표 card.gsx 키. max: 여러 단계에 있어도 가장 큰 값 하나 (켜짐·턴 수·중복 안 되는 것), 나머지는 더함 */
+const GSX_MAX = new Set(['seal', 'debImm', 'dmgImm', 'debImmT', 'accDown']);
+/** 범용 증표 부가효과 문구 (누적 합계 표시용) */
+export const GEN_FX_TXT = { g_atk: '공 +{}%', g_def: '방 +{}%', g_hp: '체 +{}%', g_crit: '치명 +{}%', g_evade: '회피 +{}%', g_mp: 'MP +{}', g_mpRegen: 'MP 회복 +{}%',
+  g_mor: '품성 +{}%', g_healOut: '회복력(줄 때) +{}%', g_healIn: '회복력(받을 때) +{}%', g_flat: '피해 +{}', dmg: '스킬 피해 +{}%', cd: '스킬 쿨타임 -{}', prob: '디버프 확률 +{}%',
+  g_elem: '속성 버프 +{}%', g_acc: '명중 +{}%', g_seal: '처음 {}턴 적 3명 기술 봉인', g_tauntDur: '도발 +{}턴', g_tauntHeal: '도발 끝 체력 +{}%', g_dotAll: '지속 피해 +{}%',
+  g_counter: '반격 피해 +{}%', g_debImm: '디버프 면역', g_bleed: '출혈 피해 +{}%', g_burn: '화상 피해 +{}%', g_poison: '중독 피해 +{}%', g_ign: '방어 {}% 무시',
+  g_dmgImm: '처음 {}턴 피해 면역', g_debImmT: '처음 {}턴 디버프 면역', g_regen: '매 턴 체력 {}% 회복', g_regenSide: '매 턴 자신·양옆 체력 {}% 회복', g_ls: '흡혈 {}%',
+  g_bConfuse: '공격 시 혼란 {}%', g_bBlind: '공격 시 실명 {}%', g_cBlind: '반격 시 실명 {}%', g_accDown: '적 전체 명중 -{}%', g_aBurn: '모든 공격 화상 {}%', g_bFreeze: '공격 시 동결 {}%' };
+/** 범용 증표 LV1~lv 부가효과 합계 { 키: 값 } (같은 효과는 더함, GSX_MAX 는 가장 큰 값) */
+export function genFxSum(def, lv) {
+  const t = {};
+  for (let i = 0; i <= lv && i < def.steps.length; i++) for (const f of def.steps[i].fx) { const k = f.k, b = k.slice(2); t[k] = GSX_MAX.has(b) ? Math.max(t[k] || 0, f.v) : (t[k] || 0) + f.v; }
+  return t;
+}
+/** 합계 문구 목록 */
+export const genFxText = (def, lv) => Object.entries(genFxSum(def, lv)).map(([k, v]) => (GEN_FX_TXT[k] || k + ' {}').replace('{}', +v.toFixed(2)));
 /** 증표 v2 단계 lv(0~5)까지의 효과를 스킬 번호(1~4)별로 합침. 숫자는 더하고, durK 는 상태별로 더하고, tgt 는 나중 단계 우선 */
 export function sigilMods(def, lv) {
   const out = { 1: {}, 2: {}, 3: {}, 4: {} }, hp = { 1: {}, 2: {}, 3: {}, 4: {} };
@@ -29,9 +47,11 @@ export function sigilMods(def, lv) {
   for (const k of [1, 2, 3, 4]) if (hp[k].b) out[k].heal = (hp[k].b + hp[k].v) / hp[k].b;
   return out;
 }
-/** 증표 v2 단계 lv 까지 더한 공·방·체 % */
+/** 증표 v2 단계 lv 의 공·방·체 %. 전용 = LV1~lv 더함 · 범용(abs) = 그 단계 값 + LV1~lv 부가효과(공·방·체 +%) 합 */
 export function sigilStats(def, lv) {
   const t = { atk: 0, def: 0, hp: 0 };
+  if (def.abs) { const s = def.steps[Math.min(lv, def.steps.length - 1)]; for (const k in t) t[k] = +s[k] || 0;
+    const fx = genFxSum(def, lv); for (const [g, k] of Object.entries(GEN_STAT)) t[k] += fx[g] || 0; return t; }
   for (let i = 0; i <= lv && i < def.steps.length; i++) for (const k in t) t[k] += +def.steps[i][k] || 0;
   return t;
 }
@@ -73,7 +93,13 @@ export function applyGear(c, { gear = [], sigil = null, gsig = null } = {}, mode
     out.sigil = { v2: 1, lv, mods: sigilMods(v2, lv), ...(v2 === gd ? { gen: gsig.id } : {}) };
     if (f > 0) {   // 범용 증표 장비 보정 (치명타·회피 = 확률, 나머지 = %) — 장비와 같은 모드 배율
       const gg = { ...(out.gear || {}) };
-      for (let i = 0; i <= lv; i++) for (const x of v2.steps[i].fx) { const k = GEN_GEAR[x.k]; if (k) gg[k] = (gg[k] || 0) + ((k === 'crit' || k === 'evade') ? x.v * f / 100 : x.v * f); }
+      if (v2.abs) {   // 범용 59종 (12/5): LV1~lv 합계 → card.gear (치명·회피·MP 회복, 모드 배율) · card.gsx (나머지)
+        const fx = genFxSum(v2, lv), gx = {};
+        for (const [k, v] of Object.entries(fx)) { const G = GEN_GEAR[k]; if (G) gg[G] = (gg[G] || 0) + ((G === 'crit' || G === 'evade') ? v * f / 100 : v * f);
+          else if (k.startsWith('g_') && !GEN_STAT[k]) gx[k.slice(2)] = v; }
+        if (gx.mor && out.MOR != null) out.MOR = Math.round(out.MOR * (1 + gx.mor / 100));
+        if (Object.keys(gx).length) out.gsx = gx;
+      } else for (let i = 0; i <= lv; i++) for (const x of v2.steps[i].fx) { const k = GEN_GEAR[x.k]; if (k) gg[k] = (gg[k] || 0) + ((k === 'crit' || k === 'evade') ? x.v * f / 100 : x.v * f); }
       if (Object.keys(gg).length) out.gear = gg;
     }
   } else if (st && sigil != null && M.sigilMax >= 0) out.sigil = { ...st[Math.min(sigil | 0, M.sigilMax, 5)] };
@@ -81,4 +107,4 @@ export function applyGear(c, { gear = [], sigil = null, gsig = null } = {}, mode
   if (c.power && pw > 1) out.power = Math.round(c.power * pw);
   return out;
 }
-if (typeof window !== 'undefined') window.VRGearCore = { applyGear, sigilFor, GEAR_MODE, SIGILS, SIGIL_V2, SIGIL_GEN, sigilMods, sigilStats };
+if (typeof window !== 'undefined') window.VRGearCore = { applyGear, sigilFor, GEAR_MODE, SIGILS, SIGIL_V2, SIGIL_GEN, sigilMods, sigilStats, genFxSum, genFxText };
