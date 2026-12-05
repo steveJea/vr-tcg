@@ -87,3 +87,6 @@ button.gear-drop{cursor:pointer}
 .gear-drop.sg-ur{border-color:#a78bfa;box-shadow:0 0 10px rgba(167,139,250,.5)}.gear-drop.sg-mr{border-color:#fbbf24;box-shadow:0 0 12px rgba(251,191,36,.6)}
 .sg-rate{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:6px;font-size:13px}.sg-rate small{color:#a1a1aa;font-size:11px}
 .shop-sgacha{display:block;width:100%;margin:10px 0}
+/* 증표 성장 (성급 · 레벨) */
+.sig-stars{color:#facc15;letter-spacing:-1px;font-weight:900}
+.sig-lv{margin:8px 0 2px;font-size:14px}.sig-lv b{color:#fde68a}

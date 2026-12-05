@@ -6,10 +6,12 @@
 import re, sys
 G = '7703759698107299042'
 def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
-NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'), 'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'), 'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+NEWH = {   # 12/5 gen59 직후 값으로 고정 (이후 엔진 변경은 build_sigil_grow_hash_sql.py)
+    'pvp_policy_v3': 'bbf35891ec7f85a6ab6a69a8024f2daf05461b49f1b47d56feacbf32ef79a177',
+    'guildbattle_policy_v4': '5a0416755db219d344c23e29a698ec1fe1be82a0bade1d20ff493b49b13f66ff',
+    'arcade_policy_v5': 'bc41feb1df6704b04045720efdb0e0e9f246185aed3591362a45fdb3c04b1829',
+    'battle_replay_policy_v6': 'a321b0df7d19d1950bde835a46f7bd764c9747e370a887e305d92a471ecb7066',
+    'battle_replay_policy_v7': '3715d3860f22d174e7f42b8ff052d2583ef5851657e7f379ca2a24bbb9a161eb',
 }
 # 12/4 증표 v2(#821) 직후 값 = 지금 테섭 값
 SIG1204 = {

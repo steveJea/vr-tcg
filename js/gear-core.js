@@ -55,6 +55,19 @@ export function sigilStats(def, lv) {
   for (let i = 0; i <= lv && i < def.steps.length; i++) for (const k in t) t[k] += +def.steps[i][k] || 0;
   return t;
 }
+/** 증표 레벨 (스킬 LV = 성급과 별개). 등급별 최대 레벨 · 레벨 보너스 (supabase/sigil_grow_staging.sql 와 같은 값) */
+export const SIGIL_LV_MAX = { N: 30, R: 40, HR: 50, SR: 60, UR: 80, MR: 100 };
+const LV_STEP = [[20, 0.1], [40, 0.15], [60, 0.25], [80, 0.4], [100, 0.6]];
+/** 레벨 lv 보너스 %: 공·방·체 = 레벨마다 구간 값 (LV1 부터) + 20·40·60 달성 보너스 · 80 치확·명중 · 100 회피·명중·체 */
+export function sigilLvBonus(lv, rarity) {
+  const L = Math.max(0, Math.min(lv | 0, SIGIL_LV_MAX[rarity] || 100)), t = { atk: 0, def: 0, hp: 0, crit: 0, acc: 0, evade: 0 };
+  let prev = 0; for (const [top, r] of LV_STEP) { const n = Math.max(0, Math.min(L, top) - prev); const v = n * r; t.atk += v; t.def += v; t.hp += v; prev = top; }
+  for (const [at, b] of [[20, 1], [40, 3], [60, 5]]) if (L >= at) { t.atk += b; t.def += b; t.hp += b; }
+  if (L >= 80) { t.crit += 3; t.acc += 3; }
+  if (L >= 100) { t.evade += 3; t.acc += 5; t.hp += 8; }
+  for (const k in t) t[k] = Math.round(t[k] * 1000) / 1000;
+  return t;
+}
 const KISS = ['아름다운 고통의 키스', '더 울어, 예쁘게!'];
 /** 유닛 u 가 스킬 name 에 쓰는 증표 개조값 (없으면 null) */
 export function sigilFor(u, name) {
@@ -66,8 +79,9 @@ export function sigilFor(u, name) {
   return null;
 }
 const OPTK = { crit: 'crit', evade: 'evade', crit_dmg: 'critDmg', elem_dmg: 'elem', dmg_reduce: 'dr', debuff_resist: 'debRes', mp_regen: 'mpRegen', kill_mp: 'killMp', cooldown: 'cd' };
-/** gear: [{ stat, pct, plus, opts:[{opt,v}] }], sigil: 증표 강화 단계(null = 없음), gsig: 범용 증표 { id, plus } (전용 증표가 있으면 무시) */
-export function applyGear(c, { gear = [], sigil = null, gsig = null } = {}, mode = 'story') {
+/** gear: [{ stat, pct, plus, opts:[{opt,v}] }], sigil: 증표 강화 단계(null = 없음), sigLv: 전용 증표 레벨, gsig: 범용 증표 { id, plus, lv } (전용 증표가 있으면 무시)
+ *  증표 레벨 보너스는 모드 배율 f (스토리·탑·토벌 100% · PvP·세력전 50% · 아케이드 0). 레벨이 없으면(예전 스냅샷) 보너스 없음 */
+export function applyGear(c, { gear = [], sigil = null, sigLv = null, gsig = null } = {}, mode = 'story') {
   if (!c) return c;
   const M = GEAR_MODE[mode] || GEAR_MODE.story, f = M.gear;
   const out = { ...c };
@@ -88,7 +102,9 @@ export function applyGear(c, { gear = [], sigil = null, gsig = null } = {}, mode
   const v2 = ex && sigil != null ? ex : gd && gsig.plus != null && !(ex && sigil != null) ? gd : null;
   if (v2 === gd && gd) sigil = gsig.plus;
   if (v2 && M.sigilMax >= 0) {   // 증표 v2: 단계 공·방·체 (모드 배율 f 적용) + 스킬 개조
-    const lv = Math.min(sigil | 0, M.sigilMax, 5), ss = sigilStats(v2, lv);
+    const lv = Math.min(sigil | 0, M.sigilMax, 5), ss = sigilStats(v2, lv), slv = v2 === gd ? gsig.lv : sigLv;
+    const lb = slv != null && f > 0 ? sigilLvBonus(slv, v2.rarity) : null;
+    if (lb) for (const k of ['atk', 'def', 'hp']) ss[k] = (ss[k] || 0) + lb[k];
     if (f > 0) for (const [k, K] of [['atk', 'ATK'], ['hp', 'HP'], ['def', 'DEF']]) if (ss[k] && out[K] != null) out[K] = Math.round(out[K] * (1 + ss[k] * f / 100));
     out.sigil = { v2: 1, lv, mods: sigilMods(v2, lv), ...(v2 === gd ? { gen: gsig.id } : {}) };
     if (f > 0) {   // 범용 증표 장비 보정 (치명타·회피 = 확률, 나머지 = %) — 장비와 같은 모드 배율
@@ -100,6 +116,8 @@ export function applyGear(c, { gear = [], sigil = null, gsig = null } = {}, mode
         if (gx.mor && out.MOR != null) out.MOR = Math.round(out.MOR * (1 + gx.mor / 100));
         if (Object.keys(gx).length) out.gsx = gx;
       } else for (let i = 0; i <= lv; i++) for (const x of v2.steps[i].fx) { const k = GEN_GEAR[x.k]; if (k) gg[k] = (gg[k] || 0) + ((k === 'crit' || k === 'evade') ? x.v * f / 100 : x.v * f); }
+      if (lb) { if (lb.crit) gg.crit = (gg.crit || 0) + lb.crit * f / 100; if (lb.evade) gg.evade = (gg.evade || 0) + lb.evade * f / 100;
+        if (lb.acc) out.gsx = { ...(out.gsx || {}), acc: (out.gsx?.acc || 0) + lb.acc * f }; out.sigil.slv = slv | 0; }
       if (Object.keys(gg).length) out.gear = gg;
     }
   } else if (st && sigil != null && M.sigilMax >= 0) out.sigil = { ...st[Math.min(sigil | 0, M.sigilMax, 5)] };
@@ -107,4 +125,4 @@ export function applyGear(c, { gear = [], sigil = null, gsig = null } = {}, mode
   if (c.power && pw > 1) out.power = Math.round(c.power * pw);
   return out;
 }
-if (typeof window !== 'undefined') window.VRGearCore = { applyGear, sigilFor, GEAR_MODE, SIGILS, SIGIL_V2, SIGIL_GEN, sigilMods, sigilStats, genFxSum, genFxText };
+if (typeof window !== 'undefined') window.VRGearCore = { applyGear, sigilLvBonus, SIGIL_LV_MAX, sigilFor, GEAR_MODE, SIGILS, SIGIL_V2, SIGIL_GEN, sigilMods, sigilStats, genFxSum, genFxText };

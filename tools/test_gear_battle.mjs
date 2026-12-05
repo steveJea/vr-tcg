@@ -4,7 +4,7 @@ import fs from 'fs';
 import { parseCSV, makeUnit, RULES, calcDamage, resolveAttack } from '../js/rules.js';
 RULES.GENDER_ON = false; RULES.EVADE_ON = false; RULES.CRIT_ON = false; RULES.EL_PASSIVE_ON = false;
 import { setSkillData, initPlayers, placeUnit, skillsOf, useSkill, skillState, skillCd, skillMp, TURN, refreshAll, setRng, evadeChance, damageUnit, addStatus, turnStart, turnEnd, counterMult, gdotData, heal, rollEvade, GX } from '../js/skills.js';
-import { applyGear, GEAR_MODE, SIGIL_V2, SIGIL_GEN, sigilMods, sigilStats, genFxSum } from '../js/gear-core.js';
+import { applyGear, GEAR_MODE, SIGIL_V2, SIGIL_GEN, sigilMods, sigilStats, genFxSum, sigilLvBonus, SIGIL_LV_MAX } from '../js/gear-core.js';
 import { snapCard, runMatch } from '../js/pvp-core.js';
 setSkillData(JSON.parse(fs.readFileSync('data/skills.json')), JSON.parse(fs.readFileSync('data/combos.json')));
 const cards = parseCSV(fs.readFileSync('data/cards.csv', 'utf8')); const C = id => cards.find(c => String(c.id) === id);
@@ -106,4 +106,31 @@ const W4 = { stat: 'atk', pct: 8, plus: 0, opts: [{ opt: 'crit', v: 2 }] }, A5 =
 { const deck = [MIN, YUN, YURI, '10051', '10060'].map(id => snapCard({ id, level: 30, gear: [W4, A5], sigil: 5, gsig: { id: 'gs59', plus: 5 } }, C, 'pvp'));
   const foe = ['10074', '10080', '10445', '10375', '10404'].map(id => snapCard({ id, level: 30 }, C, 'pvp'));
   let r; try { r = runMatch(deck, foe, 12345); } catch (e) { r = { err: e.message }; } ok('PvP 한 판 오류 없음', r && !r.err, r?.err || `win=${r.win}`); }
+// 7) 증표 레벨 (12/5): 레벨마다 구간 % + 20·40·60 달성 · 80 치확·명중 · 100 회피·명중·체, 등급 최대 레벨까지만
+{ const b = sigilLvBonus;
+  ok('Lv1 = 공방체 0.1%', b(1, 'MR').atk === 0.1 && b(1, 'MR').hp === 0.1);
+  ok('Lv20 = 2% + 1%', b(20, 'MR').atk === 3 && b(20, 'MR').def === 3);
+  ok('Lv40 = 2 + 3 + 1 + 3', b(40, 'MR').atk === 9);
+  ok('Lv80 = 공 30 · 치확 3 · 명중 3', b(80, 'UR').atk === 2 + 3 + 5 + 8 + 9 && b(80, 'UR').crit === 3 && b(80, 'UR').acc === 3 && b(80, 'UR').evade === 0);
+  ok('Lv100 = 공 39 · 체 47 · 명중 8 · 회피 3', b(100, 'MR').atk === 39 && b(100, 'MR').hp === 47 && b(100, 'MR').acc === 8 && b(100, 'MR').evade === 3);
+  ok('등급 최대 레벨 넘으면 최대 레벨 값', JSON.stringify(b(100, 'N')) === JSON.stringify(b(30, 'N')) && SIGIL_LV_MAX.UR === 80);
+  const c = C(MIN), base = applyGear(c, { sigil: 2 }, 'story'), L = applyGear(c, { sigil: 2, sigLv: 60 }, 'story'), P = applyGear(c, { sigil: 2, sigLv: 60 }, 'pvp'), P0 = applyGear(c, { sigil: 2 }, 'pvp');
+  const ss = sigilStats(SIGIL_V2[MIN], 2), lb = b(60, SIGIL_V2[MIN].rarity);
+  ok('레벨 없음(예전 스냅샷) = 예전 값', JSON.stringify(applyGear(c, { sigil: 2, sigLv: null }, 'story')) === JSON.stringify(base));
+  ok('스토리 100%', L.ATK === Math.round(c.ATK * (1 + (ss.atk + lb.atk) / 100)), `${L.ATK}`);
+  ok('PvP 50%', P.ATK === Math.round(c.ATK * (1 + (ss.atk + lb.atk) * 0.5 / 100)) && P.ATK > P0.ATK && P.ATK < L.ATK, `${P.ATK}`);
+  ok('아케이드 0', JSON.stringify(applyGear(c, { sigil: 5, sigLv: 60, gear: [W4] }, 'arcade')) === JSON.stringify(c));
+  const g = applyGear(C(YURI), { gsig: { id: 'gs01', plus: 0, lv: 30 } }, 'story'), g0 = applyGear(C(YURI), { gsig: { id: 'gs01', plus: 0 } }, 'story');
+  ok('범용 증표 레벨 (gsig.lv)', g.HP > g0.HP && g.DEF > g0.DEF);
+  const u = applyGear(C('10060'), { sigil: 5, sigLv: 100 }, 'story'), u0 = applyGear(C('10060'), { sigil: 5 }, 'story');
+  ok('MR Lv100 명중·회피·치확 → gsx.acc · gear', (u.gsx?.acc || 0) - (u0.gsx?.acc || 0) === 8 && Math.abs((u.gear?.evade || 0) - (u0.gear?.evade || 0) - 0.03) < 1e-9
+    && Math.abs((u.gear?.crit || 0) - (u0.gear?.crit || 0) - 0.03) < 1e-9 && u.sigil.slv === 100);
+  ok('SR 은 Lv60 까지만 (명중 없음)', !applyGear(C(MIN), { sigil: 5, sigLv: 100 }, 'story').gsx?.acc);
+  const s1 = snapCard({ id: MIN, level: 30, sigil: 3, sigLv: 40 }, C, 'pvp'), s0 = snapCard({ id: MIN, level: 30, sigil: 3 }, C, 'pvp');
+  ok('스냅샷 sigLv → 전투 카드', s1.ATK > s0.ATK); }
+// 8) 아케이드: 내 장비·증표·인재 레벨이 안 들어감 (아케이드 엔진은 applyGear 를 부르지 않고 카드 원본만 씀)
+{ const src = fs.readFileSync('js/arcade-core.js', 'utf8'), eng = fs.readFileSync('supabase/functions/_shared/arcade-engine-v5.mjs', 'utf8');
+  ok('arcade-core: applyGear·snapCard·보유 레벨 안 씀', !/applyGear|snapCard|VRGear|VRStory|\.level\b|skillLv/.test(src));
+  ok('arcade 엔진: applyGear 호출 없음', (eng.match(/applyGear\(/g) || []).length === 1);
+  ok('GEAR_MODE.arcade = 장비 0 · 증표 없음', GEAR_MODE.arcade.gear === 0 && GEAR_MODE.arcade.sigilMax === -1); }
 console.log(fails ? `\n${fails} FAIL` : '\nALL PASS');

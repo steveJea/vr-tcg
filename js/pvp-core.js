@@ -36,7 +36,7 @@ export function snapCard(o, cardById, mode = 'pvp') {   // mode: pvp·war(장비
     DEF: st('DEF'),
     power: Math.round((+c.power || 0) * (1 + exb / 100) * (1 + lp / 100) * skillLvPowerMult(skillsOf(o.id), o.skillLv)),
     ...(o.skillLv && typeof o.skillLv === 'object' ? { skillLv: { ...o.skillLv } } : {}),
-  }, { gear: o.gear, sigil: o.sigil ?? null, gsig: o.gsig ?? null }, mode); // Only server-snapshotted gear/sigil.
+  }, { gear: o.gear, sigil: o.sigil ?? null, sigLv: o.sigLv ?? null, gsig: o.gsig ?? null }, mode); // Only server-snapshotted gear/sigil.
 }
 /** 덱 규칙 검사 (서버 _pvp_check 와 같은 규칙, 화면 안내용) */
 export function deckCheck(cards, league, mode = null) {

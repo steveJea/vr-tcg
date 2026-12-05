@@ -32,6 +32,7 @@
       const { data, error } = await sb().rpc('gear_status'); if (error) throw error;
       st = data;
       try { const g = await sb().from('player_gsigils').select('gid,plus,frags,equipped_card'); st.gsigils = g.error ? [] : (g.data || []); } catch { st.gsigils = []; }   // 범용 증표 (sigil_v2_staging.sql 전이면 빈 목록)
+      try { const g = await sb().rpc('sgrow_status'); st.grow = g.error ? null : g.data; } catch { st.grow = null; }   // 증표 성장 (sigil_grow_staging.sql 전이면 null = 예전 방식)
       return st;
     } catch (e) { if (/PGRST20[25]|42883|42P01|does not exist|Could not find/i.test(`${e?.code} ${e?.message}`)) off = true; console.warn('[gear]', e?.message); return null; }
   }
@@ -59,7 +60,7 @@
   async function rpc(fn, args) {
     const { data, error } = await sb().rpc(fn, args);
     if (error) { const m = error.message || ''; toast(/not enough gold/.test(m) ? '🪙 골드가 부족해요' : /not enough dust/.test(m) ? '✨ 장비 가루가 부족해요' : `⚠️ ${m}`); return null; }
-    if (data && data.ok === false) { toast(`⚠️ ${({ 'card not owned': '서버에 없는 인재예요', exclusive: '전용 증표 장착 중', 'not crafted': '미제작', gem: `보석이 부족해요 (${data.need})`, max: '가방이 최대예요', 'not found': '장비를 찾을 수 없어요', 'bag full': '🎒 가방이 꽉 찼어요. 정리한 뒤 받아 주세요', 'locked or equipped': '🔒 잠금·장착 중인 장비는 팔거나 분해할 수 없어요', 'max plus': '이미 LV6예요', 'not enough frags': '조각이 부족해요', 'already crafted': '이미 만든 증표예요', 'not crafted': '먼저 증표를 만들어 주세요', 'not selectable': '이 인재는 고를 수 없어요', 'no exchange': '교환할 수 없는 인재예요', 'no options': '부옵션이 없는 장비예요', 'event only': '이벤트 전용이에요', unsupported: '아직 받을 수 없는 우편이에요' })[data.reason] || data.reason}`); return null; }
+    if (data && data.ok === false) { toast(`⚠️ ${({ 'card not owned': '서버에 없는 인재예요', exclusive: '전용 증표 장착 중', 'not crafted': '미제작', 'not enough': '재료가 부족해요', 'no dup': '완제가 더 필요해요', 'max level': '최대 레벨', gem: `보석이 부족해요 (${data.need})`, max: '가방이 최대예요', 'not found': '장비를 찾을 수 없어요', 'bag full': '🎒 가방이 꽉 찼어요. 정리한 뒤 받아 주세요', 'locked or equipped': '🔒 잠금·장착 중인 장비는 팔거나 분해할 수 없어요', 'max plus': '이미 LV6예요', 'not enough frags': '조각이 부족해요', 'already crafted': '이미 만든 증표예요', 'not crafted': '먼저 증표를 만들어 주세요', 'not selectable': '이 인재는 고를 수 없어요', 'no exchange': '교환할 수 없는 인재예요', 'no options': '부옵션이 없는 장비예요', 'event only': '이벤트 전용이에요', unsupported: '아직 받을 수 없는 우편이에요' })[data.reason] || data.reason}`); return null; }
     await load(true); return data || {};
   }
 
@@ -93,14 +94,41 @@
   const totTxt = (d, lv) => [pctTxt(sum(d, lv)), ...(d.abs && GC().genFxText ? GC().genFxText(d, lv).filter(t => !/^(공|방|체) \+/.test(t)) : [])].filter(Boolean).join(' · ') || '-';
   /** 단계표: LV1~6 (지금 단계까지 진하게 = 부가효과 쌓임) */
   const stepsHTML = (d, cur) => { const steps = d.steps; return `<div class="gear-sig">${cur != null ? `<div><b>${esc(totTxt(d, cur))}</b></div>` : ''}${steps.map((x, i) => `<div class="${cur != null && i <= cur ? '' : 'gear-dim'}"><small>LV${i + 1}</small> ${pctTxt(x)}${x.txt ? ` · ${esc(x.txt)}` : ''}</div>`).join('')}</div>`; };
+  // ===== 증표 성장 (supabase/sigil_grow_staging.sql): 조각 → 완제(등급별) · 성급 = 완제 중복 합성 · 레벨 (골드·선혈·각인) =====
+  const GR = () => st?.grow, stars = n => `<span class="sig-stars">${'★'.repeat(n)}</span>`;
+  const craftNeed = (rar, nx) => GR()?.grade?.[rar]?.craft ?? cost.sig[nx];
+  const lvCost = (lv, n) => { const t = { gold: 0, blood: 0, seal: 0 }; for (const c of GR()?.cost || []) if (c[0] >= lv && c[0] < lv + n) { t.gold += c[1]; t.blood += c[2]; t.seal += c[3]; } return t; };
+  const costTxt = t => `<img class="ui-ic" src="img/ui/cur_gold.webp" alt="">${fmt(t.gold)} · 선혈 ${fmt(t.blood)}${t.seal ? ` · 각인 ${t.seal}` : ''}`;
+  /** 레벨 줄 + 레벨업 버튼 (+1 · +10). 보너스 = js/gear-core.js sigilLvBonus */
+  function growHTML(key, rar, cur) {
+    const g = GR(); if (!g || cur == null) return '';
+    const lv = g.lv?.[key] ?? 1, mx = g.grade?.[rar]?.lv_max || 1, b = GC().sigilLvBonus ? GC().sigilLvBonus(lv, rar) : null, m = g.mats || {};
+    const bt = b ? [pctTxt(b), b.crit ? `치확 +${b.crit}%` : '', b.acc ? `명중 +${b.acc}%` : '', b.evade ? `회피 +${b.evade}%` : ''].filter(Boolean).join(' · ') : '';
+    const btn = n => { const k = Math.min(n, mx - lv); if (k < 1) return ''; const t = lvCost(lv, k);
+      return `<button class="gear-btn" data-lv="${k}" ${(m.blood || 0) >= t.blood && (m.seal || 0) >= t.seal ? '' : 'disabled'}>Lv ${lv + k}<small>${costTxt(t)}</small></button>`; };
+    return `<div class="sig-lv"><b>Lv ${lv}</b> / ${mx}${bt ? ` <span class="gear-dim">${esc(bt)}</span>` : ''}</div>
+      <div class="gear-dim">선혈 ${fmt(m.blood || 0)} · 각인 ${fmt(m.seal || 0)}</div>${lv < mx ? `<div class="gear-acts">${btn(1)}${btn(10)}</div>` : ''}`;
+  }
+  function bindGrow(m, kind, id, again) {
+    m.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true; const r = await rpc('sigil_levelup', { p_kind: kind, p_id: id, p_n: +b.dataset.lv });
+      if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); m.remove(); deckNote(); again(); } else b.disabled = false; }));
+  }
   function sigilPop(cardId) {
     if (window.VRUnlocks && !window.VRUnlocks.guard('sigil')) return;
     cardId = String(cardId);
     const sg = sigils[cardId], own = (st.sigils || []).find(s => s.card === cardId), v2 = V2()[cardId];
     if (!sg || !v2) return genList(cardId);   // 전용 증표가 없는 카드 → 범용 증표
-    const cur = own?.plus ?? null, fr = own?.frags || 0, step = (sg.steps || [])[cur ?? 0], nx = cur == null ? 0 : cur + 1, need = cost.sig[nx], max = cur === 5;
+    const g = GR(), rar = v2.rarity, dups = g?.dups?.['ex:' + cardId] || 0;
+    const cur = own?.plus ?? null, fr = own?.frags || 0, step = (sg.steps || [])[cur ?? 0], nx = cur == null ? 0 : cur + 1, need = craftNeed(rar, nx), max = cur === 5;
     const srcs = cost.src.filter(x => x.card_id === cardId && (x.source !== 'story_boss' || cost.storyOn)).map(x => SRC_TXT[x.source] || x.source);
-    const m = pop(`<div class="gear-big">${img(sigIcon(cardId), 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(v2.name)}</b> ${cur != null ? `<span class="gear-plus">LV${cur + 1}</span>` : ''}
+    const m = g ? pop(`<div class="gear-big">${img(sigIcon(cardId), 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(v2.name)}</b> <span class="gear-plus">${esc(rar)}</span>${cur != null ? ` ${stars(cur + 1)}` : ''}
+      <div class="gear-dim">${esc(CHAR[cardId] || '')}</div>
+      ${stepsHTML(v2, cur)}${growHTML('ex:' + cardId, rar, cur)}
+      <div class="sig-bar"><i style="width:${Math.min(100, fr / need * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>
+      <div class="gear-acts"><button class="gear-btn main" data-s="craft" ${fr >= need ? '' : 'disabled'}>🔨 완제<small>조각 ${need}</small></button>${cur != null && !max ? `<button class="gear-btn main" data-s="star" ${dups ? '' : 'disabled'}>${stars(cur + 2)}<small>완제 ${dups} / 1</small></button>` : ''}
+        <button class="gear-btn" data-s="ex">🔄 조각 교환</button>${cur == null ? '<button class="gear-btn" data-s="gen">범용</button>' : ''}<button class="gear-btn" data-s="gacha">뽑기</button></div>
+      ${srcs.length ? `<div class="gear-dim">얻는 곳: ${srcs.join(' · ')}</div>` : ''}`, 'item') : pop(`<div class="gear-big">${img(sigIcon(cardId), 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(v2.name)}</b> ${cur != null ? `<span class="gear-plus">LV${cur + 1}</span>` : ''}
       <div class="gear-dim">${esc(CHAR[cardId] || '')}</div>
       ${stepsHTML(v2, cur)}
       ${max ? '<div class="gear-dim">LV6</div>' : `<div class="sig-bar"><i style="width:${Math.min(100, fr / need * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>`}
@@ -112,6 +140,12 @@
       if (!await ask(`<div class="gear-big">${img(sigIcon(cardId), 'sigil')}</div><div>${cur == null ? `조각 ${need}개로 <b>${esc(v2.name)}</b> 제작` : `조각 ${need}개 · LV${cur + 1} → LV${nx + 1}`}</div>`)) return;
       b.disabled = true; const r = await rpc(cur == null ? 'sigil_craft' : 'sigil_enhance', { p_card: cardId });
       if (r) { m.remove(); toast(cur == null ? `🔨 ${v2.name}` : `⬆️ ${v2.name} LV${nx + 1}`); sigilPop(cardId); } else b.disabled = false; });
+    m.querySelector('[data-s="craft"]')?.addEventListener('click', async e => { const b = e.currentTarget;
+      if (!await ask(`<div class="gear-big">${img(sigIcon(cardId), 'sigil')}</div><div>조각 ${need} → <b>${esc(v2.name)}</b></div>`)) return;
+      b.disabled = true; const r = await rpc('sigil_craft', { p_card: cardId }); if (r) { m.remove(); toast(`🔨 ${v2.name}${r.dup ? ' +1' : ''}`); sigilPop(cardId); } else b.disabled = false; });
+    m.querySelector('[data-s="star"]')?.addEventListener('click', async e => { const b = e.currentTarget;
+      b.disabled = true; const r = await rpc('sigil_enhance', { p_card: cardId }); if (r) { m.remove(); deckNote(); sigilPop(cardId); } else b.disabled = false; });
+    bindGrow(m, 'ex', cardId, () => sigilPop(cardId));
     m.querySelector('[data-s="ex"]').onclick = () => { m.remove(); exchangePop(cardId); };
     m.querySelector('[data-s="gen"]')?.addEventListener('click', () => { m.remove(); genList(cardId); });
     m.querySelector('[data-s="gacha"]').onclick = () => { m.remove(); sigilGacha(); };
@@ -120,21 +154,33 @@
   function genList(cardId) {
     const G = GEN(), mineG = id => (st.gsigils || []).find(x => x.gid === id);
     const m = pop(`<b>범용 증표</b><div class="gear-drops">${Object.entries(G).map(([id, d]) => { const o = mineG(id);
-      return `<button class="gear-drop" data-g="${id}">${img(d.icon, 'sigil', o?.plus != null ? '' : 'dim')}<span>${esc(d.name)}${o?.plus != null ? ` LV${o.plus + 1}` : ''}${o?.equipped_card === cardId ? ' ✔' : ''}</span></button>`; }).join('')}</div><div class="gear-acts"><button class="gear-btn" data-s="gacha">뽑기</button></div>`, 'item');
+      return `<button class="gear-drop" data-g="${id}">${img(d.icon, 'sigil', o?.plus != null ? '' : 'dim')}<span>${esc(d.name)}${o?.plus != null ? (GR() ? ` ${'★'.repeat(o.plus + 1)}` : ` LV${o.plus + 1}`) : ''}${o?.equipped_card === cardId ? ' ✔' : ''}</span></button>`; }).join('')}</div><div class="gear-acts"><button class="gear-btn" data-s="gacha">뽑기</button></div>`, 'item');
     m.querySelector('[data-s="gacha"]').onclick = () => { m.remove(); sigilGacha(); };
     m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { m.remove(); genPop(b.dataset.g, cardId); });
   }
   function genPop(id, cardId) {
     const d = GEN()[id]; if (!d) return;
-    const o = (st.gsigils || []).find(x => x.gid === id), cur = o?.plus ?? null, fr = o?.frags || 0, nx = cur == null ? 0 : cur + 1, need = cost.sig[nx], max = cur === 5;
+    const g = GR(), dups = g?.dups?.['gen:' + id] || 0;
+    const o = (st.gsigils || []).find(x => x.gid === id), cur = o?.plus ?? null, fr = o?.frags || 0, nx = cur == null ? 0 : cur + 1, need = craftNeed(d.rarity, nx), max = cur === 5;
     const exOn = (st.sigils || []).some(s => s.card === cardId && s.plus != null), here = o?.equipped_card === cardId;
     const who = o?.equipped_card && !here ? (window.TCG?.cardById?.(o.equipped_card)?.name || '') : '';
-    const m = pop(`<div class="gear-big">${img(d.icon, 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(d.name)}</b> <span class="gear-plus">${esc(d.rarity)}${cur != null ? ` · LV${cur + 1}` : ''}</span>
+    const m = g ? pop(`<div class="gear-big">${img(d.icon, 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(d.name)}</b> <span class="gear-plus">${esc(d.rarity)}</span>${cur != null ? ` ${stars(cur + 1)}` : ''}
+      ${who ? `<div class="gear-dim">${esc(who)}</div>` : ''}${stepsHTML(d, cur)}${growHTML('gen:' + id, d.rarity, cur)}
+      <div class="sig-bar"><i style="width:${Math.min(100, fr / (need || 1) * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>
+      <div class="gear-acts"><button class="gear-btn main" data-s="craft" ${fr >= need ? '' : 'disabled'}>🔨 완제<small>조각 ${need}</small></button>${cur != null && !max ? `<button class="gear-btn main" data-s="star" ${dups ? '' : 'disabled'}>${stars(cur + 2)}<small>완제 ${dups} / 1</small></button>` : ''}
+        ${cur != null && cardId && !exOn ? `<button class="gear-btn" data-s="eq">${here ? '해제' : '장착'}</button>` : ''}
+        <button class="gear-btn" data-s="ex">🔄</button><button class="gear-btn" data-s="gacha">뽑기</button></div>`, 'item') : pop(`<div class="gear-big">${img(d.icon, 'sigil', cur == null ? 'dim' : '')}</div><b>${esc(d.name)}</b> <span class="gear-plus">${esc(d.rarity)}${cur != null ? ` · LV${cur + 1}` : ''}</span>
       ${who ? `<div class="gear-dim">${esc(who)}</div>` : ''}${stepsHTML(d, cur)}
       ${max ? '<div class="gear-dim">LV6</div>' : `<div class="sig-bar"><i style="width:${Math.min(100, fr / (need || 1) * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>`}
       <div class="gear-acts">${max ? '' : `<button class="gear-btn main" data-s="up" ${fr >= need ? '' : 'disabled'}>${cur == null ? '🔨 만들기' : `⬆️ LV${nx + 1}`}<small>조각 ${need}</small></button>`}
         ${cur != null && cardId && !exOn ? `<button class="gear-btn" data-s="eq">${here ? '해제' : '장착'}</button>` : ''}
         <button class="gear-btn" data-s="ex">🔄</button><button class="gear-btn" data-s="gacha">뽑기</button></div>`, 'item');
+    m.querySelector('[data-s="craft"]')?.addEventListener('click', async e => { const b = e.currentTarget;
+      if (!await ask(`<div class="gear-big">${img(d.icon, 'sigil')}</div><div>조각 ${need} → <b>${esc(d.name)}</b></div>`)) return;
+      b.disabled = true; const r = await rpc('gsigil_craft', { p_gid: id }); if (r) { m.remove(); toast(`🔨 ${d.name}${r.dup ? ' +1' : ''}`); genPop(id, cardId); } else b.disabled = false; });
+    m.querySelector('[data-s="star"]')?.addEventListener('click', async e => { const b = e.currentTarget;
+      b.disabled = true; const r = await rpc('gsigil_enhance', { p_gid: id }); if (r) { m.remove(); deckNote(); genPop(id, cardId); } else b.disabled = false; });
+    bindGrow(m, 'gen', id, () => genPop(id, cardId));
     m.querySelector('[data-s="ex"]').onclick = () => { m.remove(); exchangePop(id, cardId); };
     m.querySelector('[data-s="gacha"]').onclick = () => { m.remove(); sigilGacha(); };
     m.querySelector('[data-s="up"]')?.addEventListener('click', async e => { const b = e.currentTarget;
@@ -453,12 +499,13 @@
     const gear = mine(cardId).map(g => { const d = defs?.[g.def]; return d && { stat: d.main_stat, pct: +d.main_pct, plus: g.plus | 0, opts: g.opts || [] }; }).filter(Boolean);
     const sg = (st?.sigils || []).find(s => s.card === String(cardId));
     const gs = (st?.gsigils || []).find(x => x.equipped_card === String(cardId) && x.plus != null);
-    return { gear, sigil: sg?.plus ?? null, gsig: gs ? { id: gs.gid, plus: gs.plus } : null };
+    const lv = k => st?.grow?.lv?.[k] ?? null, gl = gs && lv('gen:' + gs.gid);
+    return { gear, sigil: sg?.plus ?? null, sigLv: sg?.plus != null ? lv('ex:' + cardId) : null, gsig: gs ? { id: gs.gid, plus: gs.plus, ...(gl != null ? { lv: gl } : {}) } : null };
   }
   // 장비 바뀜 → PvP 방어 덱·구역 전쟁 덱은 저장할 때 서버가 장비를 담아 둠 (supabase/gear_snap.sql) → 다시 저장 안내
   const deckNote = () => toast('⚠️ PvP 방어·구역 전쟁 덱 재저장');
   // 로그인하면 장비 미리 불러오기 (전투·인재 화면에 바로 장비 반영)
   const pre = () => { if (window.VRCloud?.user) load().catch(() => {}); };
   let lastU = null; window.addEventListener('vr:user', () => { const u = window.VRCloud?.user?.id || null; if (u !== lastU) { lastU = u; st = null; pre(); } }); setTimeout(pre, 1500);
-  window.VRGear = { myGear: () => st?.gear || [], inspect: g => itemPop(g, { readOnly: true }), iconHTML: g => img(iconOf(defs?.[g?.def]), slotOf(g)), txt: { main: d => d ? mainTxt(d) : '', opt: o => `${OPT[o.opt] || o.opt} +${o.v}${o.opt === 'cooldown' ? '' : '%'}`, tier: t => TIER[t] || '' }, deckNote, sigilGacha, unread: force => refreshUnread(force === true), load, forCard, slotsHTML, bind, bag, mailbox, showDrops, pvpShop, ask, shopIcon, shopName, get ready() { return !!st; }, get off() { return off; }, _defs: () => defs };
+  window.VRGear = { myGear: () => st?.gear || [], inspect: g => itemPop(g, { readOnly: true }), iconHTML: g => img(iconOf(defs?.[g?.def]), slotOf(g)), txt: { main: d => d ? mainTxt(d) : '', opt: o => `${OPT[o.opt] || o.opt} +${o.v}${o.opt === 'cooldown' ? '' : '%'}`, tier: t => TIER[t] || '' }, deckNote, sigilGacha, sigilPop, genPop, unread: force => refreshUnread(force === true), load, forCard, slotsHTML, bind, bag, mailbox, showDrops, pvpShop, ask, shopIcon, shopName, get ready() { return !!st; }, get off() { return off; }, _defs: () => defs };
 })();
