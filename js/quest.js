@@ -325,11 +325,10 @@
       if (session) {
         try { accepted = await settleSweep(session); }
         catch (e) {
-          // Switch off or Edge not deployed yet: keep the previous one-time finish path.
-          // After battle_replay_policy_v6.enabled, that finish is rejected and this error stops the sweep.
+          // Verifier not ready: a loss may be dropped, but a win is never paid without the server replay.
           if (!e.replayNotReady) throw e;
           if (!r.win) { await window.VRBattleSession.abort(session); stop = { floor: k, why: r.timeout ? 'timeout' : 'lose' }; }
-          else accepted = await window.VRBattleSession.finish(session, window.VRBattleSession.report(true, 'wipe', { totalTurns: r.turns, myTurns: Math.ceil(r.turns / 2) }));
+          else throw new Error('소탕 결과를 서버가 확인하지 못했어요. 다시 시도해 주세요.');
         }
         if (!stop) {
           shown = accepted ? { win: !!accepted.win, turns: accepted.turns || r.turns, timeout: accepted.reason === 'timeout' } : r;
