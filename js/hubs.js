@@ -9,7 +9,7 @@
   async function playAsk() {
     if (asking) return; asking = true;
     try {
-      const msg = '<b>아케이드 전투를 시작할까요?</b><br><small>지금 아케이드 설정으로 바로 대전이 시작되고, 결과는 아케이드 전적에 기록돼요.</small>';
+      const msg = '<b>아케이드 전투를 시작할까요?</b>';
       const ok = window.VRConfirm ? await window.VRConfirm(msg, { y: '시작', n: '취소' }) : confirm('아케이드 전투를 시작할까요?');
       if (!ok || !ov) return;
       close(); window.TCG?.startGame?.();
