@@ -168,6 +168,7 @@
       <div class="gear-dim">누적 ${cfg.pity_pick}회마다 전용 증표 선택 조각 ${cfg.pick_frags}개</div>`, 'item');
   }
   async function sigilGacha() {
+    if (window.VRStory?.openShop && window.VRSigilSummon) { document.querySelectorAll('.gear-pop-bg:not(.vr-in-page)').forEach(x => x.remove()); return window.VRStory.openShop('sigil'); }   // 12/5 증표 소환 개편: 인재영입 화면의 '증표 소환'으로
     if (window.VRUnlocks && !window.VRUnlocks.guard('sigil')) return;
     if (!sb() || !window.VRCloud?.user) return toast('로그인이 필요해요');
     await load(); let S = await gstatus(); if (!S) return;
@@ -344,7 +345,7 @@
   const CURN = { gold: '🪙 골드', blood: '🩸 순수한 피', shard: '💠 이상한 조각', soul: '🔥 각성자의 혼' };
   const hasAtt = p => !!p && Object.keys(p).length > 0;
   const attTxt = p => { p = p || {}; const a = [];
-    if (p.gem) a.push(`${window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮'} 심연석 ${fmt(p.gem)}`); if (p.gem_paid) a.push(`${window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮'} 유료 심연석 ${fmt(p.gem_paid)}`); if (p.tickets) a.push(`<img class="ui-ic tk-ic prem" src="img/ui/ticket.webp" alt="프리미엄 소환권"><span class="tk-name prem">프리미엄 소환권</span> ${p.tickets}`); if (p.special_tickets) a.push(`<img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권"><span class="tk-name sp">스페셜 소환권</span> ${p.special_tickets}`); if (p.ur_tickets) a.push(`🎫 UR 확정권 ${p.ur_tickets}장`); if (p.stamina) a.push(`${window.VRIcon?.cur?.('stamina') || '⚡'} 행동력 ${fmt(p.stamina)}`);
+    if (p.gem) a.push(`${window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮'} 심연석 ${fmt(p.gem)}`); if (p.gem_paid) a.push(`${window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮'} 유료 심연석 ${fmt(p.gem_paid)}`); if (p.tickets) a.push(`<img class="ui-ic tk-ic prem" src="img/ui/ticket.webp" alt="프리미엄 소환권"><span class="tk-name prem">프리미엄 소환권</span> ${p.tickets}`); if (p.special_tickets) a.push(`<img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권"><span class="tk-name sp">스페셜 소환권</span> ${p.special_tickets}`); if (p.sigil_tickets) a.push(`<img class="ui-ic tk-ic tk-sig" src="img/ui/ticket.webp" alt="">프리미엄 증표 소환권 ${p.sigil_tickets}`); if (p.sigil_sp_tickets) a.push(`<img class="ui-ic tk-ic tk-sig sp" src="img/ui/ticket_special.webp" alt="">스페셜 증표 소환권 ${p.sigil_sp_tickets}`); if (p.ur_tickets) a.push(`🎫 UR 확정권 ${p.ur_tickets}장`); if (p.stamina) a.push(`${window.VRIcon?.cur?.('stamina') || '⚡'} 행동력 ${fmt(p.stamina)}`);
     if (p.drink) a.push(`<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크"><span class="drk-name paid">유료 드링크</span> ${fmt(p.drink)}`); if (p.drink_bound) a.push(`<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크"><span class="drk-name free">무료 드링크</span> ${fmt(p.drink_bound)}`); if (p.card) a.push(`🎴 ${esc((window.VRStory?.api?.card?.(p.card) || window.TCG?.cardById?.(p.card))?.name || '인재')} 1장`); if (typeof p.cards === 'number') a.push(`🎴 인재 ${p.cards}장`);
     Object.entries(p.cur || {}).forEach(([k, v]) => a.push(`${CURN[k] || k} ${fmt(v)}`)); if (p.gear) a.push(`🛡️ ${esc(defs[p.gear]?.name || '장비')}`); return a.join(' · '); };
   const forever = t => !t || /infinity/i.test(String(t)) || !Number.isFinite(new Date(t).getTime()) || new Date(t).getFullYear() > 9000;
@@ -356,7 +357,7 @@
       ${att ? `<div class="gear-msg-a">${attTxt(ml.payload)}</div>` : ''}<div class="gear-dim">${forever(ml.expires_at) ? '보관 기한 없음' : `기한 ${esc(fmtExp(ml.expires_at))}까지`}</div>
       <div class="gear-acts"><button class="gear-btn main" data-c>${att ? '받기' : '확인 (삭제)'}</button></div>`, 'item');
     q.querySelector('[data-c]').onclick = async e => { e.target.disabled = true; const r = await rpc('mail_msg_claim', { p_id: ml.id }); q.remove();
-      if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); if (r.got?.gem || r.got?.gem_paid) window.VRGem?.status?.(true); if (r.got?.stamina || r.got?.tickets) window.VRPlayer?.status?.(true); if (r.got?.special_tickets) window.VRSpecial?.refresh?.(); if (r.got?.drink || r.got?.drink_bound) window.VRDrink?.status?.(true); if (att) toast(`📬 받았어요: ${attTxt(ml.payload)}`.replace(/<[^>]+>/g, '')); }
+      if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); if (r.got?.gem || r.got?.gem_paid) window.VRGem?.status?.(true); if (r.got?.stamina || r.got?.tickets) window.VRPlayer?.status?.(true); if (r.got?.special_tickets) window.VRSpecial?.refresh?.(); if (r.got?.sigil_tickets || r.got?.sigil_sp_tickets) window.VRSigilSummon?.refresh?.(); if (r.got?.drink || r.got?.drink_bound) window.VRDrink?.status?.(true); if (att) toast(`📬 받았어요: ${attTxt(ml.payload)}`.replace(/<[^>]+>/g, '')); }
       if (after) after(); else await refreshUnread(true); };
   }
 
@@ -379,7 +380,7 @@
         <details class="vr-tip"><summary>ⓘ</summary><p>보관 7일 · 상자 14일 · 메시지는 적힌 기한까지 · 시즌패스 보상은 기한 없음</p></details>`;
       m.querySelector('[data-coupon]')?.addEventListener('click', () => window.VRCoupon?.open({ after: () => { if (m.isConnected) draw(); else refreshUnread(true); } }));
       m.querySelector('[data-claim-all]')?.addEventListener('click', async e => { e.currentTarget.disabled = true; const r = await rpc('mail_claim_all');
-        if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); else window.VRPlayer?.wallet?.(true); window.VRGem?.status?.(true); window.VRPlayer?.status?.(true); if (r.got?.special_tickets) window.VRSpecial?.refresh?.(); if (r.got?.drink || r.got?.drink_bound) window.VRDrink?.status?.(true);
+        if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); else window.VRPlayer?.wallet?.(true); window.VRGem?.status?.(true); window.VRPlayer?.status?.(true); if (r.got?.special_tickets) window.VRSpecial?.refresh?.(); if (r.got?.sigil_tickets || r.got?.sigil_sp_tickets) window.VRSigilSummon?.refresh?.(); if (r.got?.drink || r.got?.drink_bound) window.VRDrink?.status?.(true);
           toast(r.claimed ? `📬 ${r.claimed}통 받았어요${attTxt(r.got) ? ': ' + attTxt(r.got) : ''}${r.skipped ? ` · ${r.skipped}통은 남았어요 (가방 확인)` : ''}`.replace(/<[^>]+>/g, '') : '받을 우편이 없어요'); }
         if (m.isConnected) draw(); else refreshUnread(true); });
       m.querySelectorAll('[data-msg]').forEach(b => b.onclick = () => msgPop(list.find(x => String(x.id) === b.dataset.msg), () => { if (m.isConnected) draw(); else refreshUnread(true); }));

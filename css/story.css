@@ -1266,3 +1266,21 @@ body.vr-story-dlg #story-screen .story-wrap:has(#story-dlg) {
 body.vr-story-dlg #story-screen .story-dlg {
   flex: 1; height: auto; min-height: 0;
 }
+/* 12/5 소환 종류 (인재 소환 / 증표 소환) · 증표 소환 결과 */
+.gr-kind{display:flex;gap:4px;justify-content:center;margin:2px auto 6px;padding:3px;border-radius:999px;background:rgba(0,0,0,.55);width:max-content}
+.gr-kind button{padding:6px 16px;border-radius:999px;font-size:13px;font-weight:900;color:#d4d4d8}
+.gr-kind button.on{background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fff}
+.tk-sig{filter:hue-rotate(150deg) saturate(1.3)}
+.gr-bn img.gr-bn-sigil{width:34%;object-fit:contain;object-position:50% 50%;padding:4px}
+.gr-go-free{background:linear-gradient(180deg,#16a34a,#14532d)}
+.ss-result{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ss-result .gear-drop{width:86px;background:rgba(10,6,20,.7)}
+.ss-result .gear-drop img{width:60px;height:60px}
+.ss-result .gear-drop span{font-size:.68rem;text-align:center}
+.ss-tile.sg-sr{border-color:#f472b6}.ss-tile.sg-hr{border-color:#60a5fa}
+.ss-tile .ss-full{position:absolute;top:2px;left:2px;font-style:normal;font-size:.62rem;font-weight:900;padding:1px 5px;border-radius:6px;background:#facc15;color:#1a1300;z-index:1}
+.ss-tile.ss-tgt{box-shadow:0 0 14px rgba(250,204,21,.7)}
+.ss-rates{width:100%;font-size:12px;border-collapse:collapse;margin:4px 0}
+.ss-rates th,.ss-rates td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;vertical-align:top}
+.ss-items summary{cursor:pointer;color:#a1a1aa}
+.ss-items div{font-size:11px;padding:1px 0}.ss-items small{color:#a1a1aa}

@@ -13,6 +13,7 @@
   // 상점은 테스트 서버 전용. 운영에서는 상점 페이지를 열지 않고 예전 심연석 팝업을 쓴다.
   const on = () => !!(window.__SHOP_MOCK || window.VRCloud?.isStaging === true);
   const GEM = '<img class="ui-ic" src="img/ui/guild/cur_gem.webp" alt="">', TK = '<img class="ui-ic" src="img/ui/ticket.webp" alt="">', SPT = '<img class="ui-ic" src="img/ui/ticket_special.webp" alt="" onerror="this.onerror=null;this.src=\'img/ui/ticket.webp\'">';
+  const STK = '<img class="ui-ic tk-sig" src="img/ui/ticket.webp" alt="">', SSTK = '<img class="ui-ic tk-sig sp" src="img/ui/ticket_special.webp" alt="">';   // 증표 소환권 (색만 다르게)
   const DRK = '<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크">', DRF = '<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크">';   // 유료 = 금색 · 무료 = 초록
   const drk = h => h.replace(/유료 드링크/g, `${DRK}<span class="drk-name paid">유료 드링크</span>`).replace(/무료 드링크/g, `${DRF}<span class="drk-name free">무료 드링크</span>`);
   const BANNER = { pass: 'img/ui/shop/pass_banner.webp', popup: 'img/ui/shop/popup_banner.webp' };   // 그림순이 최종본 (1080×360)
@@ -51,7 +52,7 @@
     const label = done || (test ? `${n(p.price_krw)}원 · 테스트 지급` : '결제 준비 중');
     const x2 = p.tab === 'charge' && p.first_open ? '<span class="shop-x2">첫 구매 ×2</span>' : '';
     const ui = f => `<img class="ui-ic" src="img/ui/${f}.webp" alt="">`;
-    const ic = p.tab === 'charge' ? GEM : p.tab === 'pass' ? ui('star') : p.tab === 'popup' ? ui('reward') : p.grant?.special_tickets ? SPT : p.grant?.tickets ? TK : ui('level_up');
+    const ic = p.tab === 'charge' ? GEM : p.tab === 'pass' ? ui('star') : p.tab === 'popup' ? ui('reward') : p.grant?.sigil_sp_tickets ? SSTK : p.grant?.sigil_tickets ? STK : p.grant?.special_tickets ? SPT : p.grant?.tickets ? TK : ui('level_up');
     return `<article class="shop-card shop-${esc(p.tab)}">${x2}<div class="shop-card-h"><span class="shop-ic">${ic}</span><b${p.grant?.special_tickets ? ' class="tk-name sp"' : p.grant?.tickets && p.tab === 'pack' ? ' class="tk-name prem"' : ''}>${esc(p.name)}</b></div>
       ${p.tab === 'charge' ? `<p class="shop-bonus">${esc(gemText(p))}</p>` : `<p>${drk(esc(p.blurb))}</p>`}
       <p class="shop-price">${n(p.price_krw)}원</p>${limitText(p)}
@@ -88,7 +89,7 @@
   }
   function gemTab() {
     const items = cache?.gem_items || [], gear = cache?.gear || [];
-    const icOf = g => g.grant?.special_tickets ? SPT : g.grant?.tickets ? TK : g.grant?.drink ? DRK : GEM;
+    const icOf = g => g.grant?.sigil_sp_tickets ? SSTK : g.grant?.sigil_tickets ? STK : g.grant?.special_tickets ? SPT : g.grant?.tickets ? TK : g.grant?.drink ? DRK : GEM;
     const rows = items.map(g => { const k = qty[g.sku] || 1;
       return `<div class="shop-qrow"><span class="shop-ic">${icOf(g)}</span><div class="shop-qmeta"><b${g.grant?.special_tickets ? ' class="tk-name sp"' : g.grant?.tickets ? ' class="tk-name prem"' : ''}>${g.grant?.drink ? `<span class="drk-name paid">${esc(g.name)}</span>` : esc(g.name)}</b><small>${GEM}${n(g.price)} / 1개</small></div>
         <div class="shop-qty"><button type="button" data-q="${esc(g.sku)}" data-d="-1" aria-label="빼기">−</button><input type="number" inputmode="numeric" min="1" max="${g.max_qty | 0}" value="${k}" data-qi="${esc(g.sku)}" aria-label="${esc(g.name)} 수량"><button type="button" data-q="${esc(g.sku)}" data-d="1" aria-label="더하기">＋</button></div>

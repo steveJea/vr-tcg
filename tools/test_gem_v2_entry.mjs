@@ -42,7 +42,7 @@ const bad=[];
 for(const f of await readdir(new URL('../js/',import.meta.url))){
   if(!f.endsWith('.js'))continue;const t=await read('js/'+f);
   if(/영입권/.test(t))bad.push(f+': 영입권');
-  const n=(t.match(/(?<!스페셜 )(?<!프리미엄 )(?<!UR )(?<!일반 )소환권/g)||[]).length;
+  const n=(t.match(/(?<!스페셜 )(?<!프리미엄 )(?<!UR )(?<!일반 )(?<!증표 )소환권/g)||[]).length;
   if(n>(ALLOW['js/'+f]||0))bad.push(`${f}: 소환권 ${n}`);
 }
 assert.deepEqual(bad,[],'소환권 이름은 프리미엄 소환권으로 통일');

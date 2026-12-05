@@ -2270,8 +2270,77 @@
     if (!S || !b?.open) return `<div class="gr-own sp-own" id="gr-own">스페셜 소환 <b class="sp-prep">준비 중</b></div>`;
     return `<div class="gr-own sp-own" id="gr-own">보유 <span class="tk-name sp">스페셜 소환권</span> <img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권"> <b id="sp-own-n">${S.tickets ?? '…'}</b><br><small id="sp-pick">${spPick()}</small> <button type="button" class="sp-help" data-sp-help aria-label="천장 안내">?</button></div>`;
   }
+  // ----- 소환 종류: 인재 소환 / 증표 소환 (증표 소환 = js/sigil-summon.js · 서버 ssum_*) -----
+  let summonKind = 'card', sigTab = 'prem';
+  const SIG_BANNERS = [{ key: 'prem', label: '프리미엄' }, { key: 'spec', label: '스페셜' }];
+  const kindBar = () => `<div class="gr-kind" role="tablist">${[['card', '인재 소환'], ['sigil', '증표 소환']].map(([k, t]) => `<button type="button" role="tab" data-kind="${k}" class="${summonKind === k ? 'on' : ''}" aria-selected="${summonKind === k}">${t}</button>`).join('')}</div>`;
+  const gemIc = () => window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮';
+  const SWAP_GEM = 150;   // 프리미엄·스페셜 소환권 1장 = 심연석 150 (서버 sigil_gacha_config.ss_gem 과 같게)
+  /** 인재 프리미엄·스페셜 소환권 모자람 → 심연석으로 그 자리 교환 (서버 summon_ticket_exchange). 반환 true = 교환됨 */
+  async function swapTickets(kind, need) {
+    const nm = kind === 'special' ? '스페셜 소환권' : '프리미엄 소환권';
+    if (!await window.VRAsk(`${window.VRGem?.ICON || '🔮'} ${(SWAP_GEM * need).toLocaleString('ko-KR')} → ${nm} ${need}장`)) return false;
+    const sb = cloud()?.sb; if (!sb || !cloud()?.user) { toast('로그인이 필요해요'); return false; }
+    const { data, error } = await sb.rpc('summon_ticket_exchange', { p_kind: kind, p_n: need });
+    if (error) { toast(/not enough gem/.test(error.message || '') ? '🔮 심연석이 부족해요' : `⚠️ ${String(error.message || '').slice(0, 60)}`); return false; }
+    if (kind === 'premium') tickets = data.tickets | 0; else await window.VRSpecial?.refresh?.();
+    window.VRGem?.status?.(true);
+    return true;
+  }
+  const canSwap = () => serverMode && !!cloud()?.user && !forcedPullOn && !window.__TICKET_MOCK;
+  /** 프리미엄/스페셜 1회·10회 버튼: 프리미엄·스페셜 소환권이 있으면 그것, 모자라면 심연석 교환 표시 */
+  function drawLabel(x) {
+    if (x.dataset.ur) { x.disabled = (urTickets | 0) < 1; return; }
+    const sp = !!x.dataset.sp, n = +x.dataset.draw, have = sp ? (window.VRSpecial?.tickets | 0) : (tickets | 0), open = !sp || !!window.VRSpecial?.banner().open;
+    const swap = open && have < n && canSwap(), sm = x.querySelector('small');
+    if (swap) { x.dataset.swap = sp ? 'special' : 'premium'; if (sm) sm.innerHTML = `${gemIc()}${(SWAP_GEM * (n - have)).toLocaleString('ko-KR')}`; }
+    else { delete x.dataset.swap; if (sm) sm.innerHTML = sp ? `<img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">${n}` : `${ICN('ticket', '🎟️')}${n}`; }
+    x.disabled = !open || (have < n && !swap);
+  }
+  /** 증표 소환 화면: 프리미엄 / 스페셜 (인재 소환과 같은 틀 · 추첨은 서버 ssum_pull) */
+  function renderSigilShop(tab) {
+    if (tab) sigTab = tab;
+    clearInterval(gachaTimer);
+    const SS = window.VRSigilSummon, S = SS?.status, b = sigTab, keys = SIG_BANNERS.map(k => k.key), cur = Math.max(0, keys.indexOf(b));
+    const closed = b === 'spec' && S && !S.target, tgt = S?.target?.id;
+    const bg = `<picture class="gr-bg"><source media="(orientation: portrait), (max-aspect-ratio: 4/5)" srcset="${GDIR}bg_portrait_720.webp 720w, ${GDIR}bg_portrait.webp 1080w" sizes="100vw"><img src="${GDIR}bg_landscape.webp" srcset="${GDIR}bg_landscape_1280.webp 1280w, ${GDIR}bg_landscape.webp 1920w" sizes="100vw" alt=""></picture>`;
+    const btn = n => { const have = SS?.tickets(b) | 0, gem = have < n, cost = (SS?.price() || SWAP_GEM) * (n - have);
+      return `<button class="gr-go${n === 10 ? ' gr-go10' : ''}" data-ss="${n}" data-mode="${gem ? 'gem' : 'ticket'}" ${!S || closed ? 'disabled' : ''}>${n}회 <small>${gem ? `${gemIc()}${cost.toLocaleString('ko-KR')}` : `${SS.tkIcon(b)}${n}`}</small></button>`; };
+    show(`<div class="gr-room" id="gr-room">${bg}</div>${topBar(`${ICN('gacha', '🎴')} 증표 소환`, 'hub', false)}<div class="story-shop gr-ui gr-sig">
+      ${kindBar()}<div class="gr-bn-wrap"><button type="button" class="gr-bn-arrow gr-bn-l" data-bn-move="-1" aria-label="이전 배너" ${cur <= 0 ? 'disabled' : ''}>‹</button><div class="gr-banners"><div class="gr-bn-track" role="tablist" style="transform:translateX(-${cur * 100}%)">${SIG_BANNERS.map(k => { const on = k.key === b;
+        return `<button class="gr-bn gr-bn-sig gr-bn-${k.key} ${on ? 'on' : ''}" data-stab="${k.key}" role="tab" aria-selected="${on}"><img src="img/ui/gacha/banner_special.webp" alt="" onerror="this.remove()">${k.key === 'spec' && tgt ? `<img class="gr-bn-pick gr-bn-sigil" src="${esc(SS.info(tgt).icon)}" alt="" onerror="this.remove()">` : ''}<b>${k.label}</b><small>증표</small></button>`; }).join('')}</div></div><button type="button" class="gr-bn-arrow gr-bn-r" data-bn-move="1" aria-label="다음 배너" ${cur >= keys.length - 1 ? 'disabled' : ''}>›</button>
+        <button class="gr-ic gr-rates gr-rates-txt" id="gacha-rates" title="확률 안내" aria-label="확률 안내">확률</button></div>
+      <div class="gr-stage"><div id="tk-result" class="story-tk-result ss-result"></div></div>
+      <div id="gacha-msg" class="gr-msg"></div>
+      ${SS ? SS.ownHtml(b) : ''}
+      <div class="gr-actions">${SS ? `${btn(1)}${btn(10)}${b === 'prem' && S?.free_ready ? '<button class="gr-go gr-go-free" data-ss-free>무료 1회</button>' : ''}` : ''}</div></div>`, 'gacha');
+    gateLayout();
+    root().querySelectorAll('[data-kind]').forEach(x => x.onclick = () => { summonKind = x.dataset.kind; renderShop(); });
+    root().querySelectorAll('[data-stab]').forEach(x => x.onclick = () => renderSigilShop(x.dataset.stab));
+    root().querySelectorAll('[data-bn-move]').forEach(x => x.onclick = () => { const i = cur + +x.dataset.bnMove; if (i >= 0 && i < keys.length) renderSigilShop(keys[i]); });
+    $('gacha-rates').onclick = () => SS?.showRates();
+    const busy = on => root().querySelectorAll('[data-ss], [data-ss-free]').forEach(x => x.disabled = on);
+    const showRes = async r => {
+      await playGate(SS.best(r.results));
+      renderSigilShop();
+      const box = $('tk-result'); if (!box) return;
+      box.className = `story-tk-result ss-result n${r.results.length === 1 ? 1 : 10}`; box.innerHTML = r.results.map(SS.tile).join('');
+      const full = r.results.filter(x => x.full).length; $('gacha-msg').textContent = full ? `완제 ${full}` : '';
+    };
+    root().querySelectorAll('[data-ss]').forEach(x => x.onclick = async () => {
+      const n = +x.dataset.ss, mode = x.dataset.mode;
+      if (mode === 'gem') { const need = n - (SS.tickets(b) | 0); if (!await window.VRAsk(`${window.VRGem?.ICON || '🔮'} ${(SS.price() * need).toLocaleString('ko-KR')} → ${SS.NAME[b]} ${need}장 · ${n}회 소환`)) return; }
+      busy(true); $('gacha-msg').textContent = '';
+      const r = await SS.pull(b, n, mode);
+      if (!r?.ok) { $('gacha-msg').textContent = r?.msg || '소환하지 못했어요'; busy(false); return; }
+      await showRes(r);
+    });
+    root().querySelector('[data-ss-free]')?.addEventListener('click', async () => { busy(true); const r = await SS.free(); if (!r?.ok) { $('gacha-msg').textContent = r?.msg || ''; busy(false); return; } await showRes(r); });
+    if (SS && !S) SS.refresh().then(() => { if (summonKind === 'sigil' && root().querySelector('.gr-sig') && !$('tk-result')?.children.length) renderSigilShop(); });
+  }
   function renderShop(tab) {
-    if (tab) shopTab = tab;
+    if (tab) { shopTab = tab; summonKind = 'card'; }
+    if (summonKind === 'sigil' && !forcedPullOn) return renderSigilShop();
     clearInterval(gachaTimer);
     const avail = canDraw(), daily = shopTab === 'daily', pickup = shopTab === 'pickup', spOpen = !!window.VRSpecial?.banner().open;
     const bg = `<picture class="gr-bg"><source media="(orientation: portrait), (max-aspect-ratio: 4/5)" srcset="${GDIR}bg_portrait_720.webp 720w, ${GDIR}bg_portrait.webp 1080w" sizes="100vw"><img src="${GDIR}bg_landscape.webp" srcset="${GDIR}bg_landscape_1280.webp 1280w, ${GDIR}bg_landscape.webp 1920w" sizes="100vw" alt=""></picture>`;
@@ -2279,7 +2348,7 @@
     const pbg = pickup ? window.VRSpecial?.bgOf?.() : null;
     const pickBg = pbg ? `<picture class="gr-bg gr-bg-pick${pbg.art ? ' gr-bg-art' : ''}" style="--focus:${esc(pbg.focus || '50% 30%')};--bg-top-v:${+pbg.top?.portrait || 0}px;--bg-top-h:${+pbg.top?.landscape || 0}px"><source media="(orientation: portrait), (max-aspect-ratio: 4/5)" srcset="${esc(pbg.portrait || pbg.landscape)}"><img src="${esc(pbg.landscape || pbg.portrait)}" alt="" onerror="this.closest('picture').remove()"></picture>` : '';
     show(`<div class="gr-room${pickBg ? ' gr-room-pick' : ''}" id="gr-room">${bg}${pickBg}</div>${topBar(`${ICN('gacha', '🎴')} 인재영입`, 'hub', false)}<div class="story-shop gr-ui">
-      <div class="gr-bn-wrap"><button type="button" class="gr-bn-arrow gr-bn-l" data-bn-move="-1" aria-label="이전 배너">‹</button><div class="gr-banners"><div class="gr-bn-track" role="tablist" style="transform:translateX(-${Math.max(0, GACHA_BANNERS.findIndex(k => k.key === shopTab)) * 100}%)">${GACHA_BANNERS.map(k => { const on = k.key === shopTab;
+      ${forcedPullOn ? '' : kindBar()}<div class="gr-bn-wrap"><button type="button" class="gr-bn-arrow gr-bn-l" data-bn-move="-1" aria-label="이전 배너">‹</button><div class="gr-banners"><div class="gr-bn-track" role="tablist" style="transform:translateX(-${Math.max(0, GACHA_BANNERS.findIndex(k => k.key === shopTab)) * 100}%)">${GACHA_BANNERS.map(k => { const on = k.key === shopTab;
         const sub = k.key === 'daily' ? (avail ? '오늘 1회' : '⏳') : esc(k.sub || '');   // 프리미엄 소환권 수는 아래 '보유 …'에만 (배너에는 안 보임)
         return `<button class="gr-bn gr-bn-${k.key} ${on ? 'on' : ''}" data-tab="${k.key}" role="tab" aria-selected="${on}"><img src="img/ui/gacha/banner_${k.img || k.key}.webp" alt="" onerror="this.remove()">${k.key === 'pickup' ? `<img class="gr-bn-pick" src="${IMG}${esc(window.VRSpecial?.banner().pickup_id || '10440')}.webp" alt="" onerror="this.remove()">` : ''}<b>${k.label}</b>${sub ? `<small>${sub}</small>` : ''}${k.key === 'pickup' ? '<span class="gr-bn-info" role="button" tabindex="0" data-sp-info aria-label="픽업 인재 소개">i</span>' : ''}${k.key === 'daily' && avail ? '<i class="story-badge">1</i>' : ''}</button>`; }).join('')}</div></div><button type="button" class="gr-bn-arrow gr-bn-r" data-bn-move="1" aria-label="다음 배너">›</button>
         <button class="gr-ic gr-rates gr-rates-txt" id="gacha-rates" title="확률 안내" aria-label="확률 안내">확률</button></div>
@@ -2296,6 +2365,8 @@
     gateLayout(); preloadGachaVideo();
     if (forcedPullOn) root().querySelector('.story-shop')?.classList.add('gr-forced');   // 강제 영입: 나가기·탭·1회·젬 숨김
     bind(); resultOn = false; bindResultTap();
+    root().querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { summonKind = b.dataset.kind; renderShop(); });
+    if (!daily) root().querySelectorAll('[data-draw]').forEach(drawLabel);
     root().querySelectorAll('[data-tab]').forEach(b => b.onclick = e => { if (e.target.closest('[data-sp-info]')) return; renderShop(b.dataset.tab); });
     { // 배너: 한 번에 1개 (줄 전체), 화살표·밀기로 한 칸씩 · 0.3초 밀리는 효과 (움직임 줄이기 설정이면 바로)
       const vp = root().querySelector('.gr-banners'), tr = vp?.querySelector('.gr-bn-track'), keys = GACHA_BANNERS.map(k => k.key), cur = Math.max(0, keys.indexOf(shopTab));
@@ -2325,6 +2396,10 @@
       if (!pickup) bindGem();
       if (window.VRGem && !window.VRGem.now) window.VRGem.status().then(() => { const g = $('gr-gem'); if (g) { g.innerHTML = gemRow(); bindGem(); } });
       root().querySelectorAll('[data-draw]').forEach(b => b.onclick = async () => {
+        if (b.dataset.swap) {   // 프리미엄·스페셜 소환권 모자람: 심연석으로 그 자리 교환 후 소환
+          const sp = b.dataset.swap === 'special', need = +b.dataset.draw - (sp ? (window.VRSpecial?.tickets | 0) : (tickets | 0));
+          if (need > 0 && !await swapTickets(b.dataset.swap, need)) return;
+        }
         root().querySelectorAll('[data-draw]').forEach(x => x.disabled = true); $('gacha-msg').textContent = ''; $('tk-result').innerHTML = ''; resultOn = false;
         const before = new Set(save.owned.map(o => o.uid));
         const r = await drawTickets(+b.dataset.draw, !!b.dataset.ur, !!b.dataset.sp);
@@ -2334,7 +2409,7 @@
         if (!pickup) { const ob = $('gr-own')?.querySelector('b'); if (ob) ob.textContent = tickets | 0; }
         if (!r.ok && forcedPullOn && r.reason === 'tickets') { forcedPullOn = false; await markPullDone(); toast('프리미엄 소환권이 부족해 강제 영입을 건너뛰어요.'); return enter(); }   // 막힘 방지
         if (!r.ok && forcedPullOn) root().querySelector('.story-shop')?.classList.remove('gr-forced');   // 다른 오류: 나가기 허용 (다음 접속 때 다시 안내)
-        if (!r.ok) { $('gacha-msg').textContent = r.reason === 'tickets' ? '프리미엄 소환권이 부족해요.' : r.reason === 'ur_tickets' ? 'UR 확정권이 없어요.' : r.reason === 'special_tickets' ? '스페셜 소환권이 부족해요.' : r.reason === 'preparing' ? '스페셜 소환은 준비 중이에요.' : r.reason === 'closed' ? '스페셜 소환 기간이 아니에요.' : `뽑기에 실패했어요: ${r.msg || ''}`; root().querySelectorAll('[data-draw]').forEach(x => x.disabled = noDraw(x)); return; }
+        if (!r.ok) { $('gacha-msg').textContent = r.reason === 'tickets' ? '프리미엄 소환권이 부족해요.' : r.reason === 'ur_tickets' ? 'UR 확정권이 없어요.' : r.reason === 'special_tickets' ? '스페셜 소환권이 부족해요.' : r.reason === 'preparing' ? '스페셜 소환은 준비 중이에요.' : r.reason === 'closed' ? '스페셜 소환 기간이 아니에요.' : `뽑기에 실패했어요: ${r.msg || ''}`; root().querySelectorAll('[data-draw]').forEach(drawLabel); return; }
         const bestG = r.cards.reduce((a, c) => GORDER.indexOf(c.grade) > GORDER.indexOf(a) ? c.grade : a, 'NORMAL');
         root().querySelectorAll('.story-ticket b').forEach(x => x.textContent = tickets);
         const vid = await playSummonFx(bestG);
@@ -2371,7 +2446,7 @@
         if (forcedPullOn && r.cards.length === 10) { forcedPullOn = false; await markPullDone();
           const nb = document.createElement('button'); nb.className = 'gr-go gr-forced-next'; nb.id = 'forced-pull-next'; nb.textContent = '챕터1 시작하기';
           nb.onclick = () => beginChapter1(); root().querySelector('.gr-actions')?.replaceChildren(nb); return; }   // 강제 영입 결과: 허브 대신 챕터 1 시작
-        root().querySelectorAll('[data-draw]').forEach(x => x.disabled = noDraw(x)); spSync(); if (!pickup) { const ob = $('gr-own')?.querySelector('b'); if (ob) ob.textContent = tickets | 0; } { const ou = $('gr-own-ur'); if (ou) ou.textContent = urTickets | 0; }   // 보유 프리미엄 소환권 갱신
+        root().querySelectorAll('[data-draw]').forEach(drawLabel); spSync(); if (!pickup) { const ob = $('gr-own')?.querySelector('b'); if (ob) ob.textContent = tickets | 0; } { const ou = $('gr-own-ur'); if (ou) ou.textContent = urTickets | 0; }   // 보유 프리미엄 소환권 갱신
         if (!forcedPullOn) resultOn = true;
       });
       return;
@@ -2459,7 +2534,8 @@
   };
   const openPage = async (fn, quiet) => { if ((await enter(quiet ? 'quiet' : undefined)) === 'gate') return; if (save?.starter) fn(); };   // 오프닝·챕터 0·강제 영입·캐릭터 고르기 중이면 그 화면 유지 (위에 다른 화면 덮지 않음)
   // 하단 소환 탭. enter()는 챕터 0이 안 끝났으면 autoCh0(사냥)을 quiet 보다 먼저 연다. 소환은 그 사냥 화면을 타면 안 되고 뽑기로 바로 간다.
-  async function openSummon() {
+  async function openSummon(kind) {
+    if (kind === 'sigil' || kind === 'card') summonKind = kind;
     if (!user()) {
       popup(`<div class="text-xl font-black mb-2">🎴 인재영입</div>
         <button id="story-login" class="w-full py-3 rounded-xl bg-amber-400 text-black font-bold">${ic('login', { alt: '' })} 로그인</button><button data-close-pop class="w-full mt-2 py-2 rounded-xl bg-white/10">닫기</button>`);
@@ -2496,5 +2572,5 @@
     sort: (list, st) => { const k0 = cardSort; cardSort = st; try { return sortInst(list); } finally { cardSort = k0; } },
     next: (st, k) => st.k === k ? { k, desc: !st.desc } : { k, desc: true },
   };
-  window.VRStory = { hubSections: HUB_SECTIONS, play: () => enter('go'), canDraw: () => canDraw(), trainCard, canMergeUid, sortTool, skBadge, lendCards, reloadLend: () => loadLend(true), partyOf, pickDeck, openMap: i => openPage(() => renderMap(i), true), /* quiet: 로비 바로가기는 허브를 건너뛰고, renderMap이 잠긴 챕터는 열린 챕터로 되돌림 */ playCurrent, goContinue, openCards: from => openRoster(() => { rosterFrom = from === 'mypage' ? 'mypage' : null; renderCards(); }), openDecks: from => openRoster(() => { rosterFrom = from === 'mypage' ? 'mypage' : null; renderDecks(); }), openShop: () => openSummon(), api, bgm, BGM, endingVideo, videoOf, conditionsOf, battleRules, summary, enter, openGacha, renderHub, renderShop, drawOnce, kstDay, chapterArt, get save() { return save; }, renderMap, renderCards, openStats, renderSelect, playLines };
+  window.VRStory = { hubSections: HUB_SECTIONS, play: () => enter('go'), canDraw: () => canDraw(), trainCard, canMergeUid, sortTool, skBadge, lendCards, reloadLend: () => loadLend(true), partyOf, pickDeck, openMap: i => openPage(() => renderMap(i), true), /* quiet: 로비 바로가기는 허브를 건너뛰고, renderMap이 잠긴 챕터는 열린 챕터로 되돌림 */ playCurrent, goContinue, openCards: from => openRoster(() => { rosterFrom = from === 'mypage' ? 'mypage' : null; renderCards(); }), openDecks: from => openRoster(() => { rosterFrom = from === 'mypage' ? 'mypage' : null; renderDecks(); }), openShop: kind => openSummon(kind), api, bgm, BGM, endingVideo, videoOf, conditionsOf, battleRules, summary, enter, openGacha, renderHub, renderShop, drawOnce, kstDay, chapterArt, get save() { return save; }, renderMap, renderCards, openStats, renderSelect, playLines };
 })();

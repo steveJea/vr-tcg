@@ -435,17 +435,11 @@ select (
 """
 
 OUT = {'supabase/sigil_gen59_staging.sql': MIG, 'supabase/sigil_gen59_check_staging.sql': MIG_CHECK, 'supabase/sigil_gacha_staging.sql': SQL, 'supabase/sigil_gacha_check_staging.sql': CHECK, 'supabase/sigil_gacha_admin_grant_staging.sql': GRANT}
-page = open('shop-info.html', encoding='utf8').read()
-m = re.search(r'    <!-- sigil-gacha-rates:start.*?<!-- sigil-gacha-rates:end -->', page, re.S)
-if m: newpage = page.replace(m.group(0), SHOP)
-else:
-    anchor = '      <p>참고로 일반 뽑기는 하루 1회 무료이며'
-    i = page.index(anchor); j = page.index('\n', i) + 1
-    newpage = page[:j] + SHOP + '\n' + page[j:]
+# 12/5 증표 소환 개편 이후 shop-info.html 확률 구간은 tools/build_sigil_summon.py 가 씀 (여기서는 안 건드림)
+page = newpage = ''
 if '--check' in sys.argv:
     bad = [f for f, s in OUT.items() if open(f, encoding='utf8').read() != s] + (['shop-info.html'] if newpage != page else [])
     if bad: sys.exit('stale: ' + ', '.join(bad) + ' → python3 tools/build_sigil_gacha.py')
 else:
     for f, s in OUT.items(): open(f, 'w', encoding='utf8').write(s)
-    open('shop-info.html', 'w', encoding='utf8').write(newpage)
 print('sigil gacha:', len(POOL), 'pool entries', cnt)
