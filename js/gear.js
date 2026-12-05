@@ -67,7 +67,7 @@
     const eq = mine(cardId), sr = SR_UP.includes(grade);
     const t = (slot, label, g) => { const d = g && defs[g.def]; return `<button class="gear-slot ${d ? 'gt' + d.tier : 'empty'}" data-gslot="${slot}" title="${esc(d ? d.name : label)}">${img(d && iconOf(d), slot)}${g?.plus ? `<i>+${g.plus}</i>` : ''}<span>${esc(d ? d.name : label)}</span></button>`; };
     const sg = sr && sigils[cardId], own = (st.sigils || []).find(s => s.card === String(cardId));
-    const sigTile = sr ? `<button class="gear-slot sigil ${own?.plus != null ? 'on' : 'empty'}" data-gslot="sigil" title="증표">${img(sg && own?.plus != null ? `img/gear/${SIGIL_ICON[cardId]}.webp` : '', 'sigil')}${own?.plus != null ? `<i>+${own.plus}</i>` : ''}<span>${sg ? esc(sg.name) : '증표'}</span></button>` : '';
+    const sigTile = sr ? `<button class="gear-slot sigil ${own?.plus != null ? 'on' : 'empty'}" data-gslot="sigil" title="증표">${img(sg && own?.plus != null ? `img/gear/${SIGIL_ICON[cardId]}.webp` : '', 'sigil')}${own?.plus != null ? `<i>+${own.plus}</i>` : ''}<span>증표</span></button>` : '';
     return `<div class="gear-slots ${sr ? 'four' : 'three'}">${SLOTS.map(([s, l]) => t(s, l, eq.find(g => slotOf(g) === s))).join('')}${sigTile}</div>`;
   }
   function bind(root, cardId, grade, reopen) {

@@ -140,7 +140,7 @@ function paint() {
   q('[data-claim]').forEach(b => b.onclick = claim);
   q('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; paint(); });
   q('[data-aj]').forEach(b => b.onclick = () => ajitPop(+b.dataset.aj, b.dataset.foe === '1'));
-  q('[data-auto]').forEach(b => b.onclick = async () => { const c=context(); if (!await window.VRAsk('전투력 순으로 다시 배치할까요?\n아지트 → 방어조 → 공격조 → 중간 → 나머지')) return; if(!visiblePage(c))return; b.disabled = true; try { const next=await rpc('war_auto_assign');if(!samePage(c))return;S=next;if(visiblePage(c))toast('자동 배치 완료'); } catch (er) { if(visiblePage(c))toast(errText(er)); } const ui=await readUi();if(samePage(c)){setUi(ui);paint();} });
+  q('[data-auto]').forEach(b => b.onclick = async () => { const c=context(); if (!await window.VRAsk('전투력 순으로 배치합니다')) return; if(!visiblePage(c))return; b.disabled = true; try { const next=await rpc('war_auto_assign');if(!samePage(c))return;S=next;if(visiblePage(c))toast('자동 배치 완료'); } catch (er) { if(visiblePage(c))toast(errText(er)); } const ui=await readUi();if(samePage(c)){setUi(ui);paint();} });
   q('[data-slot]').forEach(b => b.onclick = () => slotPop(+b.dataset.slot));
 }
 function signupView() {
