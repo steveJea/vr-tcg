@@ -23,6 +23,7 @@
     const top = stack[stack.length - 1];
     if (shown && el) { try { REG[shown.name]?.leave?.(el.querySelector('.vr-page-body'), shown.params || {}); } catch (e) { console.error('[pages] leave', e); } } shown = top || null;
     document.body.classList.toggle('vr-page-on', !!top);   // 페이지 위에 떠야 하는 팝업(카드 상세·확인창 등) 층 올림 (css/pages.css)
+    document.querySelectorAll('[data-vr-under]').forEach(x => { const n = x.getAttribute('data-vr-under'); if (n && !stack.some(t => t.name === n)) x.removeAttribute('data-vr-under'); });   // 밑에 깔았던 페이지가 닫히면 다시 보임 (밑에 다른 페이지가 남아 있어도)
     if (!top) { document.querySelectorAll('[data-vr-under]').forEach(x => x.removeAttribute('data-vr-under')); if (el) { el.classList.add('hidden'); el.querySelector('.vr-page-body').innerHTML = ''; } return; }
     const p = REG[top.name], m = mount(), body = m.querySelector('.vr-page-body');
     m.querySelector('.vr-page-title').textContent = typeof p.title === 'function' ? p.title(top.params) : (p.title || '');
@@ -51,7 +52,7 @@
     if ((e = vis('.gal-zoom'))) { e.classList.add('hidden'); return true; }
     if ((e = vis('#detail'))) { e.classList.add('hidden'); e.classList.remove('flex'); e.style.zIndex = ''; return true; }
     if ((e = vis('.gal-detail'))) { e.classList.add('hidden'); return true; }
-    if ((e = vis('#story-pop:not(.story-pop-page)'))) { const x = e.querySelector('[data-close-pop]'); if (x) x.click(); else e.classList.add('hidden'); return true; }
+    if ((e = vis('#story-pop:not(.story-pop-page):not([data-vr-under])'))) { const x = e.querySelector('[data-close-pop]'); if (x) x.click(); else e.classList.add('hidden'); return true; }
     if ((e = vis('#vr-help'))) { e.remove(); return true; }
     { const g = [...document.querySelectorAll('.gear-pop-bg:not(.vr-in-page):not([data-vr-under]), .gd-pop:not(.vr-in-page):not([data-vr-under])')].pop(); if (g) { g.remove(); return true; } }   // 장비·조직/토벌/전쟁 작은 창 (페이지 밑에 깔린 창은 제외)   // 장비 작은 창 (아이템·문장·교환 등)
     { const t = [...document.querySelectorAll('.tr-bg:not(.vr-in-page)')].pop(); if (t) { (t.querySelector('[data-n]') || t.querySelector('[data-x]'))?.click(); if (t.isConnected) t.remove(); return true; } }   // 거래소 작은 창 (확인·도움말 등)
@@ -97,7 +98,7 @@
   function host(name, title, pop, leave, show, onBack) {   // onBack: 페이지 안 한 단계 뒤로 (처리했으면 true)   // show: 다시 보일 때 (위 페이지에서 돌아옴)   // leave: 페이지를 떠날 때 정리 (타이머 등)
     try {
       REG[name] = { title, render: body => { const p = REG[name]._pop; if (p) { body.appendChild(p); try { show?.(p); } catch {} } }, leave, onBack };
-      document.querySelectorAll('.gd-pop:not(.vr-in-page), .gear-pop-bg:not(.vr-in-page)').forEach(x => { if (x !== pop) x.setAttribute('data-vr-under', ''); });   // 이미 떠 있던 창(예: 조직) = 페이지 밑. 뒤로가기로 안 닫히고 페이지 닫으면 다시 보임
+      document.querySelectorAll('.gd-pop:not(.vr-in-page), .gear-pop-bg:not(.vr-in-page), #story-pop:not(.hidden):not(.story-pop-page)').forEach(x => { if (x !== pop) x.setAttribute('data-vr-under', name); });   // 이미 떠 있던 창(예: 조직) = 페이지 밑. 뒤로가기로 안 닫히고 페이지 닫으면 다시 보임
       REG[name]._pop = pop; pop.classList.add('vr-in-page'); pop.onclick = null;
       const rm = pop.remove.bind(pop);
       pop.remove = () => { if (REG[name]._pop === pop && stack[stack.length - 1]?.name === name) closeNow(); else rm(); };
