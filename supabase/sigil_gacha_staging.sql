@@ -1,6 +1,6 @@
 -- =====================================================================
 -- 증표 뽑기 (staging, 12/4): 1회 = 증표 조각 10개 · 심연석 300 / 10회 2,700 / 증표 뽑기권 1장 = 1회.
--- 확률: 범용 SR 50% · 범용 UR 30% · 전용 SR/UR 15% (보유 인재가 있으면 그 중에서) · MR 5% (범용 2.5 + 전용 2.5).
+-- 확률 (12/5 임시): 범용 N 30% · R 22.5% · HR 15% · SR 10% · UR 5% · 전용 SR/UR 15% (보유 인재가 있으면 그 중에서) · 전용 MR 2.5%.
 -- 천장: UR 이상이 안 나온 채 9회 지나면 10회째 UR 이상 확정 · 누적 50회마다 전용 증표 1종 선택 + 조각 50개.
 -- 무료: 일일 미션 '모두 완료'를 받은 날 무료 1회 (조각 5개, 누적 횟수에 포함).
 -- 같이 하는 것: 스토리 보스 소탕 조각 드롭을 전용 40종 전체로 (15%, 하루 3개) · 범용 조각 교환(3:1) · 조직/PvP 상점 주간 범용 조각 선택.
@@ -20,7 +20,7 @@ end $guard$;
 create table if not exists public.sigil_gacha_config (key text primary key, v numeric not null);
 create table if not exists public.sigil_gacha_cat (cat text primary key, ord int not null, pct numeric not null check (pct > 0), forced_w numeric not null default 0, label text not null);
 create table if not exists public.sigil_gacha_pool (cat text not null references public.sigil_gacha_cat(cat), item text not null, kind text not null check (kind in ('ex', 'gen')),
-  rarity text not null check (rarity in ('SR', 'UR', 'MR')), primary key (cat, item));
+  rarity text not null check (rarity in ('N', 'R', 'HR', 'SR', 'UR', 'MR')), primary key (cat, item));
 create table if not exists public.sigil_gacha_state (
   user_id uuid primary key references auth.users(id) on delete cascade,
   tickets int not null default 0 check (tickets >= 0),     -- 증표 뽑기권
@@ -43,23 +43,80 @@ insert into public.sigil_gacha_config (key, v) values
   ('pity_pick', 50),
   ('pick_frags', 50)
 on conflict (key) do update set v = excluded.v;
+-- 확률 표 (범용 N·R·HR·SR·UR · 전용). 표에 없는 예전 구간·항목(범용 MR 등)은 지움
+alter table public.sigil_gacha_pool drop constraint if exists sigil_gacha_pool_rarity_check;
+alter table public.sigil_gacha_pool add constraint sigil_gacha_pool_rarity_check check (rarity in ('N', 'R', 'HR', 'SR', 'UR', 'MR'));
 insert into public.sigil_gacha_cat (cat, ord, pct, forced_w, label) values
-  ('gen_sr', 1, 50, 0, '범용 SR'),
-  ('gen_ur', 2, 30, 30, '범용 UR'),
-  ('ex', 3, 15, 15, '전용 SR·UR'),
-  ('mr_gen', 4, 2.5, 2.5, '범용 MR'),
-  ('mr_ex', 5, 2.5, 2.5, '전용 MR')
+  ('gen_n', 1, 30, 0, '범용 N'),
+  ('gen_r', 2, 22.5, 0, '범용 R'),
+  ('gen_hr', 3, 15, 0, '범용 HR'),
+  ('gen_sr', 4, 10, 0, '범용 SR'),
+  ('gen_ur', 5, 5, 30, '범용 UR'),
+  ('ex', 6, 15, 15, '전용 SR·UR'),
+  ('mr_ex', 7, 2.5, 2.5, '전용 MR')
 on conflict (cat) do update set ord = excluded.ord, pct = excluded.pct, forced_w = excluded.forced_w, label = excluded.label;
+delete from public.sigil_gacha_pool p where not exists (select 1 from (values ('gen_n', 'gs01'), ('gen_n', 'gs02'), ('gen_n', 'gs03'), ('gen_n', 'gs04'), ('gen_n', 'gs05'), ('gen_n', 'gs06'), ('gen_n', 'gs07'), ('gen_n', 'gs08'), ('gen_n', 'gs09'), ('gen_n', 'gs10'), ('gen_n', 'gs11'), ('gen_r', 'gs12'), ('gen_r', 'gs13'), ('gen_r', 'gs14'), ('gen_r', 'gs15'), ('gen_r', 'gs16'), ('gen_r', 'gs17'), ('gen_r', 'gs18'), ('gen_r', 'gs19'), ('gen_r', 'gs20'), ('gen_r', 'gs21'), ('gen_hr', 'gs22'), ('gen_hr', 'gs23'), ('gen_hr', 'gs24'), ('gen_hr', 'gs25'), ('gen_hr', 'gs26'), ('gen_hr', 'gs27'), ('gen_hr', 'gs28'), ('gen_hr', 'gs29'), ('gen_hr', 'gs30'), ('gen_hr', 'gs31'), ('gen_hr', 'gs32'), ('gen_sr', 'gs33'), ('gen_sr', 'gs34'), ('gen_sr', 'gs35'), ('gen_sr', 'gs36'), ('gen_sr', 'gs37'), ('gen_sr', 'gs38'), ('gen_sr', 'gs39'), ('gen_sr', 'gs40'), ('gen_sr', 'gs41'), ('gen_sr', 'gs42'), ('gen_sr', 'gs43'), ('gen_ur', 'gs44'), ('gen_ur', 'gs45'), ('gen_ur', 'gs46'), ('gen_ur', 'gs47'), ('gen_ur', 'gs48'), ('gen_ur', 'gs49'), ('gen_ur', 'gs50'), ('gen_ur', 'gs51'), ('gen_ur', 'gs52'), ('gen_ur', 'gs53'), ('gen_ur', 'gs54'), ('gen_ur', 'gs55'), ('gen_ur', 'gs56'), ('gen_ur', 'gs57'), ('gen_ur', 'gs58'), ('gen_ur', 'gs59'), ('ex', '10118'), ('ex', '10415'), ('ex', '10325'), ('ex', '10051'), ('ex', '10053'), ('ex', '10054'), ('ex', '10058'), ('ex', '10176'), ('ex', '10291'), ('ex', '10304'), ('ex', '10312'), ('ex', '10322'), ('ex', '10323'), ('ex', '10324'), ('ex', '10331'), ('ex', '10358'), ('ex', '10359'), ('ex', '10435'), ('ex', '10440'), ('ex', '10513'), ('ex', '10522'), ('ex', '10524'), ('ex', '10525'), ('ex', '10527'), ('ex', '10528'), ('mr_ex', '10062'), ('mr_ex', '10311'), ('mr_ex', '10060'), ('mr_ex', '10326'), ('mr_ex', '10546'), ('ex', '10383'), ('ex', '10013'), ('ex', '10317'), ('ex', '10045'), ('ex', '10108'), ('ex', '10189'), ('ex', '10465'), ('ex', '10200'), ('ex', '10186'), ('ex', '10321')) v(cat, item) where v.cat = p.cat and v.item = p.item);
+delete from public.sigil_gacha_cat c where c.cat not in ('gen_n', 'gen_r', 'gen_hr', 'gen_sr', 'gen_ur', 'ex', 'mr_ex');
 insert into public.sigil_gacha_pool (cat, item, kind, rarity) values
-  ('gen_sr', 'g01', 'gen', 'SR'),
-  ('gen_sr', 'g02', 'gen', 'SR'),
-  ('gen_sr', 'g03', 'gen', 'SR'),
-  ('gen_ur', 'g04', 'gen', 'UR'),
-  ('gen_ur', 'g05', 'gen', 'UR'),
-  ('gen_ur', 'g06', 'gen', 'UR'),
-  ('gen_ur', 'g07', 'gen', 'UR'),
-  ('gen_ur', 'g08', 'gen', 'UR'),
-  ('mr_gen', 'g09', 'gen', 'MR'),
+  ('gen_n', 'gs01', 'gen', 'N'),
+  ('gen_n', 'gs02', 'gen', 'N'),
+  ('gen_n', 'gs03', 'gen', 'N'),
+  ('gen_n', 'gs04', 'gen', 'N'),
+  ('gen_n', 'gs05', 'gen', 'N'),
+  ('gen_n', 'gs06', 'gen', 'N'),
+  ('gen_n', 'gs07', 'gen', 'N'),
+  ('gen_n', 'gs08', 'gen', 'N'),
+  ('gen_n', 'gs09', 'gen', 'N'),
+  ('gen_n', 'gs10', 'gen', 'N'),
+  ('gen_n', 'gs11', 'gen', 'N'),
+  ('gen_r', 'gs12', 'gen', 'R'),
+  ('gen_r', 'gs13', 'gen', 'R'),
+  ('gen_r', 'gs14', 'gen', 'R'),
+  ('gen_r', 'gs15', 'gen', 'R'),
+  ('gen_r', 'gs16', 'gen', 'R'),
+  ('gen_r', 'gs17', 'gen', 'R'),
+  ('gen_r', 'gs18', 'gen', 'R'),
+  ('gen_r', 'gs19', 'gen', 'R'),
+  ('gen_r', 'gs20', 'gen', 'R'),
+  ('gen_r', 'gs21', 'gen', 'R'),
+  ('gen_hr', 'gs22', 'gen', 'HR'),
+  ('gen_hr', 'gs23', 'gen', 'HR'),
+  ('gen_hr', 'gs24', 'gen', 'HR'),
+  ('gen_hr', 'gs25', 'gen', 'HR'),
+  ('gen_hr', 'gs26', 'gen', 'HR'),
+  ('gen_hr', 'gs27', 'gen', 'HR'),
+  ('gen_hr', 'gs28', 'gen', 'HR'),
+  ('gen_hr', 'gs29', 'gen', 'HR'),
+  ('gen_hr', 'gs30', 'gen', 'HR'),
+  ('gen_hr', 'gs31', 'gen', 'HR'),
+  ('gen_hr', 'gs32', 'gen', 'HR'),
+  ('gen_sr', 'gs33', 'gen', 'SR'),
+  ('gen_sr', 'gs34', 'gen', 'SR'),
+  ('gen_sr', 'gs35', 'gen', 'SR'),
+  ('gen_sr', 'gs36', 'gen', 'SR'),
+  ('gen_sr', 'gs37', 'gen', 'SR'),
+  ('gen_sr', 'gs38', 'gen', 'SR'),
+  ('gen_sr', 'gs39', 'gen', 'SR'),
+  ('gen_sr', 'gs40', 'gen', 'SR'),
+  ('gen_sr', 'gs41', 'gen', 'SR'),
+  ('gen_sr', 'gs42', 'gen', 'SR'),
+  ('gen_sr', 'gs43', 'gen', 'SR'),
+  ('gen_ur', 'gs44', 'gen', 'UR'),
+  ('gen_ur', 'gs45', 'gen', 'UR'),
+  ('gen_ur', 'gs46', 'gen', 'UR'),
+  ('gen_ur', 'gs47', 'gen', 'UR'),
+  ('gen_ur', 'gs48', 'gen', 'UR'),
+  ('gen_ur', 'gs49', 'gen', 'UR'),
+  ('gen_ur', 'gs50', 'gen', 'UR'),
+  ('gen_ur', 'gs51', 'gen', 'UR'),
+  ('gen_ur', 'gs52', 'gen', 'UR'),
+  ('gen_ur', 'gs53', 'gen', 'UR'),
+  ('gen_ur', 'gs54', 'gen', 'UR'),
+  ('gen_ur', 'gs55', 'gen', 'UR'),
+  ('gen_ur', 'gs56', 'gen', 'UR'),
+  ('gen_ur', 'gs57', 'gen', 'UR'),
+  ('gen_ur', 'gs58', 'gen', 'UR'),
+  ('gen_ur', 'gs59', 'gen', 'UR'),
   ('ex', '10118', 'ex', 'SR'),
   ('ex', '10415', 'ex', 'SR'),
   ('ex', '10325', 'ex', 'UR'),

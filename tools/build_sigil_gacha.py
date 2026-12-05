@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """증표 뽑기 (12/4 형님 확정 옵션 A): 1회 증표 조각 10개 · 300 심연석 · 10회 2,700 · 증표 뽑기권 1장 = 1회.
-확률: 범용 SR 50 · 범용 UR 30 · 전용 SR/UR 15 (보유 인재 우선) · MR 5 (범용 심연의 파편 2.5 + 전용 MR 2.5). 10회 안에 UR 이상 1번 보장 · 누적 50회마다 전용 증표 선택 + 조각 50.
+확률 (12/5 임시, 범용 59종 교체): 범용 N 30 · R 22.5 · HR 15 · SR 10 · UR 5 · 전용 SR/UR 15 (보유 인재 우선) · 전용 MR 2.5. 10회 안에 UR 이상 1번 보장 · 누적 50회마다 전용 증표 선택 + 조각 50.
 원본 데이터: js/sigil-v2.js (전용 40종 등급·이름, 범용 9종) → supabase/sigil_gacha_staging.sql (+check, +admin grant) · shop-info.html 확률 구간
 사용: python3 tools/build_sigil_gacha.py [--check]"""
 import json, re, sys, html
@@ -8,15 +8,23 @@ G = '7703759698107299042'
 src = open('js/sigil-v2.js', encoding='utf8').read()
 V2 = json.loads(re.search(r'export const SIGIL_V2 = (\{.*\});', src).group(1))
 GEN = json.loads(re.search(r'export const SIGIL_GEN = (\{.*\});', src).group(1))
-assert len(V2) == 40 and len(GEN) == 9
+assert len(V2) == 40 and len(GEN) >= 50
 CFG = [('price_1', 300), ('price_10', 2700), ('frags', 10), ('free_frags', 5), ('pity_ur', 10), ('pity_pick', 50), ('pick_frags', 50)]
 # cat, 순서, 확률(%), 천장(UR 이상 확정) 때 가중치, 이름
-CATS = [('gen_sr', 1, 50, 0, '범용 SR'), ('gen_ur', 2, 30, 30, '범용 UR'), ('ex', 3, 15, 15, '전용 SR·UR'), ('mr_gen', 4, 2.5, 2.5, '범용 MR'), ('mr_ex', 5, 2.5, 2.5, '전용 MR')]
+# 12/5 범용 59종(N·R·HR·SR·UR) 교체에 맞춘 **임시** 확률 (형님이 틀을 주시면 바꿈). 전용 구간(15% · MR 2.5%)·천장 가중치는 그대로
+CATS = [('gen_n', 1, 30, 0, '범용 N'), ('gen_r', 2, 22.5, 0, '범용 R'), ('gen_hr', 3, 15, 0, '범용 HR'), ('gen_sr', 4, 10, 0, '범용 SR'), ('gen_ur', 5, 5, 30, '범용 UR'),
+        ('ex', 6, 15, 15, '전용 SR·UR'), ('mr_ex', 7, 2.5, 2.5, '전용 MR')]
+GCAT = {'N': 'gen_n', 'R': 'gen_r', 'HR': 'gen_hr', 'SR': 'gen_sr', 'UR': 'gen_ur'}
+# 예전 범용 9종 (12/4 초안 g01~g09) → 새 59종 중 성격이 가장 비슷한 것. 단계·조각·장착 그대로 옮김 (sigil_gen59_staging.sql)
+OLD_GEN = {'g01': ('피의 서약', '판도라의 머리칼'), 'g02': ('철의 맹세', '영혼의 무게'), 'g03': ('생명의 고동', '순결한 범죄자'),
+           'g04': ('광기의 눈', '따뜻한 단두대'), 'g05': ('그림자 발걸음', '굶주린 성찬'), 'g06': ('각성의 고리', '다정한 처형인'),
+           'g07': ('굶주린 송곳니', '웃음을 잃은 삐에로'), 'g08': ('정화의 성수', '거짓 없는 가면'), 'g09': ('심연의 파편', '눈부신 암흑')}
+GNAME = {d['name']: g for g, d in GEN.items()}
+OLD_MAP = {o: GNAME[n] for o, (_, n) in OLD_GEN.items()}
 assert abs(sum(c[2] for c in CATS) - 100) < 1e-9
 POOL = []   # (cat, item, kind, rarity)
 for gid, d in GEN.items():
-    cat = 'gen_sr' if d['rarity'] == 'SR' else 'gen_ur' if d['rarity'] == 'UR' else 'mr_gen'
-    POOL.append((cat, gid, 'gen', d['rarity']))
+    POOL.append((GCAT[d['rarity']], gid, 'gen', d['rarity']))
 for cid, d in V2.items():
     POOL.append(('mr_ex' if d['rarity'] == 'MR' else 'ex', cid, 'ex', d['rarity']))
 cnt = {c[0]: sum(1 for p in POOL if p[0] == c[0]) for c in CATS}
@@ -27,11 +35,23 @@ cfg_v = vals(f"('{k}', {v})" for k, v in CFG)
 cat_v = vals(f"('{c}', {o}, {p}, {w}, '{n}')" for c, o, p, w, n in CATS)
 pool_v = vals(f"('{c}', '{i}', '{k}', '{r}')" for c, i, k, r in POOL)
 all_ids = ', '.join(f"'{c}'" for c in V2)
+RATES = f"""-- 확률 표 (범용 N·R·HR·SR·UR · 전용). 표에 없는 예전 구간·항목(범용 MR 등)은 지움
+alter table public.sigil_gacha_pool drop constraint if exists sigil_gacha_pool_rarity_check;
+alter table public.sigil_gacha_pool add constraint sigil_gacha_pool_rarity_check check (rarity in ('N', 'R', 'HR', 'SR', 'UR', 'MR'));
+insert into public.sigil_gacha_cat (cat, ord, pct, forced_w, label) values
+{cat_v}
+on conflict (cat) do update set ord = excluded.ord, pct = excluded.pct, forced_w = excluded.forced_w, label = excluded.label;
+delete from public.sigil_gacha_pool p where not exists (select 1 from (values {', '.join(f"('{c}', '{i}')" for c, i, k, r in POOL)}) v(cat, item) where v.cat = p.cat and v.item = p.item);
+delete from public.sigil_gacha_cat c where c.cat not in ({', '.join(f"'{x[0]}'" for x in CATS)});
+insert into public.sigil_gacha_pool (cat, item, kind, rarity) values
+{pool_v}
+on conflict (cat, item) do update set kind = excluded.kind, rarity = excluded.rarity;"""
+
 gen_ids = ', '.join(f"'{g}'" for g in GEN)
 
 SQL = r"""-- =====================================================================
 -- 증표 뽑기 (staging, 12/4): 1회 = 증표 조각 10개 · 심연석 300 / 10회 2,700 / 증표 뽑기권 1장 = 1회.
--- 확률: 범용 SR 50% · 범용 UR 30% · 전용 SR/UR 15% (보유 인재가 있으면 그 중에서) · MR 5% (범용 2.5 + 전용 2.5).
+-- 확률 (12/5 임시): 범용 N 30% · R 22.5% · HR 15% · SR 10% · UR 5% · 전용 SR/UR 15% (보유 인재가 있으면 그 중에서) · 전용 MR 2.5%.
 -- 천장: UR 이상이 안 나온 채 9회 지나면 10회째 UR 이상 확정 · 누적 50회마다 전용 증표 1종 선택 + 조각 50개.
 -- 무료: 일일 미션 '모두 완료'를 받은 날 무료 1회 (조각 5개, 누적 횟수에 포함).
 -- 같이 하는 것: 스토리 보스 소탕 조각 드롭을 전용 40종 전체로 (15%, 하루 3개) · 범용 조각 교환(3:1) · 조직/PvP 상점 주간 범용 조각 선택.
@@ -51,7 +71,7 @@ end $guard$;
 create table if not exists public.sigil_gacha_config (key text primary key, v numeric not null);
 create table if not exists public.sigil_gacha_cat (cat text primary key, ord int not null, pct numeric not null check (pct > 0), forced_w numeric not null default 0, label text not null);
 create table if not exists public.sigil_gacha_pool (cat text not null references public.sigil_gacha_cat(cat), item text not null, kind text not null check (kind in ('ex', 'gen')),
-  rarity text not null check (rarity in ('SR', 'UR', 'MR')), primary key (cat, item));
+  rarity text not null check (rarity in ('N', 'R', 'HR', 'SR', 'UR', 'MR')), primary key (cat, item));
 create table if not exists public.sigil_gacha_state (
   user_id uuid primary key references auth.users(id) on delete cascade,
   tickets int not null default 0 check (tickets >= 0),     -- 증표 뽑기권
@@ -68,12 +88,7 @@ create index if not exists sigil_gacha_log_user on public.sigil_gacha_log (user_
 insert into public.sigil_gacha_config (key, v) values
 @@CFG@@
 on conflict (key) do update set v = excluded.v;
-insert into public.sigil_gacha_cat (cat, ord, pct, forced_w, label) values
-@@CAT@@
-on conflict (cat) do update set ord = excluded.ord, pct = excluded.pct, forced_w = excluded.forced_w, label = excluded.label;
-insert into public.sigil_gacha_pool (cat, item, kind, rarity) values
-@@POOL@@
-on conflict (cat, item) do update set kind = excluded.kind, rarity = excluded.rarity;
+@@RATES@@
 do $rls$ declare t text; begin
   foreach t in array array['sigil_gacha_config', 'sigil_gacha_cat', 'sigil_gacha_pool'] loop
     execute format('alter table public.%I enable row level security', t);
@@ -293,7 +308,7 @@ insert into public.pvp_shop (item, ord, price, gives, limit_grp, limit_kind, lim
 on conflict (item) do nothing;
 commit;
 """
-SQL = (SQL.replace('@@G@@', G).replace('@@CFG@@', cfg_v).replace('@@CAT@@', cat_v).replace('@@POOL@@', pool_v).replace('@@ALL@@', all_ids))
+SQL = (SQL.replace('@@G@@', G).replace('@@CFG@@', cfg_v).replace('@@RATES@@', RATES).replace('@@ALL@@', all_ids))
 
 CHECK = f"""-- 확인용 (읽기 전용): ok = true 면 정상
 select (
@@ -339,13 +354,16 @@ c = {x[0]: x for x in CATS}
 li = lambda t: f'        <li>{html.escape(t)}</li>'
 ex_ur = sum(1 for p in POOL if p[0] == 'ex' and p[3] == 'UR')
 ex_n = cnt['ex']
-rows = [
-    li(f"범용 SR 증표 조각 {pc(50)} — 각 {pc(50/cnt['gen_sr'])} ({', '.join(names('gen_sr','gen'))})"),
-    li(f"범용 UR 증표 조각 {pc(30)} — 각 {pc(30/cnt['gen_ur'])} ({', '.join(names('gen_ur','gen'))})"),
-    li(f"전용 SR·UR 증표 조각 {pc(15)} — 전용 증표 {ex_n}종 중 1종 (SR {ex_n-ex_ur}종·UR {ex_ur}종), 기본 각 {pc(15/ex_n)} ({', '.join(names('ex','ex'))})"),
-    li(f"범용 MR 증표 조각 {pc(2.5)} — {', '.join(names('mr_gen','gen'))}"),
-    li(f"전용 MR 증표 조각 {pc(2.5)} — 전용 MR {cnt['mr_ex']}종 중 1종, 기본 각 {pc(2.5/cnt['mr_ex'])} ({', '.join(names('mr_ex','ex'))})"),
-]
+rows = []
+for cat, o, pct_, w, label in CATS:
+    n = cnt[cat]
+    if cat in ('ex', 'mr_ex'):
+        ex_ur = sum(1 for p in POOL if p[0] == cat and p[3] == 'UR')
+        kinds = f" (SR {n-ex_ur}종·UR {ex_ur}종)" if cat == 'ex' else ''
+        rows.append(li(f"{label} 증표 조각 {pc(pct_)} — 전용 증표 {n}종 중 1종{kinds}, 기본 각 {pc(pct_/n)} ({', '.join(names(cat,'ex'))})"))
+    else: rows.append(li(f"{label} 증표 조각 {pc(pct_)} — 각 {pc(pct_/n)} ({', '.join(names(cat,'gen'))})"))
+FW = sum(c[3] for c in CATS)
+forced_txt = ', '.join(f"{c[4].replace('SR·UR', 'UR')} {pc(c[3] / FW * 100)}" for c in CATS if c[3] > 0)
 SHOP = f"""    <!-- sigil-gacha-rates:start (tools/build_sigil_gacha.py 가 만듦) -->
       <h3>증표 뽑기 (심연석 {CFG[0][1]:,}개 = 1회 · 10회 {CFG[1][1]:,}개 · 증표 뽑기권 1장 = 1회)</h3>
       <p>증표 뽑기는 1회에 증표 조각 {CFG[2][1]}개를 지급합니다. 뽑기마다 아래 확률로 종류가 정해지고, 각 조각은 해당 증표에 쌓입니다.</p>
@@ -353,11 +371,65 @@ SHOP = f"""    <!-- sigil-gacha-rates:start (tools/build_sigil_gacha.py 가 만�
 {chr(10).join(rows)}
       </ul>
       <p>전용 증표는 보유한 인재의 증표가 해당 구간에 있으면 그 증표들 중에서 지급되며, 이때 보유한 증표 1종당 확률은 위 기본값보다 높아집니다. 보유한 인재가 없으면 기본 확률을 따릅니다.</p>
-      <p>천장: UR 이상(범용 UR·전용 UR·MR)이 나오지 않은 채 {CFG[4][1]-1}회가 지나면 {CFG[4][1]}회째 뽑기는 UR 이상 확정입니다. 이때 종류는 범용 UR 60%, 전용 UR 30%, 범용 MR 5%, 전용 MR 5%이고, UR 이상이 나오면 카운트가 처음부터 다시 시작됩니다. 누적 {CFG[5][1]}회마다 전용 증표 1종을 골라 증표 조각 {CFG[6][1]}개를 받을 수 있습니다.</p>
+      <p>천장: UR 이상(범용 UR·전용 UR·MR)이 나오지 않은 채 {CFG[4][1]-1}회가 지나면 {CFG[4][1]}회째 뽑기는 UR 이상 확정입니다. 이때 종류는 {forced_txt}이고, UR 이상이 나오면 카운트가 처음부터 다시 시작됩니다. 누적 {CFG[5][1]}회마다 전용 증표 1종을 골라 증표 조각 {CFG[6][1]}개를 받을 수 있습니다.</p>
       <p>일일 미션을 모두 완료한 날에는 하루 1회 무료로 증표 뽑기 1회(증표 조각 {CFG[3][1]}개)를 할 수 있고, 무료 뽑기도 같은 확률과 누적 횟수·천장에 포함됩니다.</p>
     <!-- sigil-gacha-rates:end -->"""
 
-OUT = {'supabase/sigil_gacha_staging.sql': SQL, 'supabase/sigil_gacha_check_staging.sql': CHECK, 'supabase/sigil_gacha_admin_grant_staging.sql': GRANT}
+# ---- 12/5 범용 59종 교체 (이미 sigil_v2_staging.sql · sigil_gacha_staging.sql 을 돌린 테섭용 한 파일) ----
+gvals = ',\n'.join("  ('%s', '%s', '%s', '%s', '%s'::jsonb)" % (g, d['name'], d['rarity'], d['icon'], json.dumps(d['steps'], ensure_ascii=False, separators=(',', ':'))) for g, d in GEN.items())
+new_ids = ', '.join(f"'{g}'" for g in GEN)
+old_ids = ', '.join(f"'{o}'" for o in OLD_MAP)
+mig_v = ', '.join(f"('{o}', '{n}')" for o, n in OLD_MAP.items())
+MIG = f"""-- =====================================================================
+-- 12/5 범용 증표 교체: 예전 9종(g01~g09) → 형님 시트 「범용증표」 {len(GEN)}종 (N·R·HR·SR·UR, gs01~gs{len(GEN):02d}).
+-- 1) 새 {len(GEN)}종 넣기 2) 예전 9종을 가진 사람은 가장 비슷한 새 증표로 단계·조각·장착 그대로 옮김 3) 예전 9종 정의 지움
+-- 4) 증표 뽑기 확률 표를 새 등급으로 (임시: 범용 N 30 · R 22.5 · HR 15 · SR 10 · UR 5 · 전용 SR/UR 15 · 전용 MR 2.5, 범용 MR 구간 없앰)
+-- 옮김: {' · '.join(f"{OLD_GEN[o][0]}→{OLD_GEN[o][1]}" for o in OLD_MAP)}
+-- 선행: sigil_v2_staging.sql · sigil_gacha_staging.sql. 여러 번 실행해도 안전 (두 번째부터는 바뀌는 것 없음).
+-- STAGING ONLY. 생성: python3 tools/build_sigil_gacha.py (직접 고치지 말 것)
+-- =====================================================================
+begin;
+do $guard$
+begin
+  if (select system_identifier::text from pg_catalog.pg_control_system()) is distinct from '{G}' then
+    raise exception 'STOP: sigil gen59 staging only; production forbidden';
+  end if;
+  if to_regclass('public.player_gsigils') is null then raise exception 'STOP: run sigil_v2_staging.sql first'; end if;
+  if to_regclass('public.sigil_gacha_pool') is null then raise exception 'STOP: run sigil_gacha_staging.sql first'; end if;
+end $guard$;
+-- 1) 새 범용 증표 정의
+insert into public.sigil_gen_defs (gid, name, rarity, icon, steps) values
+{gvals}
+on conflict (gid) do update set name = excluded.name, rarity = excluded.rarity, icon = excluded.icon, steps = excluded.steps;
+-- 2) 보유 옮기기 (예전 → 새): 단계는 더 높은 쪽, 조각은 더함, 장착 카드 그대로
+create temp table _gsig_mig on commit drop as
+  select x.user_id, m.new_gid, x.plus, x.frags, x.equipped_card from public.player_gsigils x join (values {mig_v}) m(old_gid, new_gid) on m.old_gid = x.gid;
+delete from public.player_gsigils where gid in ({old_ids});
+insert into public.player_gsigils (user_id, gid, plus, frags, equipped_card)
+  select user_id, new_gid, plus, frags, equipped_card from _gsig_mig
+on conflict (user_id, gid) do update set
+  plus = case when public.player_gsigils.plus is null then excluded.plus when excluded.plus is null then public.player_gsigils.plus else greatest(public.player_gsigils.plus, excluded.plus) end,
+  frags = public.player_gsigils.frags + excluded.frags,
+  equipped_card = coalesce(public.player_gsigils.equipped_card, excluded.equipped_card);
+-- 3) 예전 정의 지우기 (보유는 위에서 옮김)
+delete from public.sigil_gen_defs d where d.gid not in ({new_ids}) and not exists (select 1 from public.player_gsigils x where x.gid = d.gid);
+-- 4) 증표 뽑기
+{RATES}
+commit;
+"""
+MIG_CHECK = f"""-- 확인용 (읽기 전용): ok = true 면 정상
+select (
+  (select system_identifier::text from pg_catalog.pg_control_system()) = '{G}'
+  and (select count(*) from public.sigil_gen_defs) = {len(GEN)}
+  and (select count(*) from public.sigil_gen_defs where gid in ({new_ids})) = {len(GEN)}
+  and not exists (select 1 from public.player_gsigils where gid in ({old_ids}))
+  and (select count(*) from public.sigil_gacha_pool) = {len(POOL)}
+  and (select sum(pct) from public.sigil_gacha_cat) = 100
+  and not exists (select 1 from public.sigil_gacha_cat where cat = 'mr_gen')
+) as ok;
+"""
+
+OUT = {'supabase/sigil_gen59_staging.sql': MIG, 'supabase/sigil_gen59_check_staging.sql': MIG_CHECK, 'supabase/sigil_gacha_staging.sql': SQL, 'supabase/sigil_gacha_check_staging.sql': CHECK, 'supabase/sigil_gacha_admin_grant_staging.sql': GRANT}
 page = open('shop-info.html', encoding='utf8').read()
 m = re.search(r'    <!-- sigil-gacha-rates:start.*?<!-- sigil-gacha-rates:end -->', page, re.S)
 if m: newpage = page.replace(m.group(0), SHOP)

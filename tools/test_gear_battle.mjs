@@ -1,10 +1,10 @@
 // 장비·증표 전투 반영 검증 (PR3): node tools/test_gear_battle.mjs
 import './seed_rng.mjs';
 import fs from 'fs';
-import { parseCSV, makeUnit, RULES } from '../js/rules.js';
+import { parseCSV, makeUnit, RULES, calcDamage, resolveAttack } from '../js/rules.js';
 RULES.GENDER_ON = false; RULES.EVADE_ON = false; RULES.CRIT_ON = false; RULES.EL_PASSIVE_ON = false;
-import { setSkillData, initPlayers, placeUnit, skillsOf, useSkill, skillState, skillCd, skillMp, TURN, refreshAll, setRng, evadeChance } from '../js/skills.js';
-import { applyGear, GEAR_MODE, SIGIL_V2, sigilMods, sigilStats } from '../js/gear-core.js';
+import { setSkillData, initPlayers, placeUnit, skillsOf, useSkill, skillState, skillCd, skillMp, TURN, refreshAll, setRng, evadeChance, damageUnit, addStatus, turnStart, turnEnd, counterMult, gdotData, heal, rollEvade, GX } from '../js/skills.js';
+import { applyGear, GEAR_MODE, SIGIL_V2, SIGIL_GEN, sigilMods, sigilStats, genFxSum } from '../js/gear-core.js';
 import { snapCard, runMatch } from '../js/pvp-core.js';
 setSkillData(JSON.parse(fs.readFileSync('data/skills.json')), JSON.parse(fs.readFileSync('data/combos.json')));
 const cards = parseCSV(fs.readFileSync('data/cards.csv', 'utf8')); const C = id => cards.find(c => String(c.id) === id);
@@ -47,22 +47,63 @@ const W4 = { stat: 'atk', pct: 8, plus: 0, opts: [{ opt: 'crit', v: 2 }] }, A5 =
 }
 // 3) 최윤희 조각난 쿠키 LV6: 스킬2 데미지 90%
 { const m = sigilMods(SIGIL_V2[YUN], 5); ok('최윤희 LV6 스킬2 cut 0.9 · 쿨 -1', m[2]?.cut === 0.9 && m[1]?.cd === 1); }
-// 4) 범용 증표
-{ const c = C('10051'), g = applyGear(c, { gsig: { id: 'g04', plus: 5 } }, 'story'), p = applyGear(c, { gsig: { id: 'g04', plus: 5 } }, 'pvp');
-  ok('범용 g04 LV6 치명 +8%p (스토리)', Math.abs(g.gear.crit - 0.08) < 1e-9 && g.sigil.gen === 'g04', `${g.gear?.crit}`);
-  ok('범용 g04 PvP LV4 치명 1.5%p', Math.abs(p.gear.crit - 0.015) < 1e-9 && p.sigil.lv === 3, `${p.gear?.crit}`);
-  ok('전용 증표가 있으면 범용 무시', !applyGear(C(MIN), { sigil: 0, gsig: { id: 'g01', plus: 5 } }, 'story').sigil.gen);
-  ok('전용 증표 카드라도 미제작이면 범용', applyGear(C(MIN), { sigil: null, gsig: { id: 'g01', plus: 5 } }, 'story').sigil.gen === 'g01');
-  ok('아케이드: 범용 없음', !applyGear(c, { gsig: { id: 'g01', plus: 5 } }, 'arcade').sigil);
+// 4) 범용 증표 59종 (12/5): 공·방·체 = 그 단계 값, 부가효과 = LV1~지금 단계 합
+{ const c = C('10051'), g = applyGear(c, { gsig: { id: 'gs36', plus: 5 } }, 'story'), p = applyGear(c, { gsig: { id: 'gs36', plus: 5 } }, 'pvp');
+  ok('새하얀 죽음 LV6 치명 1+1+3+3+3 = 11%p (스토리)', Math.abs(g.gear.crit - 0.11) < 1e-9 && g.sigil.gen === 'gs36', `${g.gear?.crit}`);
+  ok('새하얀 죽음 LV6 공 = LV6 값 14% (더하지 않음)', g.ATK === Math.round(c.ATK * 1.14), `${c.ATK}→${g.ATK}`);
+  ok('새하얀 죽음 PvP LV4 치명 (1+1+3)×0.5 = 2.5%p', Math.abs(p.gear.crit - 0.025) < 1e-9 && p.sigil.lv === 3, `${p.gear?.crit}`);
+  const b = applyGear(c, { gsig: { id: 'gs01', plus: 5 } }, 'story');
+  ok('맹수의 발톱 LV6 공 = 5% + 부가 5%×3 = 20%', b.ATK === Math.round(c.ATK * 1.2) && b.HP === Math.round(c.HP * 1.01), `${b.ATK}/${b.HP}`);
+  ok('sigilStats 범용', JSON.stringify(sigilStats(SIGIL_GEN.gs01, 5)) === JSON.stringify({ atk: 20, def: 1, hp: 1 }) && sigilStats(SIGIL_GEN.gs01, 2).atk === 4);
+  ok('genFxSum 누적·최대값', genFxSum(SIGIL_GEN.gs57, 5).g_bBlind === 30 && genFxSum(SIGIL_GEN.gs57, 5).g_cBlind === 30 && genFxSum(SIGIL_GEN.gs57, 5).g_accDown === 3);
+  ok('다정한 처형인 LV6 스킬 피해 +9% · 쿨 -1 (누적)', sigilMods(SIGIL_GEN.gs44, 5)[1].dmg === 9 && sigilMods(SIGIL_GEN.gs44, 5)[3].cd === 1 && sigilMods(SIGIL_GEN.gs44, 4)[1].cd === undefined);
+  ok('전용 증표가 있으면 범용 무시', !applyGear(C(MIN), { sigil: 0, gsig: { id: 'gs01', plus: 5 } }, 'story').sigil.gen);
+  ok('전용 증표 카드라도 미제작이면 범용', applyGear(C(MIN), { sigil: null, gsig: { id: 'gs01', plus: 5 } }, 'story').sigil.gen === 'gs01');
+  ok('아케이드: 범용 없음', !applyGear(c, { gsig: { id: 'gs01', plus: 5 } }, 'arcade').sigil && !applyGear(c, { gsig: { id: 'gs50', plus: 5 } }, 'arcade').gsx);
+  ok('범용 59종', Object.keys(SIGIL_GEN).length === 59 && Object.values(SIGIL_GEN).every(d => d.abs && ['N', 'R', 'HR', 'SR', 'UR'].includes(d.rarity)));
   setRng(() => 0.99);
   const hit = gs => { const { A, B } = sides([applyGear(C(MIN), { gsig: gs }, 'story')], FOE); const h = B.map(x => x.hp); cast(A[0], '무답무용'); return B.reduce((a, x, i) => a + h[i] - x.hp, 0); };
-  ok('범용 g01 피의 서약 LV6 > 없음', hit({ id: 'g01', plus: 5 }) > hit(null) * 1.1, `${hit(null)} → ${hit({ id: 'g01', plus: 5 })}`);
+  ok('다정한 처형인 LV6 > 없음', hit({ id: 'gs44', plus: 5 }) > hit(null) * 1.1, `${hit(null)} → ${hit({ id: 'gs44', plus: 5 })}`);
+}
+// 4-2) 범용 증표 부가효과 하나씩
+{ setRng(() => 0.99);
+  const G = (id, lv = 5, card = C('10051')) => applyGear(card, { gsig: { id, plus: lv } }, 'story');
+  const one = (id, lv = 5) => sides([G(id, lv)], FOE);
+  { const { A, B } = one('gs50'); const t = B[0], h = t.hp; damageUnit(t, 100, A[0]); ok('눈부신 암흑: 피해 +30', h - t.hp === 130, `${h - t.hp}`);
+    const x = G('gs50'), y = C('10051'), tc = { ...C('10074'), DEF: 200 }; ok('눈부신 암흑: 방어 30% 무시 (기본 공격)', calcDamage({ ...x, ATK: y.ATK }, tc) > calcDamage(y, tc)); }
+  { const { A } = one('gs46'); ok('얼어붙은 화염 LV6: 디버프 면역', addStatus(A[0], 'bleed', 2, { atk: -0.05 }, 'bleed') === false && !A[0].st.bleed); }
+  { const { A } = one('gs46', 4); ok('얼어붙은 화염 LV5: 아직 면역 아님', addStatus(A[0], 'bleed', 2, { atk: -0.05 }, 'bleed') === true); }
+  { const { A } = one('gs51', 3); ok('부서진 왕관 LV4: 처음 2턴 피해 면역', !!A[0].st.immune); }
+  { const { A } = one('gs52', 3); ok('거짓 없는 가면 LV4: 처음 3턴 디버프 면역', !!A[0].st.debuffImmune); }
+  { const { a, A, B } = one('gs39'); TURN.p = null; turnStart(a); const n = B.filter(x => x.st.seal).length, s0 = B.find(x => x.st.seal);
+    ok('고통의 협주곡 LV6: 적 3명 기술 봉인', n === 3 && skillState(s0, s0.sk.find(x => x.mode === 'active') || { mode: 'active', unlock: 0 }).reason === '기술 봉인', `${n}`);
+    turnStart(a); ok('봉인은 한 번만', B.filter(x => x.st.seal).length === 3); }
+  { const { A, B } = one('gs56'); A[0].hp = 1; damageUnit(B[0], 200, A[0]); ok('웃음을 잃은 삐에로 LV3+: 모든 공격 흡혈 5%', A[0].hp === 11, `${A[0].hp}`); }
+  { const { A, B } = one('gs43'); ok('포위당한 성녀 LV6: 반격 +15%', Math.abs(counterMult(A[0], B[0]) - 1.15) < 1e-9); }
+  { const { A } = one('gs45'); addStatus(A[0], 'taunt', 1, {}, 'taunt'); ok('녹슬지 않는 후회: 도발 +1턴', A[0].st.taunt.t >= 2, `${A[0].st.taunt.t}`); }
+  { const { a, A } = one('gs45'); addStatus(A[0], 'taunt', 1, {}, 'taunt'); A[0].hp = 1; turnEnd(a); turnEnd(a); turnEnd(a); ok('녹슬지 않는 후회 LV6: 도발 끝 체력 +15%', !A[0].st.taunt && A[0].hp === 1 + Math.round(A[0].maxHp * 0.15), `${A[0].hp}`); }
+  { setRng(() => 0); const { A, B } = one('gs58'); damageUnit(B[0], 50, A[0]); ok('꺼지지 않는 촛불: 모든 공격 화상', !!B[0].st.burn); setRng(() => 0.99); }
+  { const { A } = one('gs54'); ok('고요한 폭풍의 서약 LV6: 중독 피해 ×1.12', Math.abs(gdotData(A[0], 'poison').gdot - 1.12) < 1e-9 && Math.abs(gdotData(A[0], 'bleed').gdot - 1.06) < 1e-9); }
+  { const { a, A } = sides([C('10074'), G('gs55', 4), C('10080')], FOE); A.forEach(x => x.hp = 10); TURN.p = null; turnStart(a);
+    ok('잠들지 않는 묘지 LV5: 자신·양옆 5% 회복', A.every(x => x.hp === 10 + Math.round(x.maxHp * 0.05)), A.map(x => x.hp).join('/')); }
+  { const { A } = one('gs05'), { A: Z } = sides([C('10051')], FOE); ok('사기꾼의 언변 LV6: MP +75', A[0].maxMp - Z[0].maxMp === 75, `${A[0].maxMp - Z[0].maxMp}`); }
+  { const c = C('10051'); ok('고요한 공간 LV6: 품성 +15%', G('gs07').MOR === Math.round(c.MOR * 1.15), `${c.MOR}→${G('gs07').MOR}`); }
+  { const { A } = one('gs49'); A[0].hp = 1; heal(A[0], 100); ok('굶주린 성찬 LV4+: 받는 회복 +10%', A[0].hp === 111, `${A[0].hp}`); }
+  { RULES.EVADE_ON = true; setRng(() => 0.05); const { A, B } = one('gs50'); B[0].card.gear = { evade: 0.04 }; const ev = evadeChance(B[0]);
+    ok('눈부신 암흑: 명중 +10% → 회피 못 함', !rollEvade(B[0], A[0]) && ev > 0); const { A: P, B: Q } = sides([G('gs57', 3)], FOE);
+    setRng(() => 0.06); ok('길을 잃은 나침반 LV4: 적 명중 -3%', rollEvade(P[0], Q[0]) === (evadeChance(P[0]) + 0.03 > 0.06)); RULES.EVADE_ON = false; setRng(() => 0.99); }
+  { const { a, A } = sides([G('gs30'), C('10051')], FOE), { a: a2, A: A2 } = sides([C('10051'), C('10051')], FOE);
+    ok('노래하는 무덤: 속성 버프 +4%', A[0].card.ATK > A2[0].card.ATK, `${A2[0].card.ATK}→${A[0].card.ATK}`); }
+  { const { A } = one('gs38'); ok('풍족한 빈곤 LV6: 회복력 +5% (스킬 회복)', GX(A[0]).healOut === 5); }
+  { setRng(() => 0); const { a, b, A, B } = one('gs59'); resolveAttack(a, b, A[0], B[0]); ok('깨지지 않은 얼음: 일반 공격 동결', !!B[0].st.freeze); setRng(() => 0.99); }
+  { setRng(() => 0); const { a, b, A, B } = one('gs56'); resolveAttack(a, b, A[0], B[0]); ok('웃음을 잃은 삐에로: 일반 공격 혼란', !!B[0].st.confuse); setRng(() => 0.99); }
+  { setRng(() => 0); const { a, b, A, B } = one('gs57'); resolveAttack(a, b, A[0], B[0]); ok('길을 잃은 나침반: 일반 공격 실명 2턴 · 반격 시 실명', !!B[0].st.blind); setRng(() => 0.99); }
 }
 // 5) 장비 부옵션: 회피·시작 MP
 { const { A } = sides([applyGear(C(MIN), { gear: [{ stat: 'evade', pct: 5, plus: 0 }, { stat: 'mp', pct: 5, plus: 0 }] }, 'story')], FOE);
   RULES.EVADE_ON = true; ok('회피 +5%p', Math.abs(evadeChance(A[0]) - (RULES.EVADE_BASE[C(MIN).class] ?? RULES.EVADE_DEFAULT) - 0.05) < 1e-9); RULES.EVADE_ON = false; }
 // 6) 전투 끝까지 (증표 덱 PvP 한 판)
-{ const deck = [MIN, YUN, YURI, '10051', '10060'].map(id => snapCard({ id, level: 30, gear: [W4, A5], sigil: 5, gsig: { id: 'g09', plus: 5 } }, C, 'pvp'));
+{ const deck = [MIN, YUN, YURI, '10051', '10060'].map(id => snapCard({ id, level: 30, gear: [W4, A5], sigil: 5, gsig: { id: 'gs59', plus: 5 } }, C, 'pvp'));
   const foe = ['10074', '10080', '10445', '10375', '10404'].map(id => snapCard({ id, level: 30 }, C, 'pvp'));
   let r; try { r = runMatch(deck, foe, 12345); } catch (e) { r = { err: e.message }; } ok('PvP 한 판 오류 없음', r && !r.err, r?.err || `win=${r.win}`); }
 console.log(fails ? `\n${fails} FAIL` : '\nALL PASS');

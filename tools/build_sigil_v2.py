@@ -82,31 +82,59 @@ for i, (r, ic) in enumerate(zip(rows, icons)):
         steps.append({'atk': pct(a), 'def': pct(d), 'hp': pct(h), 'fx': fx, 'txt': '' if t in ('', '-') else t})
         assert (t in ('', '-')) == (not FX[no].get(lv + 1)), (no, lv + 1, t)
     out[str(ic['card_id'])] = {'no': no, 'name': ic['name'], 'char': ic['character'], 'rarity': ic['rarity'], 'icon': ic['file'], 'steps': steps}
-# ===== 범용 증표 (아무 카드나 1장에 장착, 전용 증표가 만들어진 카드는 전용이 우선) — 형님 검토용 초안, 아이콘은 임시(sigil_0_1) =====
-# 단계별 공·방·체 % (누적), fx: 스킬 개조(s=0 모든 스킬) 또는 g_* = 장비 보정(치명타 g_crit %, 회피 g_evade %, 치명 피해 g_critDmg %, 피해 감소 g_dr %,
-#   시작 MP g_mpStart %, MP 회복 g_mpRegen %, 처치 시 MP g_killMp %, 디버프 저항 g_debRes %)
-def G(atk, de, hp, fx): return [{'atk': a, 'def': d, 'hp': h, 'fx': [{'s': 0, 'k': k, 'v': v} for k, v in fx.get(i + 1, [])], 'txt': ''} for i, (a, d, h) in enumerate(zip(atk, de, hp))]
-GEN = {
- 'g01': ('피의 서약', 'SR', '공격형', G([3, 3, 3, 4, 4, 5], [0] * 6, [0] * 6, {3: [('dmg', 3)], 6: [('dmg', 5)]})),
- 'g02': ('철의 맹세', 'SR', '방어형', G([0] * 6, [3, 3, 3, 4, 4, 5], [0] * 6, {3: [('g_dr', 3)], 6: [('g_dr', 5)]})),
- 'g03': ('생명의 고동', 'SR', '체력형', G([0] * 6, [0] * 6, [3, 3, 3, 4, 4, 5], {3: [('g_mpStart', 10)], 6: [('g_mpRegen', 20)]})),
- 'g04': ('광기의 눈', 'UR', '치명타', G([2, 2, 3, 3, 3, 4], [1] * 6, [1] * 6, {3: [('g_crit', 3)], 5: [('g_critDmg', 10)], 6: [('g_crit', 5)]})),
- 'g05': ('그림자 발걸음', 'UR', '회피', G([2, 2, 2, 3, 3, 3], [1, 1, 2, 2, 2, 2], [1] * 6, {3: [('g_evade', 3)], 6: [('g_evade', 5)]})),
- 'g06': ('각성의 고리', 'UR', '스킬', G([2, 2, 2, 3, 3, 3], [1] * 6, [1, 1, 2, 2, 2, 2], {3: [('prob', 5)], 5: [('g_killMp', 5)], 6: [('cd', 1)]})),
- 'g07': ('굶주린 송곳니', 'UR', '흡혈', G([2, 2, 3, 3, 3, 4], [0] * 6, [2, 2, 2, 2, 3, 3], {3: [('drain', 0.05)], 6: [('drain', 0.05)]})),
- 'g08': ('정화의 성수', 'UR', '저항', G([1] * 6, [2, 2, 2, 3, 3, 3], [2, 2, 2, 3, 3, 3], {3: [('g_debRes', 10)], 6: [('g_debRes', 15)]})),
- 'g09': ('심연의 파편', 'MR', '만능', G([4, 3, 3, 4, 4, 5], [2, 2, 2, 3, 3, 3], [2, 2, 2, 3, 3, 3], {3: [('dmg', 5)], 5: [('g_crit', 5)], 6: [('cd', 1)]})),
-}
-TXT = {'dmg': '모든 스킬 데미지 +{}%', 'cd': '모든 스킬 쿨타임 -{}', 'prob': '모든 스킬 확률 +{}%', 'drain': '모든 스킬 흡혈 {}%', 'g_dr': '받는 피해 -{}%', 'g_mpStart': '시작 MP +{}%',
-       'g_mpRegen': 'MP 회복 +{}%', 'g_crit': '치명타 +{}%', 'g_critDmg': '치명 피해 +{}%', 'g_evade': '회피 +{}%', 'g_killMp': '처치 시 MP +{}%', 'g_debRes': '디버프 저항 +{}%'}
+# ===== 범용 증표 59종 (형님 12/5 시트 「범용증표」 탭 → data/sigil_gen_sheet.csv). 아무 카드 1장에 장착, 전용 증표가 만들어진 카드는 전용이 우선 =====
+# 공·방·체 % = 그 단계 값 그대로 (단계마다 더하지 않음, abs: 1) · 부가효과 = LV1~지금 단계까지 전부 더함 (형님 12/5 '계속 쌓이는 걸로')
+# fx 키: 스킬 개조(s=0 모든 스킬: dmg 피해 +% · cd 쿨타임 -N · prob 확률 +%p) 또는 g_* = 유닛 보정 (gear-core.js GEN_UNIT → card.gear / card.gsx)
+GEN_RAR = {'NORMAL': 'N', 'RARE': 'R', 'HIGH RARE': 'HR', 'SUPER RARE': 'SR', 'ULTRA RARE': 'UR'}
+import re
+GPAT = [   # (정규식, [(키, 값 또는 None = 첫 숫자)]) — 괄호 안 설명은 떼고 맞춤
+ (r'(공격력|공)\+(\d+)%', [('g_atk', None)]), (r'(방어력|방)\+(\d+)%', [('g_def', None)]), (r'(체력|체)\+(\d+)%', [('g_hp', None)]),
+ (r'(치명확률|치확)\+(\d+)%', [('g_crit', None)]), (r'MP\+(\d+)', [('g_mp', None)]), (r'MP회복\+(\d+)%', [('g_mpRegen', None)]),
+ (r'품성\+(\d+)%', [('g_mor', None)]), (r'(회복|회복효과)\+(\d+)%', [('g_healOut', None)]), (r'회복력\+(\d+)%', [('g_healIn', None)]),
+ (r'(고정)?데미지\+(\d+)', [('g_flat', None)]), (r'모든스킬데미지\+(\d+)%', [('dmg', None)]), (r'모든스킬턴-(\d+)', [('cd', None)]),
+ (r'속성버프\+(\d+)%', [('g_elem', None)]), (r'회피\+(\d+)%', [('g_evade', None)]), (r'명중률\+(\d+)%', [('g_acc', None)]),
+ (r'최초(\d+)턴간상대방랜덤3인의기술봉인', [('g_seal', None)]), (r'도발스킬효과(\d+)턴확장', [('g_tauntDur', None)]),
+ (r'도발스킬종료시체력\+(\d+)%', [('g_tauntHeal', None)]), (r'모든디버프효과\+(\d+)%', [('g_dotAll', None)]),
+ (r'반격데미지\+(\d+)%', [('g_counter', None)]), (r'모든디버프에서면역', [('g_debImm', 1)]), (r'모든디버프성공확률\+(\d+)%', [('prob', None)]),
+ (r'출혈데미지\+(\d+)%', [('g_bleed', None)]), (r'화상데미지\+(\d+)%', [('g_burn', None)]), (r'중독데미지\+(\d+)%', [('g_poison', None)]),
+ (r'공격시상대방방어(\d+)%무시', [('g_ign', None)]), (r'최초(\d+)턴간피해면역', [('g_dmgImm', None)]), (r'최초(\d+)턴간디버프면역', [('g_debImmT', None)]),
+ (r'매턴HP(\d+)%회복', [('g_regen', None)]), (r'매턴자신과양옆의HP(\d+)%회복', [('g_regenSide', None)]),
+ (r'모든공격에\[흡혈(\d+)%\]속성부여/일반공격포함', [('g_ls', None)]), (r'일반공격시(\d+)%확률로상대방혼란', [('g_bConfuse', None)]),
+ (r'본증표를통한공격시혼란확률(\d+)%추가상승', [('g_bConfuse', None)]), (r'일반공격시(\d+)%확률로상대방은2턴간실명', [('g_bBlind', None)]),
+ (r'상대방전체의명중률-(\d+)%', [('g_accDown', None)]), (r'반격시(\d+)%확률로상대방은실명', [('g_cBlind', None)]),
+ (r'일반공격/반격에대한실명확률(\d+)%증가', [('g_bBlind', None), ('g_cBlind', None)]),
+ (r'모든공격에\[화상\]속성부여/(\d+)%확률로화상/일반공격포함', [('g_aBurn', None)]), (r'화상확률(\d+)%증가', [('g_aBurn', None)]),
+ (r'일반공격에\[동결\]속성부여/(\d+)%확률로동결', [('g_bFreeze', None)]), (r'동결확률(\d+)%증가', [('g_bFreeze', None)]),
+]
+def gparse(t):
+    t = re.sub(r'\([^)]*\)', '', t.replace(' ', ''))
+    if t in ('', '-'): return []
+    parts, fx = (t.split(',') if not t.startswith('모든공격에') else [t]), []
+    for p in parts:
+        for rx, ks in GPAT:
+            m = re.fullmatch(rx, p)
+            if m:
+                n = int([g for g in m.groups() if g and g.isdigit()][0]) if m.groups() else 1
+                fx += [{'s': 0, 'k': k, 'v': n if v is None else v} for k, v in ks]; break
+        else: raise SystemExit(f'범용 증표 부가효과를 못 읽음: {p!r} (tools/build_sigil_v2.py GPAT 에 추가)')
+    return fx
+grows = list(csv.reader(open('data/sigil_gen_sheet.csv', encoding='utf8')))[2:]
 gen_out = {}
-for gid, (nm, rar, kind, steps) in GEN.items():
-    for st in steps: st['txt'] = ', '.join(TXT[f['k']].format(round(f['v'] * 100) if f['k'] == 'drain' else f['v']) for f in st['fx'])
-    gen_out[gid] = {'name': nm, 'rarity': rar, 'kind': kind, 'icon': 'img/gear/sigil_0_1.webp', 'steps': steps}
-js = ('// GENERATED: python3 tools/build_sigil_v2.py (원본 data/sigil_v2_sheet.csv · 시트 증표 탭). 직접 고치지 말 것\n'
+for i, r in enumerate(grows):
+    nm, tgt, rar = r[0].strip(), r[1].strip(), r[2].strip()
+    assert tgt == '범용' and rar in GEN_RAR, (i, r[:3])
+    steps = []
+    for lv in range(6):
+        a, d, h, txt = (r[3 + lv * 4: 7 + lv * 4] + ['', '', '', ''])[:4]
+        t = txt.strip()
+        steps.append({'atk': pct(a), 'def': pct(d), 'hp': pct(h), 'fx': gparse(t), 'txt': '' if t in ('', '-') else t})
+    gen_out['gs%02d' % (i + 1)] = {'name': nm, 'rarity': GEN_RAR[rar], 'abs': 1, 'icon': 'img/gear/sigil_0_1.webp', 'steps': steps}
+assert len(gen_out) == len(grows) and len({v['name'] for v in gen_out.values()}) == len(gen_out)
+# 예전 범용 9종(g01~g09) → 새 증표 옮김은 tools/build_sigil_gacha.py (sigil_gen59_staging.sql)
+js = ('// GENERATED: python3 tools/build_sigil_v2.py (원본 data/sigil_v2_sheet.csv · 시트 증표 탭, data/sigil_gen_sheet.csv · 시트 범용증표 탭). 직접 고치지 말 것\n'
       '// 카드 id → { no, name, char, rarity, icon, steps[LV1..LV6]: { atk, def, hp (%, 단계마다 더함), fx: [{ s: 스킬 번호(0=모든 스킬)|[..], k, v }], txt } }\n'
       'export const SIGIL_V2 = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
-      '// 범용 증표 id → { name, rarity, kind, icon, steps } (아무 카드 1장에 장착)\n'
+      '// 범용 증표 id → { name, rarity(N·R·HR·SR·UR), abs: 1 (공·방·체 = 그 단계 값), icon, steps } (아무 카드 1장에 장착, 부가효과는 단계마다 쌓임)\n'
       'export const SIGIL_GEN = ' + json.dumps(gen_out, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 G = '7703759698107299042'
@@ -115,7 +143,7 @@ vals = ',\n'.join("  ('%s', '%s', %d, '%s', '%s'::jsonb)" % (cid, v['name'].repl
 gvals = ',\n'.join("  ('%s', '%s', '%s', '%s', '%s'::jsonb)" % (gid, v['name'], v['rarity'], v['icon'], json.dumps(v['steps'], ensure_ascii=False, separators=(',', ':'))) for gid, v in gen_out.items())
 srcs = ', '.join("('%s', 'exchange')" % cid for cid in out)
 sql = f"""-- =====================================================================
--- 증표 v2 (전용 40종 · LV1~6) sigil_defs 40행 넣기/바꾸기 + 조각 교환 허용 · 범용 증표 9종(표·제작·강화·장착) · 전투 스냅샷에 범용 증표. 삭제 없음. 여러 번 실행해도 안전.
+-- 증표 v2 (전용 40종 · LV1~6) sigil_defs 40행 넣기/바꾸기 + 조각 교환 허용 · 범용 증표 {len(gen_out)}종(표·제작·강화·장착) · 전투 스냅샷에 범용 증표. 삭제 없음. 여러 번 실행해도 안전.
 -- 기존 3종(민홍기·최윤희·임유리)은 같은 카드 id 라 이름·아이콘·효과만 새 것으로 바뀌고, 보유 단계·조각은 그대로.
 -- 전투 효과는 앱·엔진(js/sigil-v2.js)이 읽음. 이 표의 steps 는 참고용 사본.
 -- STAGING ONLY. 생성: python3 tools/build_sigil_v2.py (직접 고치지 말 것)
@@ -214,7 +242,7 @@ revoke all on function public._gear_snap(uuid, text) from public, anon, authenti
 commit;
 """
 grant = f"""-- =====================================================================
--- 테스트용 (관리자 stevejean77@gmail.com 계정만): 전용 증표 40종 + 범용 증표 9종 조각을 각각 530개(제작 + LV6 까지) 더해 줌.
+-- 테스트용 (관리자 stevejean77@gmail.com 계정만): 전용 증표 40종 + 범용 증표 {len(gen_out)}종 조각을 각각 530개(제작 + LV6 까지) 더해 줌.
 -- 다시 돌리면 530개씩 또 더해짐. STAGING ONLY. 선행: sigil_v2_staging.sql
 -- =====================================================================
 begin;
