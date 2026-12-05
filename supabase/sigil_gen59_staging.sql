@@ -78,15 +78,20 @@ insert into public.sigil_gen_defs (gid, name, rarity, icon, steps) values
   ('gs59', '깨지지 않은 얼음', 'UR', 'img/gear/sigil_0_1.webp', '[{"atk":4,"def":4,"hp":2,"fx":[{"s":0,"k":"g_atk","v":2},{"s":0,"k":"g_hp","v":3}],"txt":"공+2%, 체+3%"},{"atk":5,"def":5,"hp":3,"fx":[{"s":0,"k":"g_atk","v":3},{"s":0,"k":"g_def","v":3},{"s":0,"k":"g_hp","v":4}],"txt":"공+3%, 방+3%, 체+4%"},{"atk":5,"def":5,"hp":3,"fx":[{"s":0,"k":"g_bFreeze","v":30}],"txt":"일반 공격에 [동결] 속성 부여/ 30% 확률로 동결"},{"atk":5,"def":5,"hp":3,"fx":[{"s":0,"k":"g_bFreeze","v":15}],"txt":"동결 확률 15% 증가"},{"atk":7,"def":7,"hp":3,"fx":[{"s":0,"k":"g_atk","v":10}],"txt":"공+10%"},{"atk":7,"def":7,"hp":3,"fx":[{"s":0,"k":"dmg","v":7}],"txt":"모든 스킬 데미지 +7%"}]'::jsonb)
 on conflict (gid) do update set name = excluded.name, rarity = excluded.rarity, icon = excluded.icon, steps = excluded.steps;
 -- 2) 보유 옮기기 (예전 → 새): 단계는 더 높은 쪽, 조각은 더함, 장착 카드 그대로
-create temp table _gsig_mig on commit drop as
-  select x.user_id, m.new_gid, x.plus, x.frags, x.equipped_card from public.player_gsigils x join (values ('g01', 'gs33'), ('g02', 'gs34'), ('g03', 'gs35'), ('g04', 'gs48'), ('g05', 'gs49'), ('g06', 'gs44'), ('g07', 'gs56'), ('g08', 'gs52'), ('g09', 'gs50')) m(old_gid, new_gid) on m.old_gid = x.gid;
-delete from public.player_gsigils where gid in ('g01', 'g02', 'g03', 'g04', 'g05', 'g06', 'g07', 'g08', 'g09');
-insert into public.player_gsigils (user_id, gid, plus, frags, equipped_card)
-  select user_id, new_gid, plus, frags, equipped_card from _gsig_mig
-on conflict (user_id, gid) do update set
-  plus = case when public.player_gsigils.plus is null then excluded.plus when excluded.plus is null then public.player_gsigils.plus else greatest(public.player_gsigils.plus, excluded.plus) end,
-  frags = public.player_gsigils.frags + excluded.frags,
-  equipped_card = coalesce(public.player_gsigils.equipped_card, excluded.equipped_card);
+do $gsig_mig$
+declare v jsonb;
+begin
+  -- 임시 표 없이 한 블록에서 옮김 (SQL 편집기·풀러에서도 안전)
+  select coalesce(jsonb_agg(jsonb_build_object('user_id', x.user_id, 'new_gid', m.new_gid, 'plus', x.plus, 'frags', x.frags, 'equipped_card', x.equipped_card)), '[]'::jsonb) into v
+    from public.player_gsigils x join (values ('g01', 'gs33'), ('g02', 'gs34'), ('g03', 'gs35'), ('g04', 'gs48'), ('g05', 'gs49'), ('g06', 'gs44'), ('g07', 'gs56'), ('g08', 'gs52'), ('g09', 'gs50')) m(old_gid, new_gid) on m.old_gid = x.gid;
+  delete from public.player_gsigils where gid in ('g01', 'g02', 'g03', 'g04', 'g05', 'g06', 'g07', 'g08', 'g09');
+  insert into public.player_gsigils (user_id, gid, plus, frags, equipped_card)
+    select r.user_id, r.new_gid, r.plus, r.frags, r.equipped_card from jsonb_to_recordset(v) r(user_id uuid, new_gid text, plus int, frags int, equipped_card text)
+  on conflict (user_id, gid) do update set
+    plus = case when public.player_gsigils.plus is null then excluded.plus when excluded.plus is null then public.player_gsigils.plus else greatest(public.player_gsigils.plus, excluded.plus) end,
+    frags = public.player_gsigils.frags + excluded.frags,
+    equipped_card = coalesce(public.player_gsigils.equipped_card, excluded.equipped_card);
+end $gsig_mig$;
 -- 3) 예전 정의 지우기 (보유는 위에서 옮김)
 delete from public.sigil_gen_defs d where d.gid not in ('gs01', 'gs02', 'gs03', 'gs04', 'gs05', 'gs06', 'gs07', 'gs08', 'gs09', 'gs10', 'gs11', 'gs12', 'gs13', 'gs14', 'gs15', 'gs16', 'gs17', 'gs18', 'gs19', 'gs20', 'gs21', 'gs22', 'gs23', 'gs24', 'gs25', 'gs26', 'gs27', 'gs28', 'gs29', 'gs30', 'gs31', 'gs32', 'gs33', 'gs34', 'gs35', 'gs36', 'gs37', 'gs38', 'gs39', 'gs40', 'gs41', 'gs42', 'gs43', 'gs44', 'gs45', 'gs46', 'gs47', 'gs48', 'gs49', 'gs50', 'gs51', 'gs52', 'gs53', 'gs54', 'gs55', 'gs56', 'gs57', 'gs58', 'gs59') and not exists (select 1 from public.player_gsigils x where x.gid = d.gid);
 -- 4) 증표 뽑기
