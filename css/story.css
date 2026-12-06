@@ -418,6 +418,9 @@ span.story-lvpct { background: rgba(251,191,36,.12); border: 1px solid rgba(251,
 /* ===== 카드 뽑기방: 어비스 게이트 ===== */
 .gr-room{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#07060c}
 .gr-room .gr-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.gr-bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}
+.gr-bg-video.off{display:none}
+@media (prefers-reduced-motion: reduce){.gr-bg-video{display:none}}
 .gr-room::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at var(--gate-x,50%) var(--gate-y,75%),transparent 0,transparent 18%,rgba(0,0,0,.35) 70%);pointer-events:none}
 .gr-fx-img{position:absolute;max-width:none;pointer-events:none;opacity:0;mix-blend-mode:screen}
 .gr-open{animation:grOpen .75s ease-out forwards}

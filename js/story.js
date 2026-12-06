@@ -387,6 +387,7 @@
   let keepCardsScroll = false;
   function show(html, track = 'story') {
     if (!String(html).includes('id="story-dlg"')) storyMedia.cur?.dispose();   // 대사 화면을 떠나면 미디어 패널도 닫음
+    parkGachaBgVideo();   // 화면이 바뀌면 배경 영상을 떼 둠 (인재영입에서만 다시 붙임)
     bgm(track);
     const r = root(); r.innerHTML = `<div class="story-wrap">${UI(html)}</div>`;
     r.classList.remove('hidden'); $('start-screen').classList.add('hidden'); $('game').classList.add('hidden');
@@ -395,7 +396,7 @@
     // 대사·전투 결과로 바뀌는 즉시 메뉴를 숨김. 미디어 높이도 최종 레이아웃에서 잼.
     window.VRGnb?.paint?.(); window.VRTnb?.paint?.();
   }
-  function home() { cardsScroll = null; if (ext) { const e = ext; ext = null; $('story-pop')?.classList.add('hidden'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); repaintNav(); e.done?.(); return; }
+  function home() { parkGachaBgVideo(); cardsScroll = null; if (ext) { const e = ext; ext = null; $('story-pop')?.classList.add('hidden'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); repaintNav(); e.done?.(); return; }
     bgm('main'); root().classList.add('hidden'); $('start-screen').classList.remove('hidden'); mailBtn(); repaintNav(); }
   const repaintNav = () => { try { window.VRGnb?.paint?.(); window.VRTnb?.paint?.(true); } catch {} };   // 홈으로 돌아오면 상단·하단 메뉴 바로 다시 그림
   /** 바깥 화면에서 인재 육성 (레벨업·합성·장비): 보유 인재 + 상세 열기 → 돌아가기/처음으로 = done() */
@@ -2131,6 +2132,66 @@
   const gvOff = () => localStorage.getItem('vrGachaVideo') === '0' || !!navigator.connection?.saveData || !!window.TCG_FAST;
   const gvCache = {};
   /** 영입 화면 들어올 때: 첫 장면 그림 + 가장 자주 나오는 일반 영상만 미리 받아 둠 (나머지는 정보만) */
+  // 인재영입 배경 루프 영상. 화면을 열 때만 받고, 실패·동작 줄이기면 기존 그림만.
+  const GBVDIR = 'video/summon/';
+  let gbVid = null, gbHooked = false;
+  const gbOff = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData || !!window.TCG_FAST;
+  const gbName = () => portrait() ? 'summon_bg_mobile' : 'summon_bg_pc';
+  const gachaBgActive = () => !!($('gr-room') && !root()?.classList.contains('hidden') && !document.hidden && !$('gr-vid'));
+  function parkGachaBgVideo() {
+    if (!gbVid) return;
+    try { gbVid.pause(); } catch {}
+    gbVid.remove();
+  }
+  function syncGachaBgVideo(room) {
+    if (!room || gbOff()) { parkGachaBgVideo(); return; }
+    if (!gbVid) {
+      const v = document.createElement('video');
+      v.id = 'gr-bg-video'; v.className = 'gr-bg-video';
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true;
+      v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+      v.setAttribute('muted', ''); v.setAttribute('autoplay', '');
+      v.preload = 'auto'; v.controls = false; v.disablePictureInPicture = true;
+      v.setAttribute('aria-hidden', 'true');
+      v.addEventListener('error', () => { v.classList.add('off'); });
+      v.addEventListener('playing', () => { v.classList.remove('off'); });
+      gbVid = v;
+    }
+    const name = gbName();
+    if (gbVid.dataset.loaded !== name) {
+      gbVid.dataset.loaded = name;
+      gbVid.classList.remove('off');
+      gbVid.poster = `${GBVDIR}${name}.webp`;
+      gbVid.innerHTML = `<source src="${GBVDIR}${name}.mp4" type="video/mp4">`;
+      gbVid.load();
+    }
+    if (gbVid.parentNode !== room) {
+      const pick = room.querySelector('.gr-bg-pick');
+      const bg = room.querySelector('.gr-bg');
+      if (pick) room.insertBefore(gbVid, pick);
+      else if (bg?.nextSibling) room.insertBefore(gbVid, bg.nextSibling);
+      else room.appendChild(gbVid);
+    }
+    if (gachaBgActive()) gbVid.play().catch(() => { gbVid.classList.add('off'); });
+    else try { gbVid.pause(); } catch {}
+    if (!gbHooked) {
+      gbHooked = true;
+      matchMedia('(orientation: portrait), (max-aspect-ratio: 4/5)').addEventListener?.('change', () => {
+        const r = $('gr-room'); if (r) syncGachaBgVideo(r);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!gbVid) return;
+        if (gachaBgActive()) gbVid.play().catch(() => {});
+        else try { gbVid.pause(); } catch {}
+      });
+      const scr = root();
+      if (scr) new MutationObserver(() => {
+        if (!gbVid) return;
+        if (gachaBgActive()) gbVid.play().catch(() => {});
+        else try { gbVid.pause(); } catch {}
+      }).observe(scr, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
   function preloadGachaVideo() {
     if (gvOff()) return; const f = gvForm();
     ['normal', 'hr', 'sr', 'ur', 'mr'].forEach(k => { const n = `${k}_${f}`; if (gvCache[n]) return;
@@ -2148,6 +2209,7 @@
     const ov = document.createElement('div'); ov.className = 'gr-vid'; ov.id = 'gr-vid'; ov.setAttribute('aria-label', '영입 연출');
     const sk = document.createElement('button'); sk.type = 'button'; sk.className = 'gr-vid-skip'; sk.setAttribute('data-noemoji', ''); sk.textContent = 'SKIP ▶▶';
     ov.append(v, sk); document.body.appendChild(ov);
+    try { gbVid?.pause(); } catch {}
     const sAt = GVSTING[n], g = GLOW[grade] || 'n', sting = g === 'sr' ? 'gacha_sr' : ['ur', 'mr', 'lr'].includes(g) ? 'gacha_ur' : null;
     let stung = !sting; const fire = () => { if (stung) return; stung = true; window.TCG?.playStinger?.(`audio/${sting}.mp3`); };
     const ok = await new Promise(res => {
@@ -2170,6 +2232,7 @@
     if (ok) fire();
     try { v.pause(); } catch {}
     ov.classList.add('out'); setTimeout(() => ov.remove(), ok ? 220 : 0);
+    syncGachaBgVideo($('gr-room'));
     return ok;
   }
   /** 영상 → 실패하면 예전 게이트 연출. 영상이었으면 true (카드 공개 때 큰 섬광 빼기) */
@@ -2362,7 +2425,7 @@
         : pickup ? `<button class="gr-go" data-draw="1" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">1</small></button><button class="gr-go gr-go10" data-draw="10" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 10 ? '' : 'disabled'}>10회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">10</small></button>`
         : `<button class="gr-go" data-draw="1" ${(tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small>${ICN('ticket', '🎟️')}1</small></button><button class="gr-go gr-go10" data-draw="10" ${(tickets | 0) >= 10 ? '' : 'disabled'} title="HR 이상 1장 보장">10회 <small>${ICN('ticket', '🎟️')}10</small></button>${urTickets ? `<button class="gr-go gr-go-ur" data-draw="1" data-ur="1" title="고급 소환 UR 11명 중 1명 확정">UR 확정 <small>🎫1</small></button>` : ''}`}</div>
       ${daily || pickup ? '' : `<div class="gr-gem" id="gr-gem">${gemRow()}</div>`}</div>`, 'gacha');
-    gateLayout(); preloadGachaVideo();
+    gateLayout(); preloadGachaVideo(); syncGachaBgVideo($('gr-room'));
     if (forcedPullOn) root().querySelector('.story-shop')?.classList.add('gr-forced');   // 강제 영입: 나가기·탭·1회·젬 숨김
     bind(); resultOn = false; bindResultTap();
     root().querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { summonKind = b.dataset.kind; renderShop(); });
