@@ -2122,22 +2122,12 @@
     await wait(['ur', 'mr'].includes(g) ? 1300 : g === 'sr' ? 1050 : 800);
     room.classList.remove('busy'); fx.classList.add('settle');
   }
-  // ----- 영입 영상 (img/gacha/video/v1/<등급>_<mo|pc>.mp4, 소리 없음). 이번 뽑기 최고 등급 영상 1개만 → 끝나거나 SKIP 하면 카드 공개.
-  // 파일만 같은 이름으로 바꾸면 교체 끝 (새 버전 폴더면 GVID 만 v2 로). 못 불러오거나 느리면 예전 게이트 연출(playGate)로
-  const GVID = 'img/gacha/video/v1/';
-  const GVKEY = { 'NORMAL': 'normal', 'RARE': 'normal', 'HIGH RARE': 'hr', 'SUPER RARE': 'sr', 'ULTRA RARE': 'ur', 'MYTHIC RARE': 'mr', 'LEGENDARY RARE': 'mr' };
-  // 등급 스팅어(gacha_sr/ur)를 영상 안 빛이 커지는 순간에 맞춤 (초). N·HR 은 예전처럼 스팅어 없음
-  const GVSTING = { sr_mo: 1.5, sr_pc: 2.5, ur_mo: 0.8, ur_pc: 3.0, mr_mo: 2.0, mr_pc: 1.5 };
-  const gvForm = () => (innerWidth / Math.max(1, innerHeight) < 1 ? 'mo' : 'pc');   // 화면이 세로면 모바일 영상, 가로면 PC 영상
-  const gvOff = () => localStorage.getItem('vrGachaVideo') === '0' || !!navigator.connection?.saveData || !!window.TCG_FAST;
-  const gvCache = {};
-  /** 영입 화면 들어올 때: 첫 장면 그림 + 가장 자주 나오는 일반 영상만 미리 받아 둠 (나머지는 정보만) */
   // 인재영입 배경 루프 영상. 화면을 열 때만 받고, 실패·동작 줄이기면 기존 그림만.
   const GBVDIR = 'video/summon/';
   let gbVid = null, gbHooked = false;
   const gbOff = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData || !!window.TCG_FAST;
   const gbName = () => portrait() ? 'summon_bg_mobile' : 'summon_bg_pc';
-  const gachaBgActive = () => !!($('gr-room') && !root()?.classList.contains('hidden') && !document.hidden && !$('gr-vid'));
+  const gachaBgActive = () => !!($('gr-room') && !root()?.classList.contains('hidden') && !document.hidden);
   function parkGachaBgVideo() {
     if (!gbVid) return;
     try { gbVid.pause(); } catch {}
@@ -2212,56 +2202,11 @@
     room.appendChild(ev);
     setTimeout(() => ev.remove(), 2000);
   }
-  function preloadGachaVideo() {
-    if (gvOff()) return; const f = gvForm();
-    ['normal', 'hr', 'sr', 'ur', 'mr'].forEach(k => { const n = `${k}_${f}`; if (gvCache[n]) return;
-      const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-      v.preload = k === 'normal' || k === 'hr' ? 'auto' : 'metadata'; v.poster = `${GVID}${n}.webp`; v.src = `${GVID}${n}.mp4`; gvCache[n] = v; });
-  }
-  /** 영상 재생. 성공해서 끝까지(또는 SKIP) 보여줬으면 true, 못 틀었으면 false (→ 예전 연출) */
-  async function playGachaVideo(grade) {
-    if (gvOff()) return false;
-    const n = `${GVKEY[grade] || 'normal'}_${gvForm()}`;
-    let v = gvCache[n]; delete gvCache[n];
-    if (!v) { v = document.createElement('video'); v.preload = 'auto'; v.src = `${GVID}${n}.mp4`; }
-    v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.poster = `${GVID}${n}.webp`;
-    v.className = 'gr-vid-v'; v.controls = false; v.disablePictureInPicture = true;
-    const ov = document.createElement('div'); ov.className = 'gr-vid'; ov.id = 'gr-vid'; ov.setAttribute('aria-label', '영입 연출');
-    const sk = document.createElement('button'); sk.type = 'button'; sk.className = 'gr-vid-skip'; sk.setAttribute('data-noemoji', ''); sk.textContent = 'SKIP ▶▶';
-    ov.append(v, sk); document.body.appendChild(ov);
-    try { gbVid?.pause(); } catch {}
-    const sAt = GVSTING[n], g = GLOW[grade] || 'n', sting = g === 'sr' ? 'gacha_sr' : ['ur', 'mr', 'lr'].includes(g) ? 'gacha_ur' : null;
-    let stung = !sting; const fire = () => { if (stung) return; stung = true; window.TCG?.playStinger?.(`audio/${sting}.mp3`); };
-    const ok = await new Promise(res => {
-      let started = false, over = false;
-      const end = r => { if (over) return; over = true; clearTimeout(slow); clearTimeout(cap); clearInterval(dog); res(r); };
-      // 재생 중 멈춤(데이터 끊김) 감시: 2초 넘게 안 움직이면 바로 카드 공개로
-      let lastT = -1, still = 0; const dog = setInterval(() => { if (!started) return; if (v.currentTime !== lastT) { lastT = v.currentTime; still = 0; } else if ((still += 500) >= 2000) end(true); }, 500);
-      // 2.5초 안에 재생이 안 시작되면 (느린 망·오류·자동재생 막힘) 포기
-      const slow = setTimeout(() => { if (!started) end(false); }, 2500);
-      const cap = setTimeout(() => end(true), 15000);   // 혹시 멈춰도 15초 뒤엔 넘어감
-      v.addEventListener('playing', () => { started = true; }, { once: true });
-      v.addEventListener('error', () => end(started));
-      v.addEventListener('ended', () => end(true));
-      v.addEventListener('timeupdate', () => { if (sAt != null && v.currentTime >= sAt) fire(); });
-      sk.onclick = e => { e.stopPropagation(); if (!started) return end(false); fire(); end(true); };
-      ov.addEventListener('click', e => e.stopPropagation());
-      try { v.currentTime = 0; } catch {}
-      const p = v.play(); if (p?.catch) p.catch(() => end(false));
-    });
-    if (ok) fire();
-    try { v.pause(); } catch {}
-    ov.classList.add('out'); setTimeout(() => ov.remove(), ok ? 220 : 0);
-    syncGachaBgVideo($('gr-room'));
-    return ok;
-  }
-  /** 영상 → 실패하면 예전 게이트 연출. 영상이었으면 true (카드 공개 때 큰 섬광 빼기) */
+  /** 인재영입 문 열림 영상은 제거. 바로 카드 공개(+ SR 이상 공개 연출). 증표 소환은 playGate 유지. */
   async function playSummonFx(grade) {
-    $('gr-room')?.querySelectorAll('.gr-fx-img').forEach(x => x.remove());
-    if (await playGachaVideo(grade)) { return true; }
-    await playGate(grade); return false;
+    return false;
   }
-  /** UR 이상(UR·MR·LR) 크게 공개. 여러 장이면 높은 등급부터 한 장씩. 탭=다음, SKIP=남은 확대 전부 건너뛰고 결과로. 영상 SKIP은 여기 안 옴.
+  /** UR 이상(UR·MR·LR) 크게 공개. 여러 장이면 높은 등급부터 한 장씩. 탭=다음, SKIP=남은 확대 전부 건너뛰고 결과로.
    *  연출 스킵·움직임 줄이기여도 큰 카드는 보여주고 애니메이션만 뺌. 보이스는 가장 높은 UR 이상 1명만, 확대 시작 때 한 번. 반환: 확대를 띄웠으면 true */
   function isUrPlus(g) { return GORDER.indexOf(g) >= GORDER.indexOf('ULTRA RARE'); }
   async function playUrReveal(cards) {
@@ -2445,7 +2390,7 @@
         : pickup ? `<button class="gr-go" data-draw="1" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">1</small></button><button class="gr-go gr-go10" data-draw="10" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 10 ? '' : 'disabled'}>10회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">10</small></button>`
         : `<button class="gr-go" data-draw="1" ${(tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small>${ICN('ticket', '🎟️')}1</small></button><button class="gr-go gr-go10" data-draw="10" ${(tickets | 0) >= 10 ? '' : 'disabled'} title="HR 이상 1장 보장">10회 <small>${ICN('ticket', '🎟️')}10</small></button>${urTickets ? `<button class="gr-go gr-go-ur" data-draw="1" data-ur="1" title="고급 소환 UR 11명 중 1명 확정">UR 확정 <small>🎫1</small></button>` : ''}`}</div>
       ${daily || pickup ? '' : `<div class="gr-gem" id="gr-gem">${gemRow()}</div>`}</div>`, 'gacha');
-    gateLayout(); preloadGachaVideo(); preloadRarityReveal(); syncGachaBgVideo($('gr-room'));
+    gateLayout(); preloadRarityReveal(); syncGachaBgVideo($('gr-room'));
     if (forcedPullOn) root().querySelector('.story-shop')?.classList.add('gr-forced');   // 강제 영입: 나가기·탭·1회·젬 숨김
     bind(); resultOn = false; bindResultTap();
     root().querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { summonKind = b.dataset.kind; renderShop(); });
