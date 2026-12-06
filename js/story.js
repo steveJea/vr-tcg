@@ -2192,6 +2192,26 @@
       }).observe(scr, { attributes: true, attributeFilter: ['class'] });
     }
   }
+  // SR 이상 영입 공개 연출: 배경 영상 위 · 카드 UI 아래. 여러 장이면 가장 높은 등급 한 번.
+  const GREV = 'img/gacha/reveal/';
+  const GREV_OK = { 'SUPER RARE': 'sr', 'ULTRA RARE': 'ur', 'MYTHIC RARE': 'mr', 'LEGENDARY RARE': 'lr' };
+  function preloadRarityReveal() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    ['fx_pillar', 'fx_magic_circle', 'fx_shockwave_01', 'fx_shockwave_02', 'fx_sparkle_01', 'fx_sparkle_02', 'fx_sparkle_03']
+      .forEach(n => { const i = new Image(); i.src = `${GREV}${n}.webp`; });
+  }
+  function playRarityReveal(grade) {
+    const room = $('gr-room'), k = GREV_OK[grade];
+    if (!room || !k) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('vrTcgSkipFx') === '1' || window.TCG_FAST) return;
+    room.querySelectorAll('.gr-reveal').forEach(x => x.remove());
+    const ev = document.createElement('div');
+    ev.className = `gr-reveal gr-reveal-${k}`;
+    ev.setAttribute('aria-hidden', 'true');
+    ev.innerHTML = '<div class="gr-rev gr-rev-pillar"></div><div class="gr-rev gr-rev-circle"></div><div class="gr-rev gr-rev-wave gr-rev-w1"></div><div class="gr-rev gr-rev-wave gr-rev-w2"></div><div class="gr-rev gr-rev-spark gr-rev-s1"></div><div class="gr-rev gr-rev-spark gr-rev-s2"></div><div class="gr-rev gr-rev-spark gr-rev-s3"></div>';
+    room.appendChild(ev);
+    setTimeout(() => ev.remove(), 2000);
+  }
   function preloadGachaVideo() {
     if (gvOff()) return; const f = gvForm();
     ['normal', 'hr', 'sr', 'ur', 'mr'].forEach(k => { const n = `${k}_${f}`; if (gvCache[n]) return;
@@ -2425,7 +2445,7 @@
         : pickup ? `<button class="gr-go" data-draw="1" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">1</small></button><button class="gr-go gr-go10" data-draw="10" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 10 ? '' : 'disabled'}>10회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">10</small></button>`
         : `<button class="gr-go" data-draw="1" ${(tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small>${ICN('ticket', '🎟️')}1</small></button><button class="gr-go gr-go10" data-draw="10" ${(tickets | 0) >= 10 ? '' : 'disabled'} title="HR 이상 1장 보장">10회 <small>${ICN('ticket', '🎟️')}10</small></button>${urTickets ? `<button class="gr-go gr-go-ur" data-draw="1" data-ur="1" title="고급 소환 UR 11명 중 1명 확정">UR 확정 <small>🎫1</small></button>` : ''}`}</div>
       ${daily || pickup ? '' : `<div class="gr-gem" id="gr-gem">${gemRow()}</div>`}</div>`, 'gacha');
-    gateLayout(); preloadGachaVideo(); syncGachaBgVideo($('gr-room'));
+    gateLayout(); preloadGachaVideo(); preloadRarityReveal(); syncGachaBgVideo($('gr-room'));
     if (forcedPullOn) root().querySelector('.story-shop')?.classList.add('gr-forced');   // 강제 영입: 나가기·탭·1회·젬 숨김
     bind(); resultOn = false; bindResultTap();
     root().querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { summonKind = b.dataset.kind; renderShop(); });
@@ -2490,6 +2510,7 @@
           return `<div class="story-tk-card tk-flip g-${GLOW[x.grade]}" data-pulled="${esc(u || '')}" data-pid="${esc(c.id)}" data-suid="${esc(x.uid || '')}" role="button" tabindex="0" style="--fd:${(0.25 + i * STEP).toFixed(2)}s"><div class="tk-in"><div class="tk-back${backCls(x.grade)}"></div><div class="tk-front">${face}</div></div></div>`; }).join('');
         window.VRSoulstone?.decorate?.($('tk-result'));   // 최대 EX 중복 → "영혼석 +N" (서버 soulstone_pulls)
         $('tk-result').className = `story-tk-result n${r.cards.length}${multi && fxOff ? ' tk-skip' : ''}`;
+        playRarityReveal(bestG);
         { const cards = [...$('tk-result').children], best = gi(bestG);   // 폴리시4: 카드가 열리는 순간 등급별 빛 (UR 이상 화면 섬광은 가장 높은 등급 첫 장만)
           let flashed = false; rows.forEach(({ x }, i) => { const top = gi(x.grade) === best && gi(x.grade) >= gi('ULTRA RARE') && !flashed; if (top) flashed = true;
             const g = gi(x.grade) >= gi('ULTRA RARE') && !top ? 'SUPER RARE' : x.grade;
@@ -2534,6 +2555,7 @@
       el.dataset.pulled = newUids(before, [r.card_id])[0] || ''; el.dataset.pid = c.id; el.dataset.suid = r.uid || '';
       window.VRSoulstone?.decorate?.($('gacha-stage'));   // 최대 EX 중복 → "영혼석 +N"
       requestAnimationFrame(() => el.classList.add('flip'));
+      playRarityReveal(r.grade);
       window.VRPolish?.summon?.(r.grade, $('gacha-stage'), 450, { noScreen: vid });   // 폴리시4: 뒤집히는 순간 등급별 빛
       if (!urZoomed && r.grade === 'SUPER RARE') setTimeout(() => window.TCG?.gachaVoice?.(c.id), 600);   // UR 이상은 확대 때 재생. 여기선 SR만
       setTimeout(() => { const m = $('gacha-msg'); if (m) m.innerHTML = `<b class="g-text-${g}">${RAR[c.grade]} · ${esc(c.name)}</b>${r.count > 1 ? ` <span class="story-dup-inline">x${r.count}</span>` : ''}`; tick(); if ($('gacha-card') === el) resultOn = true; }, 900);

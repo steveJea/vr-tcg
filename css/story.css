@@ -422,6 +422,43 @@ span.story-lvpct { background: rgba(251,191,36,.12); border: 1px solid rgba(251,
 .gr-bg-video.off{display:none}
 @media (prefers-reduced-motion: reduce){.gr-bg-video{display:none}}
 .gr-room::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at var(--gate-x,50%) var(--gate-y,75%),transparent 0,transparent 18%,rgba(0,0,0,.35) 70%);pointer-events:none}
+/* SR 이상 공개 연출 (img/gacha/reveal, 흰 그림 → 등급색 마스크). 영상 위 · 카드 UI 아래 */
+.gr-reveal{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.gr-rev{position:absolute;pointer-events:none;mix-blend-mode:screen;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain}
+.gr-reveal-sr .gr-rev{background:#c084fc}
+.gr-reveal-ur .gr-rev{background:#f5c542}
+.gr-reveal-mr .gr-rev{background:#ef4444}
+.gr-reveal-lr .gr-rev{background:linear-gradient(180deg,#ff4d6d 0%,#ffd23f 28%,#4ade80 52%,#38bdf8 76%,#c084fc 100%);background-size:100% 220%}
+.gr-reveal-lr{animation:grRevHue 1.8s linear both}
+@keyframes grRevHue{to{filter:hue-rotate(70deg)}}
+.gr-rev-pillar{left:50%;top:0;bottom:0;width:min(72vw,980px);height:100%;transform:translateX(-50%);
+  -webkit-mask-image:url(../img/gacha/reveal/fx_pillar.webp);mask-image:url(../img/gacha/reveal/fx_pillar.webp);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  animation:grRevPillar 1.8s ease-out both}
+.gr-rev-circle{left:50%;top:50%;width:min(92vw,88vh,820px);height:min(92vw,88vh,820px);transform:translate(-50%,-50%);
+  -webkit-mask-image:url(../img/gacha/reveal/fx_magic_circle.webp);mask-image:url(../img/gacha/reveal/fx_magic_circle.webp);
+  animation:grRevCircle 1.8s ease-out both}
+.gr-rev-w1{left:50%;top:50%;width:min(90vw,90vh,900px);height:min(90vw,90vh,900px);transform:translate(-50%,-50%);
+  -webkit-mask-image:url(../img/gacha/reveal/fx_shockwave_01.webp);mask-image:url(../img/gacha/reveal/fx_shockwave_01.webp);
+  animation:grRevWave1 1.15s ease-out both}
+.gr-rev-w2{left:50%;top:50%;width:min(90vw,90vh,900px);height:min(90vw,90vh,900px);transform:translate(-50%,-50%);
+  -webkit-mask-image:url(../img/gacha/reveal/fx_shockwave_02.webp);mask-image:url(../img/gacha/reveal/fx_shockwave_02.webp);
+  animation:grRevWave2 .95s ease-out both .06s}
+.gr-rev-s1,.gr-rev-s2,.gr-rev-s3{left:50%;top:50%;width:min(100vw,110vh,1100px);height:min(100vw,110vh,1100px);transform:translate(-50%,-50%)}
+.gr-rev-s1{-webkit-mask-image:url(../img/gacha/reveal/fx_sparkle_01.webp);mask-image:url(../img/gacha/reveal/fx_sparkle_01.webp);animation:grRevSparkA 1.8s ease-out both .08s}
+.gr-rev-s2{-webkit-mask-image:url(../img/gacha/reveal/fx_sparkle_02.webp);mask-image:url(../img/gacha/reveal/fx_sparkle_02.webp);animation:grRevSparkB 1.8s ease-out both .16s}
+.gr-rev-s3{-webkit-mask-image:url(../img/gacha/reveal/fx_sparkle_03.webp);mask-image:url(../img/gacha/reveal/fx_sparkle_03.webp);animation:grRevSparkC 1.5s ease-out both .04s}
+@keyframes grRevPillar{0%{opacity:0;transform:translateX(-50%) scaleY(.12)}16%{opacity:1;transform:translateX(-50%) scaleY(1)}65%{opacity:.95}100%{opacity:0;transform:translateX(-50%) scaleY(1.04)}}
+@keyframes grRevCircle{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(0deg)}18%{opacity:.92;transform:translate(-50%,-50%) scale(1) rotate(10deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.06) rotate(48deg)}}
+@keyframes grRevWave1{0%{opacity:0;transform:translate(-50%,-50%) scale(.18)}14%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.15)}}
+@keyframes grRevWave2{0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}10%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.85)}}
+@keyframes grRevSparkA{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}14%{opacity:.95}100%{opacity:0;transform:translate(-50%,-44%) scale(1.18)}}
+@keyframes grRevSparkB{0%{opacity:0;transform:translate(-50%,-50%) scale(.7) rotate(-8deg)}16%{opacity:.9}100%{opacity:0;transform:translate(-46%,-54%) scale(1.22) rotate(12deg)}}
+@keyframes grRevSparkC{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+@media (prefers-reduced-motion: reduce){.gr-reveal{display:none}}
 .gr-fx-img{position:absolute;max-width:none;pointer-events:none;opacity:0;mix-blend-mode:screen}
 .gr-open{animation:grOpen .75s ease-out forwards}
 .gr-open.out{animation:grOut .5s ease-in forwards}
