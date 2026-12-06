@@ -4,7 +4,9 @@
 // 원화(KRW) 상품: 실결제(PG) 연결 전이라 테스트 서버에서만 '테스트 지급'(shop_buy). 운영은 상점 페이지 자체가 꺼져 있음.
 // 심연석 상점: shop_gem_buy(수량) · 장비 9칸 shop_gear_buy (매일 00시 KST 교체, 칸당 하루 1회). 무료 심연석부터 씀.
 (() => {
-  const TABS = [['pass', '시즌패스'], ['charge', '심연석 패키지'], ['pack', '아이템 패키지'], ['gem', '심연석 상점'], ['summon', '인재 소환'], ['popup', '팝업스토어']];
+  const TABS = [['pass', '시즌패스'], ['charge', '심연석 패키지'], ['pack', '아이템 패키지'], ['gem', '심연석 상점'], ['soul', '영혼석 상점'], ['summon', '인재 소환'], ['popup', '팝업스토어']];
+  const soulOn = () => !!window.VRSoulstone && !window.VRSoulstone.missing;   // 영혼석 상점 (js/soulstone.js · SQL 실행 전엔 숨김)
+  const tabsNow = () => TABS.filter(([id]) => id !== 'soul' || soulOn());
   const missing = e => /PGRST202|PGRST205|42883|42P01|Could not find|does not exist|shop unavailable/i.test(`${e?.code} ${e?.message}`);
   const n = v => Number(v || 0).toLocaleString('ko-KR');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -105,6 +107,7 @@
   function body() {
     if (!cache) return '<div class="shop-err">상점 정보를 불러오지 못했어요.</div>';
     if (tab === 'gem') return gemTab();
+    if (tab === 'soul') return '<div class="ss-shop" data-ss-host></div>';
     const list = (cache.products || []).filter(p => p.tab === tab);
     const banner = BANNER[tab] ? `<div class="shop-banner shop-banner-${tab}"><img src="${BANNER[tab]}" alt="" onerror="this.parentNode.classList.add('miss')"></div>` : '';
     const note = tab === 'pack' ? '<div class="shop-pack-head"><span class="shop-note">스페셜 소환권은 픽업 소환에 써요</span><button type="button" class="shop-rates" data-sp-rates>확률</button></div>'
@@ -151,16 +154,18 @@
   }
   function paint() {
     if (!host) return;
+    if (tab === 'soul' && !soulOn()) tab = 'gem';
     const c = cache || {};
     host.innerHTML = `<div class="shop" data-clarity-mask="true"><div class="shop-bal"><span>${GEM}<b>${n(c.gem)}</b><small>무료 ${n(c.free)} · 유료 ${n(c.paid)}</small></span>
       <span class="shop-tk">${TK}${n(c.tickets)} ${SPT}${n(c.special_tickets)}</span><button type="button" class="shop-mailbtn" data-mail aria-label="우편함">📮</button></div>
-      <p class="shop-mailnote">구매한 상품은 모두 📮 우편함으로 와요.</p>
-      <div class="shop-tabs" role="tablist">${TABS.map(([id, name]) => `<button type="button" role="tab" data-tab="${id}" class="${tab === id ? 'on' : ''} ${id === 'summon' ? 'out' : ''}">${name}${id === 'summon' ? ' ↗' : ''}</button>`).join('')}</div>${body()}</div>`;
+      ${tab === 'soul' ? '' : '<p class="shop-mailnote">구매한 상품은 모두 📮 우편함으로 와요.</p>'}
+      <div class="shop-tabs" role="tablist">${tabsNow().map(([id, name]) => `<button type="button" role="tab" data-tab="${id}" class="${tab === id ? 'on' : ''} ${id === 'summon' ? 'out' : ''}">${name}${id === 'summon' ? ' ↗' : ''}</button>`).join('')}</div>${body()}</div>`;
     host.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'summon') return goSummon(); tab = b.dataset.tab; paint(); });
     host.querySelectorAll('[data-sku]').forEach(b => b.onclick = () => buy(b.dataset.sku));
     host.querySelectorAll('[data-gem-item]').forEach(b => b.onclick = () => buyGem(b.dataset.gemItem));
     host.querySelectorAll('[data-gear]').forEach(b => b.onclick = () => buyGear(+b.dataset.gear));
     host.querySelector('[data-sgacha]')?.addEventListener('click', () => window.VRGear?.sigilGacha?.());
+    { const ss = host.querySelector('[data-ss-host]'); if (ss) window.VRSoulstone.mount(ss); }
     host.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const g = (cache?.gem_items || []).find(x => x.sku === b.dataset.q); if (!g) return; qty[g.sku] = Math.max(1, Math.min(g.max_qty | 0 || 99, (qty[g.sku] || 1) + (+b.dataset.d))); paint(); });
     host.querySelectorAll('[data-qi]').forEach(i => i.onchange = () => { const g = (cache?.gem_items || []).find(x => x.sku === i.dataset.qi); if (!g) return; qty[g.sku] = Math.max(1, Math.min(g.max_qty | 0 || 99, Math.floor(+i.value) || 1)); paint(); });
     host.querySelectorAll('[data-mail]').forEach(b => b.onclick = openMail);
