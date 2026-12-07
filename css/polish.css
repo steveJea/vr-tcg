@@ -111,3 +111,16 @@ button:not(:disabled):active, [role="button"]:active, .main-tile:active, .story-
 @keyframes sfxGlow { 0% { box-shadow: 0 0 0 0 var(--sc); } 30% { box-shadow: 0 0 22px 8px var(--sc); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .sfx-glow.sfx-lv3, .sfx-glow.sfx-sr { animation-duration: 1.1s; }
 @media (prefers-reduced-motion: reduce) { .sfx-glow { animation: none; } }
+
+/* 캐릭터 보이스 한글 자막 (js/voice.js VRSub) — 반투명 검은 띠 + 흰 글씨, 이름은 작은 금색. 최대 2줄, 클릭 통과 */
+.vr-sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;pointer-events:none;box-sizing:border-box;width:max-content;max-width:min(92vw,760px);padding:6px 14px;border-radius:10px;background:rgba(0,0,0,.66);color:#fff;font-size:clamp(14px,1.6vw,18px);line-height:1.45;font-weight:600;text-align:center;word-break:keep-all;overflow-wrap:anywhere;text-shadow:0 1px 2px rgba(0,0,0,.9);opacity:0;transition:opacity .18s ease-out}
+.vr-sub.on{opacity:1}
+.vr-sub .vr-sub-n{color:#facc15;font-size:.8em;font-weight:800;letter-spacing:-.01em}
+.vr-sub-battle,.vr-sub-float{position:fixed;left:50%;transform:translateX(-50%)}
+.vr-sub-battle{z-index:45;top:min(calc(50% + min(35vh,28.125vw) + 8px),calc(100% - 9.5rem))}
+@media (orientation:portrait){.vr-sub-battle{top:min(calc(50% + min(31vh,62.5vw) + 8px),calc(100% - 9.5rem))}}
+.vr-sub-float{z-index:9700;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.vr-sub-inline{position:relative;margin:4px auto 8px;max-width:100%}
+.gr-ur-zoom-meta .vr-sub-inline{margin:8px auto 0;font-size:15px}
+@media (orientation:landscape){.gr-ur-zoom-meta .vr-sub-inline{margin-left:0}}
+@media (prefers-reduced-motion:reduce){.vr-sub{transition:none}}
