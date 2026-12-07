@@ -1,4 +1,4 @@
-// 상점 개편 (supabase/shop_v2_staging.sql, 시트 68): 모든 지급은 우편, 시즌패스 30일·중복 불가, 아이템 패키지 월 제한,
+// 상점 개편 (supabase/shop_v2_staging.sql, 시트 68): 모든 지급은 우편, 시즌패스 31일·중복 불가, 아이템 패키지 월 제한,
 // 심연석 상점(수량·무료 먼저), 장비 9칸(하루 1회), 팝업스토어(계정 1회, 2·3일차 우편), 첫 구매 2배, 운영본 차단, 확인 SQL.
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -56,7 +56,7 @@ try{
  assert.equal(st.v,2);assert.equal(st.krw_test,true);
  const P=Object.fromEntries(st.products.map(p=>[p.sku,p]));
  assert.deepEqual(Object.keys(P).sort(),['gem_100','gem_1000','gem_3000','gem_500','gem_55000','level_1','pass_1','pass_2','pass_3','popup_first','popup_special','prem_10','prem_25','prem_45','spec_10','spec_25','spec_45']);
- assert.deepEqual(['pass_1','pass_2','pass_3'].map(k=>[P[k].name,P[k].price_krw,P[k].grant.days]),[['프리미엄 시즌패스',5500,30],['플러스 시즌패스',22000,30],['럭셔리 시즌패스',44000,30]]);
+ assert.deepEqual(['pass_1','pass_2','pass_3'].map(k=>[P[k].name,P[k].price_krw,P[k].grant.days]),[['프리미엄 시즌패스',5500,31],['플러스 시즌패스',22000,31],['럭셔리 시즌패스',44000,31]]);
  assert.deepEqual(['prem_10','prem_25','prem_45','spec_10','spec_25','spec_45','level_1'].map(k=>[P[k].price_krw,P[k].month_max]),[[11000,3],[33000,3],[66000,2],[11000,3],[33000,3],[66000,2],[22000,2]]);
  assert.deepEqual([P.prem_25.grant,P.prem_45.grant,P.spec_25.grant,P.spec_45.grant],[{tickets:25},{tickets:45},{special_tickets:25},{special_tickets:45}]);
  assert.deepEqual([P.popup_first.price_krw,P.popup_special.price_krw,P.popup_first.acct_max],[1650,16500,1]);
@@ -83,10 +83,10 @@ try{
  all=await claimAll(a);assert.deepEqual(all.got,{special_tickets:75,tickets:90});
  assert.equal(await special(a),s0+75);assert.equal(await tickets(a),t0+90);
  await buy(a,'level_1');all=await claimAll(a);assert.deepEqual(all.got,{cur:{gold:150000,blood:150000,shard:50000}});
- // season pass: 30 days, instant + today's daily by mail, cannot stack the same pass, others can
+ // season pass: 31 days, instant + today's daily by mail, cannot stack the same pass, others can
  r=await buy(b,'pass_3');
  const sp=(await q("select starts_on::text s, ends_on::text e from shop_passes where user_id=$1 and sku='pass_3'",[b]))[0];
- assert.equal(sp.s,today);assert.equal(await v("select ($1::date - $2::date)::int v",[sp.e,sp.s]),29);
+ assert.equal(sp.s,today);assert.equal(await v("select ($1::date - $2::date)::int v",[sp.e,sp.s]),30);
  await assert.rejects(buy(b,'pass_3'),/pass active/);
  assert.equal((await call('authenticated',b,'shop_status()')).products.find(p=>p.sku==='pass_3').pass_until,sp.e);
  await buy(b,'pass_1');await buy(b,'pass_2');
@@ -245,9 +245,9 @@ try{
   const f=swap(await read('supabase/shop_v2_gear_odds_staging.sql'));await db4.exec(f);await db4.exec(f);
   const r=(await db4.query(swap(await read('supabase/shop_v2_gear_odds_check_staging.sql')))).rows[0];
   assert.equal(r.ok,true);assert.equal(r.odds,'HR 95% · SR 4.9% · UR 0.1%');
-  // 옛 shop_v2 에는 '스페셜 시즌패스'가 남아 있어 새 이름 확인만 빠짐. 본문을 다시 돌리면 이름·장비 확률이 함께 맞음.
+  // 옛 shop_v2 에는 '스페셜 시즌패스'와 30일 기간이 남아 있어 이름·일수 확인이 빠짐. 본문을 다시 돌리면 이름·31일·장비 확률이 함께 맞음.
   const mid=(await db4.query(swap(await read('supabase/shop_v2_check_staging.sql')))).rows[0];
-  assert.equal(mid.missing,'pass_names',JSON.stringify(mid));
+  assert.equal(mid.missing,'pass:pass_1, pass:pass_2, pass:pass_3, pass_names',JSON.stringify(mid));
   await db4.exec(swap(await read('supabase/shop_v2_staging.sql')));
   assert.equal((await db4.query(swap(await read('supabase/shop_v2_check_staging.sql')))).rows[0].ok,true);
   assert.equal((await db4.query(swap(await read('supabase/shop_v2_gear_odds_check_staging.sql')))).rows[0].ok,true);
