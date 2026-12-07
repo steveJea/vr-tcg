@@ -18,7 +18,7 @@ CONF = {
     21: dict(sub='TESS', hero='금어진', video='DhuYTAFobvU', warn='이 챕터에는 괴롭힘·폭력·아동 학대·죽음 묘사가 포함되어 있어요.'),
     22: dict(sub='어떻게 널 잊어', hero='고세린', video='4uhVvcH59E4', warn='이 챕터에는 폭력·가족의 죽음·실종·인신매매 묘사가 포함되어 있어요.'),
     24: dict(sub='체크메이트', hero='임나리', video='Dp5M5CRSkkw', warn='이 챕터에는 폭력·폭동·죽음 묘사가 포함되어 있어요.'),
-    23: dict(sub='MY WILL', hero='정연아', video='JMr6R2dOizA', warn='이 챕터에는 폭력·인신매매·성범죄 암시·가족의 죽음 묘사가 포함되어 있어요.'),
+    23: dict(sub='MY WILL', hero='정연아', video='JMr6R2dOizA', warn='이 챕터에는 폭력·인신매매·가족의 죽음 묘사가 포함되어 있어요.'),
 }
 # 신규 전투 카드 대역 (PLACEHOLDER): 시트에 스탯이 없어 카드를 못 만듦 → 형님이 카드를 만들면 여기서 지우고 다시 생성
 STANDIN = {}   # 2026-11-26 형님 신규 카드 10544~10555 (캐릭터 시트 545~556행) 로 모든 대역 교체 완료
