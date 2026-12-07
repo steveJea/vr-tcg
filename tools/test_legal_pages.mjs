@@ -9,16 +9,16 @@ const root=new URL('../',import.meta.url),read=p=>readFile(new URL(p,root),'utf8
 const pages=await Promise.all(['terms.html','privacy.html'].map(read));
 for(const [i,html]of pages.entries()) {
  const {document:d}=parseHTML(html);assert.equal(d.documentElement.lang,'ko');assert.equal(d.querySelectorAll('h1').length,1);assert(d.title.includes('VR: Abyss Gate'));
- if(i===0){assert(!d.querySelector('.legal-draft'));assert(!html.includes('검토용 초안'));assert.match(html,/시행일: 2026년 12월 7일/);assert(html.includes('등급분류 후 기재'));assert(!html.includes('[게임물 이용등급·등급분류번호 입력 필요]'));}
- else{assert.match(d.querySelector('.legal-draft').textContent,/검토용 초안/);assert.match(d.querySelector('.legal-draft').textContent,/동의한 것으로 보지/);}
+ assert(!d.querySelector('.legal-draft'));assert(!html.includes('초안'));assert(!html.includes('검토용'));assert(!html.includes('legal-placeholder'));assert(!html.includes('[출시일 확정 시 기재]'));
+ assert.match(html,/시행일: 2026년 12월 7일/);assert.match(html,/공고일: 2026년 12월 7일/);assert.match(html,/2026년 12월 7일부터 시행합니다/);
+ if(i===0){assert(html.includes('등급분류 후 기재'));assert(!html.includes('[게임물 이용등급·등급분류번호 입력 필요]'));assert.match(html,/이 약관의 링크를 열람한 것만으로 동의한 것으로 보지 않습니다/);}
+ else{assert.match(html,/이 방침의 링크를 열람한 것만으로 개인정보 수집·국외 이전에 동의한 것으로 보지 않습니다/);}
  assert(d.querySelectorAll('h2').length>=10);assert(d.querySelector('main'));assert(d.querySelector('[href="/css/legal.css"]'));assert(!d.querySelector('script,iframe,form,input'));
  assert.match(d.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/default-src 'none'/);assert.equal(d.querySelector('meta[name="referrer"]').getAttribute('content'),'no-referrer');
- assert(html.includes('[출시일 확정 시 기재]'));
  assert(!html.includes('2026년 11월 16일'));
  for(const p of ['시행일 입력 필요','사업장 주소 입력 필요','통신판매업 신고번호·신고기관 입력 필요','고객문의 전화번호 입력 필요','연령 확인 방식·절차 확정 필요','결제사업자·상품별 판매/환불정책 확정 필요','확률형 아이템 정보공개 위치·내용 확정 필요','제재·이의제기 처리 기준 확정 필요','목적별 처리근거·선택 동의사항 확정 필요','기록별 보유기간·파기 일정 확정 필요','백업 보유·삭제 반영기간 확정 필요','백업 보관 일수 확정 필요','업체별 계약법인·개인정보 연락처 확인 필요','Supabase 프로젝트 리전·처리국가 확인 필요','업체별 로그·처리정보 보유기간 확인 필요','업체별 실제 처리·이전국가 확인 필요','Kakao 국외 처리·재위탁 여부 확인 필요','Naver 국외 처리·재위탁 여부 확인 필요','유형별 국외이전 근거·고지/동의 요건 확정 필요','이전 거부·철회 접수절차와 제한 범위 확정 필요','GA4 보유기간·법적근거·동의/거부 방식 확정 필요','운영 보안·파기·사고대응 절차 확인 필요'])assert(!html.includes('['+p+']'),p);
  for(const v of [COMPANY.address,'070-5275-5361'])assert(html.includes(v),v);
- const allowed=new Set(i===0?['출시일 확정 시 기재']:['출시일 확정 시 기재','게임물 이용등급·등급분류번호 입력 필요']);
- for(const m of html.matchAll(/class="legal-placeholder">\[([^\[\]]+)\]/g))assert(allowed.has(m[1]),'unexpected placeholder '+m[1]);
+ assert(!/class="legal-placeholder">/.test(html));
 
  for(const a of d.querySelectorAll('a[target="_blank"]'))assert(a.rel.includes('noopener')&&a.rel.includes('noreferrer'));
  for(const a of d.querySelectorAll('a')){if(a.getAttribute('href').startsWith('mailto:'))assert.equal(a.getAttribute('href'),'mailto:contact@entincode.co.kr');assert(!/javascript:/i.test(a.href));}
@@ -153,4 +153,4 @@ assert.match(shop,/href="\/terms.html#t7"/);
 const sitemap=await read('sitemap.xml');
 assert.match(sitemap,/shop-info\.html/);
 
-console.log('Legal pages: Korean draft/placeholders, current data/analytics/share/retention gaps, statutory refund/minors, accessible link-only UI, no trackers/forms, build allowlists/idempotent isolated overlay OK');
+console.log('Legal pages: effective 2026-12-07, no draft wording, current data/analytics/share/retention, statutory refund/minors, accessible link-only UI, no trackers/forms, build allowlists/idempotent isolated overlay OK');
