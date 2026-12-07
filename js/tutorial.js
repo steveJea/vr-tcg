@@ -14,7 +14,7 @@ const faceSrc = f => { const m = /^card:(\d+)$/.exec(f); return m ? `/img/bt_img
 function resolve(t) {
   if (!t) return null;
   const [k, n0] = String(t).split(':'), n = +(n0 || 0);
-  const cards = side => [...document.querySelectorAll(`#${side}-field [data-uid], #${side}-boss [data-uid]`)].filter(e => e.offsetParent);
+  const cards = side => [...document.querySelectorAll(`#${side}-field [data-uid], #${side}-boss [data-uid]`)].filter(e => e.offsetParent && !e.classList.contains('zoom-btn'));   // 🔍 확대 버튼도 data-uid 가 있어(PC 에서만 보임) 카드 번호가 밀리던 문제
   switch (k) {
     case 'my_card': return cards('me')[n] || null;
     case 'enemy_card': return cards('ai')[n] || null;
