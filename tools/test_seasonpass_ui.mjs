@@ -9,7 +9,7 @@ const document=window.document;
 const calls=[];const checkouts=[];
 const today=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const add=k=>new Date(Date.parse(today+'T00:00:00Z')+k*864e5).toISOString().slice(0,10);
-const products=[{sku:'pass_2',tab:'pass',name:'플러스 시즌패스',blurb:'',price_krw:22000,month_max:null,month_used:0,grant:{pass:true,days:30},first_open:false,pass_until:add(26)}];
+const products=[{sku:'pass_2',tab:'pass',name:'플러스 시즌패스',blurb:'',price_krw:22000,month_max:null,month_used:0,grant:{pass:true,days:31},first_open:false,pass_until:add(26)}];
 const pass=()=>({sku:'pass_2',seq:1,name:'플러스 시즌패스',starts_on:add(-3),ends_on:add(26),state:'active',claimed:[add(-2)],sent:[add(-3),add(-1),today]});
 window.__SHOP_MOCK=async(name,args)=>{calls.push({name,args});if(name==='shop_pass_days')return {today,via:'mail',mail_pending:3,passes:[pass()]};return {ok:true,v:2,gem:10,free:4,paid:6,krw_test:true,products,passes:[pass()]};};
 window.VRAsk=async()=>true;window.VRPayments={enabled:true,checkout(p){checkouts.push(p);}};
@@ -34,4 +34,4 @@ assert.equal(document.querySelector('[data-sku="pass_2"]').disabled,true,'same p
 const mb=[...document.querySelectorAll('[data-mail]')].find(b=>/우편함 가기/.test(b.textContent));assert.ok(mb);assert.match(mb.textContent,/\(3\)/);
 mb.click();assert.equal(opened.length,1);
 assert.equal(checkouts.length,0);
-console.log('Season pass UI: 30-day calendar, mail delivery (📮/예정/우편함 가기), no stacking, no Toss OK');
+console.log('Season pass UI: 31-day calendar, mail delivery (📮/예정/우편함 가기), no stacking, no Toss OK');

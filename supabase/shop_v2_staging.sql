@@ -4,7 +4,7 @@
 --
 -- 바뀌는 것
 --  1) 모든 상점 지급은 우편함으로만 (보관 기한 없음). 즉시 지급 = 바로 우편 1통, 기간 지급 = 날짜별 우편.
---  2) 시즌패스: 프리미엄 / 플러스 / 럭셔리 (30일, 같은 패스는 기간 중 다시 못 삼, 서로 다른 패스는 함께 가능). 매일 보상은 시트대로(행동력 → 무료 드링크).
+--  2) 시즌패스: 프리미엄 / 플러스 / 럭셔리 (31일, 같은 패스는 기간 중 다시 못 삼, 서로 다른 패스는 함께 가능). 매일 보상은 시트대로(행동력 → 무료 드링크).
 --  3) 심연석 패키지: 100 / 525 / 1,050 / 3,200 / 5,500 (첫 구매 2배 그대로).
 --  4) 아이템 패키지: 프리미엄 소환권 10·25·45, 스페셜 소환권 10·25·45, 레벨업 패키지. 옛 스페셜 소환권 10/45/160/220 은 판매 종료(비활성).
 --  5) 심연석 상점(심연석으로 구매, 무료 심연석 먼저): 프리미엄 소환권 150 · 스페셜 소환권 150 · 유료 드링크 100 (수량 선택)
@@ -139,14 +139,14 @@ alter table public.player_mail add column if not exists pass_key text;
 create unique index if not exists player_mail_pass_uniq on public.player_mail (user_id, pass_key) where pass_key is not null;
 
 -- ── 상품 (시트 그대로. 재실행하면 이 숫자로 되돌림) ───────────────────────────
--- 시즌패스 30일. payment_sku 없음 = 토스 결제 안 씀 (원화는 테스트 지급만).
+-- 시즌패스 31일. payment_sku 없음 = 토스 결제 안 씀 (원화는 테스트 지급만).
 insert into public.shop_products (sku,tab,name,blurb,price_krw,month_max,acct_max,sort,reward,payment_sku) values
- ('pass_1','pass','프리미엄 시즌패스','30일 매일 프리미엄 소환권 1 · 무료 드링크 1 · 골드 5,000',5500,null,null,30,
-  '{"pass":true,"days":30,"first":{},"daily":{"tickets":1,"drink_bound":1,"gold":5000}}',null),
- ('pass_2','pass','플러스 시즌패스','즉시 프리미엄 소환권 10 · 30일 매일 프리미엄 소환권 1 · 무료 드링크 2 · 골드 10,000 · 무료 심연석 50',22000,null,null,31,
-  '{"pass":true,"days":30,"first":{"tickets":10},"daily":{"tickets":1,"drink_bound":2,"gold":10000,"gem_free":50}}',null),
- ('pass_3','pass','럭셔리 시즌패스','즉시 스페셜 소환권 30 · 유료 심연석 300 · 30일 매일 프리미엄 소환권 1 · 무료 드링크 2 · 골드·피·조각 10,000 · 무료 심연석 100',44000,null,null,32,
-  '{"pass":true,"days":30,"first":{"special_tickets":30,"gem_paid":300},"daily":{"tickets":1,"drink_bound":2,"gold":10000,"blood":10000,"shard":10000,"gem_free":100}}',null),
+ ('pass_1','pass','프리미엄 시즌패스','31일 매일 프리미엄 소환권 1 · 무료 드링크 1 · 골드 5,000',5500,null,null,30,
+  '{"pass":true,"days":31,"first":{},"daily":{"tickets":1,"drink_bound":1,"gold":5000}}',null),
+ ('pass_2','pass','플러스 시즌패스','즉시 프리미엄 소환권 10 · 31일 매일 프리미엄 소환권 1 · 무료 드링크 2 · 골드 10,000 · 무료 심연석 50',22000,null,null,31,
+  '{"pass":true,"days":31,"first":{"tickets":10},"daily":{"tickets":1,"drink_bound":2,"gold":10000,"gem_free":50}}',null),
+ ('pass_3','pass','럭셔리 시즌패스','즉시 스페셜 소환권 30 · 유료 심연석 300 · 31일 매일 프리미엄 소환권 1 · 무료 드링크 2 · 골드·피·조각 10,000 · 무료 심연석 100',44000,null,null,32,
+  '{"pass":true,"days":31,"first":{"special_tickets":30,"gem_paid":300},"daily":{"tickets":1,"drink_bound":2,"gold":10000,"blood":10000,"shard":10000,"gem_free":100}}',null),
  ('gem_100','charge','심연석 100','첫 구매 2배',1100,null,null,1,'{"gem_paid":100,"gem_free":0,"first_double":true}','gem_100'),
  ('gem_500','charge','심연석 525','첫 구매 2배',5500,null,null,2,'{"gem_paid":500,"gem_free":25,"first_double":true}','gem_500'),
  ('gem_1000','charge','심연석 1,050','첫 구매 2배',11000,null,null,3,'{"gem_paid":1050,"gem_free":0,"first_double":true}','gem_1000'),
@@ -492,7 +492,7 @@ begin
  end if;
  insert into shop_purchases (user_id, sku, ym) values (uid, p.sku, mon) returning id into pid;
  if coalesce((p.reward->>'pass')::boolean, false) then
-  days := coalesce((p.reward->>'days')::int, 30);
+  days := coalesce((p.reward->>'days')::int, 31);
   if days < 1 or days > 90 then raise exception 'invalid grant'; end if;
   select coalesce(max(x.seq),0)+1 into s from shop_passes x where x.user_id=uid and x.sku=p.sku;
   start_on := today;
