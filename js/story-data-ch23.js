@@ -2141,7 +2141,7 @@ window.STORY_DATA.chapters.push({
   }
  ],
  "tagline": "",
- "warning": "이 챕터에는 폭력·인신매매·성범죄 암시·가족의 죽음 묘사가 포함되어 있어요.",
+ "warning": "이 챕터에는 폭력·인신매매·가족의 죽음 묘사가 포함되어 있어요.",
  "start": [
   {
    "speaker": "내레이션",
