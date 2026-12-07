@@ -140,6 +140,22 @@
     const mine = el;
     setTimeout(() => { if (cur || mine !== el) return; if (el.classList.contains('vr-sub-inline') && shown(document.getElementById('end-screen'))) return; el.remove(); }, 220);   // 승패 화면은 자리 유지(버튼 흔들림 방지)
   }
+  // 영어 내레이션 영상(스토리 오프닝 video/opening.mp4): ko.json v 의 [시작초, 끝초, 자막] 시간표대로. 소리 켠 재생만
+  const vKey = v => { const m = String(v.getAttribute?.('src') || v.currentSrc || '').match(/(?:^|\/)(video\/[^?#]+\.mp4)/); return m ? m[1] : null; };
+  function vstep(v) {
+    const cues = map?.v?.[vKey(v)]; if (!cues) return;
+    const t = v.currentTime, c = !v.muted && !v.paused ? cues.find(x => t >= x[0] && t < x[1]) : null;
+    if (!c) { if (cur === v) hide(v); return; }
+    if (!el) { el = document.createElement('div'); el.setAttribute('aria-live', 'polite'); el.setAttribute('data-noemoji', ''); }
+    if (cur !== v || parts[0] !== c[2]) {
+      cur = v; parts = [c[2]]; idx = -1;
+      el.innerHTML = '<span class="vr-sub-t"></span>'; paint(0);
+      if (el.parentNode !== document.body) document.body.appendChild(el);
+      el.className = 'vr-sub vr-sub-float vr-sub-video'; void el.offsetWidth; el.classList.add('on');
+    }
+  }
+  const onVid = e => { const v = e.target; if (!v || v.tagName !== 'VIDEO' || !vKey(v)) return; if (!map) { load().then(() => vstep(v)); return; } if (e.type === 'timeupdate' || e.type === 'play' || e.type === 'volumechange') vstep(v); else if (cur === v) hide(v); };
+  ['play', 'timeupdate', 'volumechange', 'pause', 'ended', 'emptied'].forEach(ev => document.addEventListener(ev, onVid, true));
   function bind(a) {
     if (!a || a._vrSub) return; a._vrSub = true;
     a.addEventListener('playing', () => show(a));
