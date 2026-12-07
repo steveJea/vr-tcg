@@ -504,3 +504,12 @@
 
 /* 노치·홈 지시바: 전투 화면이 잘리지 않게 */
 #game { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+
+/* 보이스 한글 자막 (js/voice.js): 화면 아래쪽 가운데, 손패 위. 클릭은 그대로 통과, 길면 줄바꿈 */
+#voice-sub { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(150px, 27vh, 240px)); transform: translateX(-50%); z-index: 2147483000;
+  width: max-content; max-width: min(92vw, 720px); pointer-events: none; text-align: center; opacity: 0; transition: opacity .2s; }
+#voice-sub.on { opacity: 1; }
+#voice-sub.vid { bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(36px, 9vh, 90px)); }
+#voice-sub .vs-in { display: inline-block; padding: 6px 14px; border-radius: 10px; background: rgba(0, 0, 0, .72); color: #fff; font-size: clamp(13px, 1.6vw, 17px); line-height: 1.45;
+  font-weight: 600; word-break: keep-all; overflow-wrap: anywhere; text-shadow: 0 1px 2px #000; }
+#voice-sub b { color: #fcd34d; font-weight: 800; margin-right: .5em; }
