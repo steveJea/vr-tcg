@@ -120,6 +120,7 @@ button:not(:disabled):active, [role="button"]:active, .main-tile:active, .story-
 .vr-sub-battle{z-index:45;top:min(calc(50% + min(35vh,28.125vw) + 8px),calc(100% - 9.5rem))}
 @media (orientation:portrait){.vr-sub-battle{top:min(calc(50% + min(31vh,62.5vw) + 8px),calc(100% - 9.5rem))}}
 .vr-sub-float{z-index:9700;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
+.vr-sub-video{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 58px)}
 .vr-sub-inline{position:relative;margin:4px auto 8px;max-width:100%}
 .gr-ur-zoom-meta .vr-sub-inline{margin:8px auto 0;font-size:15px}
 @media (orientation:landscape){.gr-ur-zoom-meta .vr-sub-inline{margin-left:0}}

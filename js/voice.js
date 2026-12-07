@@ -148,3 +148,38 @@
   }
   window.VRSub = { bind, load, get map() { return map; } };
 })();
+
+// ===== 영어 내레이션 영상 한글 자막 (2026-12-07, 등급분류 한글화) =====
+// 스토리 오프닝(video/opening.mp4)처럼 영어 내레이션이 있는 영상: data/voice/ko.json 의 v { '<영상 경로>': [[시작초, 끝초, 한글], …] } 대로
+// 재생 위치에 맞춰 영상 아래쪽에 자막. 음소거·멈춤·끝나면 사라짐. 영상·소리·연출은 건드리지 않음. 문서에 붙은 <video> 재생을 캡처로 잡음.
+(() => {
+  if (typeof document === 'undefined' || !document.createElement || !document.addEventListener) return;
+  const TAIL = 0.6, MIN = 1.5;
+  const keyOf = v => { const m = String(v.getAttribute?.('src') || v.currentSrc || '').match(/(?:^|\/)(video\/[^?#]+\.mp4)(?:$|[?#])/); return m ? m[1] : null; };
+  function cues(v) { const m = window.VRSub?.map; return m?.v?.[v._vrVidKey] || null; }
+  function tick(v) {
+    const list = cues(v); if (!list) return;
+    const t = v.currentTime, c = !v.paused && !v.muted ? list.find(x => t >= x[0] && t < Math.max(x[1] + TAIL, x[0] + MIN)) : null;
+    let el = v._vrVidSub;
+    if (!c) { if (el) el.classList.remove('on'); return; }
+    if (!el || !el.isConnected) {
+      el = v._vrVidSub = document.createElement('div'); el.className = 'vr-sub vr-sub-video'; el.setAttribute('aria-live', 'polite'); el.setAttribute('data-noemoji', '');
+      (v.parentNode || document.body).appendChild(el);
+    }
+    if (el._c !== c) { el._c = c; el.textContent = c[2]; }
+    el.classList.add('on');
+  }
+  function hook(e) {
+    const v = e.target; if (!v || v.tagName !== 'VIDEO') return;
+    const k = keyOf(v); if (!k) return;
+    const go = () => {
+      if (!window.VRSub?.map?.v?.[k]) return;
+      v._vrVidKey = k;
+      if (!v._vrVid) { v._vrVid = true; ['timeupdate', 'pause', 'ended', 'seeked', 'volumechange'].forEach(ev => v.addEventListener(ev, () => tick(v))); ['emptied', 'error'].forEach(ev => v.addEventListener(ev, () => v._vrVidSub?.remove())); }
+      tick(v);
+    };
+    if (window.VRSub?.map) go(); else window.VRSub?.load?.()?.then?.(go);
+  }
+  document.addEventListener('play', hook, true);
+  document.addEventListener('volumechange', hook, true);   // 자동재생이 막혀 음소거로 시작 → ▶ 눌러 소리 켤 때
+})();
