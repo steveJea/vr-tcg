@@ -2,3 +2,6 @@ User-agent: *
 Allow: /
 
 Sitemap: https://ag.violenceroyale.com/sitemap.xml
+
+#DaumWebMasterTool:4f4ceef9a793b7d8d7e1238c6ae1c7f1005b7fb466986742fd44901013b8b4a6:1kNYC9tT1d+z9+cZN4i42A==
+#DaumWebMasterTool:9a5702dd175216d17c45ddd3922f9997aa82f32a1237d10bf475be35dce9be8a:1kNYC9tT1d+z9+cZN4i42A==
