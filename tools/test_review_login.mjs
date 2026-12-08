@@ -31,7 +31,7 @@ function env({ ready = true, signIn }) {
   const { document } = parseHTML('<!doctype html><html><head></head><body></body></html>');
   const history = { calls: [], replaceState(...a) { this.calls.push(a); } };
   const win = { VRCloud: { ready, sb: ready ? { auth: { signInWithPassword: signIn } } : null }, setInterval, clearInterval, setTimeout, clearTimeout,
-    location: { href: 'https://ag.example/?review=1&x=2' }, history };
+    location: { href: 'https://ag.example/?review=1&x=2', replaced: [], replace(u) { this.replaced.push(u); } }, history };
   return { document, win, history };
 }
 const submit = async (document, id, pw) => {
@@ -51,7 +51,7 @@ const submit = async (document, id, pw) => {
   await submit(e.document, 'Gcrb01', 'pw-test');
   assert.deepEqual(calls, [{ email: 'gcrb01@violenceroyale.com', password: 'pw-test' }]);
   assert.equal(e.document.querySelector('#review-login-ov'), null);
-  assert.equal(e.history.calls.at(-1)[2], '/?x=2');
+  assert.deepEqual(e.win.location.replaced, ['/?x=2'], '로그인 뒤 review 를 뺀 주소로 새로고침');
 }
 { // 실패: 안내만 보이고 창은 남는다 (어떤 정보도 알려 주지 않음)
   const e = env({ signIn: async () => ({ data: null, error: { code: 'invalid_credentials', message: 'Invalid login credentials' } }) });
