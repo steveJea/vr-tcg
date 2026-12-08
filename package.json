@@ -22,7 +22,7 @@
     "build:production:worker": "node tools/build_production_assets.mjs",
     "deploy:production:worker": "npm run check:hosting && npm run build:production:worker && wrangler deploy --config wrangler.production.jsonc",
     "test:hosting:integration": "node tools/test_media_range_integration.mjs && node tools/test_media_range_integration.mjs --production",
-    "test:auth": "node tools/test_review_login.mjs && node tools/test_kakao_auth.mjs && node tools/test_kakao_profile_sql.mjs && node tools/test_oauth_link_callback.mjs && node tools/test_x_auth.mjs && node tools/test_naver_auth.mjs && node tools/test_naver_userinfo.mjs",
+    "test:auth": "node tools/test_review_login.mjs && node tools/test_review_accounts_sql.mjs && node tools/test_kakao_auth.mjs && node tools/test_kakao_profile_sql.mjs && node tools/test_oauth_link_callback.mjs && node tools/test_x_auth.mjs && node tools/test_naver_auth.mjs && node tools/test_naver_userinfo.mjs",
     "test:legal": "node tools/test_legal_pages.mjs && node tools/test_ga_consent.mjs && node tools/test_consent_sql.mjs && node tools/test_consent_ui.mjs && node tools/test_account_withdraw.mjs && node tools/test_age_gate_sql.mjs && node tools/test_age_verify_sql.mjs && node tools/test_age_verify.mjs && node tools/sync_company_info.mjs --check && node tools/test_identity_verify.mjs",
     "sync:company": "node tools/sync_company_info.mjs",
     "shoot:danal": "node tools/shoot_danal_captures.mjs",
