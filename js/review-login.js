@@ -68,12 +68,15 @@ export function mount(win, doc) {
       const { error } = await cloud().sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
       // 로그인 뒤의 동의·닉네임·입장 확인은 기존 cloud.js 흐름이 그대로 이어서 처리한다.
+      // 로그인 직후 화면이 바로 바뀌지 않는 경우가 있어, 저장된 로그인으로 처음부터 다시 연다(새로고침).
       pwInput.value = '';
+      let next = '/';
       try {
         const url = new URL(win.location.href); url.searchParams.delete('review');
-        win.history.replaceState(null, '', url.pathname + url.search + url.hash);
+        next = url.pathname + url.search + url.hash;
       } catch {}
       close();
+      win.location.replace(next);
     } catch (err) {
       msg.textContent = reviewLoginMessage(err);
       busy = false; go.disabled = false; pwInput.value = ''; pwInput.focus();
