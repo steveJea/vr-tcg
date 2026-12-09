@@ -16,7 +16,7 @@ const [html, game, inst, css, manTxt, stage, prod] = await Promise.all([
 
 const man = JSON.parse(manTxt);
 assert.equal(man.name, 'Violence Royale : The Abyss Gate');
-assert.equal(man.short_name, 'VR 어비스게이트');
+assert.equal(man.short_name, '어비스게이트');
 assert.equal(man.start_url, '/');
 assert.equal(man.scope, '/');
 assert.equal(man.display, 'fullscreen');
@@ -44,7 +44,7 @@ assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
 assert.match(html, /name="mobile-web-app-capable" content="yes"/);
 assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);
 assert.match(html, /name="apple-mobile-web-app-status-bar-style" content="black-translucent"/);
-assert.match(html, /name="apple-mobile-web-app-title" content="VR 어비스게이트"/);
+assert.match(html, /name="apple-mobile-web-app-title" content="어비스게이트"/);
 assert.match(html, /id="main-pwa-install"/);
 assert.match(html, /홈 화면에 추가/);
 assert.match(html, /src="js\/pwa-install\.js"/);

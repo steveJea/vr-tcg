@@ -8,7 +8,7 @@ import {COMPANY,ADDRESSES,ACTIVE_ADDRESS} from './company_info.mjs';
 const root=new URL('../',import.meta.url),read=p=>readFile(new URL(p,root),'utf8');
 const pages=await Promise.all(['terms.html','privacy.html'].map(read));
 for(const [i,html]of pages.entries()) {
- const {document:d}=parseHTML(html);assert.equal(d.documentElement.lang,'ko');assert.equal(d.querySelectorAll('h1').length,1);assert(d.title.includes('VR: Abyss Gate'));
+ const {document:d}=parseHTML(html);assert.equal(d.documentElement.lang,'ko');assert.equal(d.querySelectorAll('h1').length,1);assert(d.title.includes('Violence Royale : The Abyss Gate'));
  assert(!d.querySelector('.legal-draft'));assert(!html.includes('초안'));assert(!html.includes('검토용'));assert(!html.includes('legal-placeholder'));assert(!html.includes('[출시일 확정 시 기재]'));
  assert.match(html,/시행일: 2026년 12월 7일/);assert.match(html,/공고일: 2026년 12월 7일/);assert.match(html,/2026년 12월 7일부터 시행합니다/);
  if(i===0){assert(html.includes('등급분류 후 기재'));assert(!html.includes('[게임물 이용등급·등급분류번호 입력 필요]'));assert.match(html,/이 약관의 링크를 열람한 것만으로 동의한 것으로 보지 않습니다/);}

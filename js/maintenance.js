@@ -41,7 +41,7 @@
     ov.setAttribute('aria-modal', 'true');
     ov.setAttribute('aria-labelledby', 'mt-title');
     ov.innerHTML = `<div class="mt-card" data-clarity-mask="true">
-      <img class="mt-logo" src="img/ui/main/logo.webp" alt="">
+      <img class="mt-logo" src="img/ui/main/logo_v2.webp" alt="">
       <h1 id="mt-title" class="mt-title">점검 중</h1>
       <p class="mt-msg" id="mt-msg"></p>
       <p class="mt-until" id="mt-until" hidden></p>
