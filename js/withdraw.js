@@ -135,9 +135,8 @@ async function cancelSchedule({ keepSession = true, after } = {}) {
 }
 
 export function openDialog(mode = 'auto', st = null) {
-  const logged = !!user();
-  const kind = mode === 'account' || (mode === 'auto' && logged) ? 'account' : 'guest';
-  const ov = openOv(kind === 'account' ? accountIntro(st) : guestIntro(), { lock: false });
+  if (!user() || mode === 'guest') return null;
+  const ov = openOv(accountIntro(st), { lock: false });
   ov.addEventListener('click', async e => {
     const act = e.target.closest('[data-wd]')?.dataset.wd;
     if (!act) return;
@@ -186,8 +185,8 @@ export async function paintSettings() {
     return;
   }
   if (!user()) {
-    box.innerHTML = `<div class="set-row wd-row-set"><span class="set-label">이 기기 기록 삭제<small>게스트 진행만 지워져요</small></span><button id="main-withdraw" class="set-toggle as-btn wd-btn" type="button">삭제</button></div>`;
-    $('main-withdraw').onclick = () => openDialog('guest');
+    box.innerHTML = '';
+    box.classList.add('hidden');
     return;
   }
   if (st.scheduled) {

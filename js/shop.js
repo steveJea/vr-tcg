@@ -173,6 +173,7 @@
   }
   function draw(b) { host = b; host.innerHTML = '<div class="shop" data-clarity-mask="true"><div class="shop-note">불러오는 중…</div></div>'; Promise.all([refresh(), loadDays()]).then(() => { if (host === b) paint(); }); }
   function open(next) {
+    if (window.VRPlay && !window.VRPlay.canPlay()) return null;
     const logged = window.VRCloud?.user || window.__SHOP_MOCK || window.__GEM_MOCK;
     if (!on()) return null;
     if (!logged) return toast('로그인이 필요해요');

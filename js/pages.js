@@ -34,6 +34,7 @@
   }
   /** 페이지 열기: 기록에 한 칸 추가 (같은 페이지 다시 열기 = 내용만 바꿈) */
   function open(name, params = {}) {
+    if (window.VRPlay && !window.VRPlay.canPlay()) return false;
     if (!REG[name]) return false;
     const top = stack[stack.length - 1];
     if (top?.name === name) { top.params = params; draw(0); return true; }

@@ -111,6 +111,7 @@
   const enterPage = () => { try { if (window.VRPages && !inPage()) window.VRPages.open('quest'); } catch (e) { console.error('[quest] page', e); } };
 
   async function open() {
+    if (window.VRPlay && !window.VRPlay.canPlay()) return;
     if (window.VRUnlocks && !window.VRUnlocks.guard('tower')) return;
     const api = A();
     if (!api || !window.TCG?.ready) return;

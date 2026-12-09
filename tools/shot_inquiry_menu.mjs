@@ -1,4 +1,5 @@
-// 테섭 게임설정 메뉴(문의하기 타일) + 타일 눌렀을 때 문의 창 캡처. 실제 테섭, 게스트 상태.
+// 테섭 게임설정 메뉴(문의하기 타일) + 타일 눌렀을 때 문의 창 캡처.
+// 게스트 플레이는 없다. 로그인된 세션이 아니면 로그인 화면만 보인다.
 // 실행: node tools/shot_inquiry_menu.mjs /workspace/inquiry_caps [테섭 URL]
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,8 +13,7 @@ for (const [tag, w, h] of [['pc', 1440, 900], ['mobile', 390, 844]]) {
   await page.setViewport({ width: w, height: h, deviceScaleFactor: 2, isMobile: w < 600, hasTouch: w < 600 });
   await page.goto(STG, { waitUntil: 'networkidle2', timeout: 90000 }).catch(() => {});
   await page.waitForFunction(() => window.VRInquiry && window.VRMenu, { timeout: 60000 });
-  await page.evaluate(() => document.getElementById('intro-guest')?.click()); await wait(800);
-  await page.evaluate(() => document.querySelector('#vr-confirm [data-yn="y"]')?.click()); await wait(3000);
+  await wait(800);
   // 튜토리얼 안내 등 겹친 창 숨김
   await page.evaluate(() => { document.querySelectorAll('body *').forEach(el => { if (el.closest('#main-menu-pop') || el.querySelector('#main-menu-pop')) return; const cs = getComputedStyle(el); if (cs.position === 'fixed' && +cs.zIndex > 40 && el.offsetWidth > 200) el.style.display = 'none'; }); });
   await page.evaluate(() => window.VRMenu.open()); await wait(800);

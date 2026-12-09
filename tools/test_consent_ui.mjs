@@ -50,7 +50,7 @@ window.VRCloud = { user: null }; C.paintSettings(); assert(box.classList.contain
 const cloud = await readFile('js/cloud.js', 'utf8'), html = await readFile('index.html', 'utf8');
 assert.match(cloud, /import \{ ensureConsent \} from '\.\/consent\.js';/);
 assert.match(cloud, /import \{ ensureAgeGate \} from '\.\/age-gate\.js';/);
-assert.match(cloud, /if \(!await ensureConsent\(sb, u, \{ onDecline: logout \}\)\) return;\n\s*if \(version !== userVersion\) return;\n\s*if \(!await ensureAgeGate\(sb, u\)\) return;\n\s*if \(version !== userVersion\) return;\n\s*if \(profile && profile\.nick_set === false\) askNickname\(true\);/);
+assert.match(cloud, /if \(!await ensureConsent\(sb, u, \{ onDecline: logout \}\)\) return;\n\s*if \(version !== userVersion\) return;\n\s*if \(!await ensureAgeGate\(sb, u\)\) return;\n\s*if \(version !== userVersion\) return;\n\s*window\.VRPlay\?\.set\?\.\(true\);\n\s*if \(profile && profile\.nick_set === false\) askNickname\(true\);/);
 assert.match(html, /<div id="consent-settings" class="hidden" data-clarity-mask="true"><\/div>/);
 await tick();
 console.log('Consent UI: required 3 gate, 전체 동의, decline→logout, SQL-missing local save + later sync, re-ask on new version, settings marketing toggle OK');

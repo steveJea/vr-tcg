@@ -99,6 +99,7 @@ const dleft = () => { const e = st?.season_end ? new Date(st.season_end) : null;
 
 // ---- 메인 ----
 export async function open() {
+  if (window.VRPlay && !window.VRPlay.canPlay()) return;
   if (window.VRUnlocks) {
     if (!window.VRUnlocks.guard('pvp_hr')) return;
     if (!window.VRUnlocks.allowed(window.VRUnlocks.pvpKey(view.league,view.mode))) { view.league='hr'; view.mode='1v1'; save(); }

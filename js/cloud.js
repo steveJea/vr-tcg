@@ -1,6 +1,6 @@
 // ===== 계정 + 클라우드 저장 (Supabase) =====
-// 로그아웃 상태는 기존과 동일하게 게스트(브라우저 저장)로 플레이.
-// Supabase 접속 실패 시 조용히 게스트 모드로 동작.
+// 로그인 전에는 플레이하지 않음. 본인인증은 ensureAgeGate(서버 플래그)가 통과한 뒤에만 로비를 연다.
+// 접속 실패·미등록 주소도 로비로 들어가지 않는다.
 import { config } from './config.js';
 import { ensureConsent } from './consent.js';
 import { ensureAgeGate } from './age-gate.js';
@@ -20,6 +20,12 @@ let sb = null, user = null, profile = null, ready = false, pushTimer = null, app
 let oauthProviders = { kakao:false, x:null, naver:false };
 let oauthBusy = false, oauthTimer = null, userVersion = 0;
 const $ = id => document.getElementById(id);
+function gateNote(message) {
+  const el = document.getElementById('intro-status');
+  if (!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function readLocal() {
@@ -184,6 +190,7 @@ async function login(provider) {
 }
 async function linkProvider(provider) { return startOAuth(provider, true); }
 async function logout() {
+  window.VRPlay?.hold?.();
   try { await push(); await sb.auth.signOut(); } catch {}
   takeLinkIntent(sessionStorage, SUPABASE_URL);
   clearTimeout(oauthTimer); oauthTimer = null; oauthBusy = false; ++userVersion; document.getElementById('nick-ov')?.remove(); document.getElementById('consent-ov')?.remove(); user = null; profile = null; render(); fireUser();
@@ -193,7 +200,7 @@ async function logout() {
 
 async function init() {
   // 미등록 주소·아직 준비 안 된 테스트 DB는 SDK/로그인/DB 요청 자체를 시작하지 않음.
-  if (!config.enabled) { render(); return; }
+  if (!config.enabled) { window.VRPlay?.hold?.(); gateNote('지금은 로그인할 수 없어요.'); render(); return; }
   // Snapshot BEFORE SDK init: older auth-js treats PKCE error fragments as an
   // invalid flow and can discard the valid signed-in session on link conflict.
   const callback = readOAuthCallback(location);
@@ -207,11 +214,13 @@ async function init() {
     const returned = await resolveOAuthReturn(sb.auth, callback, linkIntent, data?.session?.user || null, initError);
     if (returned.retry) saveLinkIntent(sessionStorage, SUPABASE_URL, linkIntent);
     ready = true;
+    gateNote('');
     const onUser = async u => {
       const isNew = u && u.id !== user?.id;
       const version = ++userVersion;
       if ((u?.id || null) !== (user?.id || null)) document.getElementById('nick-ov')?.remove();
       user = u || null; profile = null;
+      window.VRPlay?.hold?.();
       fireUser();
       if (!u) return render();
       loadRecord();
@@ -224,11 +233,12 @@ async function init() {
       // 탈퇴 유예 중이면 먼저 취소 여부를 물어봄 (취소하지 않으면 로그아웃, 예약은 유지)
       if (!await ensureWithdrawActive(sb, u, { onKeepScheduled: logout })) return;
       if (version !== userVersion) return;
-      // 첫 로그인 동의 (js/consent.js): 현재 버전 동의가 없으면 게임 전에 한 번. 동의 안 함 → 로그아웃(게스트)
+      // 첫 로그인 동의 (js/consent.js): 현재 버전 동의가 없으면 게임 전에 한 번. 동의 안 함 → 로그아웃
       if (!await ensureConsent(sb, u, { onDecline: logout })) return;
       if (version !== userVersion) return;
       if (!await ensureAgeGate(sb, u)) return;
       if (version !== userVersion) return;
+      window.VRPlay?.set?.(true);
       if (profile && profile.nick_set === false) askNickname(true);
     };
     // Register before profile I/O: account changes must invalidate old responses.
@@ -247,8 +257,12 @@ async function init() {
       notify(returned.message);
     }
   } catch (e) {
-    console.warn('[cloud] Supabase 연결 실패 - 게스트 모드', e);
-    sb = null; ready = false; render();
+    console.warn('[cloud] Supabase 연결 실패', e);
+    sb = null; ready = false; user = null;
+    window.VRPlay?.hold?.();
+    gateNote('지금은 로그인할 수 없어요.');
+    render();
+    fireUser();
   }
 }
 // ===== 닉네임 (supabase/nickname.sql: set_nickname / nickname_check) =====

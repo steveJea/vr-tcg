@@ -147,7 +147,10 @@ for (const [id, provider] of [['intro-login','google'],['intro-login-kakao','kak
   assert(!mainMenu.includes(`$('`+id+`').onclick = () => { localStorage.setItem(INTRO_KEY, '1'); login('`+provider+`'); };`), id+' must not pre-mark intro seen');
 }
 assert.doesNotMatch(mainMenu,/INTRO_KEY\) !== '1' && !\/\[\?&\]code=/);
-assert.match(mainMenu,/if \(user\(\)\) localStorage\.setItem\(INTRO_KEY, '1'\);\s*else if \(localStorage\.getItem\(INTRO_KEY\) !== '1'\) showIntro\(\);/);
+assert.match(mainMenu,/const gateOpen = \(\) => window\.VRPlay \? window\.VRPlay\.ok : !!user\(\);/);
+assert.match(mainMenu,/const syncGate = \(\) => \{ if \(gateOpen\(\)\) hideIntro\(\); else showIntro\(\); \}/);
+assert.doesNotMatch(mainMenu,/intro-guest/);
+assert.doesNotMatch(mainMenu,/localStorage\.getItem\(INTRO_KEY\) !== '1'\) showIntro/);
 const css=await readFile(new URL('css/main-screen.css',root),'utf8');
 assert.match(css,/#main-link-naver\[hidden\]/);
 assert.match(css,/\.oauth-naver[^}]*#03C75A/);
