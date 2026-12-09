@@ -222,6 +222,22 @@
 @media (prefers-reduced-motion: reduce) { #notice-text { animation: none; padding-left: 0; } }
 .intro { position: fixed; inset: 0; z-index: 60; background: #050102; overflow: hidden; }
 .intro.hidden { display: none; }
+/* 로그인 전, 본인인증 플래그가 켜져 있으면 인증 전: 로비·상단바·하단 탭을 열지 않음 */
+html:not(.vr-playable) #start-screen,
+html:not(.vr-playable) #game,
+html:not(.vr-playable) #story-screen,
+html:not(.vr-playable) #end-screen,
+html:not(.vr-playable) #arcade-opts,
+html:not(.vr-playable) #vr-page,
+html:not(.vr-playable) #vr-tnb,
+html:not(.vr-playable) #vr-gnb {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.intro-status { margin: 0; color: #fecaca; font-size: .8rem; font-weight: 800; text-align: center; }
+.intro-status[hidden] { display: none; }
+/* 로그인 화면: 방문 통계 동의 창이 LOG IN 버튼을 가리지 않게 위로 */
+html:not(.vr-playable) #ga-consent-banner { top: max(8px, env(safe-area-inset-top)); bottom: auto; }
 .intro-bg, .intro-bg img, .intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .intro-video.hidden { display: none; }
 .intro-shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.25), transparent 35%, rgba(0,0,0,.85)); }

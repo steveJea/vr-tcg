@@ -1,4 +1,4 @@
-// ===== 메인: 인트로(첫 방문) · 4버튼 게스트 잠금 · 게임설정 메뉴 · 공지 한 줄 · 튜토리얼(계정 Lv5 미만) =====
+// ===== 메인: 로그인 화면 · 게임설정 메뉴 · 공지 한 줄 · 튜토리얼(계정 Lv5 미만) =====
 (() => {
   const $ = id => document.getElementById(id);
   const INTRO_KEY = 'vrTcgIntroSeen', TUT_LV = 5;
@@ -18,9 +18,11 @@
   window.VRConfirm = confirmYN;   // 다른 화면에서도 같은 Y/N 확인창 (예: 인재 상세 버튼)
   const login = provider => window.VRCloud?.login ? window.VRCloud.login(provider) : (window.VRGem?.toast || alert)('⏳ 연결 중…');
 
-  // --- 인트로: 처음 방문(로그인 안 됨)일 때만 ---
+  // --- 첫 화면: 로그인. 예전 게스트 시작(vrTcgIntroSeen)만으로는 로비에 들어가지 않음 ---
   const intro = $('intro');
   async function showIntro() {
+    if (!intro.classList.contains('hidden') && intro.dataset.gate === '1') return;
+    intro.dataset.gate = '1';
     intro.classList.remove('hidden');
     try {   // 영상 슬롯 (data/intro.json: pc 16:9 · mobile 9:16 mp4, 비우면 이미지)
       const cfg = await (await fetch('data/intro.json', { cache: 'no-cache' })).json();
@@ -35,33 +37,25 @@
       pick(); mq.addEventListener?.('change', pick);
     } catch {}
   }
-  const hideIntro = () => { localStorage.setItem(INTRO_KEY, '1'); intro.classList.add('hidden'); const v = $('intro-video'); v.pause(); };
+  const hideIntro = () => { localStorage.setItem(INTRO_KEY, '1'); intro.dataset.gate = ''; intro.classList.add('hidden'); const v = $('intro-video'); try { v?.pause?.(); } catch {} };
   // SNS 버튼을 눌렀을 때는 인트로 완료로 미리 표시하지 않음.
-  // 미리 쓰면 로그인 실패하고 돌아왔을 때 게스트 확인 없이 로비로 들어가게 됨.
+  // 미리 쓰면 로그인 실패하고 돌아왔을 때 로비로 들어가게 됨.
   $('intro-login').onclick = () => { login('google'); };
   $('intro-login-kakao').onclick = () => { login('kakao'); };
   $('intro-login-x').onclick = () => { login('x'); };
   $('intro-login-naver').onclick = () => { login('naver'); };
-  $('intro-guest').onclick = async () => {
-    const ok = await confirmYN('<b class="vc-guest-h">게스트는 아케이드만 할 수 있고, 기록은 저장되지 않아요.</b><span class="vc-guest-s">로그인하면 인재 모집, 스토리, PvP, 조직까지 다 즐길 수 있어요!</span>',
-      { y: '게스트로 시작', n: '로그인하기', cls: 'vc-guest' });
-    if (ok) return hideIntro();
-    // 로그인하기 → 인트로의 로그인 버튼으로 (눈에 띄게 반짝)
-    const row = intro.querySelector('.oauth-row'); row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    const btn = [...(row?.querySelectorAll('button') || [])].find(b => !b.hidden && !b.disabled); if (btn) btn.focus({ preventScroll: true }); else if (row) { row.tabIndex = -1; row.focus({ preventScroll: true }); } row?.classList.remove('oauth-flash'); void row?.offsetWidth; row?.classList.add('oauth-flash');
-  };
-  // OAuth로 돌아와도 VRCloud.ready까지 기다린 뒤 결정.
-  // 계정이 있으면 인트로 완료, 이미 게스트로 시작한 적 있으면 로비 유지, 아니면 인트로.
+  // VRPlay 가 있으면 로그인+본인인증(플래그) 통과 후에만 로비. 없으면(단위 테스트) 로그인 계정만 봄.
+  const gateOpen = () => window.VRPlay ? window.VRPlay.ok : !!user();
+  const syncGate = () => { if (gateOpen()) hideIntro(); else showIntro(); };
   {
     let n = 0;
     const wait = () => {
-      if (window.VRCloud?.ready || n++ > 30) {
-        if (user()) localStorage.setItem(INTRO_KEY, '1');
-        else if (localStorage.getItem(INTRO_KEY) !== '1') showIntro();
-      } else setTimeout(wait, 100);
+      if (window.VRCloud?.ready || window.VRPlay?.ok || n++ > 30) syncGate();
+      else setTimeout(wait, 100);
     };
     wait();
   }
+  window.addEventListener('vr:playable', syncGate);
 
   // --- 게스트 잠금: 아케이드 외 버튼 → 로그인 확인 ---
   const paintLocks = () => {
@@ -73,13 +67,10 @@
     e.stopImmediatePropagation(); e.preventDefault();
     if (await confirmYN('로그인할까요?')) login();
   }, true));
-  // 로그아웃하면 인트로(로그인/게스트 선택)를 다시 보여 줌
-  let hadUser = !!user();
+  // 로그아웃하면 로그인 화면으로
   window.addEventListener('vr:user', () => {
     paintLocks(); paintTut(); paintHome();
-    const now = !!user();
-    if (hadUser && !now) { localStorage.removeItem(INTRO_KEY); showIntro(); }
-    hadUser = now;
+    if (!user()) { try { localStorage.removeItem(INTRO_KEY); } catch {} syncGate(); }
   });
 
   // --- 게임설정 메뉴 = 모든 톱니(홈 · 상단바 · 전투)가 여는 하나뿐인 설정 창 (window.VRMenu) ---
@@ -103,6 +94,7 @@
   };
   const close = () => { pop.classList.add('hidden'); restore(); };
   const open = () => {
+    if (window.VRPlay && !window.VRPlay.canPlay()) return;
     const battle = inBattle(), ss = $('start-screen');
     const away = !battle && (!visible(ss) || document.body.classList.contains('vr-page-on'));
     restore();

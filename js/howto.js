@@ -127,6 +127,7 @@
   const Tutorial = {
     i: -1, timer: null,
     start() {
+      if (window.VRPlay && !window.VRPlay.canPlay()) return;
       try {
         const T = window.TCG;
         if (!T) return;

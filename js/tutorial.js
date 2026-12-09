@@ -150,6 +150,7 @@ function finish(skipped) {
 
 /** 시작. opt.force: 이미 본 것도 다시 · opt.onDone(skipped) */
 async function start(id, opt = {}) {
+  if (window.VRPlay && !window.VRPlay.canPlay()) return false;
   if (!id || T) return false;
   if (!opt.force && done(id)) return false;
   let def = opt.def;

@@ -16,6 +16,7 @@
     } finally { asking = false; }
   }
   function open() {
+    if (window.VRPlay && !window.VRPlay.canPlay()) return;
     close();
     const s = rec(), n = (s.wins | 0) + (s.losses | 0) + (s.draws | 0), rate = n ? Math.round((s.wins | 0) / n * 100) : 0;
     ov = document.createElement('div'); ov.id = 'arcade-hub'; ov.className = 'hub-ov';

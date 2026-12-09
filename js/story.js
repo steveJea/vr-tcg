@@ -462,6 +462,7 @@
   }
 
   async function enter(mode) {   // mode 'go' = 로비 '이어하기' 타일: 첫 진입 흐름이 끝났으면 허브를 거치지 않고 바로 다음 페이즈
+    if (window.VRPlay && !window.VRPlay.canPlay()) return 'gate';
     if (!user()) {
       popup(`<div class="text-xl font-black mb-2">${ic('story_mode', { alt: '' })} 스토리 모드</div>
         <button id="story-login" class="w-full py-3 rounded-xl bg-amber-400 text-black font-bold">${ic('login', { alt: '' })} 로그인</button><button data-close-pop class="w-full mt-2 py-2 rounded-xl bg-white/10">닫기</button>`);
@@ -2567,6 +2568,7 @@
   const openPage = async (fn, quiet) => { if ((await enter(quiet ? 'quiet' : undefined)) === 'gate') return; if (save?.starter) fn(); };   // 오프닝·챕터 0·강제 영입·캐릭터 고르기 중이면 그 화면 유지 (위에 다른 화면 덮지 않음)
   // 하단 소환 탭. enter()는 챕터 0이 안 끝났으면 autoCh0(사냥)을 quiet 보다 먼저 연다. 소환은 그 사냥 화면을 타면 안 되고 뽑기로 바로 간다.
   async function openSummon(kind) {
+    if (window.VRPlay && !window.VRPlay.canPlay()) return;
     if (kind === 'sigil' || kind === 'card') summonKind = kind;
     if (!user()) {
       popup(`<div class="text-xl font-black mb-2">🎴 인재영입</div>
@@ -2584,6 +2586,7 @@
   }
   // 보유 인재·덱은 챕터 0 이어하기(autoCh0)를 타면 안 됨. enter()는 ch0이 안 끝났으면 사냥 같은 다음 페이즈를 바로 연다.
   async function openRoster(fn) {
+    if (window.VRPlay && !window.VRPlay.canPlay()) return;
     if (!user()) {
       popup(`<div class="text-xl font-black mb-2">보유 인재</div>
         <button id="story-login" class="w-full py-3 rounded-xl bg-amber-400 text-black font-bold">${ic('login', { alt: '' })} 로그인</button><button data-close-pop class="w-full mt-2 py-2 rounded-xl bg-white/10">닫기</button>`);

@@ -165,6 +165,7 @@
   window.VRPages?.register?.('mypage', { title: '👤 마이페이지', render: body => { const p = ensure().querySelector('.mp-panel'); if (p) body.appendChild(p); }, leave: () => { const p = document.querySelector('#vr-page .mp-panel'); if (p) $('mp-modal')?.appendChild(p); cleanup(); } });
   let prevTrack = null;   // 열 때 mypage BGM, 닫으면 이전 트랙 복귀
   async function open() {
+    if (window.VRPlay && !window.VRPlay.canPlay()) return;
     if (prevTrack === null) { prevTrack = window.VRSound?.track || ''; try { window.VRSound?.setTrack?.('audio/mypage.mp3'); } catch {} }
     const m = ensure(), body = $('mp-body');
     if (!(window.VRPages?.current === 'mypage' || window.VRPages?.open?.('mypage'))) { m.classList.remove('hidden'); document.body.classList.add('gal-lock'); }

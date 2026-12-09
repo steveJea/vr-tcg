@@ -51,6 +51,7 @@ await window.VRArcadeTut.migrateGuest();assert.equal(calls.length,before+1);asse
 await window.VRArcadeTut.play(2);fight.onEnd(false,'wipe',{totalTurns:4,myTurns:2,skills:1});
 for(let i=0;i<6;i++)await Promise.resolve();
 assert.equal(calls.at(-1).name,'battle_session_abort_v2');assert.equal(grants,1);
-window.VRCloud.user=null;before=calls.length;await window.VRArcadeTut.play(1);fight.onEnd(true,'wipe',{totalTurns:4,myTurns:2,skills:1});
-for(let i=0;i<6;i++)await Promise.resolve();assert.equal(calls.length,before,'guest experience never contacts settlement server');
+window.VRCloud.user=null;before=calls.length;const prevFight=fight;await window.VRArcadeTut.play(1);
+assert.equal(fight,prevFight,'logged-out play does not start a battle');
+assert.equal(calls.length,before,'logged-out play never contacts the server');
 console.log('Phase 2 UI: stable network retries, minimum wait, telemetry, fail-closed transport, tutorial/story/tower/sweep wiring OK');
