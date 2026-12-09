@@ -1,6 +1,6 @@
 // ===== 회원탈퇴 (설정 창) · 로그인 유예 취소 확인 =====
-// 로그인 계정: 30일 뒤 삭제 예약. 그 사이 로그인하면 취소 여부를 물어봄.
-// 게스트: 이 기기 기록만 바로 지움 (서버 계정 없음).
+// 로그인 계정: 신청이 끝나면 바로 로그아웃해서 로그인 화면으로. 30일 안에 다시 로그인하면 취소 여부를 물어봄.
+// 게스트 플레이는 없음. 예전 게스트 기록 지우기 창은 열지 않음.
 export const CONFIRM_WORD = '탈퇴';
 
 const $ = id => document.getElementById(id);
@@ -34,6 +34,27 @@ function wipeLocal() {
       try { store.removeItem(k); } catch {}
     }
   }
+}
+function clearUserCaches(uid) {
+  const id = String(uid || '');
+  if (!id) return;
+  for (const store of [localStorage, sessionStorage]) {
+    const keys = [];
+    try {
+      for (let i = 0; i < store.length; i++) {
+        const k = store.key(i);
+        if (k && k.includes(id)) keys.push(k);
+      }
+    } catch {}
+    for (const k of keys) { try { store.removeItem(k); } catch {} }
+  }
+}
+async function signOutAfterWithdraw(uid) {
+  clearUserCaches(uid);
+  const out = window.VRCloud?.logout;
+  if (typeof out === 'function') { await out(); return; }
+  try { document.documentElement?.classList.add('vr-gated'); document.getElementById('intro')?.classList.remove('hidden'); } catch {}
+  try { window.VRMainMenu?.showIntro?.(); } catch {}
 }
 
 async function rpc(name, args) {
@@ -120,10 +141,11 @@ function bindConfirm(ov, submitAttr) {
 }
 
 async function submitRequest() {
+  const uid = user()?.id;
   const data = await rpc('account_withdraw_request', { p_confirm: CONFIRM_WORD });
   closeOv();
-  toast(`${kstDate(data?.purge_at) || '30일 뒤'}에 계정이 삭제되도록 신청했어요. 그 안에 로그인하면 취소할 수 있어요.`);
-  await paintSettings();
+  toast(`${kstDate(data?.purge_at) || '30일 뒤'}에 계정이 삭제되도록 신청했어요. 그 안에 다시 로그인하면 취소할 수 있어요.`);
+  await signOutAfterWithdraw(uid);
 }
 
 async function cancelSchedule({ keepSession = true, after } = {}) {
@@ -135,9 +157,8 @@ async function cancelSchedule({ keepSession = true, after } = {}) {
 }
 
 export function openDialog(mode = 'auto', st = null) {
-  const logged = !!user();
-  const kind = mode === 'account' || (mode === 'auto' && logged) ? 'account' : 'guest';
-  const ov = openOv(kind === 'account' ? accountIntro(st) : guestIntro(), { lock: false });
+  if (!user() || mode === 'guest') return null;
+  const ov = openOv(accountIntro(st), { lock: false });
   ov.addEventListener('click', async e => {
     const act = e.target.closest('[data-wd]')?.dataset.wd;
     if (!act) return;
@@ -186,8 +207,8 @@ export async function paintSettings() {
     return;
   }
   if (!user()) {
-    box.innerHTML = `<div class="set-row wd-row-set"><span class="set-label">이 기기 기록 삭제<small>게스트 진행만 지워져요</small></span><button id="main-withdraw" class="set-toggle as-btn wd-btn" type="button">삭제</button></div>`;
-    $('main-withdraw').onclick = () => openDialog('guest');
+    box.innerHTML = '';
+    box.classList.add('hidden');
     return;
   }
   if (st.scheduled) {
@@ -251,7 +272,7 @@ export async function ensureActive(client, u, { onKeepScheduled } = {}) {
   } finally { ensuring = false; }
 }
 
-export const _test = { kstDate, localKeys, wipeLocal, CONFIRM_WORD, accountIntro, accountStep2, guestIntro, guestStep2 };
+export const _test = { kstDate, localKeys, wipeLocal, clearUserCaches, signOutAfterWithdraw, CONFIRM_WORD, accountIntro, accountStep2, guestIntro, guestStep2 };
 
 function init() {
   paintSettings();

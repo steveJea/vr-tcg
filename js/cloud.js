@@ -1,6 +1,6 @@
 // ===== 계정 + 클라우드 저장 (Supabase) =====
-// 로그아웃 상태는 기존과 동일하게 게스트(브라우저 저장)로 플레이.
-// Supabase 접속 실패 시 조용히 게스트 모드로 동작.
+// 로그인 전에는 게임을 열지 않음. 접속 실패·미설정이면 로그인 화면에 머무름.
+// playReady 는 동의·본인인증(플래그가 꺼져 있거나 이미 인증된 경우 포함)을 통과한 뒤에만 true.
 import { config } from './config.js';
 import { ensureConsent } from './consent.js';
 import { ensureAgeGate } from './age-gate.js';
@@ -16,7 +16,7 @@ const STATS_KEY = 'vrTcgStats.v1';
 // 아케이드 전적은 동기화하지 않음 (게스트 기록이 계정에 섞이지 않게). 계정 전적은 검증 서버에서 집계
 const SYNC_KEYS = ['vrTcgSkipFx', 'vrTcgVoiceOn', 'vrTcgVoiceVol', 'vrTcgSound', 'tcg_hand_sort', 'tcg_skip_endturn_confirm', 'vrTutorialDone'];
 
-let sb = null, user = null, profile = null, ready = false, pushTimer = null, applying = false;
+let sb = null, user = null, profile = null, ready = false, playReady = false, pushTimer = null, applying = false;
 let oauthProviders = { kakao:false, x:null, naver:false };
 let oauthBusy = false, oauthTimer = null, userVersion = 0;
 const $ = id => document.getElementById(id);
@@ -81,6 +81,12 @@ async function loadRecord() {
   window.dispatchEvent(new CustomEvent('vr:user'));
 }
 const fireUser = () => window.dispatchEvent(new CustomEvent('vr:user'));
+function setPlayReady(on) {
+  const next = !!on;
+  if (playReady === next) return;
+  playReady = next;
+  try { window.dispatchEvent(new CustomEvent('vr:play-ready')); } catch {}
+}
 
 async function loadProfile(u) {
   let p = profileSeed(u);
@@ -186,7 +192,12 @@ async function linkProvider(provider) { return startOAuth(provider, true); }
 async function logout() {
   try { await push(); await sb.auth.signOut(); } catch {}
   takeLinkIntent(sessionStorage, SUPABASE_URL);
-  clearTimeout(oauthTimer); oauthTimer = null; oauthBusy = false; ++userVersion; document.getElementById('nick-ov')?.remove(); document.getElementById('consent-ov')?.remove(); user = null; profile = null; render(); fireUser();
+  clearTimeout(oauthTimer); oauthTimer = null; oauthBusy = false; ++userVersion;
+  document.getElementById('nick-ov')?.remove();
+  document.getElementById('consent-ov')?.remove();
+  document.getElementById('age-gate-ov')?.remove();
+  document.getElementById('withdraw-ov')?.remove();
+  user = null; profile = null; setPlayReady(false); render(); fireUser();
 }
 
 // Arcade records are settled by arcade-verify-v5, never by a browser vr:match event.
@@ -212,6 +223,7 @@ async function init() {
       const version = ++userVersion;
       if ((u?.id || null) !== (user?.id || null)) document.getElementById('nick-ov')?.remove();
       user = u || null; profile = null;
+      setPlayReady(false);
       fireUser();
       if (!u) return render();
       loadRecord();
@@ -224,12 +236,14 @@ async function init() {
       // 탈퇴 유예 중이면 먼저 취소 여부를 물어봄 (취소하지 않으면 로그아웃, 예약은 유지)
       if (!await ensureWithdrawActive(sb, u, { onKeepScheduled: logout })) return;
       if (version !== userVersion) return;
-      // 첫 로그인 동의 (js/consent.js): 현재 버전 동의가 없으면 게임 전에 한 번. 동의 안 함 → 로그아웃(게스트)
+      // 첫 로그인 동의 (js/consent.js): 현재 버전 동의가 없으면 게임 전에 한 번. 동의 안 함 → 로그아웃
       if (!await ensureConsent(sb, u, { onDecline: logout })) return;
       if (version !== userVersion) return;
       if (!await ensureAgeGate(sb, u)) return;
       if (version !== userVersion) return;
       if (profile && profile.nick_set === false) askNickname(true);
+      if (version !== userVersion) return;
+      setPlayReady(true);
     };
     // Register before profile I/O: account changes must invalidate old responses.
     sb.auth.onAuthStateChange((ev, session) => {
@@ -247,7 +261,7 @@ async function init() {
       notify(returned.message);
     }
   } catch (e) {
-    console.warn('[cloud] Supabase 연결 실패 - 게스트 모드', e);
+    console.warn('[cloud] Supabase 연결 실패 - 로그인 화면 유지', e);
     sb = null; ready = false; render();
   }
 }
@@ -305,5 +319,5 @@ function askNickname(first) {
   });
 }
 
-window.VRCloud = { get isStaging() { return config.isStaging === true; }, get profile() { return profile; }, askNickname: () => askNickname(false), get user() { return user; }, get sb() { return sb; }, get ready() { return ready; }, loadRecord, login, logout, push, canLogin, linkProvider };
+window.VRCloud = { get isStaging() { return config.isStaging === true; }, get profile() { return profile; }, askNickname: () => askNickname(false), get user() { return user; }, get sb() { return sb; }, get ready() { return ready; }, get playReady() { return playReady; }, loadRecord, login, logout, push, canLogin, linkProvider };
 init();

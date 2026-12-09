@@ -80,7 +80,8 @@
     const u = window.VRCloud?.user?.id || (window.__ATTEND_MOCK ? 'mock' : null); if (!u || off) return;
     const key = `vrAttendShown:${u}`;
     if (localStorage.getItem(key) === kst()) return;
-    if (document.getElementById('consent-ov') || document.getElementById('nick-ov') || document.getElementById('att-pop') || document.getElementById('start-screen')?.classList.contains('hidden')) {
+    if (window.VRCloud && window.VRCloud.playReady === false) { if (++autoTries < 20) setTimeout(auto, 3000); return; }
+    if (document.getElementById('consent-ov') || document.getElementById('nick-ov') || document.getElementById('age-gate-ov') || document.getElementById('att-pop') || document.getElementById('start-screen')?.classList.contains('hidden')) {
       if (++autoTries < 20) setTimeout(auto, 3000); return; }
     const s = cache || await status(); if (!s || !ready(s)) return;
     localStorage.setItem(key, kst()); open();

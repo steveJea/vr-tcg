@@ -363,6 +363,7 @@
   <script>/* 아이폰·아이패드(사파리 엔진) 표시 → css/ios-lite.css 가벼운 연출 */(function(){var u=navigator.userAgent,i=/iP(hone|ad|od)/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(i||/[?&]ioslite=1/.test(location.search))document.documentElement.classList.add("ios");})();</script>
 </head>
 <body class="bg-zinc-950 text-white min-h-screen select-none">
+<script>document.documentElement.classList.add("vr-gated");</script>
 <!-- 첫 화면 로딩: 꼭 필요한 그림만 기다렸다가 들어감 (js/asset-cache.js · 최대 8초) -->
 <div id="vr-boot" role="status" aria-live="polite" aria-label="게임 불러오는 중">
   <style>
@@ -403,7 +404,7 @@
           <button id="intro-login-naver" class="main-btn intro-btn intro-sns oauth-naver" type="button" data-oauth-provider="naver" hidden aria-label="네이버로 로그인" title="네이버로 로그인"><img src="img/ui/v2/icon_naver.svg" alt="" class="oauth-symbol" width="24" height="24"></button>
         </div>
       </div>
-      <button id="intro-guest" class="intro-guest" type="button">게스트로 시작</button>
+      <button id="intro-logout" class="intro-guest" type="button" hidden>로그아웃</button>
       <nav id="intro-legal-links" class="legal-links" aria-label="서비스 정책"><a href="/terms.html" target="_blank" rel="noopener noreferrer">이용약관</a><a href="/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="/about.html" target="_blank" rel="noopener noreferrer">서비스 소개</a><a href="/shop-info.html" target="_blank" rel="noopener noreferrer">상품 안내</a><a href="/age.html" target="_blank" rel="noopener noreferrer">연령 확인 (19+)</a></nav>
     </div>
     <div id="intro-foot" class="intro-foot" role="contentinfo" aria-label="사업자 정보" data-static="1"><!-- company-info:start (tools/sync_company_info.mjs 가 생성. 직접 고치지 말 것) --><div class="mf-biz"><span>상호 엔터인코드</span><span>대표자 장윤석</span><span>사업자등록번호 738-44-01302</span><span>주소 서울시 성북구 보국문로 95, 303호</span><span>전화 <a href="tel:070-5275-5361">070-5275-5361</a></span><span>통신판매업신고번호 2026-서울성북-1401</span></div><div class="mf-copy">Copyright © 2026 <a href="https://www.entincode.co.kr" target="_blank" rel="noopener noreferrer">Ent.INCODE</a> All Rights Reserved.</div><!-- company-info:end --></div>

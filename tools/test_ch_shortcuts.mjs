@@ -95,7 +95,7 @@ const chapters = [
   { i: 1, id: 1, title: 'CHAPTER 1', subtitle: '브레이크', done: 2, total: 5, open: true, lockWhy: '', bg: '1_10111', variant: '10111' },
   { i: 16, id: 16, title: 'CHAPTER 16', subtitle: '젊은 베르테르의 슬픔', done: 0, total: 12, open: false, lockWhy: '이전 챕터를 클리어하면 열려요', bg: '16', variant: null },
 ];
-window.VRCloud = { user: { id: 'tester' }, ready: true };
+window.VRCloud = { user: { id: 'tester' }, ready: true, playReady: true };
 window.__NOTICE_MOCK = async () => [];
 window.VRPlayer = { status: async () => ({ level: 20 }), wallet: async () => ({ gold: 10 }) };
 window.VRGem = { status: async () => ({ gem: 1 }), toast: t => toasts.push(t) };

@@ -1,8 +1,10 @@
-// ===== 메인: 인트로(첫 방문) · 4버튼 게스트 잠금 · 게임설정 메뉴 · 공지 한 줄 · 튜토리얼(계정 Lv5 미만) =====
+// ===== 메인: 로그인 게이트 · 게임설정 메뉴 · 공지 한 줄 · 튜토리얼(계정 Lv5 미만) =====
+// 플레이는 로그인과(서버 플래그가 켜져 있으면) 본인인증이 끝난 뒤에만. 예전 방문 기록으로는 로비에 들어가지 않음.
 (() => {
   const $ = id => document.getElementById(id);
-  const INTRO_KEY = 'vrTcgIntroSeen', TUT_LV = 5;
+  const TUT_LV = 5;
   const user = () => window.VRCloud?.user;
+  const playReady = () => window.VRCloud?.playReady === true;
 
   // --- Y/N 확인창 (바깥 클릭 = N) ---
   // opt: { y: 'Y 글자', n: 'N 글자', cls: '창에 붙일 class' } (없으면 Y / N)
@@ -18,14 +20,27 @@
   window.VRConfirm = confirmYN;   // 다른 화면에서도 같은 Y/N 확인창 (예: 인재 상세 버튼)
   const login = provider => window.VRCloud?.login ? window.VRCloud.login(provider) : (window.VRGem?.toast || alert)('⏳ 연결 중…');
 
-  // --- 인트로: 처음 방문(로그인 안 됨)일 때만 ---
+  // --- 로그인 게이트: 입장이 허용되기 전에는 이 화면만 ---
   const intro = $('intro');
+  let introVideoOn = false;
+  function paintGateChrome() {
+    const pending = !!user() && !playReady();
+    const box = intro?.querySelector('.intro-login-box');
+    if (box) box.hidden = pending;
+    const out = $('intro-logout');
+    if (out) out.hidden = !pending;
+  }
   async function showIntro() {
-    intro.classList.remove('hidden');
+    document.documentElement?.classList.add('vr-gated');
+    intro?.classList.remove('hidden');
+    paintGateChrome();
+    if (introVideoOn || !intro) return;
+    introVideoOn = true;
     try {   // 영상 슬롯 (data/intro.json: pc 16:9 · mobile 9:16 mp4, 비우면 이미지)
       const cfg = await (await fetch('data/intro.json', { cache: 'no-cache' })).json();
       const mq = matchMedia('(orientation: portrait), (max-aspect-ratio: 4/5)');
       const v = $('intro-video');
+      if (!v) return;
       v.muted = true; v.loop = true; v.playsInline = true;
       const pick = () => { const src = mq.matches ? cfg.mobile : cfg.pc, poster = mq.matches ? cfg.mobilePoster : cfg.pcPoster;
         if (!src) { v.classList.add('hidden'); v.removeAttribute('src'); return; }
@@ -35,51 +50,50 @@
       pick(); mq.addEventListener?.('change', pick);
     } catch {}
   }
-  const hideIntro = () => { localStorage.setItem(INTRO_KEY, '1'); intro.classList.add('hidden'); const v = $('intro-video'); v.pause(); };
-  // SNS 버튼을 눌렀을 때는 인트로 완료로 미리 표시하지 않음.
-  // 미리 쓰면 로그인 실패하고 돌아왔을 때 게스트 확인 없이 로비로 들어가게 됨.
+  const hideIntro = () => {
+    introVideoOn = false;
+    document.documentElement?.classList.remove('vr-gated');
+    intro?.classList.add('hidden');
+    try { $('intro-video')?.pause(); } catch {}
+    paintGateChrome();
+  };
+  function applyGate() { if (playReady()) hideIntro(); else showIntro(); }
+  // SNS 버튼을 눌렀을 때는 입장 완료로 미리 표시하지 않음. 로그인 실패 후 로비로 들어가면 안 됨.
   $('intro-login').onclick = () => { login('google'); };
   $('intro-login-kakao').onclick = () => { login('kakao'); };
   $('intro-login-x').onclick = () => { login('x'); };
   $('intro-login-naver').onclick = () => { login('naver'); };
-  $('intro-guest').onclick = async () => {
-    const ok = await confirmYN('<b class="vc-guest-h">게스트는 아케이드만 할 수 있고, 기록은 저장되지 않아요.</b><span class="vc-guest-s">로그인하면 인재 모집, 스토리, PvP, 조직까지 다 즐길 수 있어요!</span>',
-      { y: '게스트로 시작', n: '로그인하기', cls: 'vc-guest' });
-    if (ok) return hideIntro();
-    // 로그인하기 → 인트로의 로그인 버튼으로 (눈에 띄게 반짝)
-    const row = intro.querySelector('.oauth-row'); row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    const btn = [...(row?.querySelectorAll('button') || [])].find(b => !b.hidden && !b.disabled); if (btn) btn.focus({ preventScroll: true }); else if (row) { row.tabIndex = -1; row.focus({ preventScroll: true }); } row?.classList.remove('oauth-flash'); void row?.offsetWidth; row?.classList.add('oauth-flash');
-  };
-  // OAuth로 돌아와도 VRCloud.ready까지 기다린 뒤 결정.
-  // 계정이 있으면 인트로 완료, 이미 게스트로 시작한 적 있으면 로비 유지, 아니면 인트로.
+  $('intro-logout')?.addEventListener('click', () => window.VRCloud?.logout?.());
+  document.addEventListener('click', e => {
+    if (playReady()) return;
+    if (e.target.closest('#intro, #age-gate-ov, #consent-ov, #nick-ov, #withdraw-ov, #vr-maint, .mt-ov, .oauth-overlay')) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+  // 클라우드가 입장 허용(vr:play-ready)을 알리기 전에는 로그인 화면만.
+  window.addEventListener('vr:play-ready', () => { applyGate(); if (playReady()) { paintLocks(); paintTut(); paintHome(); } });
   {
     let n = 0;
     const wait = () => {
-      if (window.VRCloud?.ready || n++ > 30) {
-        if (user()) localStorage.setItem(INTRO_KEY, '1');
-        else if (localStorage.getItem(INTRO_KEY) !== '1') showIntro();
-      } else setTimeout(wait, 100);
+      applyGate();
+      if (playReady() || n++ > 40) return;
+      setTimeout(wait, 100);
     };
     wait();
   }
 
-  // --- 게스트 잠금: 아케이드 외 버튼 → 로그인 확인 ---
+  // 로그인 전 로비 버튼은 눌러도 게임이 열리지 않음 (게이트가 먼저).
   const paintLocks = () => {
     const guest = !user();
     document.querySelectorAll('#start-screen [data-auth]').forEach(b => b.classList.toggle('guest-lock', guest));
   };
-  document.querySelectorAll('#start-screen [data-auth]').forEach(b => b.addEventListener('click', async e => {
-    if (user()) return;
+  document.querySelectorAll('#start-screen [data-auth]').forEach(b => b.addEventListener('click', e => {
+    if (user() && playReady()) return;
     e.stopImmediatePropagation(); e.preventDefault();
-    if (await confirmYN('로그인할까요?')) login();
   }, true));
-  // 로그아웃하면 인트로(로그인/게스트 선택)를 다시 보여 줌
-  let hadUser = !!user();
   window.addEventListener('vr:user', () => {
     paintLocks(); paintTut(); paintHome();
-    const now = !!user();
-    if (hadUser && !now) { localStorage.removeItem(INTRO_KEY); showIntro(); }
-    hadUser = now;
+    if (!playReady()) applyGate();
   });
 
   // --- 게임설정 메뉴 = 모든 톱니(홈 · 상단바 · 전투)가 여는 하나뿐인 설정 창 (window.VRMenu) ---
@@ -122,7 +136,7 @@
   $('main-settings-open').addEventListener('click', () => setTimeout(() => window.VRSettings?.open(), 0));
   $('main-tutorial').addEventListener('click', () => { const go = (n = 0) => window.TCG?.POOL?.length ? window.HowTo?.Tutorial.start() : n < 50 && setTimeout(() => go(n + 1), 200); go(); });
 
-  // --- 튜토리얼: 계정 레벨 5 미만 (게스트 포함) ---
+  // --- 튜토리얼: 계정 레벨 5 미만 ---
   async function paintTut() {
     let lv = 0; try { lv = user() ? ((await window.VRPlayer?.status?.())?.level ?? 0) : 0; } catch {}
     $('main-tutorial').classList.toggle('hidden', lv >= TUT_LV);
