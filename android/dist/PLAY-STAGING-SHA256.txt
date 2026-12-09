@@ -1,0 +1,9 @@
+package: kr.co.entincode.abyssgate
+variant: playStagingRelease
+versionName: 0.1.2-test
+versionCode: 3
+label: 어비스게이트
+launchUrl: https://vr-tcg-staging.notcold.workers.dev/
+cert: test key alias abyssgate-test; subject was not reissued
+certSha256: C3:D7:42:43:D9:04:B5:77:02:DA:3F:4A:48:D4:8D:A1:17:EC:C1:0A:CB:30:2A:12:84:C0:0E:B2:61:15:45:4E
+apkSha256: c6e4a4baf53901cfea86b4cf4889ea6869b6003b787487b21e973392670f3cd6
