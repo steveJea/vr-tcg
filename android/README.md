@@ -1,11 +1,11 @@
-# VR: Abyss Gate — Android 테스트 셸 (TWA)
+# 어비스게이트 — Android 테스트 셸 (TWA)
 
 이 폴더는 웹 게임을 감싸는 안드로이드 앱입니다. 게임 규칙은 여기 없고, 크롬으로 사이트를 전체화면으로 엽니다. 웹 빌드(`npm run build:staging`, 운영 빌드)는 이 폴더의 앱 코드를 넣지 않습니다. 테섭 빌드가 가져가는 파일은 `assetlinks/staging.assetlinks.json` 하나뿐입니다.
 
 설치할 파일은 `dist/VR-Abyss-Gate-play-staging-test.apk` 입니다.
 
 - 패키지 이름: `kr.co.entincode.abyssgate` (`twa.properties` 한 곳)
-- 앱 이름: VR: Abyss Gate
+- 앱 이름: 어비스게이트
 - 이 APK가 여는 주소: `https://vr-tcg-staging.notcold.workers.dev/`
 - 운영 주소(`https://ag.violenceroyale.com`)는 이 APK에 들어 있지 않습니다
 - 서명: 테스트 전용 키. 키스토어와 비밀번호는 저장소에 없습니다. Play 업로드 키가 아닙니다

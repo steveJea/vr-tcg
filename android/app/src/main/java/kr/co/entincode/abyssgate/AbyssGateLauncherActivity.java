@@ -2,6 +2,7 @@ package kr.co.entincode.abyssgate;
 
 import android.os.Build;
 import android.os.Bundle;
+import android.widget.ImageView;
 
 import androidx.browser.customtabs.CustomTabsCallback;
 import com.google.androidbrowserhelper.trusted.LauncherActivity;
@@ -27,5 +28,11 @@ public class AbyssGateLauncherActivity extends LauncherActivity {
     @Override
     protected CustomTabsCallback getCustomTabsCallback() {
         return new CustomTabsCallback();
+    }
+
+    @Override
+    protected ImageView.ScaleType getSplashImageScaleType() {
+        // 1080x1920 art should fill the screen; CENTER would letterbox it.
+        return ImageView.ScaleType.CENTER_CROP;
     }
 }

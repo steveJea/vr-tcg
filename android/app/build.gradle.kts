@@ -1,3 +1,5 @@
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 import java.util.Properties
 
 plugins {
@@ -5,7 +7,8 @@ plugins {
 }
 
 val twa = Properties().apply {
-    rootProject.file("twa.properties").inputStream().use { load(it) }
+    // UTF-8 so the Korean launcher name in twa.properties is not read as Latin-1.
+    InputStreamReader(rootProject.file("twa.properties").inputStream(), StandardCharsets.UTF_8).use { load(it) }
 }
 fun twa(key: String): String = twa.getProperty(key) ?: error("android/twa.properties is missing $key")
 
