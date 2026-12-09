@@ -3,14 +3,15 @@
 --   · 이유: 1인 1계정 규칙 때문에 형님 명의로 여러 계정을 본인인증할 수 없음 → 심의 계정과 같은 방식.
 --   · 본인인증 기록(identity_verified_users)은 만들지 않음 = 누구의 신원 정보도 쓰지 않음.
 -- 사용법: 아래 v_emails 의 REPLACE_ME 를 시험 계정 이메일로 바꾸고(여러 개 가능) SQL Editor 에서 통째로 실행.
---   그 계정으로 테섭에 한 번 로그인해 두어야 함. 여러 번 실행해도 결과 같음. 지우는 것 없음.
+--   테섭에 아직 없는 계정은 건너뛰니, 나중에 로그인한 뒤 다시 실행하면 됨. 여러 번 실행해도 결과 같음. 지우는 것 없음.
 begin;
 do $grant$
 declare
   v_emails text[] := array[
     'mbbs.art@gmail.com',
     'notcold7896@gmail.com',
-    'steve@toyoudream.com'
+    'steve@toyoudream.com',
+    'steve.chang7896@gmail.com'
   ];
   e text; n int; uid uuid;
 begin
@@ -36,11 +37,13 @@ begin
     end if;
     select count(*) into n from auth.users where lower(email) = e;
     if n <> 1 then
-      raise exception 'STOP: 계정을 찾을 수 없거나 여러 개예요 (%, %개). 그 이메일로 테섭에 먼저 로그인해 주세요', e, n;
+      raise notice '건너뜀: 테섭에 계정이 없거나 여러 개예요 (%, %개). 그 이메일로 테섭에 로그인한 뒤 다시 실행하면 돼요', e, n;
+      continue;
     end if;
     select id into uid from auth.users where lower(email) = e;
     if not exists (select 1 from public.profiles where id = uid) then
-      raise exception 'STOP: 프로필이 아직 없어요 (%). 한 번 로그인해 게임 화면까지 들어가 주세요', e;
+      raise notice '건너뜀: 프로필이 아직 없어요 (%). 게임 화면까지 한 번 들어간 뒤 다시 실행하면 돼요', e;
+      continue;
     end if;
     update public.profiles set age_verified = true, age_verified_at = coalesce(age_verified_at, clock_timestamp()) where id = uid;
     insert into public.review_age_grants (user_id, reason) values (uid, 'staging tester account (admin SQL)') on conflict (user_id) do nothing;
