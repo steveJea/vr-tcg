@@ -165,7 +165,7 @@
     $('gal-msg').textContent = '불러오는 중...'; $('gal-grid').innerHTML = '';
     try { await loadCards(); await loadSkills(); } catch { $('gal-msg').textContent = '인재 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; }
     let msg = '';
-    if (!logged()) { owned = new Map(); msg = cloud()?.sb ? '🔑 로그인하면 인재가 갤러리에 수집돼요' : '📡 지금은 서버에 연결할 수 없어요. 게스트로는 수집되지 않아요'; }
+    if (!logged()) { owned = new Map(); msg = cloud()?.sb ? '🔑 로그인하면 인재가 갤러리에 수집돼요' : '📡 지금은 서버에 연결할 수 없어요.'; }
     else { try { await fetchOwned(); await fetchRewards(); } catch (e) { console.warn('[gallery] load failed', e); msg = '📡 갤러리를 불러오지 못했어요. 잠시 후 다시 시도해 주세요'; } }
     $('gal-msg').innerHTML = msg ? (logged() || !cloud()?.sb ? esc(msg) : `${window.VRIcon ? VRIcon.swap(esc(msg)) : esc(msg)} <button id="gal-login" class="gal-login">로그인</button>`) : '';
     if ($('gal-login')) $('gal-login').onclick = () => cloud().login();

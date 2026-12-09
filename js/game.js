@@ -103,6 +103,7 @@ const CUT_OFF = () => !!(window.TCG_FAST || SWEEPING());
 const CUT_QUICK = 600;
 // 자동 전투: 스토리·탑(S.story)에서만. 마지막에 고른 값을 다음 층·다시 도전 모두에 쓴다.
 const AUTO_STORE = 'vrTcgAuto';
+// 새 아케이드 판은 playReady 아니면 시작하지 않음. guest 키는 예전 자동전투 선호만 읽히고, 플레이 경로가 아님.
 const AUTO_KEY = () => { const id = window.VRCloud?.user?.id; return id ? `vrTcgAuto:${id}` : 'vrTcgAuto:guest'; };
 let autoOn = false, autoRunning = false, autoGen = 0;
 function readAuto() {
@@ -204,8 +205,9 @@ const RNG_DEF = { CRIT_ON: RULES.CRIT_ON, EVADE_ON: RULES.EVADE_ON, EL_PASSIVE_O
 const rngOn = on => { for (const k of Object.keys(RNG_DEF)) RULES[k] = on ? RNG_DEF[k] : false; };
 async function startGame(story = null, at = null) {
   leaveBattleVoices();   // 다시하기는 서버 응답을 기다리는 동안에도 이전 결과 음성을 끊음
-  if (window.VRMaint && !await window.VRMaint.ensureOk()) return;
   if (story instanceof Event || story && typeof story.then === 'function') story = null;
+  if (!story && !(at && at.arcadeTut) && window.VRCloud && window.VRCloud.playReady === false) return;
+  if (window.VRMaint && !await window.VRMaint.ensureOk()) return;
   let arcadeSession=null;
   // 진행 중·시작 중인 아케이드 전투를 다시 시작하면 서버가 그 판을 포기(패배)로 닫은 뒤,
   // 2초 제한에 걸려 영어 'rate limited'가 뜨고, 화면의 승리는 저장되지 않는다.
