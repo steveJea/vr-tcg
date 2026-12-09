@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AbyssGate.Launcher" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@color/backgroundColor</item>
-        <item name="android:statusBarColor">@color/themeColor</item>
-        <item name="android:navigationBarColor">@color/navigationColor</item>
-        <item name="android:windowLightStatusBar">false</item>
+    <!--
+      android-browser-helper documents this exact theme. A platform theme with an
+      opaque window makes WindowCompat.enableEdgeToEdge (helper 2.7+) set a
+      transparent navigation bar while contrast enforcement is still on. One UI
+      then aborts the process in PhoneWindow/DecorView during Activity.onCreate.
+    -->
+    <style name="Theme.AbyssGate.Launcher" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:enforceStatusBarContrast">false</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
     </style>
 </resources>
