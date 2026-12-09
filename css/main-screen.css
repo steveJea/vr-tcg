@@ -220,7 +220,7 @@
 #notice-text { display: inline-block; padding-left: 100%; animation: noticeRun 18s linear infinite; }
 @keyframes noticeRun { to { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { #notice-text { animation: none; padding-left: 0; } }
-.intro { position: fixed; inset: 0; z-index: 9400; background: #050102; overflow: hidden; }
+.intro { position: fixed; inset: 0; z-index: 60; background: #050102; overflow: hidden; }
 .intro.hidden { display: none; }
 html.vr-gated #start-screen,
 html.vr-gated #game,
@@ -245,6 +245,8 @@ html.vr-gated #intro {
 .intro-video.hidden { display: none; }
 .intro-shade { position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.25), transparent 35%, rgba(0,0,0,.85)); }
 .intro-body { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1rem; padding: 0 1.5rem calc(8px + env(safe-area-inset-bottom)); }
+/* 방문 통계 배너(#ga-consent-banner, 아래 76px)가 로그인 버튼을 가리지 않게. 높이는 main-menu.js 가 재서 덮음 */
+body:has(#ga-consent-banner) #intro .intro-body { padding-bottom: calc(76px + 17rem + env(safe-area-inset-bottom)); }
 .intro-logo { width: min(84vw, 520px, 76svh); height: auto; filter: drop-shadow(0 4px 8px #000); }
 .intro-acts { display: flex; flex-direction: column; align-items: center; gap: .7rem; width: min(80vw, 320px); }
 .intro-btn { width: 100%; padding: .7rem 1rem; font-size: 1.05rem; }

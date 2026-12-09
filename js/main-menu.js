@@ -34,6 +34,7 @@
     document.documentElement?.classList.add('vr-gated');
     intro?.classList.remove('hidden');
     paintGateChrome();
+    clearLoginOfBanner();
     if (introVideoOn || !intro) return;
     introVideoOn = true;
     try {   // 영상 슬롯 (data/intro.json: pc 16:9 · mobile 9:16 mp4, 비우면 이미지)
@@ -58,6 +59,23 @@
     paintGateChrome();
   };
   function applyGate() { if (playReady()) hideIntro(); else showIntro(); }
+  // 통계 배너는 화면 아래를 덮음. 로그인 버튼 중심이 배너 위에 남게 본문 아래 여백을 배너 높이에 맞춘다.
+  function clearLoginOfBanner() {
+    const body = intro?.querySelector('.intro-body');
+    if (!body) return;
+    const b = document.getElementById('ga-consent-banner');
+    if (!b) { body.style.paddingBottom = ''; return; }
+    const top = b.getBoundingClientRect().top;
+    if (!(top > 0)) return;
+    body.style.paddingBottom = Math.ceil(window.innerHeight - top + 16) + 'px';
+  }
+  window.addEventListener('resize', clearLoginOfBanner);
+  if (document.body && typeof MutationObserver === 'function') {
+    new MutationObserver(() => {
+      if (typeof requestAnimationFrame === 'function') requestAnimationFrame(clearLoginOfBanner);
+      else clearLoginOfBanner();
+    }).observe(document.body, { childList: true });
+  }
   // SNS 버튼을 눌렀을 때는 입장 완료로 미리 표시하지 않음. 로그인 실패 후 로비로 들어가면 안 됨.
   $('intro-login').onclick = () => { login('google'); };
   $('intro-login-kakao').onclick = () => { login('kakao'); };
@@ -66,7 +84,7 @@
   $('intro-logout')?.addEventListener('click', () => window.VRCloud?.logout?.());
   document.addEventListener('click', e => {
     if (playReady()) return;
-    if (e.target.closest('#intro, #age-gate-ov, #consent-ov, #nick-ov, #withdraw-ov, #vr-maint, .mt-ov, .oauth-overlay')) return;
+    if (e.target.closest('#intro, #ga-consent-banner, #age-gate-ov, #consent-ov, #nick-ov, #withdraw-ov, #vr-maint, .mt-ov, .oauth-overlay')) return;
     e.preventDefault();
     e.stopPropagation();
   }, true);
