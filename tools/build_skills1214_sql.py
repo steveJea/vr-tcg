@@ -7,10 +7,12 @@
 import re, sys
 G = '7703759698107299042'
 def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
-NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'), 'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'), 'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+NEWH = {   # 12/14 스킬 시트 직후 값으로 고정 (이후 엔진 변경은 build_skills1214b_sql.py)
+    'pvp_policy_v3': '74a7faa71fda5999d9467d4e504999c1567a53e89bd59b4f520020250d5fc7e4',
+    'guildbattle_policy_v4': '8fa00bf8636e35385fc3be70cd9d87f49a2cb838fb01d6a64c07fd19ee7b770b',
+    'arcade_policy_v5': '1b4b11fc278d734de12d24ae63aafa0aaab5169c5470aeea46990ebcca58868b',
+    'battle_replay_policy_v6': '86c973e272b820d4ec6501fcb023ee735de17d7e4f808ca49b7284fa47eee207',
+    'battle_replay_policy_v7': '96760aceb538983f7c20cbc730688a76c55286a571fc4ffa78a58b10c83ac985',
 }
 # 12/5 증표 레벨 직후 값 (sigil_grow_hash_staging.sql 실행 후 테섭 값)
 PREV = {

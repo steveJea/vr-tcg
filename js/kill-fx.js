@@ -16,13 +16,15 @@ export const KILL_FX = {
 };
 
 /** 스킬별 피니시 스타일 (스킬 시트 「피니시 스타일」 열, 2026-12-14). [스킬 순서] · null = 카드 기본(KILL_FX).
- *  'splash'(10053·10054·10060)는 finish_style 탭에 정의가 없어 카드 기본 유지 · 10532 'expolde' → explode */
+ *  'splash'는 오타였고 시트에서 shatter 로 고침 (12/14 재확인) · 10532 'expolde' → explode · 대소문자 구분 없음 */
 export const KILL_FX_SKILL = {
   10035: ['slash'],
   10047: ['bubble'],
   10051: ['burn', 'burn', 'burn'],
-  10054: ['slash', 'pistol', null],
+  10053: ['shatter', null, 'shatter'],
+  10054: ['slash', 'pistol', 'shatter'],
   10058: ['burn', 'burn', 'burn'],
+  10060: ['shatter', null, 'shatter', null],
   10061: ['poison', 'poison'],
   10062: [null, 'poison', 'poison', 'poison'],
   10067: ['shatter', 'shatter'],
@@ -88,7 +90,6 @@ export const KILL_FX_SKILL = {
   10546: ['slash', 'poison', 'bubble', 'bubble'],
   10547: [null, 'bubble'],
 };
-
 export const KILL_FX_SE = { slash: 8, shatter: 9, freeze: 10, burn: 11, shock: 12, pistol: 3, shotgun: 3, explode: 3 };   // 독·기포는 효과음 없음
 /** 연출 길이(ms). 효과음 길이에 맞추되 1.2~1.7초 안팎. */
 export const KILL_FX_MS = { slash: 1200, shatter: 1400, freeze: 1600, burn: 1500, shock: 1450, poison: 1400, bubble: 1500, pistol: 1300, shotgun: 1450, explode: 1500 };

@@ -426,7 +426,9 @@
     "soulstone_shop_staging.sql": "Owner-pasted staging-only 영혼석 patch (2026-12-06): max-EX duplicate pulls → 영혼석 via story_progress trigger, 영혼석 상점 (soulstone_items/limits), 혼 결합 RPCs. Draw functions untouched; no engine hash rotation. Guard 7703759698107299042. Not a fresh installer.",
     "soulstone_shop_check_staging.sql": "Read-only single-SELECT check for soulstone_shop_staging.sql.",
     "skills1214_staging.sql": "Owner-pasted staging-only 12/14 skill sheet patch: engine hash rotation (after sigil_grow) + story_skill_meta unlocks 10062/10256/10047. Guard 7703759698107299042. Not a fresh installer.",
-    "skills1214_check_staging.sql": "Read-only single-SELECT check for skills1214_staging.sql."
+    "skills1214_check_staging.sql": "Read-only single-SELECT check for skills1214_staging.sql.",
+    "skills1214b_staging.sql": "Owner-pasted staging-only 12/14 skill sheet follow-up: engine hash rotation (after skills1214). Guard 7703759698107299042. Not a fresh installer.",
+    "skills1214b_check_staging.sql": "Read-only single-SELECT check for skills1214b_staging.sql."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"
