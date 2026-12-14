@@ -10,7 +10,7 @@ end $phase3_staging_guard$;
 
 create table if not exists public.pvp_policy_v3(
  singleton boolean primary key default true check(singleton), engine_hash text not null check(length(engine_hash)=64), enabled boolean not null default true);
-insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'57958c286b4f38bec819be5f2277e75b899fe537665c361fb13371bc85bd18c6')
+insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'63791f87a71614e3579753796efef440853ff08858e35298a163c1f10d4341a8')
  on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 -- A clean, verified ladder. Legacy rows remain intact, NOT copied as proof.
 create table if not exists public.pvp_ratings_v3(

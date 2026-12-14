@@ -6,10 +6,12 @@
 import re, sys
 G = '7703759698107299042'
 def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
-NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'), 'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'), 'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+NEWH = {   # 12/14 스킬 시트 후속(b) 직후 값으로 고정 (이후 엔진 변경은 build_instakill1214_sql.py)
+    'pvp_policy_v3': '57958c286b4f38bec819be5f2277e75b899fe537665c361fb13371bc85bd18c6',
+    'guildbattle_policy_v4': 'b9568717bcc83bf06624ded68130974fe0a9459b5eb60cbfe2f2d980b4fadf87',
+    'arcade_policy_v5': '522edddef611c0cbd43511efa6e4df9d81a1f173e57a88b47d4e646cc47d111e',
+    'battle_replay_policy_v6': '875f12d5ff3dcb4c49e05339b0f3e39b87b6441cf81b990691cc85d26ddc3d4f',
+    'battle_replay_policy_v7': '149c4ce1141b2824b02f4dd85ec8c2fce68eef0d8b23951b06c2e9af3a8ab96f',
 }
 # 12/14 스킬 시트 직후 값 (skills1214_staging.sql 실행 후 테섭 값)
 PREV = {

@@ -149,10 +149,10 @@ export function addStatus(u, key, turns, data = {}, kind = key) {
 export const TURN = { p: null };
 export const REFLECT_PASSIVES = ['뭐하는 건디...', '시도는 좋았어요'];
 let reflecting = false;
-/** 즉사. 반사 패시브 카드는 즉사 면역. force: 면역·불사·반사 무시 (장서현 [이게...되네요?]) */
+/** 즉사. 12/14 형님: 모든 즉사는 피해 면역·불사 등 버프를 무시하고 통함. 반사 패시브 카드(패시브)는 즉사 면역 (force 면 무시). 스토리 보스 '쓰러지지 않음'(u.undying, 버프 아님)은 checkDeath 에서 그대로 유지 */
 function instaKill(t, src, force = false) {
   if (!force && REFLECT_PASSIVES.some(n => hasPassive(t, n))) { emit({ type: 'resist', unit: t, text: '즉사 면역' }); return false; }
-  if (force) { delete t.st.immune; delete t.st.endure; }
+  delete t.st.immune; delete t.st.endure;
   t.hp = 0; emit({ type: 'dmg', unit: t, dmg: '즉사' }); return checkDeath(t, src);
 }   // 현재 턴 플레이어
 
@@ -1160,8 +1160,7 @@ export const ACTIVE = {
   '적을 무찔렀다!': (u, p, f) => { const t = by(live(f), x => x.card.ATK, -1); if (t && !multiHit(u, t, 1, 2.0) && sChance(0.5)) bleedOn(t, u, 1); },
   'THE FOOL': (u, p, f) => debuffAll(f, 'THE FOOL', 2, { atk: -0.1, def: -0.1, evd: 0.4, label: 'ATK·DEF -10%, 회피 -40%' }),   // 김도현
   'THE MAGICIAN': (u, p, f) => { hitSet(u, f, live(f), 3, 0.15); live(f).forEach(t => mpCut(t, 0.6)); },
-  'THE HERMIT': (u, p, f) => { hitSet(u, f, live(f), 3, 0.15); const t = by(live(f).filter(x => x.hp > 0 && (x.card.cost || 0) <= 45), x => x.hp); if (t && t.st.immune) emit({ type: 'immune', unit: t });   // 12/14 형님: 피해 면역이면 즉사 안 통함 (면역이 해제되면 통함) · 불사는 checkDeath 에서 막힘
-    else if (t) instaKill(t, u); },   // 코스트 45 이하 HP 최저 즉사 (보스 포함)
+  'THE HERMIT': (u, p, f) => { hitSet(u, f, live(f), 3, 0.15); const t = by(live(f).filter(x => x.hp > 0 && (x.card.cost || 0) <= 45), x => x.hp); if (t) instaKill(t, u); },   // 코스트 45 이하 HP 최저 즉사 (보스 포함)
   '맹수의 사냥법': (u, p, f) => { const o = hitSet(u, f, live(f), 4, 0.2); ccEach(f, o.ts, 0.5, t => bleedOn(t, u, 1)); },   // 임철영
   '분노한 맹수': (u, p, f, s) => { const d = hitAll(u, f, 5, 0.2); if (d) { u.cd[s.name] = Math.max(0, u.cd[s.name] - d); fxEv(u, 'cdDown'); } },
   '모두들 힘내주세요.': (u, p, f) => { const o = hitSet(u, f, live(f), 1, 0.2); if (o.dmg > 0) live(p).forEach(a => heal(a, o.dmg, '모두들 힘내주세요.')); },   // 유택근: 준 피해만큼 아군 회복
