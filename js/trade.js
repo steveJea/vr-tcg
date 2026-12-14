@@ -23,7 +23,7 @@
     'card not owned': '이 인재가 없어요', 'gear not owned': '이 장비가 없어요', 'gear locked': '🔒 잠긴 장비예요', 'gear equipped': '장착 중인 장비는 먼저 해제해 주세요',
     'gear not tradable': '전설·심연 장비는 거래할 수 없어요', 'resale cooldown': '거래로 받은 물건은 72시간 뒤에 다시 올릴 수 있어요',
     'daily trade limit': '오늘 거래 한도를 다 썼어요', 'same partner limit': '같은 상대와는 7일에 3번까지예요', 'no condition': '거절 조건을 넣어 주세요',
-    'nothing to reject': '거절할 제안을 골라 주세요', 'duplicate card': '같은 인재를 두 번 골랐어요', 'duplicate gear': '같은 장비를 두 번 골랐어요', 'invalid amount': '수량을 확인해 주세요', 'too many wants': '원하는 물건은 5개까지예요', 'direct only': '🤝 지정 거래는 받는 사람만 응할 수 있어요', 'target cannot trade': '상대가 아직 거래할 수 없어요 (Lv.15 · 가입 7일)', 'invalid target': '거래 상대를 다시 골라 주세요', 'too many direct': '같은 상대에게 열린 지정 거래는 3개까지예요', 'want required': '드링크만 보낼 땐 받을 물건을 하나 이상 골라 주세요', 'want not met': '받을 물건을 전부 내야 해요', 'drink too low': '드링크가 너무 적어요 (받을 물건 등급별 최소 이상)', 'invalid want': '원하는 물건을 다시 골라 주세요',
+    'nothing to reject': '거절할 제안을 골라 주세요', 'duplicate card': '같은 인재를 두 번 골랐어요', 'duplicate gear': '같은 장비를 두 번 골랐어요', 'invalid amount': '수량을 확인해 주세요', 'too many wants': '원하는 물건은 5개까지예요', 'direct only': '🤝 지정 거래는 받는 사람만 응할 수 있어요', 'target cannot trade': '상대가 아직 거래할 수 없어요 (Lv.15 · 가입 7일)', 'invalid target': '거래 상대를 다시 골라 주세요', 'too many direct': '같은 상대에게 열린 지정 거래는 3개까지예요', 'want required': '드링크만 보낼 땐 받을 물건을 하나 이상 골라 주세요', 'want not met': '받을 물건을 전부 내야 해요', 'drink too low': '드링크가 너무 적어요 (받을 물건 등급별 최소 이상)', 'grade gap': '등급 차이가 너무 커요 (1단계까지)', 'invalid want': '원하는 물건을 다시 골라 주세요',
     'cancel limit': '오늘 제안 취소가 너무 많아요. 내일 다시 제안할 수 있어요', 'drink send limit': '🥤 오늘 보낼 수 있는 드링크 양을 넘어요', 'drink recv limit': '🥤 오늘 받을 수 있는 드링크 양을 넘어요'
   };
   const errText = m => { m = String(m || ''); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : /trade_|schema cache|Could not find/.test(m) ? '🔒 거래소' : `⚠️ ${m.slice(0, 60)}`; };
@@ -84,6 +84,12 @@
   const cardOf = id => S()?.card?.(id) || window.TCG?.cardById?.(id) || null;
   const gradeOf = id => GRADE[cardOf(id)?.grade] || '?';
   const defOf = id => window.VRGear?._defs?.()?.[id] || null;
+  // 인재 등급 1단계 규칙 (서버 _trade_check_grade_gap 과 같음): 인재를 주는 쪽은 받는 인재 중 가장 높은 등급보다 1단계 아래까지. 한쪽이라도 인재가 없으면 검사 안 함
+  const GRANK = { N: 0, R: 1, HR: 2, SR: 3, UR: 4, MR: 5, LR: 6 };
+  const maxRank = ids => { const r = (ids || []).map(id => GRANK[gradeOf(id)]).filter(v => v != null); return r.length ? Math.max(...r) : null; };
+  const gapBad = (giveIds, recvIds) => { const g = maxRank(giveIds), r = maxRank(recvIds); return g != null && r != null && g < r - 1; };
+  const lCardIds = l => (l?.cards || []).map(x => (x.card || x).id);
+  const GAP_HINT = '등급 차이 1단계까지';
   const gearIcon = d => d ? `img/gear/${d.slot === 'acc' ? 'accessory' : d.slot}_${d.tier}_${d.id.split('_')[2]}.webp` : '';
   const cardKey = id => ({ N: 'card_nr', R: 'card_nr', HR: 'card_hr', SR: 'card_sr', UR: 'card_ur' })[gradeOf(id)] || 'card_mlr';
   const gearKey = t => t <= 3 ? 'gear_low' : t === 4 ? 'gear_rare' : t === 5 ? 'gear_hero' : null;
@@ -408,7 +414,8 @@
     const keys = () => [...[...sel.cards].map(u => cardKey(save.owned.find(o => o.uid === u)?.id)), ...[...sel.gear].map(id => gearKey(defOf(gs.find(g => g.id === id)?.def)?.tier || 1))];
     const tiles = () => [...sel.cards].map(u => save.owned.find(o => o.uid === u)).filter(Boolean).map(cardTile).join('') + [...sel.gear].map(id => gs.find(g => g.id === id)).filter(Boolean).map(gearTile).join('');
     const ids = () => new Set([...[...sel.cards].map(u => String(save.owned.find(o => o.uid === u)?.id)), ...[...sel.gear].map(id => String(gs.find(g => g.id === id)?.def))]);   // 고른 인재 id · 장비 def id (지정 거래 '받을 물건' 확인용)
-    return { sel, count, keys, tiles, ids, defOf: id => gs.find(g => g.id === id)?.def };
+    const cardIds = () => [...sel.cards].map(u => save.owned.find(o => o.uid === u)?.id).filter(Boolean);   // 고른 인재 id (등급 규칙 확인용)
+    return { sel, count, keys, tiles, ids, cardIds, defOf: id => gs.find(g => g.id === id)?.def };
   }
 
   // ---- 판매 글 올리기 (PR3: 단계식) 1 물건 고르기 → 2 희망 조건 → 3 미리보기(가격 범위·수수료) · 뒤로 = 한 단계씩
@@ -527,10 +534,13 @@
       <div class="tr-acts"><button class="tr-btn main" data-ok>${direct ? '🤝 수락하고 거래 끝내기' : '제안 보내기'}</button></div>`, 'wide', ['exchange-offer', direct ? '🤝 지정 거래 수락' : '📨 제안하기']);
     const val = s => Math.max(0, Math.floor(+m.querySelector(s).value || 0));
     let p = null;
+    const gapNow = () => { const mine = p ? p.cardIds() : [], theirs = lCardIds(l); return gapBad(mine, theirs) || gapBad(theirs, mine); };
     const upd = () => { const i = priceInfo(lKeys, p ? p.keys() : [], val('[data-d]'), val('[data-g]'));
       if (dw) { const have = p ? p.ids() : new Set(); m.querySelector('.tr-dwants').innerHTML = wantsHTML(l.want_ids, have, '낼 것', 'pick');
         m.querySelector('.tr-info').innerHTML = i.fix ? `<div class="tr-rule"><div>${I('fee_burn')}수수료 골드 ${n(i.fix)} (제안할 때 보관)</div></div>` : '';
-        m.querySelector('[data-ok]').disabled = !l.want_ids.every(w => have.has(String(w.id))); return i; }
+        const gap = gapNow(); m.querySelector('[data-ok]').disabled = !l.want_ids.every(w => have.has(String(w.id))) || gap;
+        if (gap) m.querySelector('.tr-info').innerHTML = `<div class="tr-err">${GAP_HINT}</div>`; return i; }
+      const gap = gapNow(); if (gap) { m.querySelector('.tr-info').innerHTML = i.html + `<div class="tr-err">${GAP_HINT}</div>`; m.querySelector('[data-ok]').disabled = true; return i; }
       m.querySelector('.tr-info').innerHTML = i.html; m.querySelector('[data-ok]').disabled = !!i.err; return i; };
     m.querySelectorAll('[data-d],[data-g]').forEach(x => x.oninput = upd); upd();
     p = await picker(m.querySelector('.tr-pickwrap'), upd); upd();
@@ -574,8 +584,9 @@
     const dv = () => Math.max(0, Math.floor(+dIn.value || 0));
     const minD = () => wantIds.reduce((a, w) => a + (+bands?.[w.k === 'card' ? cardKey(w.id) : gearKey(defOf(w.id)?.tier || 1)]?.d_min || 0), 0);   // 드링크만 보낼 때 최소: 받을 물건 등급별 최소 가격 합 (서버와 같음)
     const ok = () => { const items = p?.count() || 0, d = dv(), mn = minD(), low = !items && wantIds.length > 0 && d < mn;
-      send.disabled = !who || (!items && !(d > 0 && wantIds.length)) || low;
-      const h = B.querySelector('.tr-dhint'); if (h) h.textContent = !items && d > 0 && !wantIds.length ? '드링크만 보낼 땐 받을 물건을 하나 이상 골라 주세요' : !items && wantIds.length && d < mn ? `드링크 최소 ${n(mn)}` : ''; };
+      const wantC = wantIds.filter(w => w.k === 'card').map(w => w.id), giveC = p ? p.cardIds() : [], gap = gapBad(giveC, wantC) || gapBad(wantC, giveC);
+      send.disabled = !who || (!items && !(d > 0 && wantIds.length)) || low || gap;
+      const h = B.querySelector('.tr-dhint'); if (h) h.textContent = !items && d > 0 && !wantIds.length ? '드링크만 보낼 땐 받을 물건을 하나 이상 골라 주세요' : !items && wantIds.length && d < mn ? `드링크 최소 ${n(mn)}` : gap ? GAP_HINT : ''; };
     const paintWho = () => { const W = B.querySelector('.tr-dwho');
       if (who) { W.innerHTML = `<div class="tr-dsel"><b>${esc(who.nick)}</b><button class="tr-btn" data-chg>바꾸기</button></div>`; W.querySelector('[data-chg]').onclick = () => { who = null; paintWho(); ok(); }; return; }
       W.innerHTML = `<input type="search" class="tr-input tr-dq" placeholder="🔍 닉네임으로 찾기"><div class="tr-dres"></div>`;
@@ -610,9 +621,10 @@
       const offs = l.offers.filter(o => o.status === 'pending'), sel = new Set();
       let sort = 'cur';
       const list = () => offs.slice().sort((a, b) => sort === 'new' ? b.id - a.id : (b.drinks - a.drinks) || (b.gold - a.gold));
+      const gapOf = o => { const oc = (o.cards || []).map(x => (x.card || x).id), lc = lCardIds(l); return gapBad(oc, lc) || gapBad(lc, oc); };
       const row = o => `<div class="tr-off" data-of="${o.id}"><label class="tr-chk"><input type="checkbox" data-sel="${o.id}"></label>
         <div class="tr-off-b"><div class="tr-nick">${esc(o.nick || '익명')}</div><div class="tr-items">${itemsHTML(o.cards, o.gear)}${curTxt(o.drinks, o.gold) ? `<div class="tr-cur">${curTxt(o.drinks, o.gold)}</div>` : ''}</div></div>
-        <div class="tr-off-a"><button class="tr-btn main" data-ac="${o.id}">수락</button><button class="tr-btn" data-rj="${o.id}">거절</button></div></div>`;
+        <div class="tr-off-a"><button class="tr-btn main" data-ac="${o.id}" ${gapOf(o) ? `disabled title="${GAP_HINT}"` : ''}>수락</button>${gapOf(o) ? `<small class="tr-err">${GAP_HINT}</small>` : ''}<button class="tr-btn" data-rj="${o.id}">거절</button></div></div>`;
       body(m).innerHTML = `<div class="tr-head"><b>${l.direct ? `🤝 지정 거래${l.target_name ? ` → ${esc(l.target_name)}` : ''}` : '내 판매 글'}</b>${l.status === 'open' ? `<span>${I('timer')}${left(l.expires_at)}</span>` : ''}</div>
         <div class="tr-items big">${itemsHTML(l.cards, l.gear)}${l.give_drinks ? `<div class="tr-cur">${curTxt(l.give_drinks, 0)}</div>` : ''}</div>${l.direct ? wantsHTML(l.want_ids, null, '받을 것') : ''}
         ${l.status !== 'open' ? '<div class="tr-note">끝난 글이에요</div>' : `
