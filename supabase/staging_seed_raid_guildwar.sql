@@ -22,7 +22,7 @@ declare
 begin
  perform pg_advisory_xact_lock(hashtext('guildbattle:v4'));
  -- Generated, atomic installer: existing staging needs ONLY this seed file, no Edge redeploy.
- if not exists(select 1 from guildbattle_policy_v4 where singleton and engine_hash='f094eba0ea23b44a0c7eb794458f66e85c670a3cd40b0603e8c91a0fbb52d112') then raise exception 'STOP: seed/phase4 engine version mismatch'; end if;
+ if not exists(select 1 from guildbattle_policy_v4 where singleton and engine_hash='8fa00bf8636e35385fc3be70cd9d87f49a2cb838fb01d6a64c07fd19ee7b770b') then raise exception 'STOP: seed/phase4 engine version mismatch'; end if;
 if to_regclass('public.guildbattle_sessions_v4') is null or exists(select 1 from unnest(array['public._raid_status_v4()','public._war_status_v4()','public._raid_start_v4(jsonb)','public._war_start_v4(integer,integer)','public.guildbattle_start_v4(text,jsonb,uuid,text,text)','public.raid_sweep_v4(uuid)']) sig where to_regprocedure(sig) is null) then raise exception 'STOP: install phase4 SQL first'; end if;
  execute $phase4_refill_install$
 -- Operator-only fixture budget baselines; never delete or relabel combat/reward evidence.

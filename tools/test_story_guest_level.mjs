@@ -32,7 +32,7 @@ function play(lv62, seed) {   // 탐욕 플레이: 소환 → 스킬/공격 → 
     for (let pass = 0; pass < 3; pass++) for (let i = 0; i < 5; i++) {
       const r = run(s, acts); if (r.win || !r.debug) return { acts, r };
       const u = r.debug.me.units[i]; if (!u) continue;
-      if ((skills[u.id] || []).filter(x => x.mode === 'active').some(sk => add({ t, k: 'skill', i, s: sk.name }))) continue;
+      if ((skills[u.id] || []).filter(x => x.mode === 'active' && x.name !== '우습네요').some(sk => add({ t, k: 'skill', i, s: sk.name }))) continue;   // 12/14: 김신현 [우습네요](흡혈 도발)는 빼고 — 쓰면 게스트 레벨과 상관없이 이겨 레벨 차이 검사가 안 됨
       r.debug.ai.units.some((f, g) => f.hp > 0 && add({ t, k: 'atk', i, g }));
     }
     const r = run(s, acts); if (r.win) return { acts, r };

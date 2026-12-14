@@ -106,7 +106,7 @@ ok('모든 신규 스킬 구현됨', ['10465', '10440', '10439', '10127', '10300
   const z = skillsOf('10062').find(s => s.name === '존재의 증명');
   ok('존재의 증명: 액티브 시트 값', z && z.mode === 'active' && z.mp === 70 && z.cooldown === 6 && z.unlock === 10 && ACTIVE[z.name]);
   const m = skillsOf('10311').find(s => s.name === 'Maledictio vel benedictio');
-  ok('Maledictio: 액티브 시트 값', m && m.mode === 'active' && m.mp === 100 && m.cooldown === 7 && m.unlock === 10 && ACTIVE[m.name]);
+  ok('Maledictio: 액티브 시트 값', m && m.mode === 'active' && m.mp === 80 && m.cooldown === 6 && m.unlock === 10 && ACTIVE[m.name]);
   const g = skillsOf('10331').find(s => s.name === '주님의 기적');
   ok('주님의 기적: 패시브 유지', g && g.mode === 'passive' && g.unlock === 7); }
 { setRng(() => 0.99); const { A, B, b } = sides(['10060'], ['10074', '10080']);
@@ -130,20 +130,20 @@ ok('모든 신규 스킬 구현됨', ['10465', '10440', '10439', '10127', '10300
     const cls = String(t.card.class || '').toUpperCase();
     return cls === 'ABYSS' || cls === 'LIGHT';
   });
-  ok('존재의 증명: ABYSS·LIGHT는 제외, 나머지는 표식', skipped.every(t => !t.st['존재의 증명']) && [B[0], B[1]].filter(t => !skipped.includes(t)).every(t => t.st['존재의 증명'] && t.st['존재의 증명'].t === 3));
+  ok('존재의 증명: ABYSS·LIGHT는 제외, 나머지는 표식', skipped.every(t => !t.st['존재의 증명']) && [B[0], B[1]].filter(t => !skipped.includes(t)).every(t => t.st['존재의 증명'] && t.st['존재의 증명'].proof));   // 시트 12/14: 다음 턴 시작에 처리
   // 표식 대상의 자기 턴 3회 종료 후 현재 HP 80% 상실
   const tgt = [B[0], B[1]].find(t => t.st['존재의 증명']);
   if (tgt) {
     const before = tgt.hp;
-    TURN.p = b; turnEnd(b); turnEnd(b); turnEnd(b);
-    ok('존재의 증명: 3턴 후 현재 HP 80% 상실', tgt.hp === before - Math.max(1, Math.round(before * 0.8)) || (tgt.hp < before && Math.abs(tgt.hp - (before - Math.round(before * 0.8))) <= 1), `${before}→${tgt.hp}`);
+    turnStart(b);
+    ok('존재의 증명: 다음 턴 시작 시 최대 HP 80% 제거', tgt.hp === before - Math.round(tgt.maxHp * 0.8), `${before}→${tgt.hp}`);
   } else ok('존재의 증명: 표식 대상 있음', false); }
 { setRng(() => 0.99); const { A, B, b } = sides(['10311'], ['10060', '10074']);
   A[0].level = 10;
   ok('Maledictio: 김성진 코스트 62는 대상, 저코스트는 제외', +B[0].card.cost >= 53 && +B[1].card.cost < 53);
-  const lowHp = B[1].hp; setRng(() => 0.01); // 성공 확률 구간
+  B[1].maxHp = B[1].hp = 99999; const lowHp = B[1].hp; setRng(() => 0.01); // 성공 확률 구간 (시트 12/14: 타격이 먼저 들어가 저코스트도 피해)
   cast(A[0], 'Maledictio vel benedictio');
-  ok('Maledictio: 코스트 53+ 즉사, 미만은 유지', !b.field.includes(B[0]) && B[1].hp === lowHp && b.field.includes(B[1])); }
+  ok('Maledictio: 10%×2 타격 후 코스트 53+ 즉사, 미만은 피해만', !b.field.includes(B[0]) && B[1].hp < lowHp && b.field.includes(B[1])); }   // 시트 12/14
 { evs.length = 0; setRng(() => 0.99); const { A, B, b } = sides(['10060'], ['10074']);
   B[0].hp = 1; cast(A[0], 'Nullus Deus est');
   ok('Nullus: 처치 1명당 MP 15', !b.field.includes(B[0]) && evs.some(e => e.type === 'mp' && e.why === '처치' && e.amt === 15)); }

@@ -3,7 +3,11 @@ import {startArcadeVerified,finishArcadeVerified,arcadeUserError} from './arcade
 import { fieldCount, GUARD_GRADES, GUARD_SWAP_TURNS, guardOf, levelUpOnce, RULES, calcPower, skillLvPowerMult, skillCountMult, ELEMENTS, elementMultiplier, calcDamage, canSummon, buildDeck, parseCSV, aiSummonOrder, aiPickTarget, recallCost, canRecall, aiShouldRecall, makeUnit, resolveAttack, refillMana, ACTIONS, canAction, doAction, clearBuff, aiWantShuffle, aiWantBuff, aiWantHeal, aiWantFieldHeal, aiPickItem, endTurnXp, ITEMS, canEquip, equip, attackTargets, canTarget, autoTarget, heroLocked, xpToNext, SKILLS, gainXp, setCardPool, canSacrifice, sacrifice, aiPickSacrifice, aiWantAccel, judgeTimeout, JUDGE_LABEL, genderMult, GRADES, GRADE_SHORT, allowedGrades, baseEvade, swapField } from './rules.js';
 import { autoNext, noteUsed } from './auto-ai.js';
 import { batchAttackReady, nextBatchAttack } from './battle-view-controls.js';
-import { initStatusFx, tickFx, statusApplyFx, paraSkipFx, confuseAllyFx, tauntPullFx, statusClasses, statusDecor, statusIconUrl, isStatusFxKind } from './status-fx.js';
+import { initStatusFx, tickFx, statusApplyFx, paraSkipFx, confuseAllyFx, tauntPullFx, statusClasses, statusDecor, statusIconUrl, isStatusFxKind, impactFx } from './status-fx.js';
+/** 상태가 걸리는 순간 연출 종류 (impactFx) */
+const impactOf = e => { const k = e.kind; if (k === 'poison' || k === 'dot') return 'poison'; if (k === 'burn' || k === 'bleed' || k === 'confuse') return k; if (k === 'endure') return 'undying'; if (k === 'immune' || k === 'debuffImmune') return 'immune'; if (k === 'blind' || k === '존재의 증명') return 'down';
+  if (k === 'mod') return (e.atk || 0) < 0 || (e.def || 0) < 0 ? 'down' : (e.atk || 0) > 0 ? 'atkUp' : (e.def || 0) > 0 ? 'defUp' : null;
+  if (k === 'lifesteal' || k === 'evade' || k === 'thorns' || k === 'vow' || k === 'pleading') return 'buff'; return null; };
 import { beginSkillKill, endSkillKill, skillKillKind, queueKillFx, takeKillFxWait, killFxWaitMs } from './kill-fx.js';
 import { skillCd, skillMp, setSpare, spareBlocked, setSkillData, setEmitter, setRng, initPlayers, placeUnit, turnStart, turnEnd, useSkill, forceSkill, skillState, aiPickSkill, skillLvOf, skillCdAt, skillLvMult, skillLvProb, SKILL_LV_MAX, refreshAll, statusIcons, skillsOf, combos, STATUS, SK, maleLure, checkDeath } from './skills.js';
 import { rngOf } from './direct-rng.js';
@@ -2001,7 +2005,7 @@ async function castSkill(who, u, s, force = false) {
     const targetWho = who === 'me' ? 'ai' : 'me';
     await peekBefore(!$(`${targetWho}-boss`).classList.contains('hidden') ? $(`${targetWho}-boss`) : $(`${targetWho}-field`));   // 상대 쪽 먼저 보이고 타격
     pendingDying = [];
-    beginSkillKill(u);
+    beginSkillKill(u, s);
     S.arcade ? arcadeRun(who,{k:'skill',i:p.field.indexOf(u),s:s.name}) : force ? forceSkill(u, s) : useSkill(u, s);
     await vidWait();
     if (who === 'me') { if(!S.arcade) S.log.skills++; try { window.dispatchEvent(new CustomEvent('vr:daily', { detail: { k: 'skill' } })); } catch {} }
@@ -2048,7 +2052,7 @@ function onEngine(e) {
     case 'refund': if (S.story && e.owner === S.me && e.killer?.card) { const k = String(e.killer.swap?.base.id || e.killer.card.id); S.log.kills[k] = (S.log.kills[k] || 0) + 1; }
       log(`${nm(e.killer)} 처치 보상: 마나 +${e.refund}`, 'text-sky-300'); if (e.refund > 0 && !FX_OFF()) dmgNumber(heroEl(whoOf(e.owner)), `${ic('mana')} +${e.refund} 마나`, '#7dd3fc', true); renderHero(whoOf(e.owner)); break;
     case 'levelup': log(`${nm(e.unit)} Lv${e.level}`, 'text-amber-300'); dmgNumber(uEl(e.unit), `⬆ Lv${e.level}`, '#fcd34d'); break;
-    case 'status': { const st = STATUS[e.kind]; const t = e.kind === 'mod' ? e.text : `${st?.icon || ''} ${st?.label || e.kind}`; dmgNumber(uEl(e.unit), e.kind === 'mod' ? escHtml(t) : `${icOf(st)} ${escHtml(st?.label || e.kind)}`, '#c4b5fd', true); log(`${nm(e.unit)}: ${t}`, 'text-purple-300'); if (isStatusFxKind(e.kind)) statusApplyFx(uEl(e.unit), e.kind); break; }
+    case 'status': { const st = STATUS[e.kind]; const t = e.kind === 'mod' ? e.text : `${st?.icon || ''} ${st?.label || e.kind}`; dmgNumber(uEl(e.unit), e.kind === 'mod' ? escHtml(t) : `${icOf(st)} ${escHtml(st?.label || e.kind)}`, '#c4b5fd', true); log(`${nm(e.unit)}: ${t}`, 'text-purple-300'); if (isStatusFxKind(e.kind)) statusApplyFx(uEl(e.unit), e.kind); { const ik = impactOf(e); if (ik) impactFx(uEl(e.unit), ik); } break; }
     case 'crit': critSet.add(e.unit); critFx(uEl(e.unit)); playSe(3); log(`💥 치명타! ${nm(e.src)} → ${nm(e.unit)}`, 'text-yellow-300'); break;
     case 'elfx': { const f = EL_FX[e.kind]; if (e.kind === 'drain') elemFx(uEl(e.unit), 'drain'); if (f) { dmgNumber(uEl(e.unit), f[0], f[1], false, 'fx-dmg-mini'); log(`${nm(e.unit)}: ${f[2]}`, 'text-zinc-300'); } break; }
     case 'immune': dmgNumber(uEl(e.unit), `${ic('immune')} 면역`, '#93c5fd', true); break;
@@ -2056,7 +2060,8 @@ function onEngine(e) {
     case 'stagger': { const el = uEl(e.unit); log(`💫 ${nm(e.unit)} 흔들림! (ATK·DEF -${Math.round(RULES.STAGGER_DOWN * 100)}%, 받는 피해 일부 → 진영)`, 'text-red-300'); if (el && !FX_OFF()) { el.classList.remove('fx-stagger'); void el.offsetWidth; el.classList.add('fx-stagger'); setTimeout(() => el.classList.remove('fx-stagger'), 700); } break; }
     case 'resist': dmgNumber(uEl(e.unit), '✳️ 면역', '#93c5fd'); break;
     case 'miss': log(`${nm(e.unit)}: ${e.text}`, 'text-zinc-400'); dmgNumber(uEl(e.unit), 'MISS', '#a1a1aa'); break;
-    case 'mp': if (typeof e.amt === 'string' || e.amt > 0) dmgNumber(uEl(e.unit), `MP +${e.amt}`, '#60a5fa'); else dmgNumber(uEl(e.unit), `MP ${e.amt}`, '#60a5fa'); break;
+    case 'mp': if (typeof e.amt === 'string' || e.amt > 0) dmgNumber(uEl(e.unit), `MP +${e.amt}`, '#60a5fa'); else dmgNumber(uEl(e.unit), `MP ${e.amt}`, '#60a5fa'); if (typeof e.amt === 'number' && e.amt) impactFx(uEl(e.unit), e.amt < 0 ? 'mpDown' : 'mpUp'); break;
+    case 'fx': impactFx(uEl(e.unit), e.fx); break;   // 맞는 순간 연출만 (디버프 해제·쿨타임 감소·버프 제거·디버프 +1·반격 처치)
     case 'forced': log(e.text, 'text-purple-300'); shake(uEl(e.unit)); if (e.target && e.unit.st?.confuse) confuseAllyFx(uEl(e.target)); break;
     case 'paraSkip': paraSkipFx(uEl(e.unit), e.freeze ? 'freeze' : 'para'); break;
     case 'revive': log(`${e.p.name}: ${e.card.name} 부활 → 손패`, 'text-emerald-300'); break;
@@ -3095,7 +3100,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
         fastForward = false;   // 탭 빨리감기는 그 행동 하나만 (스토리처럼) — 안 풀면 한 번 탭 뒤 전투 전체가 연출 없이 순식간에 끝남
         if (a.k === 'turn' && !S.totalTurns) { $('me-order').textContent = who === 'me' ? '선공' : '후공'; $('ai-order').textContent = who === 'ai' ? '선공' : '후공'; }
         if (a.k === 'turn') { turnScroll(who); S.turn = who; S.totalTurns++; if (who === 'me') { S.myTurns++; S.meActed = false; } S.busy = true; render(); if (raid && who === 'me') floatText(`T${a.t}/${mt / 2}`, 'text-amber-200 text-2xl', 'me'); await play(evs, 160); if (raid) { bossNum(v.damage - (S.vDmg || 0)); S.vDmg = v.damage; raidPaint(v.damage, 1); } await sleep(AI_DELAY()); }
-        else if (a.k === 'skill') { S.busy = true; selected = null;   /* 컷인 전엔 다시 그리지 않음: 엔진은 이미 스킬 결과(처치 포함)를 반영 → 그리면 맞을 카드가 먼저 사라짐 */ if (!(await mrVideo(a.u, a.s))) await withTimeout(cutIn(a.u, a.s.name, a.s.fx), 3000); pendingDying = []; beginSkillKill(a.u); try { await play(evs, 160); if (raid) { bossNum(a.d, a.weak); S.vDmg = v.damage; raidPaint(v.damage, a.d); } if (who === 'me') S.log.skills++; render(); await sleep(fxMs(450)); await withTimeout(fadeDying(), fadeDyingLimit()); } finally { endSkillKill(); } if (who === 'me') TUT('skill_used', { skill: a.s?.name }); }
+        else if (a.k === 'skill') { S.busy = true; selected = null;   /* 컷인 전엔 다시 그리지 않음: 엔진은 이미 스킬 결과(처치 포함)를 반영 → 그리면 맞을 카드가 먼저 사라짐 */ if (!(await mrVideo(a.u, a.s))) await withTimeout(cutIn(a.u, a.s.name, a.s.fx), 3000); pendingDying = []; beginSkillKill(a.u, a.s); try { await play(evs, 160); if (raid) { bossNum(a.d, a.weak); S.vDmg = v.damage; raidPaint(v.damage, a.d); } if (who === 'me') S.log.skills++; render(); await sleep(fxMs(450)); await withTimeout(fadeDying(), fadeDyingLimit()); } finally { endSkillKill(); } if (who === 'me') TUT('skill_used', { skill: a.s?.name }); }
         else if (a.k === 'atk') {
           S.busy = true; const oWho = who === 'me' ? 'ai' : 'me';
           const shown = (a.hits || []).find(e => e.type === 'hit' || e.type === 'evade')?.target || a.t;

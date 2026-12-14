@@ -13,6 +13,6 @@ const run = (id, name) => { const [A, B] = fresh(); const u = placeUnit(A, C(id)
 let fs = run('10505', '이게 답입니다!'); ok(fs.every(t => t.hp < 99999), '안혜진: 전체 피해');
 fs = run('10506', '불쌍해라..'); ok(fs.filter(t => t.hp < 99999).length === 1, '한서린: 단일 3회');
 fs = run('10507', '아무렇지 않죠?'); ok(fs.every(t => t.hp < 99999), '도예나: 전체 2회');
-fs = run('10508', '계약 성사'); ok(fs.every(t => t.st.dot?.t === 2 && t.st.dot.pct === 0.03), '최태석: 중독 2턴 -3%');
+fs = run('10508', '계약 성사'); ok(fs.every(t => !t.st.dot || (t.st.dot.t === 2 && t.st.dot.pct === 0.03)), '최태석: 중독(시트 12/14: 50%) 걸리면 2턴 -3%');
 let para = 0; for (let i = 0; i < 500; i++) para += run('10508', '계약 성사').filter(t => t.st.para).length; ok(para > 200 && para < 400, `최태석 마비 ${(para / 15).toFixed(1)}%`);
 console.log(fails ? `${fails} FAIL` : 'ALL OK'); process.exit(fails ? 1 : 0);

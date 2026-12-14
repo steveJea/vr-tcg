@@ -51,7 +51,7 @@ const hurt = t => t.hp < t.maxHp;
 { const p = fresh('10041'); useSkill(p.u, p.s); const t = p.fs.slice().sort((a, b) => (a.base.MOR || 0) - (b.base.MOR || 0))[0]; ok(hurt(t) && p.fs.filter(hurt).length === 1, '권예리: 품성 최저 6회');
   const q = fresh('10041', { foes: [] }), h0 = q.B.hp; useSkill(q.u, q.s); const per = Math.round(Math.max(1, Math.floor(q.u.card.ATK * 0.25 * RULES.DAMAGE_MULT)) * 1.1);
   ok(h0 - q.B.hp >= per * 6 - 6, `권예리: 필드가 비면 본진 6회 +10% (${h0 - q.B.hp})`); }
-{ const p = fresh('10047'); useSkill(p.u, p.s); const t = p.fs.slice().sort((a, b) => (a.base.MOR || 0) - (b.base.MOR || 0))[0]; ok(t.st['당신...정말 위험합니다.']?.def === -0.7, '길선재: 품성 최저 DEF -70% 1턴'); }
+{ const p = fresh('10047'); useSkill(p.u, p.s); const t = p.fs.slice().sort((a, b) => (a.base.MOR || 0) - (b.base.MOR || 0))[0]; ok(t.hp < t.maxHp && t.st.bleed && p.fs.filter(x => x !== t).every(x => x.hp === x.maxHp), '길선재: 품성 최저 40%×4 + 출혈 (시트 12/14)'); }
 { const p = fresh('10065', { allies: ['10002'] }); p.al[0].st.bleed = { kind: 'bleed', t: 2, atk: -0.05, def: -0.05 }; useSkill(p.u, p.s); ok(!p.al[0].st.bleed && p.al[0].st['하아...귀족은 피곤하네요.']?.atk === 0.15 && p.u.st['하아...귀족은 피곤하네요.'], '김재량: 아군 디버프 해제 + ATK +15%'); }
 { const p = fresh('10078'); useSkill(p.u, p.s); ok(p.u.st.immune && p.u.st.debuffImmune && !addStatus(p.u, 'para', 1, {}, 'para'), '김한별: 2턴 피해 면역 + 디버프 무효'); }
 { R = 0.1; const p = fresh('10102'); useSkill(p.u, p.s); ok(p.fs.every(t => hurt(t) && t.st.para), '류하늬: 적 전체 3회 + 20% 마비'); R = 0.5; }

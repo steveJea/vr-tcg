@@ -10,7 +10,7 @@ const find = (id, name) => {
   if (!s) throw new Error(`missing ${id} ${name}`);
   return s;
 };
-assert.equal(find('10311', 'Maledictio vel benedictio').desc, '필드 내 코스트 53 이상의 적을 40% 확률로 즉사 시킨다.');
+assert.equal(find('10311', 'Maledictio vel benedictio').desc, '모든 적을 공격력 10%로 2회 타격한다. 그리고 사망하지 않은 적 중 코스트 53 이상의 적은 40% 확률로 즉사한다.');
 assert.equal(find('10311', 'Maledictio vel benedictio').mode, 'active');
 assert.equal(find('10311', 'Maledictio vel benedictio').type, '공격');
 assert.equal(find('10312', 'My Black Sun').desc, '모든 적을 공격력 10%로 2회 타격하며, 50% 확률로 교란한다.');

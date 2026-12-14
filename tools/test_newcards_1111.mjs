@@ -44,9 +44,9 @@ for (const { id, s } of all.filter(x => x.s.mode === 'active')) {
   use(u, '10511', '더 이상 슬픔은 없어'); ok(Object.keys(u.st).filter(k => u.st[k].kind === 'regen').length === 1, '재생 1개만 (덮어쓰기)');
   use(u, '10511', '제발 떠나지 마'); ok([u, ...al].every(a => a.st.endure), '최수아: 아군 전체 불사'); }
 // [각성] 고세연: 남성 없으면 사용 불가
-{ const { u } = fresh('10513', [...F]); u.canAttack = true; ok(!skillState(u, sk('10513', '용서...못해...')).ok, '용서...못해...: 남성 적 없으면 불가');
+{ const { u } = fresh('10513', [...F]); u.canAttack = true; ok(skillState(u, sk('10513', '용서...못해...')).ok, '용서...못해...: 시트 12/14 — 남성 적 없어도 사용');
   R = 0.99; const g = fresh('10513'); const top = g.fs.filter(t => t.base.gender === 'MALE').sort((a, b) => b.hp - a.hp)[0]; const hp0 = g.fs.map(t => t.hp); use(g.u, '10513', '용서...못해...');
-  ok(g.fs.filter((t, i) => t.hp < hp0[i]).length === 1 && top.hp < hp0[g.fs.indexOf(top)], '용서...못해...: HP 최고 남성 1명'); }
+  ok(g.fs.every((t, i) => t.hp < hp0[i]) && top, '용서...못해...: 시트 12/14 — 적 전체 타격'); }
 // 고세연 남성 피해 +10%
 { R = 0.99; const g = fresh('10512', [M[0], M[0]].map((c, i) => i ? { ...c, gender: 'FEMALE' } : c)); const [m, w] = g.fs; g.u.raw.ATK = 3000; use(g.u, '10512', '언니가...잘할게'); ok(99999 - m.hp > 99999 - w.hp, `언니가...잘할게: 남성 피해 더 큼 (${99999 - m.hp} vs ${99999 - w.hp})`); }
 // 조태진: 치명타 → 출혈, 치명타 없으면 출혈 없음
@@ -54,8 +54,7 @@ for (const { id, s } of all.filter(x => x.s.mode === 'active')) {
   R = 0.99; const h = fresh('10526'); use(h.u, '10526', '터프한 사나이다'); ok(!h.fs.some(x => x.st.bleed), '터프한 사나이다: 치명타 없으면 출혈 없음');
   const a0 = h.u.card.ATK; for (let i = 0; i < 15; i++) turnStart(h.A); ok(h.u.tjAtk === 10 && h.u.card.ATK > a0, `단단하게 간다: ATK +20% 상한 (${a0}→${h.u.card.ATK})`); }
 // 이혜림: 마비 끝나면 혼란
-{ R = 0; const g = fresh('10521'); use(g.u, '10521', '그녀를 따라와요'); const m = g.fs.find(t => t.base.gender === 'MALE'); ok(m.st.para && !g.fs.find(t => t.base.gender === 'FEMALE').st.para, '그녀를 따라와요: 남성만 마비');
-  turnEnd(g.A); turnStart(g.B); turnEnd(g.B); ok(!m.st.para && m.st.confuse, '마비 종료 → 혼란'); ok(m.paraBlock > 0, '마비 연속 방지 (paraBlock)'); }
+{ R = 0; const g = fresh('10521'); use(g.u, '10521', '그녀를 따라와요'); const m = g.fs.find(t => t.base.gender === 'MALE'); ok(m && g.fs.every(t => t.hp < t.maxHp && t.st.bleed), '그녀를 따라와요: 시트 12/14 — 적 전체 타격 + 40% 출혈'); }
 // 이수영 (시트 12/4): S1 DEF +20% 2턴·즉시 HP 20% / S2 2턴 피해 면역·재생 10% / S3 2턴 피해 면역·반격 처치. 면역은 겹쳐도 시간만 채움
 { R = 0.99; const g = fresh('10522', [], [C('10019'), C('10018')]); const all = [g.u, ...g.al]; all.forEach(a => { a.hp = Math.round(a.maxHp * 0.5); });
   const h0 = all.map(a => a.hp), d0 = all.map(a => a.card.DEF); use(g.u, '10522', '저를 아시나요?'); refreshAll(g.A);
