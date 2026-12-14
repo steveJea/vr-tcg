@@ -3,7 +3,7 @@
 begin;
 do $details_guard$ begin
  if (select system_identifier::text from pg_catalog.pg_control_system()) is distinct from '7703759698107299042' then raise exception 'STOP: war details staging cuyqchmdcnsgzkwyclji only'; end if;
- if not exists(select 1 from public.guildbattle_policy_v4 where singleton and engine_hash='8fa00bf8636e35385fc3be70cd9d87f49a2cb838fb01d6a64c07fd19ee7b770b') then raise exception 'STOP: phase4 engine version mismatch'; end if;
+ if not exists(select 1 from public.guildbattle_policy_v4 where singleton and engine_hash='b9568717bcc83bf06624ded68130974fe0a9459b5eb60cbfe2f2d980b4fadf87') then raise exception 'STOP: phase4 engine version mismatch'; end if;
  if to_regprocedure('public._war_side_json_v4(bigint,integer)') is null then raise exception 'STOP: install phase4 first'; end if;
 end $details_guard$;
 create or replace function public._war_side_json_v4(p_mid bigint, p_side int) returns jsonb language sql stable security definer set search_path=pg_catalog,public,pg_temp as $$
