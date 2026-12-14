@@ -6,10 +6,12 @@
 import re, sys
 G = '7703759698107299042'
 def h(f): return re.search(r'[0-9a-f]{64}', open(f).read()).group(0)
-NEWH = {
-    'pvp_policy_v3': h('js/pvp-engine-version.js'), 'guildbattle_policy_v4': h('js/guildbattle-engine-version.js'),
-    'arcade_policy_v5': h('js/arcade-engine-version.js'), 'battle_replay_policy_v6': h('js/sweep-engine-version.js'),
-    'battle_replay_policy_v7': re.search(r"DIRECT_V7 = '([0-9a-f]{64})'", open('js/battle-session.js').read()).group(1),
+NEWH = {   # 12/5 증표 레벨 직후 값으로 고정 (이후 엔진 변경은 build_skills1214_sql.py)
+    'pvp_policy_v3': 'bae1c4c13b9d8ca07d98c741af026a8b5c97a3215db94fddf4f2d9a90fbb21d2',
+    'guildbattle_policy_v4': 'f094eba0ea23b44a0c7eb794458f66e85c670a3cd40b0603e8c91a0fbb52d112',
+    'arcade_policy_v5': '1c7f80809904ea9c759766d40e81704687531a6000f9ad2ce9991ff918a75983',
+    'battle_replay_policy_v6': '7890d5018d56fa5b8e7b37bb05f72f04049c7fa22662bbf38f9a59a09f67f584',
+    'battle_replay_policy_v7': '83d689d81e3f93edbb28756e473cb4e87d3c29087827c3f886a5c7ba98d28295',
 }
 # 12/5 gen59 직후 값 (= gen59_hash_staging.sql 실행 후 테섭 값)
 GEN59 = {

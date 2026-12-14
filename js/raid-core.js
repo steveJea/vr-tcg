@@ -37,7 +37,7 @@ export function bossCard(stage, diff, cardById) {
 /** 한 판 (제너레이터). manual=true 면 내 턴마다 yield { ask:true, A, B, A0, B0, t, damage } (pvp-core 의 수동 입력과 같은 형식) */
 export function* raidGen(deck, stage, diff, r, cardById, rec = null, manual = false, acts = null, opt = {}) {
     const view = !!opt.view;
-    const mk = name => ({ name, hp: 1, maxHp: 1, deck: [], hand: [], field: [], mana: 0, maxMana: 0, noBase: true, once: {}, grave: [] });
+    const mk = name => ({ name, hp: 1, maxHp: 1, deck: [], hand: [], field: [], mana: 0, maxMana: 0, noBase: true, raid: true, once: {}, grave: [] });
     const A = mk('A'), B = mk('B');
     initPlayers(A, B, A);
     deck.forEach(c => placeUnit(A, { ...c }, makeUnit));
