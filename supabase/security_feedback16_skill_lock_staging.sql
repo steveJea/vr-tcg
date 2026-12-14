@@ -13,9 +13,9 @@ lock table public.pvp_policy_v3,public.guildbattle_policy_v4 in access exclusive
 do $feedback16_engines$
 declare
  old_pvp constant text := 'ff3c2c77c26429a0fbf85f1d1ab73edb882af342a152727c1aed64c49160dd2a';
- new_pvp constant text := '57958c286b4f38bec819be5f2277e75b899fe537665c361fb13371bc85bd18c6';
+ new_pvp constant text := '63791f87a71614e3579753796efef440853ff08858e35298a163c1f10d4341a8';
  old_guild constant text := 'a00f5c9824515cfce4fcbd6d579deb5e971335035b264454d427fdb93669819e';
- new_guild constant text := 'b9568717bcc83bf06624ded68130974fe0a9459b5eb60cbfe2f2d980b4fadf87';
+ new_guild constant text := 'ba5ce41e5a3d9984dfca80fb0ebdd075987da2623ba395acce8397c1a5e1b255';
  p text; g text;
 begin
  select engine_hash into p from public.pvp_policy_v3 where singleton;

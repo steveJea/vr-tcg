@@ -1,4 +1,4 @@
-// 12/14 후속: splash→shatter · 강준식 지속 · 진하린/장은비 대신 맞기 70% · THE HERMIT 즉사 면역 검사: node tools/test_skills_1214b.mjs
+// 12/14 후속: splash→shatter · 강준식 지속 · 진하린/장은비 대신 맞기 70% · THE HERMIT 즉사 검사 (면역·불사 무시로 변경): node tools/test_skills_1214b.mjs
 import { readFileSync } from 'fs';
 import { setSkillData, setEmitter, setRng, initPlayers, placeUnit, turnStart, turnEnd, refreshAll, useSkill, TURN, addStatus, redirectAttack, onLevelChange } from '../js/skills.js';
 import { parseCSV, makeUnit, setCardPool, resolveAttack } from '../js/rules.js';
@@ -47,8 +47,8 @@ for (const [id, i] of [['10053', 0], ['10053', 2], ['10054', 2], ['10060', 0], [
 const LO = pool.find(c => (c.cost || 0) <= 45 && c.HP > 0);
 const hermit = mut => { const g = fresh(NC('김도현'), [LO]); const t = g.fs[0]; mut?.(t); use(g.u, 'THE HERMIT'); return g.B.field.includes(t); };
 ok(!hermit(), 'HERMIT: 보통 대상 즉사');
-ok(hermit(t => addStatus(t, 'immune', 2, {}, 'immune')), 'HERMIT: 피해 면역이면 즉사 안 됨');
-ok(hermit(t => addStatus(t, 'endure', 1, {}, 'endure')), 'HERMIT: 불사면 즉사 안 됨');
+ok(!hermit(t => addStatus(t, 'immune', 2, {}, 'immune')), 'HERMIT: 피해 면역이어도 즉사 (12/14 즉사 통일)');
+ok(!hermit(t => addStatus(t, 'endure', 1, {}, 'endure')), 'HERMIT: 불사여도 즉사 (12/14 즉사 통일)');
 ok(!hermit(t => { addStatus(t, 'immune', 2, {}, 'immune'); delete t.st.immune; }), 'HERMIT: 피해 면역이 해제되면 즉사');
 ok(!hermit(t => { addStatus(t, 'endure', 1, {}, 'endure'); delete t.st.endure; }), 'HERMIT: 불사가 해제되면 즉사');
 

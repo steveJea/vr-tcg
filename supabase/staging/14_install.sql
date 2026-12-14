@@ -40,11 +40,11 @@ set local check_function_bodies = off;
 
 do $vr_install_part$
 begin
-  if exists (select 1 from vr_staging_install.parts where bundle_hash <> '146e645901022bebdc3e4a0fc0311cd0779d291885d203fc04b40e20e6f26468' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
+  if exists (select 1 from vr_staging_install.parts where bundle_hash <> 'bb8adff48749c70f87366fe0d3f9882920bf199dcefce26b2c8ca8e7337787b1' or project_ref <> 'cuyqchmdcnsgzkwyclji' or db_id <> '7703759698107299042') then
     raise exception 'STOP: 다른 버전/DB의 설치 기록입니다. 파일을 섞지 마세요.';
   end if;
   if exists (select 1 from vr_staging_install.parts where part_no = 14) then
-    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = 'bdbc737b9ba2460d966cca6c2be98cf1f885ba63049df3985b54fb94332b56b2') then
+    if not exists (select 1 from vr_staging_install.parts where part_no = 14 and part_hash = 'ecd08a3d0bedbfa8cc7169ed530024faf235a9d8d0abc2fca50f9376076ded24') then
       raise exception 'STOP: 완료한 파일과 내용이 다릅니다.';
     end if;
     raise notice '14_install.sql: 이미 완료, 변경 없이 건너뜀';
@@ -55,7 +55,7 @@ begin
   end if;
   -- 설치 도중에는 클라이언트가 미완성 게임 스키마에 접근하지 못함. 마지막에만 개방.
   revoke usage on schema public from public, anon, authenticated;
-  execute $vr_statement$insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'b9568717bcc83bf06624ded68130974fe0a9459b5eb60cbfe2f2d980b4fadf87') on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
+  execute $vr_statement$insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'ba5ce41e5a3d9984dfca80fb0ebdd075987da2623ba395acce8397c1a5e1b255') on conflict(singleton) do update set engine_hash=excluded.engine_hash;$vr_statement$;
   execute $vr_statement$do $$ begin
  if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
 end $$;$vr_statement$;
@@ -1225,7 +1225,7 @@ begin
 end $$;$vr_statement$;
 
   insert into vr_staging_install.parts(part_no, bundle_hash, part_hash, project_ref, db_id)
-  values (14, '146e645901022bebdc3e4a0fc0311cd0779d291885d203fc04b40e20e6f26468', 'bdbc737b9ba2460d966cca6c2be98cf1f885ba63049df3985b54fb94332b56b2', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
+  values (14, 'bb8adff48749c70f87366fe0d3f9882920bf199dcefce26b2c8ca8e7337787b1', 'ecd08a3d0bedbfa8cc7169ed530024faf235a9d8d0abc2fca50f9376076ded24', 'cuyqchmdcnsgzkwyclji', '7703759698107299042');
 end $vr_install_part$;
 commit;
 select '14_install.sql: 완료 또는 이미 완료 (14/15)' as result;
