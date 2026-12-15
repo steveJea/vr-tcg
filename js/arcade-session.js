@@ -80,7 +80,12 @@ async function startSession(options){
  if(p){if(p.phase==='start'){let s;try{s=await rpc(p.body,owner);}catch(e){if(/새 전투 버전/.test(String(e?.message||''))){save(owner,null);p=null;}else throw e;}if(p){p={phase:'active',session:s};save(owner,p);}}
   if(p){
   if(p.phase==='active'){p={phase:'finish',body:{op:'forfeit',id:p.session.id}};save(owner,p);}
-  receiptOf(await settle(p.body,owner));save(owner,null);refresh(owner);recovered=true;
+  // 서버가 전투 기록을 거절(422)한 미전송 결과는 다시 보내도 계속 거절되어 새 시작을 막으므로, 포기 처리로 바꿔 정리한다.
+  try{receiptOf(await settle(p.body,owner));}catch(e){
+   if(p.body?.op==='finish'&&/illegal or incomplete/.test(String(e?.message||''))){p={phase:'finish',body:{op:'forfeit',id:p.body.id}};save(owner,p);receiptOf(await settle(p.body,owner));}
+   else throw e;
+  }
+  save(owner,null);refresh(owner);recovered=true;
  }}
  const body={op:'start',request:crypto.randomUUID(),options,version};save(owner,{phase:'start',body});
  let r;try{r=await rpc(body,owner);}catch(e){
