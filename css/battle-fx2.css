@@ -63,3 +63,12 @@
   .bfx #field-box > #ai-field, .bfx #field-box > #me-field { flex: 1 1 0; align-items: center; }
   .bfx #game > #me-dock { margin-top: auto; position: sticky; bottom: 0; z-index: 20; padding-bottom: env(safe-area-inset-bottom); background: linear-gradient(180deg, rgba(9,9,11,0), rgba(9,9,11,.85) 18px); }
 }
+
+/* PC 아케이드: 빈 필드·빈 수비대장(EMPTY)일 때도 수비대장이 있을 때(좋은 구도)와 같은 자리를 차지하게 해서
+   위·아래 진영 칸이 가장자리에 잘리거나 카드가 오르내려도 구도가 움직이지 않게 함 (모바일·스토리·PvP 는 그대로) */
+@media (min-width: 768px) {
+  .bfx #game:not(.story-field) #field-box > #ai-field,
+  .bfx #game:not(.story-field) #field-box > #me-field { min-height: calc(175px * var(--bz, 1)); }
+  .bfx #game:not(.story-field) #ai-boss:has(.base-thin) { margin: 0; min-height: calc(164px * var(--bz, 1)); align-items: flex-start; }
+  .bfx #game:not(.story-field) #me-boss:has(.base-thin) { margin: -4px 0 0; min-height: calc(177px * var(--bz, 1)); align-items: flex-end; }
+}
