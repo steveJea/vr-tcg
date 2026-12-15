@@ -1318,3 +1318,36 @@ body.vr-story-dlg #story-screen .story-dlg {
 .ss-rates th,.ss-rates td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;vertical-align:top}
 .ss-items summary{cursor:pointer;color:#a1a1aa}
 .ss-items div{font-size:11px;padding:1px 0}.ss-items small{color:#a1a1aa}
+/* ---- 12/15 인재영입·증표소환 공개: 순서대로 열기 + 등급 배경 ---- */
+.tk-seq .tk-flip .tk-in{animation:none}
+.tk-seq .tk-flip.open .tk-in{animation:tkFlip .45s 0s both}
+.tk-seq.tk-skip .tk-flip.open .tk-in{animation-duration:.2s}
+.ss-flip{perspective:600px;width:86px}
+.ss-flip .tk-front .gear-drop{width:100%;margin:0}
+.ss-flip .tk-back{border-radius:10px}
+.ss-flip .tk-front{border:0;background:transparent}
+/* 소환 방 배경: SR 보라 · UR 금 · MR 적 · LR 무지개 (큰 카드가 뜰 때부터 마지막 카드가 열릴 때까지) */
+.gr-room .gr-bg img,.gr-room .gr-bg-video{transition:filter .6s}
+.gr-room::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:color}
+.gr-room.tone-sr::before{background:radial-gradient(ellipse at 50% 55%,#d8b4fe 0,#a855f7 45%,#7c3aed 100%);opacity:.85}
+.gr-room.tone-ur::before{background:radial-gradient(ellipse at 50% 55%,#fde047 0,#facc15 45%,#d97706 100%);opacity:.85}
+.gr-room.tone-mr::before{background:radial-gradient(ellipse at 50% 55%,#fca5a5 0,#ef4444 45%,#991b1b 100%);opacity:.85}
+.gr-room.tone-lr::before{background:linear-gradient(120deg,#ff4d6d,#ffd23f,#4ade80,#38bdf8,#c084fc,#ff4d6d);background-size:300% 300%;opacity:.85;animation:grToneRainbow 3s linear infinite}
+.gr-room.tone-sr .gr-bg img,.gr-room.tone-ur .gr-bg img,.gr-room.tone-mr .gr-bg img,.gr-room.tone-lr .gr-bg img,
+.gr-room.tone-sr .gr-bg-video,.gr-room.tone-ur .gr-bg-video,.gr-room.tone-mr .gr-bg-video,.gr-room.tone-lr .gr-bg-video{filter:brightness(1.4) saturate(1.5)}
+@keyframes grToneRainbow{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.gr-room.tone-lr::before{animation:none}}
+/* 큰 카드 화면 배경도 등급 색 + 돌아가는 빛줄기 */
+.gr-ur-zoom{--zt:#facc15}
+.gr-ur-zoom.tone-sr{--zt:#c084fc;background:radial-gradient(ellipse at 50% 40%,rgba(192,132,252,.62),rgba(88,28,135,.55) 42%,#0a0614 88%)}
+.gr-ur-zoom.tone-ur{--zt:#facc15;background:radial-gradient(ellipse at 50% 40%,rgba(250,204,21,.62),rgba(133,77,14,.55) 42%,#0d0a03 88%)}
+.gr-ur-zoom.tone-mr{--zt:#ef4444;background:radial-gradient(ellipse at 50% 40%,rgba(248,113,113,.62),rgba(127,29,29,.6) 42%,#0d0305 88%)}
+.gr-ur-zoom.tone-lr{--zt:#e879f9;background:radial-gradient(ellipse at 50% 40%,rgba(232,121,249,.58),rgba(30,64,175,.5) 42%,#08040f 88%)}
+.gr-ur-zoom::before{content:'';position:absolute;inset:-40%;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--zt) 0 5deg,transparent 5deg 15deg);opacity:.22;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 62%);mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 62%);animation:grZoomRays 16s linear infinite}
+.gr-ur-zoom.reduce::before{animation:none}
+@keyframes grZoomRays{to{transform:rotate(360deg)}}
+/* 증표 큰 카드: 정사각 + 뒤에 공개 그림 */
+.gr-ur-zoom-sigil .gr-ur-zoom-card{aspect-ratio:1/1;width:min(80vw,calc(60dvh));max-height:60dvh;overflow:visible;background:radial-gradient(circle,rgba(30,20,50,.9),rgba(5,3,12,.92));border-radius:22px}
+.gr-ur-zoom-sigil .gr-sig-big{position:relative;display:block;width:100%;height:100%;object-fit:contain;padding:12%;box-sizing:border-box}
+.gr-ur-zoom-sigil .gr-sig-rev{position:absolute;left:-14%;top:-14%;width:128%;height:128%;object-fit:contain;mix-blend-mode:screen;pointer-events:none}
+@media (orientation:landscape) and (max-height:520px){.gr-ur-zoom-sigil .gr-ur-zoom-card{width:auto;height:min(80dvh,60vw);max-width:50vw;max-height:80dvh}}

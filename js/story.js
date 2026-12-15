@@ -1535,17 +1535,47 @@
   const sortBar = () => `<div class="story-sortbar">${Object.entries(SORTS).map(([k, l]) => `<button class="story-chip ${cardSort.k === k ? 'on' : ''}" data-sort="${k}" aria-pressed="${cardSort.k === k}">${l}${cardSort.k === k ? (cardSort.desc ? ' ▼' : ' ▲') : ''}</button>`).join('')}</div>`;
   // ----- 보유 카드 필터: 이름 검색 · 등급 · 속성 · 지역 · 즐겨찾기 (세션 동안 유지) -----
   const cardFilter = { q: '', grade: '', cls: '', region: '', fav: false, skill: false };
+  // 이름 검색: 그냥 글자 · 초성(ㄱㅅㅈ → 김수진) · 섞어서(김ㅅㅈ). 입력 중인 마지막 글자(받침 아직 없음)는 받침 있는 글자도 맞게
+  const KO_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const koSyl = ch => { const n = ch.charCodeAt(0) - 0xAC00; return n >= 0 && n < 11172 ? { cho: (n / 588) | 0, jung: ((n % 588) / 28) | 0, jong: n % 28 } : null; };
+  const koCharMatch = (nameCh, qCh, last) => {
+    if (nameCh === qCh) return true;
+    const ns = koSyl(nameCh); if (!ns) return false;
+    if (KO_CHO.includes(qCh)) return KO_CHO[ns.cho] === qCh;
+    const qs = last ? koSyl(qCh) : null;
+    return !!qs && qs.jong === 0 && qs.cho === ns.cho && qs.jung === ns.jung;
+  };
+  const nameMatches = (name, q) => {
+    const n = String(name || '').replace(/\s+/g, ''), k = String(q || '').normalize('NFC').replace(/\s+/g, '');
+    if (!k) return true;
+    for (let i = 0; i + k.length <= n.length; i++) { let ok = true; for (let j = 0; j < k.length; j++) if (!koCharMatch(n[i + j], k[j], j === k.length - 1)) { ok = false; break; } if (ok) return true; }
+    return false;
+  };
   const passFilter = (id, list) => { const c = card(id); if (!c) return false; const f = cardFilter;
-    return (!f.q || c.name.includes(f.q.trim())) && (!f.grade || c.grade === f.grade) && (!f.cls || c.class === f.cls) && (!f.region || c.region === f.region) && (!f.fav || list.some(isFav)) && (!f.skill || skillsOf(id).length > 0); };
+    return (!f.q || nameMatches(c.name, f.q)) && (!f.grade || c.grade === f.grade) && (!f.cls || c.class === f.cls) && (!f.region || c.region === f.region) && (!f.fav || list.some(isFav)) && (!f.skill || skillsOf(id).length > 0); };
   const filterBar = () => { const f = cardFilter, opt = (v, l, cur) => `<option value="${esc(v)}" ${cur === v ? 'selected' : ''}>${esc(l)}</option>`;
-    return `<div class="story-filter"><input id="sf-q" type="search" placeholder="인재명" value="${esc(f.q)}" autocomplete="off">
+    return `<div class="story-filter"><input id="sf-q" type="text" inputmode="text" enterkeyhint="search" placeholder="인재명" value="${esc(f.q)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="인재명 검색">
       <select id="sf-grade">${opt('', '등급', f.grade)}${GRADE_ORD.slice().reverse().map(g => opt(g, RAR[g] || g, f.grade)).join('')}</select>
       <select id="sf-cls">${opt('', '속성', f.cls)}${CLS_ORD.map(k => opt(k, CLS_KO[k], f.cls)).join('')}</select>
       <select id="sf-region">${opt('', '지역', f.region)}${regionsAll().map(r => opt(r, r, f.region)).join('')}</select>
       <button id="sf-fav" class="story-chip ${f.fav ? 'on' : ''}" aria-pressed="${f.fav}" title="즐겨찾기">${ic(f.fav ? 'fav_on' : 'fav_off', { alt: '즐겨찾기' })}</button><button id="sf-skill" class="story-chip ${f.skill ? 'on' : ''}" aria-pressed="${f.skill}" title="스킬 있는 인재만">✦ 스킬</button></div>`; };
-  const bindFilter = again => {
+  // live: 목록만 새로 그리는 함수. 있으면 검색 입력창은 그대로 두고 글자마다 바로 걸러 줌
+  //   (입력창을 다시 만들면 천지인·모바일 키보드의 글자 조합이 끊겨서 글자가 안 쳐짐)
+  const bindFilter = (again, live) => {
     const q = $('sf-q'); if (!q) return;
-    let tm; q.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { cardFilter.q = q.value; const pos = q.selectionStart; again(); const n = $('sf-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }, 200); };
+    let tm, composing = false;
+    const refresh = () => {
+      clearTimeout(tm);
+      if (cardFilter.q === q.value) return;
+      cardFilter.q = q.value;
+      if (live) return live();
+      if (composing) return;   // live 가 없는 화면은 조합이 끝난 뒤에 한 번만 다시 그림
+      const pos = q.selectionStart; again(); const n = $('sf-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} }
+    };
+    q.addEventListener('compositionstart', () => { composing = true; });
+    q.addEventListener('compositionend', () => { composing = false; refresh(); });
+    q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(refresh, live ? 60 : 200); });
+    q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); q.blur(); } });
     for (const k of ['grade', 'cls', 'region']) $('sf-' + k).onchange = e => { cardFilter[k] = e.target.value; again(); };
     $('sf-fav').onclick = () => { cardFilter.fav = !cardFilter.fav; again(); };
     $('sf-skill').onclick = () => { cardFilter.skill = !cardFilter.skill; again(); };
@@ -1607,21 +1637,34 @@
     if (snap?.filter) for (const fk of ['q', 'grade', 'cls', 'region', 'fav', 'skill']) if (fk in snap.filter) cardFilter[fk] = snap.filter[fk];
     const k = D.statPerPoint; save.owned.forEach(norm);
     const all = groups(), gs = all.filter(g => passFilter(g.id, g.list));
-    keepCardsScroll = true; try { show(`${ext ? `<button class="story-extback" data-pvpback>← ${esc(ext.label || '돌아가기')}</button>` : ''}${topBar('🃏 보유 인재', rosterFrom === 'mypage' ? 'mypage' : 'hub')}<div class="story-cards-meta">${all.length}종 · ${save.owned.length}명
-      <span class="story-cards-acts"><button class="story-mini" data-go="decks">🗂 덱</button>${serverMode && window.VRGear && !window.VRGear.off ? '<button class="story-mini" data-go="gearbag">🎒 장비</button>' : ''}${save.owned.length > 1 ? '<button class="story-mini story-mini-red" data-go="bulk">' + ic('discard', { alt: '' }) + ' 일괄 분해</button>' : ''}</span></div>
-      ${(() => { const lo = byUid(save.leader), le = lo && leaderEff(lo.id); return le ? `<div class="story-leader-bar" title="${esc(le.text)}"><div class="min-w-0">${ic('crown', { alt: '' })} <b>${esc(exName(lo, card(lo.id)?.name))}</b> <small>${esc(le.label)}</small></div><button class="story-mini" data-go="leader" ${leaderUnlocked() ? '' : 'disabled title="챕터 1 클리어 후"'}>${leaderUnlocked() ? '변경' : '🔒 CH1'}</button></div>` : ''; })()}
-      ${all.length > 1 ? sortBar() + filterBar() : ''}${gs.length ? '' : '<div class="story-empty">없음</div>'}<div class="story-grid">${gs.map(gr => { const o = gr.rep, c = shown(o); if (!c) return ''; const b = o.boost || {}, n = gr.list.length;
+    const cardTiles = gs => gs.map(gr => { const o = gr.rep, c = shown(o); if (!c) return ''; const b = o.boost || {}, n = gr.list.length;
         const up = STATS.filter(s => b[s]).map(s => `${s} +${ptGain(s, b[s])}`).join(' · ');
         const mergeable = gr.list.some(canMerge);
         return `<div class="story-group"><div data-uid="${o.uid}" class="story-owned">${ownTile(o, c, `${gr.list.some(x => (x.locked || inDeck(x)) && !isLeader(x)) ? '<div class="story-lockbadge" title="잠금">🔒</div>' : ''}${gr.list.some(isFav) ? `<div class="story-favbadge">${ic('fav_on', { alt: '' })}</div>` : ''}`, `${mergeable ? `<button class="story-merge-mini" data-merge="${(gr.list.find(canMerge)).uid}" title="합성" aria-label="합성">${ic('merge', { alt: '합성' }) || '✦'}</button>` : ''}${n > 1 ? `<button class="story-expand" data-expand="${gr.id}" title="${n}명 보기" aria-label="같은 인재 ${n}명 보기">x${n}</button>` : ''}`)}</div>
-          </div>`; }).join('')}</div>
+          </div>`; }).join('');
+    keepCardsScroll = true; try { show(`${ext ? `<button class="story-extback" data-pvpback>← ${esc(ext.label || '돌아가기')}</button>` : ''}${topBar('🃏 보유 인재', rosterFrom === 'mypage' ? 'mypage' : 'hub')}<div class="story-cards-meta">${all.length}종 · ${save.owned.length}명
+      <span class="story-cards-acts"><button class="story-mini" data-go="decks">🗂 덱</button>${serverMode && window.VRGear && !window.VRGear.off ? '<button class="story-mini" data-go="gearbag">🎒 장비</button>' : ''}${save.owned.length > 1 ? '<button class="story-mini story-mini-red" data-go="bulk">' + ic('discard', { alt: '' }) + ' 일괄 분해</button>' : ''}</span></div>
+      ${(() => { const lo = byUid(save.leader), le = lo && leaderEff(lo.id); return le ? `<div class="story-leader-bar" title="${esc(le.text)}"><div class="min-w-0">${ic('crown', { alt: '' })} <b>${esc(exName(lo, card(lo.id)?.name))}</b> <small>${esc(le.label)}</small></div><button class="story-mini" data-go="leader" ${leaderUnlocked() ? '' : 'disabled title="챕터 1 클리어 후"'}>${leaderUnlocked() ? '변경' : '🔒 CH1'}</button></div>` : ''; })()}
+      ${all.length > 1 ? sortBar() + filterBar() : ''}${gs.length ? '' : '<div class="story-empty">없음</div>'}<div class="story-grid">${cardTiles(gs)}</div>
 `); } finally { keepCardsScroll = false; }
     bind({ gearbag: () => window.VRGear?.bag?.(), bulk: () => bulkDiscard(), leader: () => pickLeader(), decks: () => { rosterFrom = rosterFrom === 'mypage' ? 'mypage-deck' : null; renderDecks(); }, mypage: backMyPage });
-    bindFilter(() => { cardsScroll = null; renderCards(); });   // 필터를 바꾸면 목록은 맨 위 (상세에서 돌아올 때만 스크롤 유지)
-    root().querySelectorAll('[data-uid]').forEach(el => el.onclick = () => cardDetail(el.dataset.uid, true));
-    root().querySelectorAll('[data-merge]').forEach(b => b.onclick = e => { e.stopPropagation(); mergePreview(b.dataset.merge); });
+    const bindTiles = () => {
+      root().querySelectorAll('[data-uid]').forEach(el => el.onclick = () => cardDetail(el.dataset.uid, true));
+      root().querySelectorAll('[data-merge]').forEach(b => b.onclick = e => { e.stopPropagation(); mergePreview(b.dataset.merge); });
+      root().querySelectorAll('[data-expand]').forEach(b => b.onclick = e => { e.stopPropagation(); copiesPop(b.dataset.expand); });
+    };
+    // 이름 검색: 입력창은 그대로 두고 목록만 바꿈 (천지인 등 글자 조합이 끊기지 않게)
+    const liveList = () => {
+      const grid = root().querySelector('.story-grid'); if (!grid) return;
+      const now = groups().filter(g => passFilter(g.id, g.list));
+      grid.innerHTML = cardTiles(now);
+      grid.previousElementSibling?.classList.contains('story-empty') && grid.previousElementSibling.remove();
+      if (!now.length) grid.insertAdjacentHTML('beforebegin', '<div class="story-empty">없음</div>');
+      grid.scrollTop = 0; bindTiles();
+    };
+    bindFilter(() => { cardsScroll = null; renderCards(); }, liveList);   // 필터를 바꾸면 목록은 맨 위 (상세에서 돌아올 때만 스크롤 유지)
+    bindTiles();
     root().querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { cardsScroll = null; setSort(b.dataset.sort); renderCards(); });
-    root().querySelectorAll('[data-expand]').forEach(b => b.onclick = e => { e.stopPropagation(); copiesPop(b.dataset.expand); });
     if (ext) { const pb = root().querySelector('[data-pvpback]'); if (pb) pb.onclick = () => home(); }
     if (snap) restoreCardsScroll(snap);
   }
@@ -1835,17 +1878,24 @@
     const ds = decksOf().slice(); while (ds.length <= i) ds.push({ name: '', uids: [] });
     let name = ds[i].name || '', sel = (ds[i].uids || []).filter(u => byUid(u));
     const all = deckInstances();
+    const deckPickTile = o => { const c = shown(o), on = sel.includes(o.uid); return c ? `<button class="story-pick-card ${on ? 'on' : ''}" data-dk="${o.uid}">${ownTile(o, c, (isFav(o) ? `<div class="story-favbadge">${ic('fav_on', { alt: '' })}</div>` : '') + skBadge(o.id))}${on ? `<i class="story-pick-check">${sel.indexOf(o.uid) + 1}</i>` : ''}</button>` : ''; };
     const draw = () => {
       const list = sortInst(all.filter(o => passFilter(o.id, [o])), new Set(sel));
       const p = popup(`<div class="story-pop-title"><input id="dk-name" class="story-deck-name" maxlength="16" placeholder="덱 ${i + 1}" value="${esc(name)}"> <span class="text-emerald-300">${sel.length}/${DECK_CARDS}</span></div>
-        ${sortBar()}${filterBar()}<div class="story-grid story-deckpick">${list.map(o => { const c = shown(o), on = sel.includes(o.uid); return c ? `<button class="story-pick-card ${on ? 'on' : ''}" data-dk="${o.uid}">${ownTile(o, c, (isFav(o) ? `<div class="story-favbadge">${ic('fav_on', { alt: '' })}</div>` : '') + skBadge(o.id))}${on ? `<i class="story-pick-check">${sel.indexOf(o.uid) + 1}</i>` : ''}</button>` : ''; }).join('') || '<div class="story-empty">없음</div>'}</div>
+        ${sortBar()}${filterBar()}<div class="story-grid story-deckpick">${list.map(deckPickTile).join('') || '<div class="story-empty">없음</div>'}</div>
         <div class="flex gap-2 mt-3 story-pop-actions"><button class="story-back" id="dk-clear" ${ds[i].uids?.length || sel.length ? '' : 'disabled'}>비우기</button><button class="story-back flex-1" data-close-pop>취소</button><button class="story-btn flex-1" id="dk-ok">저장</button></div>`, renderDecks);
       const keep = () => { name = $('dk-name')?.value || name; };
-      p.el.querySelectorAll('[data-dk]').forEach(b => b.onclick = () => { keep(); const u = b.dataset.dk;
+      p.el.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { keep(); setSort(b.dataset.sort); p.close(true); draw(); });
+      const bindPicks = () => p.el.querySelectorAll('[data-dk]').forEach(b => b.onclick = () => { keep(); const u = b.dataset.dk;
         if (sel.includes(u)) sel = sel.filter(x => x !== u); else if (sel.length < DECK_CARDS) sel.push(u); else return toast(`최대 ${DECK_CARDS}장`);
         p.close(true); draw(); });
-      p.el.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { keep(); setSort(b.dataset.sort); p.close(true); draw(); });
-      bindFilter(() => { keep(); p.close(true); draw(); });
+      bindPicks();
+      bindFilter(() => { keep(); p.close(true); draw(); }, () => {   // 이름 검색: 입력창은 그대로 두고 목록만 바꿈
+        const grid = p.el.querySelector('.story-deckpick'); if (!grid) return;
+        const now = sortInst(all.filter(o => passFilter(o.id, [o])), new Set(sel));
+        grid.innerHTML = now.map(deckPickTile).join('') || '<div class="story-empty">없음</div>';
+        bindPicks();
+      });
       $('dk-clear').onclick = async () => { ds[i] = { name: '', uids: [] }; p.close(true); await saveDecks(ds, () => toast('🗑')); renderDecks(); };
       $('dk-ok').onclick = async () => { keep(); ds[i] = { name, uids: sel }; p.close(true); await saveDecks(ds, () => toast('✔ 저장')); renderDecks(); };
     };
@@ -2126,14 +2176,17 @@
   const GBVDIR = 'video/summon/';
   let gbVid = null, gbHooked = false;
   const gbOff = () => matchMedia('(prefers-reduced-motion: reduce)').matches || !!navigator.connection?.saveData || !!window.TCG_FAST;
-  const gbName = () => portrait() ? 'summon_bg_mobile' : 'summon_bg_pc';
+  let gbKind = 'card';
+  const gbMissing = new Set();   // 파일이 없던 영상 이름 (증표 소환 영상이 아직 없으면 인재영입 영상으로 대신)
+  const gbName = (kind = gbKind) => `${kind === 'sigil' ? 'sigil_bg_' : 'summon_bg_'}${portrait() ? 'mobile' : 'pc'}`;
   const gachaBgActive = () => !!($('gr-room') && !root()?.classList.contains('hidden') && !document.hidden);
   function parkGachaBgVideo() {
     if (!gbVid) return;
     try { gbVid.pause(); } catch {}
     gbVid.remove();
   }
-  function syncGachaBgVideo(room) {
+  function syncGachaBgVideo(room, kind = 'card') {
+    gbKind = kind;
     if (!room || gbOff()) { parkGachaBgVideo(); return; }
     if (!gbVid) {
       const v = document.createElement('video');
@@ -2147,13 +2200,22 @@
       v.addEventListener('playing', () => { v.classList.remove('off'); });
       gbVid = v;
     }
-    const name = gbName();
+    let name = gbName();
+    if (gbMissing.has(name)) name = gbName('card');
     if (gbVid.dataset.loaded !== name) {
-      gbVid.dataset.loaded = name;
-      gbVid.classList.remove('off');
-      gbVid.poster = `${GBVDIR}${name}.webp`;
-      gbVid.innerHTML = `<source src="${GBVDIR}${name}.mp4" type="video/mp4">`;
-      gbVid.load();
+      const load = n => {
+        gbVid.dataset.loaded = n;
+        gbVid.classList.remove('off');
+        gbVid.poster = `${GBVDIR}${n}.webp`;
+        gbVid.innerHTML = `<source src="${GBVDIR}${n}.mp4" type="video/mp4">`;
+        gbVid.querySelector('source').addEventListener('error', () => {
+          gbMissing.add(n);
+          const fb = gbName('card');
+          if (n !== fb) { load(fb); gbVid.play().catch(() => gbVid.classList.add('off')); } else gbVid.classList.add('off');
+        });
+        gbVid.load();
+      };
+      load(name);
     }
     if (gbVid.parentNode !== room) {
       const pick = room.querySelector('.gr-bg-pick');
@@ -2167,7 +2229,7 @@
     if (!gbHooked) {
       gbHooked = true;
       matchMedia('(orientation: portrait), (max-aspect-ratio: 4/5)').addEventListener?.('change', () => {
-        const r = $('gr-room'); if (r) syncGachaBgVideo(r);
+        const r = $('gr-room'); if (r) syncGachaBgVideo(r, gbKind);
       });
       document.addEventListener('visibilitychange', () => {
         if (!gbVid) return;
@@ -2206,43 +2268,84 @@
   async function playSummonFx(grade) {
     return false;
   }
-  /** UR 이상(UR·MR·LR) 크게 공개. 여러 장이면 높은 등급부터 한 장씩. 탭=다음, SKIP=남은 확대 전부 건너뛰고 결과로.
-   *  연출 스킵·움직임 줄이기여도 큰 카드는 보여주고 애니메이션만 뺌. 보이스는 가장 높은 UR 이상 1명만, 확대 시작 때 한 번. 반환: 확대를 띄웠으면 true */
-  function isUrPlus(g) { return GORDER.indexOf(g) >= GORDER.indexOf('ULTRA RARE'); }
-  async function playUrReveal(cards) {
-    const rares = (cards || []).filter(x => isUrPlus(x.grade));
-    if (!rares.length) return false;
-    rares.sort((a, b) => GORDER.indexOf(b.grade) - GORDER.indexOf(a.grade));
+  /** SR 이상(SR·UR·MR·LR) 크게 공개: 한 장씩 큰 카드 · 탭 = 닫기 · SKIP = 남은 확대 전부 건너뜀.
+   *  연출 스킵·움직임 줄이기여도 큰 카드는 보여주고 애니메이션만 뺌. 보이스는 그 카드가 크게 뜰 때 한 번. */
+  const isUrPlus = g => GORDER.indexOf(g) >= GORDER.indexOf('ULTRA RARE');
+  const isBig = g => GORDER.indexOf(g) >= GORDER.indexOf('SUPER RARE');
+  const TONES = ['sr', 'ur', 'mr', 'lr'];
+  /** 소환 방 배경이 등급 색으로 바뀜 (SR 보라 · UR 금 · MR 적 · LR 무지개). g 가 없거나 SR 미만이면 원래대로 */
+  function setRoomTone(g) {
+    const room = $('gr-room'); if (!room) return;
+    TONES.forEach(t => room.classList.remove(`tone-${t}`));
+    if (g && isBig(g)) room.classList.add(`tone-${GLOW[g]}`);
+  }
+  let zoomClosedAt = 0;
+  /** 큰 카드 한 장. 돌려주는 값: 'next'(탭) | 'skip'(SKIP·Esc). 오버레이가 사라진 뒤에 돌아옴 */
+  async function zoomOne({ grade, body, meta, hint = '', cls = '', voice = null }) {
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('vrTcgSkipFx') === '1';
-    const vc = rares.find(x => { const c = card(x.card_id); return c && window.TCG?.hasVoice?.(`${c.id}_g`); });
-    if (vc) window.TCG.gachaVoice(card(vc.card_id).id);
+    if (voice) window.TCG?.gachaVoice?.(voice);
+    setRoomTone(grade);
+    const k = GLOW[grade] || 'ur';
     const ov = document.createElement('div');
-    ov.id = 'gr-ur-zoom'; ov.className = 'gr-ur-zoom' + (reduce ? ' reduce' : '');
-    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'UR 영입');
+    ov.id = 'gr-ur-zoom'; ov.className = `gr-ur-zoom tone-${k}${cls ? ` ${cls}` : ''}${reduce ? ' reduce' : ''}`;
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${RAR[grade] || grade} 영입`);
     const sk = document.createElement('button'); sk.type = 'button'; sk.className = 'gr-ur-zoom-skip'; sk.setAttribute('data-noemoji', ''); sk.textContent = 'SKIP ▶▶';
     const stage = document.createElement('div'); stage.className = 'gr-ur-zoom-stage';
-    const hint = document.createElement('div'); hint.className = 'gr-ur-zoom-hint';
-    ov.append(sk, stage, hint); document.body.appendChild(ov);
-    let i = 0, over = false;
-    const paint = () => {
-      const x = rares[i], c = card(x.card_id) || { id: x.card_id, name: x.card_id, grade: x.grade };
-      const g = GLOW[x.grade] || 'ur';
-      stage.innerHTML = `<div class="gr-ur-zoom-card g-${g}"><img src="${IMG}${c.id}.webp" alt="${esc(c.name)}"><span class="story-rar">${RAR[x.grade] || x.grade}</span></div><div class="gr-ur-zoom-meta"><b class="g-text-${g}">${RAR[x.grade] || x.grade}</b> ${esc(c.name)}</div>`;
-      hint.textContent = i < rares.length - 1 ? '탭해서 다음' : '탭해서 결과 보기';
-    };
-    await new Promise(res => {
-      const end = () => { if (over) return; over = true; document.removeEventListener('keydown', onKey, true); ov.removeEventListener('pointerdown', onPtr, true); res(); };
-      const next = () => { if (over) return; if (i >= rares.length - 1) return end(); i += 1; paint(); };
-      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); end(); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } };
-      const onPtr = e => { e.preventDefault(); e.stopPropagation(); if (e.target.closest('.gr-ur-zoom-skip')) end(); else next(); };
+    stage.innerHTML = `<div class="gr-ur-zoom-card g-${k}">${body}<span class="story-rar">${RAR[grade] || grade}</span></div><div class="gr-ur-zoom-meta">${meta}</div>`;
+    const hintEl = document.createElement('div'); hintEl.className = 'gr-ur-zoom-hint'; hintEl.textContent = hint;
+    ov.append(sk, stage, hintEl); document.body.appendChild(ov);
+    const how = await new Promise(res => {
+      let over = false;
+      const end = h => { if (over) return; over = true; document.removeEventListener('keydown', onKey, true); ov.removeEventListener('pointerdown', onPtr, true); res(h); };
+      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); end('skip'); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); end('next'); } };
+      const onPtr = e => { e.preventDefault(); e.stopPropagation(); end(e.target.closest('.gr-ur-zoom-skip') ? 'skip' : 'next'); };
       document.addEventListener('keydown', onKey, true);
       ov.addEventListener('pointerdown', onPtr, true);
-      paint();
     });
+    zoomClosedAt = Date.now();
     ov.classList.add('out');
     await wait(reduce ? 0 : 220);
-    ov.remove();
+    ov.remove(); zoomClosedAt = Date.now();
+    return how;
+  }
+  const cardZoomArgs = (x, c, voice) => ({ grade: x.grade, voice, hint: '탭',
+    body: `<img src="${IMG}${c.id}.webp" alt="${esc(c.name)}">`,
+    meta: `<b class="g-text-${GLOW[x.grade] || 'ur'}">${RAR[x.grade] || x.grade}</b> ${esc(c.name)}` });
+  const voiceId = x => { const c = card(x.card_id); return c && window.TCG?.hasVoice?.(`${c.id}_g`) ? c.id : null; };
+  /** 1장 뽑기(일반·프리미엄 1회): SR 이상이면 크게 한 번. 크게 보여 줬으면 true */
+  async function playBigReveal(x) {
+    if (!x || !isBig(x.grade)) return false;
+    const c = card(x.card_id) || { id: x.card_id, name: x.card_id, grade: x.grade };
+    await zoomOne(cardZoomArgs(x, c, voiceId(x)));
     return true;
+  }
+  /** 여러 장(10회·증표) 순서 공개: 낮은 등급부터 한 장씩 뒤집음. SR 이상 차례가 오면 그 카드를 크게 먼저 보여 주고,
+   *  탭해서 닫으면 그 카드가 뒤집힘 → 다음 장. 중간에 화면을 탭하면 작은 카드는 빠르게, SKIP 이면 남은 카드를 한꺼번에.
+   *  items[i] = { el, grade, big, zoom (zoomOne 인자 | null), voice (큰 카드가 뜰 때 재생할 보이스 id | 없음), polish () } */
+  async function revealSequence(box, items, fxOff) {
+    let skipZoom = false, quick = !!fxOff, revealed = false, voiced = false;
+    const vItem = items.find(o => o.voice);
+    const open = (it, fx) => { it.el.classList.add('open'); if (fx && it.big && !revealed) { revealed = true; playRarityReveal(it.grade); } try { it.polish?.(); } catch {} };
+    const onTap = e => { if (document.getElementById('gr-ur-zoom') || Date.now() - zoomClosedAt < 500) return; e.stopPropagation(); e.preventDefault(); quick = true; };
+    document.addEventListener('click', onTap, true);
+    try {
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (!box.isConnected) return false;
+        if (it.zoom && !skipZoom) {
+          if (it.voice) { window.TCG?.gachaVoice?.(it.voice); voiced = true; }
+          const how = await zoomOne(it.zoom);
+          if (!box.isConnected) return false;
+          if (how === 'skip') skipZoom = true;
+        }
+        revealed = false; open(it, true);
+        if (skipZoom) { box.classList.add('tk-skip'); items.slice(i + 1).forEach(o => open(o, false)); if (vItem && !voiced) window.TCG?.gachaVoice?.(vItem.voice); break; }
+        await wait(it.big ? (quick ? 160 : 700) : (quick ? 70 : 320));
+      }
+      await wait(skipZoom || quick ? 350 : 700);
+    } finally { document.removeEventListener('click', onTap, true); }
+    setTimeout(() => setRoomTone(null), 1200);
+    return box.isConnected;
   }
   const ticketBadge = n => `<span class="story-ticket" title="프리미엄 소환권">${ICN('ticket', '🎟️', '프리미엄 소환권')} <b>${n ?? '…'}</b></span>`;
   const pct = p => `${+(p * 100).toFixed(1)}%`;
@@ -2342,18 +2445,41 @@
       <div id="gacha-msg" class="gr-msg"></div>
       ${SS ? SS.ownHtml(b) : ''}
       <div class="gr-actions">${SS ? `${btn(1)}${btn(10)}${b === 'prem' && S?.free_ready ? '<button class="gr-go gr-go-free" data-ss-free>무료 1회</button>' : ''}` : ''}</div></div>`, 'gacha');
-    gateLayout();
+    gateLayout(); preloadRarityReveal(); syncGachaBgVideo($('gr-room'), 'sigil');   // 증표 소환 배경 영상 (video/summon/sigil_bg_*.mp4 · 없으면 인재영입 영상)
     root().querySelectorAll('[data-kind]').forEach(x => x.onclick = () => { summonKind = x.dataset.kind; renderShop(); });
     root().querySelectorAll('[data-stab]').forEach(x => x.onclick = () => renderSigilShop(x.dataset.stab));
     root().querySelectorAll('[data-bn-move]').forEach(x => x.onclick = () => { const i = cur + +x.dataset.bnMove; if (i >= 0 && i < keys.length) renderSigilShop(keys[i]); });
     $('gacha-rates').onclick = () => SS?.showRates();
     const busy = on => root().querySelectorAll('[data-ss], [data-ss-free]').forEach(x => x.disabled = on);
+    // 증표 결과: 인재영입 10회와 같은 순서 공개 (낮은 등급부터 한 장씩 · SR 이상 차례엔 크게 먼저 · 탭하면 그 칸이 열림)
+    const SG_ORDER = ['N', 'R', 'HR', 'SR', 'UR'];
+    const rarOf = x => x.rarity || SS.info(x.id).rarity;
+    const gradeOf = x => SS.GL[rarOf(x)] || 'NORMAL';
+    const sigilZoom = x => { const d = SS.info(x.id), g = gradeOf(x), k = GLOW[g] || 'sr';
+      return { grade: g, hint: '탭', cls: 'gr-ur-zoom-sigil',
+        body: `<img class="gr-sig-rev" src="img/gacha/sigil/reveal_${k}.webp" alt="" onerror="this.onerror=null;this.src='img/gacha/reveal/fx_magic_circle.webp'"><img class="gr-sig-big" src="${esc(d.icon)}" alt="${esc(d.name)}" onerror="this.onerror=null;this.src='img/gear/sigil_0_1.webp'">`,
+        meta: `<b class="g-text-${k}">${esc(rarOf(x))}</b> ${esc(d.name)}` + (x.full ? '' : ` <small>조각 ×${+x.n}</small>`) }; };
     const showRes = async r => {
-      await playGate(SS.best(r.results));
-      renderSigilShop();
+      renderSigilShop(); busy(true);
       const box = $('tk-result'); if (!box) return;
-      box.className = `story-tk-result ss-result n${r.results.length === 1 ? 1 : 10}`; box.innerHTML = r.results.map(SS.tile).join('');
-      const full = r.results.filter(x => x.full).length; $('gacha-msg').textContent = full ? `완제 ${full}` : '';
+      const rows = (r.results || []).slice(), multi = rows.length > 1, fxOff = localStorage.getItem('vrTcgSkipFx') === '1';
+      if (multi) rows.sort((a, b) => SG_ORDER.indexOf(rarOf(a)) - SG_ORDER.indexOf(rarOf(b)));
+      const isBigS = x => isBig(gradeOf(x));
+      box.className = `story-tk-result ss-result n${rows.length === 1 ? 1 : 10}${multi ? ' tk-seq' : ''}${multi && fxOff ? ' tk-skip' : ''}`;
+      const full = rows.filter(x => x.full).length;
+      if (!multi) {
+        if (rows[0] && isBigS(rows[0])) { await zoomOne(sigilZoom(rows[0])); setTimeout(() => setRoomTone(null), 1600); }
+        if (!$('tk-result')) return;
+        box.innerHTML = rows.map(SS.tile).join('');
+      } else {
+        const back = x => rarOf(x) === 'UR' ? ' tkb-ur' : rarOf(x) === 'SR' ? ' tkb-sr' : '';
+        box.innerHTML = rows.map(x => `<div class="ss-flip tk-flip g-${GLOW[gradeOf(x)]}"><div class="tk-in"><div class="tk-back${back(x)}"></div><div class="tk-front">${SS.tile(x)}</div></div></div>`).join('');
+        const els = [...box.children];
+        const items = rows.map((x, i) => ({ el: els[i], grade: gradeOf(x), big: isBigS(x), zoom: isBigS(x) ? sigilZoom(x) : null, voice: null }));
+        if (!await revealSequence(box, items, fxOff)) return;
+      }
+      $('gacha-msg').textContent = full ? `완제 ${full}` : '';
+      busy(false);
     };
     root().querySelectorAll('[data-ss]').forEach(x => x.onclick = async () => {
       const n = +x.dataset.ss, mode = x.dataset.mode;
@@ -2441,37 +2567,39 @@
         const bestG = r.cards.reduce((a, c) => GORDER.indexOf(c.grade) > GORDER.indexOf(a) ? c.grade : a, 'NORMAL');
         root().querySelectorAll('.story-ticket b').forEach(x => x.textContent = tickets);
         const vid = await playSummonFx(bestG);
-        const urZoomed = await playUrReveal(r.cards);
+        const multi = r.cards.length > 1;
+        if (!multi) await playBigReveal(r.cards[0]);   // 1회: SR 이상이면 크게 한 번 (10회는 아래에서 한 장씩 차례로)
         if (!$('tk-result')) return;
         const uids0 = newUids(before, r.cards.map(x => x.card_id));
-        // 10회: 낮은 등급부터 열림 (N → R → HR → SR → UR → MR/LR). 뒷면: SR 자주 반짝 · UR 이상 금색 반짝 · 나머지 무지
-        const multi = r.cards.length > 1, gi = g => { const k = GORDER.indexOf(g); return k < 0 ? 0 : k; };
+        // 10회: 낮은 등급부터 한 장씩 열림 (N → R → HR → SR → UR → MR/LR). SR 이상 차례엔 크게 먼저 보여 주고, 탭해서 닫으면 그 카드가 뒤집힘. 뒷면: SR 자주 반짝 · UR 이상 금색 반짝 · 나머지 무지
+        const gi = g => { const k = GORDER.indexOf(g); return k < 0 ? 0 : k; };
         const rows = r.cards.map((x, i) => ({ x, u: uids0[i] })); if (multi) rows.sort((a, b) => gi(a.x.grade) - gi(b.x.grade));
-        const fxOff = localStorage.getItem('vrTcgSkipFx') === '1', STEP = 0.32;
+        const fxOff = localStorage.getItem('vrTcgSkipFx') === '1';
         const backCls = g => gi(g) >= gi('ULTRA RARE') ? ' tkb-ur' : g === 'SUPER RARE' ? ' tkb-sr' : '';
-        $('tk-result').innerHTML = rows.map(({ x, u }, i) => { const c = card(x.card_id);
+        $('tk-result').innerHTML = rows.map(({ x, u }) => { const c = card(x.card_id);
           const face = `<img src="${IMG}${c.id}.webp" alt="${esc(c.name)}"><span class="story-rar">${RAR[x.grade]}</span><div>${esc(c.name)}</div>`;
           if (!multi) return `<div class="story-tk-card g-${GLOW[x.grade]}" data-pulled="${esc(u || '')}" data-pid="${esc(c.id)}" data-suid="${esc(x.uid || '')}" role="button" tabindex="0">${face}</div>`;
-          return `<div class="story-tk-card tk-flip g-${GLOW[x.grade]}" data-pulled="${esc(u || '')}" data-pid="${esc(c.id)}" data-suid="${esc(x.uid || '')}" role="button" tabindex="0" style="--fd:${(0.25 + i * STEP).toFixed(2)}s"><div class="tk-in"><div class="tk-back${backCls(x.grade)}"></div><div class="tk-front">${face}</div></div></div>`; }).join('');
+          return `<div class="story-tk-card tk-flip g-${GLOW[x.grade]}" data-pulled="${esc(u || '')}" data-pid="${esc(c.id)}" data-suid="${esc(x.uid || '')}" role="button" tabindex="0"><div class="tk-in"><div class="tk-back${backCls(x.grade)}"></div><div class="tk-front">${face}</div></div></div>`; }).join('');
         window.VRSoulstone?.decorate?.($('tk-result'));   // 최대 EX 중복 → "영혼석 +N" (서버 soulstone_pulls)
-        $('tk-result').className = `story-tk-result n${r.cards.length}${multi && fxOff ? ' tk-skip' : ''}`;
-        playRarityReveal(bestG);
-        { const cards = [...$('tk-result').children], best = gi(bestG);   // 폴리시4: 카드가 열리는 순간 등급별 빛 (UR 이상 화면 섬광은 가장 높은 등급 첫 장만)
-          let flashed = false; rows.forEach(({ x }, i) => { const top = gi(x.grade) === best && gi(x.grade) >= gi('ULTRA RARE') && !flashed; if (top) flashed = true;
-            const g = gi(x.grade) >= gi('ULTRA RARE') && !top ? 'SUPER RARE' : x.grade;
-            window.VRPolish?.summon?.(g, cards[i], !multi || fxOff ? 80 : (0.25 + i * STEP) * 1000 + 300, { noScreen: vid }); }); }   // 영상 뒤엔 화면 섬광 빼고 카드 빛만
-        if (multi && !fxOff) {   // 연출 중 탭 → 남은 카드 한 번에 열기
-          const box = $('tk-result'); let done = false;
-          // 화면 어디를 탭해도(카드 밖 포함) 남은 카드를 한꺼번에 뒤집음. 이 탭은 다른 버튼으로 넘기지 않음
-          let wake = null;
-          const fin = () => { if (done) return; done = true; box.classList.add('tk-skip'); document.removeEventListener('click', skip, true); };
-          const skip = e => { if (done) return; e.stopPropagation(); e.preventDefault(); fin(); wake?.(); };
-          document.addEventListener('click', skip, true);
-          await new Promise(res => { const t = setTimeout(res, (0.25 + rows.length * STEP + 0.5) * 1000); wake = () => { clearTimeout(t); setTimeout(res, 250); }; });
-          fin(); if (!$('tk-result')) return;
+        $('tk-result').className = `story-tk-result n${r.cards.length}${multi ? ' tk-seq' : ''}${multi && fxOff ? ' tk-skip' : ''}`;
+        if (!multi) {
+          playRarityReveal(bestG);
+          window.VRPolish?.summon?.(bestG, $('tk-result').children[0], 80, { noScreen: vid });
+        } else {
+          rows.filter(({ x }) => isBig(x.grade)).forEach(({ x }) => { const i = new Image(); i.src = `${IMG}${x.card_id}.webp`; });   // 큰 카드 그림 미리 받기
+          const cardsEl = [...$('tk-result').children], best = gi(bestG);
+          let flashed = false, voiceAt = -1, voiceG = -1;
+          rows.forEach(({ x }, i) => { if (isBig(x.grade) && voiceId(x) && gi(x.grade) > voiceG) { voiceG = gi(x.grade); voiceAt = i; } });   // 보이스: 큰 카드 중 가장 높은 등급 1명, 그 카드가 크게 뜰 때 한 번
+          const items = rows.map(({ x }, i) => {
+            const big = isBig(x.grade), c = card(x.card_id) || { id: x.card_id, name: x.card_id, grade: x.grade };
+            const top = gi(x.grade) === best && gi(x.grade) >= gi('ULTRA RARE') && !flashed; if (top) flashed = true;
+            const pg = gi(x.grade) >= gi('ULTRA RARE') && !top ? 'SUPER RARE' : x.grade;   // 폴리시4: 카드가 열리는 순간 등급별 빛 (UR 이상 화면 섬광은 가장 높은 등급 첫 장만)
+            return { el: cardsEl[i], grade: x.grade, big, zoom: big ? cardZoomArgs(x, c, null) : null, voice: i === voiceAt ? c.id : null,
+              polish: () => window.VRPolish?.summon?.(pg, cardsEl[i], 300, { noScreen: vid }) };   // 영상 뒤엔 화면 섬광 빼고 카드 빛만
+          });
+          const okSeq = await revealSequence($('tk-result'), items, fxOff);
+          if (!okSeq || !$('tk-result')) return;
         }
-        if (!urZoomed) { const vc = [...r.cards].sort((a, b) => GORDER.indexOf(b.grade) - GORDER.indexOf(a.grade)).find(x => x.grade === 'SUPER RARE' && window.TCG?.hasVoice?.(`${card(x.card_id).id}_g`));
-          if (vc) window.TCG.gachaVoice(card(vc.card_id).id); }   // UR 이상은 확대 때 재생. 여기선 SR만
         $('gacha-msg').innerHTML = `+${r.cards.length} · <span class="g-text-${GLOW[bestG]}">최고 ${RAR[bestG]}</span>`;
         if (forcedPullOn && r.cards.length === 10) { forcedPullOn = false; await markPullDone();
           const nb = document.createElement('button'); nb.className = 'gr-go gr-forced-next'; nb.id = 'forced-pull-next'; nb.textContent = '챕터1 시작하기';
@@ -2493,7 +2621,7 @@
       go.remove();
       root().querySelectorAll('.story-gacha-btn .story-badge, [data-tab="daily"] .story-badge').forEach(x => x.remove());
       const vid = await playSummonFx(r.grade);
-      const urZoomed = await playUrReveal([{ card_id: r.card_id, grade: r.grade }]);
+      await playBigReveal({ card_id: r.card_id, grade: r.grade });
       if (!$('gacha-front')) return;
       $('gacha-front').innerHTML = `<img src="${IMG}${c.id}.webp" alt="${esc(c.name)}"><span class="story-rar">${RAR[c.grade]}</span><div class="gacha-name">${esc(c.name)}</div>`;
       const el = $('gacha-card'); $('gacha-stage').className = `gacha-stage gr-card g-${g}`;
@@ -2502,7 +2630,7 @@
       requestAnimationFrame(() => el.classList.add('flip'));
       playRarityReveal(r.grade);
       window.VRPolish?.summon?.(r.grade, $('gacha-stage'), 450, { noScreen: vid });   // 폴리시4: 뒤집히는 순간 등급별 빛
-      if (!urZoomed && r.grade === 'SUPER RARE') setTimeout(() => window.TCG?.gachaVoice?.(c.id), 600);   // UR 이상은 확대 때 재생. 여기선 SR만
+      setTimeout(() => setRoomTone(null), 1600);
       setTimeout(() => { const m = $('gacha-msg'); if (m) m.innerHTML = `<b class="g-text-${g}">${RAR[c.grade]} · ${esc(c.name)}</b>${r.count > 1 ? ` <span class="story-dup-inline">x${r.count}</span>` : ''}`; tick(); if ($('gacha-card') === el) resultOn = true; }, 900);
     };
   }
