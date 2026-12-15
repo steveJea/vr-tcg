@@ -90,3 +90,37 @@ button.gear-drop{cursor:pointer}
 /* 증표 성장 (성급 · 레벨) */
 .sig-stars{color:#facc15;letter-spacing:-1px;font-weight:900}
 .sig-lv{margin:8px 0 2px;font-size:14px}.sig-lv b{color:#fde68a}
+
+/* 증표 팝업 (전용·범용): 크기 고정 · LV 탭 · 공/방/체 막대 · 버튼은 처음부터 다 있음 (못 누르면 회색) / 범용 증표 등급 탭 / 가는 금빛 스크롤바 */
+.gear-pop,.gear-pop *{scrollbar-width:thin;scrollbar-color:#b8893a rgba(255,255,255,.06)}
+.gear-pop::-webkit-scrollbar,.gear-pop *::-webkit-scrollbar{width:6px;height:6px}
+.gear-pop::-webkit-scrollbar-track,.gear-pop *::-webkit-scrollbar-track{background:rgba(255,255,255,.05);border-radius:999px;margin:12px 0}
+.gear-pop::-webkit-scrollbar-thumb,.gear-pop *::-webkit-scrollbar-thumb{background:linear-gradient(#f5c96a,#a8741a);border-radius:999px}
+.gear-pop.sig{display:flex;flex-direction:column;height:min(620px,calc(100dvh - 2rem))}
+.gear-pop.sig>*{flex:none}
+.gear-big.sm{width:84px;height:84px;margin:0 auto 6px}
+.sig-top{text-align:center}.sig-nm{font-size:16px}.sig-sub{margin-top:2px;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sig-tabs{display:flex;gap:4px;margin:10px 0 0}
+.sig-tabs button{flex:1;padding:5px 0;border-radius:10px 10px 0 0;background:#27272a;color:#a1a1aa;font-size:12px;font-weight:800;border:1px solid transparent;border-bottom:0}
+.sig-tabs button.got{color:#ddd6fe}
+.sig-tabs button.on{background:#2e1065;color:#fde68a;border-color:#a78bfa}
+.sig-panel{height:84px;overflow-y:auto;padding:8px 10px;border-radius:0 0 12px 12px;background:#2e1065;border:1px solid #a78bfa;color:#ddd6fe;font-size:13px;line-height:1.4;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.sig-panel>div{margin:auto 0}.sig-panel b{color:#fff}
+.sig-lv{display:flex;align-items:baseline;justify-content:space-between;margin:10px 2px 4px;font-size:14px}.sig-lv .gear-dim{margin:0;font-size:11px}
+.sig-sts{display:grid;gap:5px}.sig-sts.dim{opacity:.4}
+.sig-st{display:flex;align-items:center;gap:8px;font-size:12px}.sig-st em{width:14px;font-style:normal;font-weight:800;color:#d4d4d8}
+.sig-st span{flex:1;height:8px;border-radius:999px;background:#27272a;overflow:hidden}.sig-st span i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#a855f7,#f59e0b)}
+.sig-st b{width:58px;text-align:right;color:#fde68a;font-weight:800}
+.sig-xt{margin:4px 0 0;font-size:11px;min-height:14px}
+.gear-pop.sig .sig-bar{margin:8px 0}
+.sig-acts{display:flex;gap:6px;margin-top:8px}.sig-acts .gear-btn{flex:1;min-width:0;padding:6px 4px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.sig-acts.sm .gear-btn{min-height:36px;font-size:12px}
+.sig-acts .gear-btn small{white-space:normal;line-height:1.15;font-size:10px}
+.gear-pop.sig .gear-btn:disabled{background:#3f3f46;color:#8b8b93;opacity:1;cursor:default}
+.gear-pop.sig .gear-btn.main:not(:disabled){background:#f59e0b;color:#000}
+.gear-pop.gl{display:flex;flex-direction:column;height:min(560px,calc(100dvh - 2rem));overflow:hidden}
+.gear-pop.gl>*{flex:none}.gear-pop.gl .gl-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;margin-top:8px;padding-right:4px}
+.gl-tabs{margin-top:10px}.gl-tabs button{border-radius:10px;border-bottom:1px solid transparent}
+.gl-scroll .gear-drops{margin-bottom:0}
+.gear-slot.sigil.off img{opacity:.4;filter:grayscale(1)}.gear-slot i.off{font-size:9px;color:#a1a1aa}
+

@@ -448,7 +448,9 @@
     "arcade_chars1215_staging.sql": "Owner-pasted staging-only 12/15 arcade-only new characters (10556~10598) + 박하나 skill fix: engine hash rotation (accepts instakill1214 previous hashes). Guard 7703759698107299042. Not a fresh installer.",
     "arcade_chars1215_check_staging.sql": "Read-only single-SELECT check for arcade_chars1215_staging.sql.",
     "arcade_verify_diag_1215_staging.sql": "Read-only single-SELECT diagnostic of recent arcade_sessions_v5 rows (seed/options/hash/submission). Owner-pasted.",
-    "arcade_unstick_1215_staging.sql": "Owner-pasted staging-only: expires the latest user active arcade sessions so the next start can close them."
+    "arcade_unstick_1215_staging.sql": "Owner-pasted staging-only: expires the latest user active arcade sessions so the next start can close them.",
+    "sigil_off_1215_staging.sql": "Owner-pasted staging-only 12/15: exclusive sigil unequip (player_sigils.off, sigil_off RPC, gear_status/_gear_snap/gsigil_equip updated). No engine hash change. Not a fresh installer.",
+    "sigil_off_check_1215_staging.sql": "Read-only single-SELECT check for sigil_off_1215_staging.sql."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"
