@@ -136,7 +136,8 @@
   const close = () => { pop.classList.add('hidden'); restore(); };
   const open = () => {
     const battle = inBattle(), ss = $('start-screen');
-    const away = !battle && (!visible(ss) || document.body.classList.contains('vr-page-on'));
+    // 아케이드 창(body 바로 아래 z55)이 열려 있어도 body 로 옮겨야 그 위에 뜸
+    const away = !battle && (!visible(ss) || document.body.classList.contains('vr-page-on') || !!$('arcade-hub'));
     restore();
     if (battle || away) document.body.appendChild(pop);
     pop.classList.toggle('gm-in-battle', battle); pop.classList.toggle('gm-away', away);
