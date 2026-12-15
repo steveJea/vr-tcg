@@ -38,13 +38,13 @@ async function rpc(body,owner,until=Date.now()+REQUEST_WINDOW_MS){
   try{
    const {data,error}=await beforeDeadline(()=>c.sb.functions.invoke('arcade-verify-v5',{body}),until);cloud(owner);
    if(error){
-    let d;try{d=await beforeDeadline(()=>error.context?.json(),until);}catch(e){if(e.code==='ARCADE_TIMEOUT')throw e;}
+    let d;try{const ctx=error.context;const txt=ctx&&typeof ctx.text==='function'?await beforeDeadline(()=>(typeof ctx.clone==='function'?ctx.clone():ctx).text(),until):ctx&&typeof ctx.json==='function'?JSON.stringify(await beforeDeadline(()=>ctx.json(),until)):'';try{d=txt?JSON.parse(txt):undefined;}catch{d=undefined;}}catch(e){if(e.code==='ARCADE_TIMEOUT')throw e;}
     const message=d?.error||error.message||'전투 검증에 실패했어요';
-    throw Object.assign(Error(message),{trace:d?.trace,detail:d?.detail});
+    throw Object.assign(Error(message),{trace:d?.trace,detail:d?.detail,status:error.context?.status});
    }
    if(!data?.ok)throw Error(data?.error||'전투 검증에 실패했어요');
    return data;
-  }catch(e){cloud(owner);last=e;if(e.code==='ARCADE_TIMEOUT')throw e;}
+  }catch(e){cloud(owner);if(last){if(!e.detail&&last.detail)e.detail=last.detail;if(!e.trace&&last.trace)e.trace=last.trace;if(!e.status&&last.status)e.status=last.status;}last=e;if(e.code==='ARCADE_TIMEOUT')throw e;}
  }
  throw last;
 }
