@@ -205,10 +205,13 @@
   @media (prefers-reduced-motion: reduce) { #arcade-verifying > i { animation: none; } }
   #end-screen.end-pending { background: #09090b; }
   #end-screen.end-pending #end-stats:empty, #end-screen.end-pending .gal-end { display: none; }
+  #end-screen.end-verr { background: #09090b; }
+  #end-screen.end-verr .end-card { background: #09090b; padding: 18px 14px 14px; border-radius: 20px; }
+  #end-screen.end-verr .varr { display: none; }
   #end-screen.end-verr #end-actions > :not(#home-btn), #end-screen.end-verr #end-stats, #end-screen.end-verr #end-share-msg { display: none; }
   #end-screen.end-verr .end-verr-msg { margin: 6px 0 14px; line-height: 1.5; word-break: keep-all; }
   #end-screen.end-verr .end-verr-btn { display: block; width: 100%; margin: 0 0 10px; padding: 12px 0; border-radius: 16px; background: #10b981; color: #000; font-size: 14px; font-weight: 700; }
-  #end-screen.end-verr .end-verr-code { font-size: 10px; color: #71717a; word-break: break-all; }
+  #end-screen.end-verr .end-verr-code { margin-top: 2px; font-size: 11px; color: #a1a1aa; word-break: keep-all; overflow-wrap: anywhere; }
   #end-screen.end-draw { background: rgba(10,10,12,.98); }
   .end-slash { position: relative; overflow: hidden; padding: .4rem 0; }
   .end-slash::before { content: ''; position: absolute; left: -10%; right: -10%; top: 50%; height: 4px; background: linear-gradient(90deg, transparent, #fff, transparent); transform: rotate(-8deg); animation: endSlash .6s ease-out both; }
