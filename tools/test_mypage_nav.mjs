@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {parseHTML} from 'linkedom';
 const src=await readFile(new URL('../js/story.js',import.meta.url),'utf8');
 const {window}=parseHTML('<html><body><div id="start-screen"></div><div id="story-screen" class="hidden"></div><div id="game" class="hidden"></div></body></html>');
+for (const k of ['load','pause']) window.HTMLElement.prototype[k] ||= function(){}; window.HTMLElement.prototype.play ||= () => Promise.resolve();   // 소환 방 배경 영상(video) 흉내
 const store=new Map();
 const card={id:'10325',name:'임유리',grade:'ULTRA RARE',ATK:10,HP:10,DEF:10,power:100,class:'LIGHT',region:'서울',cost:1};
 window.STORY_DATA={chapters:[{id:0,title:'CHAPTER 0',subtitle:'공허한 여신',phases:[{no:1,type:'normal',title:'각성'},{no:2,type:'normal',title:'사냥'}]}],statPoints:{normal:3,boss:5},statPerPoint:{ATK:1,HP:1,DEF:1},statFull:10,statRuleV:1,battleCards:5,poolCards:10,gacha:{ticketsPerChapter:10,rates:{},special:{}}};
@@ -13,7 +14,7 @@ window.VRCloud={user:{id:'tester'}};
 window.cardThumb=()=>'img/x.webp';
 store.set('vrTcgStory.v1:tester',JSON.stringify({v:1,openingSeen:true,starter:null,owned:[{uid:'u1',id:'10325',level:50,boost:{}}],points:0,cleared:{'0':[1]},leader:'u1',decks:[{name:'',uids:['u1']}],statV:1}));
 const localStorage={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
-const ctx=vm.createContext({window,document:window.document,console,localStorage,navigator,performance,cardThumb:()=>'img/x.webp',setTimeout,clearTimeout,setInterval:()=>0,clearInterval(){},addEventListener(){},innerWidth:400,innerHeight:800,requestAnimationFrame:f=>f(),getComputedStyle:()=>({display:'block'}),history:{pushState(){},replaceState(){},back(){}},location:{search:'',hash:'',pathname:'/'},matchMedia:()=>({matches:false})});
+const ctx=vm.createContext({window,document:window.document,console,localStorage,navigator,performance,cardThumb:()=>'img/x.webp',setTimeout,clearTimeout,setInterval:()=>0,clearInterval(){},addEventListener(){},innerWidth:400,innerHeight:800,requestAnimationFrame:f=>f(),getComputedStyle:()=>({display:'block'}),history:{pushState(){},replaceState(){},back(){}},location:{search:'',hash:'',pathname:'/'},matchMedia:()=>({matches:false}),Image:class{},MutationObserver:class{observe(){}}});
 vm.runInContext(src,ctx);
 window.VRIcon={icon:(n)=>n==='crown'?'<img class="ui-ic ui-ic-crown" alt="리더" src="img/ui/leader_crown.webp">':''};
 window.VRMyPage={opened:0,open(){this.opened++;}};

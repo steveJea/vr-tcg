@@ -430,7 +430,21 @@
     "skills1214b_staging.sql": "Owner-pasted staging-only 12/14 skill sheet follow-up: engine hash rotation (after skills1214). Guard 7703759698107299042. Not a fresh installer.",
     "skills1214b_check_staging.sql": "Read-only single-SELECT check for skills1214b_staging.sql.",
     "instakill1214_staging.sql": "Owner-pasted staging-only 12/14 instakill unification: engine hash rotation (accepts skills1214 or skills1214b previous hashes). Guard 7703759698107299042. Not a fresh installer.",
-    "instakill1214_check_staging.sql": "Read-only single-SELECT check for instakill1214_staging.sql."
+    "instakill1214_check_staging.sql": "Read-only single-SELECT check for instakill1214_staging.sql.",
+    "identity_reset_staging.sql": "Owner-pasted staging-only: releases identity-verification records on the test server. Not a fresh installer.",
+    "tester_age_grant_staging.sql": "Owner-pasted staging-only: marks test accounts as adult-verified via admin grant. Not a fresh installer.",
+    "seasonpass_31_days_20261207_staging.sql": "Owner-pasted staging-only: season pass duration 30 -> 31 days. Not a fresh installer.",
+    "seasonpass_31_days_20261207_check_staging.sql": "Read-only single-SELECT check for seasonpass_31_days_20261207_staging.sql.",
+    "trade_direct_fix1214_staging.sql": "Owner-pasted staging-only 12/14 designated-trade fix (replaces trade_direct_list/accept, trade_my). Superseded by trade_fix1214c_staging.sql. Not a fresh installer.",
+    "trade_direct_fix1214_check_staging.sql": "Read-only single-SELECT check for trade_direct_fix1214_staging.sql.",
+    "trade_fix1214b_staging.sql": "Owner-pasted staging-only 12/14 designated-trade fix + talent 1-step grade rule. Superseded by trade_fix1214c_staging.sql. Not a fresh installer.",
+    "trade_fix1214b_check_staging.sql": "Read-only single-SELECT check for trade_fix1214b_staging.sql.",
+    "trade_fix1214c_staging.sql": "Owner-pasted staging-only 12/14 designated-trade fix + 1-step grade rule (talents and gear). Not a fresh installer.",
+    "trade_fix1214c_check_staging.sql": "Read-only single-SELECT check for trade_fix1214c_staging.sql.",
+    "story_5_10_boss_first_1215_staging.sql": "Owner-pasted staging-only 12/15 catalog patch: story 5-10 enemy deck order (boss first) to match the client. No engine hash change. Not a fresh installer.",
+    "story_5_10_boss_first_1215_check_staging.sql": "Read-only single-SELECT check for story_5_10_boss_first_1215_staging.sql.",
+    "story_5_10_boss_first_1215_production.sql": "Production variant of story_5_10_boss_first_1215_staging.sql; never run on staging.",
+    "story_5_10_boss_first_1215_check_production.sql": "Read-only single-SELECT check for the production variant."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"
