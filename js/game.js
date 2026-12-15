@@ -958,6 +958,21 @@ function fitBoard() {
   const g = $('game'), fb = $('field-box'); if (!g || !fb) return;
   const on = BFX() && innerWidth >= 1024 && innerWidth > innerHeight && !g.classList.contains('hidden');
   if (!on) { g.classList.remove('bfx-fit'); g.style.removeProperty('--bz'); return; }
+  // PC 아케이드: 아래 조작판이 화면 아래에 붙어(sticky) 넘친 높이가 가려지므로, 문서 전체 높이로 넘침을 재서
+  // 빈 필드(1턴)든 카드가 있을 때든 손패까지 한 화면에 들어오고 위 진영이 스크롤로 밀려나지 않게 줄임
+  if (!g.classList.contains('story-field')) {
+    g.classList.add('bfx-fit');
+    let z = +g.style.getPropertyValue('--bz') || 1;
+    for (let i = 0; i < 4; i++) {
+      const over = document.documentElement.scrollHeight - innerHeight;
+      if (over <= 1) break;
+      const fbH = fb.getBoundingClientRect().height || 1;
+      const nz = Math.max(0.8, Math.min(1.35, z * (1 - (over + 2) / fbH)));
+      if (Math.abs(nz - z) < 0.003) break;
+      z = nz; g.style.setProperty('--bz', z.toFixed(3));
+    }
+    return;
+  }
   const z0 = +g.style.getPropertyValue('--bz') || 1;
   g.classList.add('bfx-fit');
   const kids = [...g.children].filter(e => e.getClientRects().length && getComputedStyle(e).position !== 'fixed');
