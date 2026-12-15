@@ -73,7 +73,7 @@ export function createHandler(env, fetcher = fetch) {
         // old session). This also releases durable pending results after rollout.
         return respond(200, await rpc('arcade_engine_settle_v5', { p_uid: user.id, p_id: body.id, p_engine_hash: ENGINE_VERSION, p_submission: submission, p_result: null }));
       }
-      let result; try { result = verifyBattle(s, body.actions); } catch { return respond(422, { error: 'illegal or incomplete battle actions' }); }
+      let result; try { result = verifyBattle(s, body.actions); } catch (re) { const detail = String(re?.message || re).replace(/[^\w .:-]/g, '').slice(0, 60); console.error(JSON.stringify({ tag: 'arcade-verify-v5', trace, reject: detail, id: body.id, seed: s.seed, options: s.options, actions: Array.isArray(body.actions) ? body.actions.length : null, last: Array.isArray(body.actions) ? body.actions.slice(-3) : null })); return respond(422, { error: 'illegal or incomplete battle actions', detail }); }
       // No await inside engine execution: its scoped RNG/global skill state cannot interleave requests.
       return respond(200, await rpc('arcade_engine_settle_v5', { p_uid: user.id, p_id: body.id, p_engine_hash: ENGINE_VERSION, p_submission: submission, p_result: result }));
     } catch (e) {
