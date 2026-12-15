@@ -22,6 +22,10 @@ const nSk = Object.values(ASK).reduce((a, v) => a + v.length, 0);
 ok(Object.keys(ASK).length === 41 && nSk === 69 && Object.keys(ASK).every(id => IDS.includes(id)), '스킬 69개 (41명)');
 ok(Object.entries(ASK).every(([id, v]) => v.every((s, i) => s.fx === id + '_' + (i + 1) + '.webp' && existsSync(new URL('../data/fx/' + s.fx, import.meta.url)))), '스킬 연출 그림 전부 있음');
 ok(IDS.every(id => existsSync(new URL('../data/fx/' + id + '_0.webp', import.meta.url))), '등장 연출(_0) 그림 43장');
+// 등장 컷인: 전용 등장 그림(data/fx/<id>_0.webp)을 events.json entry.fx 에 등록해야 등급과 상관없이 전용 그림으로 뜬다 (12/15 누락 수정)
+const EFX = new Set((JSON.parse(rd('data/events.json')).entry?.fx || []).map(String));
+ok(IDS.every(id => EFX.has(id)), '등장 컷인 목록(events.json entry.fx)에 43명 등록');
+ok(IDS.every(id => statSync(new URL('../data/fx/' + id + '_0.webp', import.meta.url)).size <= 100 * 1024), '등장 연출 그림 100KB 이하');
 ok(IDS.every(id => existsSync(new URL('../img/npc/' + id + '.webp', import.meta.url)) && existsSync(new URL('../img/thumb/' + id + '.webp', import.meta.url))), '카드 그림 · 썸네일 43장');
 ok(IDS.every(id => statSync(new URL('../img/npc/' + id + '.webp', import.meta.url)).size <= 100000), '카드 그림 100KB 이하');
 const fb = rd('js/img-fallback.js');
