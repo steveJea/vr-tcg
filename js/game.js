@@ -248,7 +248,7 @@ async function startGame(story = null, at = null) {
   // 아케이드 일반대전(기본 설정)만 기지 보강·필드 회복·용병 고용 가능. 스토리·퀘스트·아케이드 변형 설정은 공격력 강화만
   S.limitedAids = !!story || !ArcadeOpts.isDefault(ao);
   if (!S.arcade) S.mercOffer = S.limitedAids ? [] : at ? (at.mercs || []) : Merc.roll(gPool || POOL, S.me);
-  if (gPool) S.me.pool = S.ai.pool = gPool;   // 패 섞기도 허용 등급에서만
+  if (gPool && !S.arcade) S.me.pool = S.ai.pool = gPool;   // 패 섞기도 허용 등급에서만
   S.me.clearFirst = S.ai.clearFirst = !story && !!ao.clearFirst;   // 카드 먼저 제거: 양측 공통 규칙
   // 스토리: 내 진영 없음(일반·보스 공통). 상대 진영은 보스전에만 존재
   S.me.noBase = !!story; S.ai.noBase = story?.win === 'wipe';
@@ -1170,8 +1170,8 @@ function countUp(root) {
 function finish(win, reason) {
   if(S?.arcadeSession&&!S.arcadeSettled){
    if(S.arcadeSaving)return true;const battle=S, view=battleViewEpoch;S.arcadeSaving=true;S.arcadeError=null;S.over=true;S.busy=true;
-   $('end-title').textContent='';for(const id of ['end-text','end-mvp-wrap','end-stats','end-share-msg'])$(id).textContent='';S.endShare=null;$('share-btn').disabled=true;$('restart-btn').disabled=true;$('end-screen').classList.remove('end-win','end-lose','end-draw');$('end-screen').classList.add('end-pending','hidden');setArcadeWait(true);$('end-screen').setAttribute('aria-busy','true');if($('gal-end'))$('gal-end').textContent='';
-   finishArcadeVerified(S.arcadeSession,S.arcade.result?S.arcade.actions:null).then(r=>{if(S!==battle)return;S.arcadeSettled=true;S.arcadeSaving=false;S.arcadeReceipt=r;S.log.total=r.damage;S.log.skills=r.skills;S.turnNo=r.turns;S.busy=false;if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;finish(r.result==='draw'?null:r.result==='win',r.reason);}).catch(e=>{if(S!==battle)return;if(e?.code==='account-changed'){S.arcadeSettled=true;S.arcadeSaving=false;S.busy=false;$('game').classList.add('hidden');$('end-screen').classList.add('hidden');setArcadeWait(false);S=null;return;}S.arcadeSaving=false;S.busy=false;S.arcadeError={message:e.message,trace:e.trace};if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;setArcadeWait(false);$('end-screen').classList.remove('hidden');$('end-screen').setAttribute('aria-busy','false');$('end-title').textContent='검증을 완료하지 못했어요';$('end-text').textContent=arcadeUserError(e)||'다시 시도해 주세요.';const b=document.createElement('button');b.className='main-btn';b.textContent='다시 시도';b.onclick=()=>finish(win,reason);$('end-text').appendChild(b);(window.VRGem?.toast||console.warn)(arcadeUserError(e));});return true;
+   $('end-title').textContent='';for(const id of ['end-text','end-mvp-wrap','end-stats','end-share-msg'])$(id).textContent='';S.endShare=null;$('share-btn').disabled=true;$('restart-btn').disabled=true;$('end-screen').classList.remove('end-win','end-lose','end-draw','end-verr');$('end-screen').classList.add('end-pending','hidden');setArcadeWait(true);$('end-screen').setAttribute('aria-busy','true');if($('gal-end'))$('gal-end').textContent='';
+   finishArcadeVerified(S.arcadeSession,S.arcade.result?S.arcade.actions:null).then(r=>{if(S!==battle)return;S.arcadeSettled=true;S.arcadeSaving=false;S.arcadeReceipt=r;S.log.total=r.damage;S.log.skills=r.skills;S.turnNo=r.turns;S.busy=false;if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;finish(r.result==='draw'?null:r.result==='win',r.reason);}).catch(e=>{if(S!==battle)return;if(e?.code==='account-changed'){S.arcadeSettled=true;S.arcadeSaving=false;S.busy=false;$('game').classList.add('hidden');$('end-screen').classList.add('hidden');setArcadeWait(false);S=null;return;}S.arcadeSaving=false;S.busy=false;S.arcadeError={message:e.message,trace:e.trace};if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;setArcadeWait(false);$('end-screen').classList.remove('hidden');$('end-screen').setAttribute('aria-busy','false');$('end-screen').classList.remove('end-pending');$('end-screen').classList.add('end-verr');$('end-title').textContent='검증을 완료하지 못했어요';const msg=document.createElement('div');msg.className='end-verr-msg';msg.textContent=arcadeUserError(e)||'다시 시도해 주세요.';const code=[e?.detail,e?.trace&&String(e.trace).slice(0,8)].filter(Boolean).join(' · ');const b=document.createElement('button');b.className='end-verr-btn';b.type='button';b.textContent='다시 시도';b.onclick=()=>finish(win,reason);$('end-text').replaceChildren(msg,b);if(code){const sm=document.createElement('div');sm.className='end-verr-code';sm.textContent='확인 코드 '+code;$('end-text').appendChild(sm);}(window.VRGem?.toast||console.warn)(arcadeUserError(e));});return true;
   }
 
   $('share-btn').disabled=false;$('restart-btn').disabled=false;$('end-screen').setAttribute('aria-busy','false');
@@ -1196,7 +1196,7 @@ function finish(win, reason) {
   try { showEnding(win, reason); } catch (err) {
     reportError('ending', err);
     // A cosmetic render failure must not leave an already-settled game on 검증 중.
-    $('end-screen').classList.remove('end-pending','end-win','end-lose');$('end-screen').classList.add('end-draw');
+    $('end-screen').classList.remove('end-pending','end-verr','end-win','end-lose');$('end-screen').classList.add('end-draw');
     $('end-title').textContent='결과 표시 오류';$('end-text').textContent='처음으로 돌아가 다시 시작해 주세요.';
     $('end-mvp-wrap').textContent='';$('end-stats').textContent='';S.endVoice=null;S.endShare=null;$('share-btn').disabled=true;
   }

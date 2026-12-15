@@ -10,11 +10,14 @@ const ARCADE_ERR = {
   'invalid arcade options': '아케이드 설정을 확인해 주세요.',
   'login required': '로그인이 필요해요',
   'session not found': '전투 세션을 찾지 못했어요. 다시 시작해 주세요.',
+  'illegal or incomplete': '전투 기록을 확인하지 못했어요. 다시 시도해 주세요.',
+  'server settlement failed': '결과를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  'invalid request': '요청을 확인하지 못했어요. 다시 시도해 주세요.',
 };
 export function arcadeUserError(e) {
   const m = String(e?.message || e || '');
   for (const [k, v] of Object.entries(ARCADE_ERR)) if (m.includes(k)) return v;
-  return m;
+  return /^[\x00-\x7f]*$/.test(m) ? '결과를 확인하지 못했어요. 다시 시도해 주세요.' : m;
 }
 const cloud=owner=>{const c=window.VRCloud;if(!c?.sb||!c.user)throw Error('로그인이 필요해요');if(owner&&owner!==c.user.id)throw Object.assign(Error('로그인 계정이 바뀌었어요'),{code:'account-changed'});return c;};
 const key=owner=>'vrArcade.pendingV5:'+owner;
@@ -37,7 +40,7 @@ async function rpc(body,owner,until=Date.now()+REQUEST_WINDOW_MS){
    if(error){
     let d;try{d=await beforeDeadline(()=>error.context?.json(),until);}catch(e){if(e.code==='ARCADE_TIMEOUT')throw e;}
     const message=d?.error||error.message||'전투 검증에 실패했어요';
-    throw Object.assign(Error(message),{trace:d?.trace});
+    throw Object.assign(Error(message),{trace:d?.trace,detail:d?.detail});
    }
    if(!data?.ok)throw Error(data?.error||'전투 검증에 실패했어요');
    return data;
