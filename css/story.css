@@ -1349,5 +1349,5 @@ body.vr-story-dlg #story-screen .story-dlg {
 /* 증표 큰 카드: 정사각 + 뒤에 공개 그림 */
 .gr-ur-zoom-sigil .gr-ur-zoom-card{aspect-ratio:1/1;width:min(80vw,calc(60dvh));max-height:60dvh;overflow:visible;background:radial-gradient(circle,rgba(30,20,50,.9),rgba(5,3,12,.92));border-radius:22px}
 .gr-ur-zoom-sigil .gr-sig-big{position:relative;display:block;width:100%;height:100%;object-fit:contain;padding:12%;box-sizing:border-box}
-.gr-ur-zoom-sigil .gr-sig-rev{position:absolute;left:-14%;top:-14%;width:128%;height:128%;object-fit:contain;mix-blend-mode:screen;pointer-events:none}
+.gr-ur-zoom-sigil .gr-sig-rev{position:absolute;left:-14%;top:-14%;width:128%;height:128%;object-fit:contain;max-width:none;max-height:none;mix-blend-mode:screen;pointer-events:none}
 @media (orientation:landscape) and (max-height:520px){.gr-ur-zoom-sigil .gr-ur-zoom-card{width:auto;height:min(80dvh,60vw);max-width:50vw;max-height:80dvh}}

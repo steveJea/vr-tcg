@@ -1129,7 +1129,7 @@ export const ACTIVE = {
   '내가...당신에게 질 것 같아?': (u, p, f) => { stripBuffs(f); ccEach(f, live(f), 0.1, t => paraOn(t)); },   // 장호
   '음...이번 건은 패스입니다.': (u, p, f) => ccEach(f, live(f), 0.2, t => paraOn(t)),   // 남용한
   '논리적으로 이게 맞거든?': (u, p, f) => { let t = by(live(f), x => x.hp); for (let k = 0; t && k < 8; k++) { if (!multiHit(u, t, 6, 0.2)) break; t = pickRandom(live(f)); } },   // 김승은: 처치하면 무작위 적에게 다시 (최대 8번)
-  '당신이 무너질 차례입니다!': (u, p, f) => { const o = hitSet(u, f, live(f), 1, 0.1); ccEach(f, o.ts, 0.6, t => addStatus(t, 'poison', 1, { pct: 0.15, caster: u }, 'poison')); },   // 박하나
+  '당신이 무너질 차례입니다!': (u, p, f) => { const o = hitSet(u, f, live(f), 1, 0.1); ccEach(f, o.ts, 0.4, freezeOn); },   // 박하나 (시트 12/15: 10% 1회 타격 + 40% 동결, 예전엔 60% 중독)
   '제가 꼭 해야 하는 거죠?': (u, p) => { const a = by(live(p), x => x.hp / x.maxHp); if (a) heal(a, a.maxHp * 0.8, '제가 꼭 해야 하는 거죠?'); },   // 김한선
   '뭐라는 거니? 건방지게...': (u, p, f) => live(f).forEach(t => mpCut(t, 0.3)),   // 이지연
   '이러면 정말 큰일 날 수 있는데...': (u, p, f) => ccEach(f, live(f), 0.2, confOn),   // 박인혜

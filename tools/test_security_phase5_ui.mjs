@@ -47,7 +47,7 @@ console.log('phase5 UI: durable retries/lost responses, account isolation, no ra
  let loads=0,called;const nodes=new Map(),node=id=>{if(!nodes.has(id))nodes.set(id,{classList:{add(){},remove(){},toggle(){}},style:{},parentElement:{classList:{toggle(){}}},textContent:'',innerHTML:''});return nodes.get(id);};
  const expected=createArcade(123,options,pool).state.first;
  const randomMath=Object.create(Math);randomMath.random=()=>expected==='me'?.99:.01;
- const c=vm.createContext({Math:randomMath,Event:class{},window:{VRCloud:{user:{id:'one'}}},startArcadeVerified:async()=>({seed:123,options,_owner:'one',id:'42'}),createArcade,POOL:pool,RULES,allowedGrades,
+ const c=vm.createContext({Math:randomMath,Event:class{},window:{VRCloud:{user:{id:'one'}}},startArcadeVerified:async()=>({seed:123,options,_owner:'one',id:'42'}),createArcade,POOL:pool,ARCADE_X:[],RULES,allowedGrades,
  ArcadeOpts:{DEF:options,load:()=>{loads++;return loads===1?options:{grades:['NORMAL'],turns:40,clearFirst:true};},isDefault:o=>o.grades===null&&o.turns===40&&!o.clearFirst,summary:()=>''},
  rngOn(){},applyAutoPref(){},renderAutoBtn(){},localStorage:{getItem:()=>null},setSpare(){},newPlayer:()=>({}),Merc:{roll:()=>assert.fail('canonical merc offers must not reroll')},$:node,
  leaveBattleVoices(){},primeBattleMedia(){},dockStoryBuff(){},setBattleBg(){},preloadHit(){},preloadFx(){},fxQueue:[],mrCancel:null,fitBoardSoon(){},initPlayers:()=>assert.fail('canonical skill/foe/first context must not initialize twice'),log(){},vsIntro:()=>null,startTurn:who=>{called=who;},GRADE_SHORT:{},render(){},crypto,setTimeout(){}});

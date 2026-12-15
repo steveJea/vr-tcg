@@ -4,8 +4,8 @@ import {parseCSV,setCardPool,GRADES} from '../js/rules.js';
 import {setSkillData,TURN} from '../js/skills.js';
 import {createArcade,replayArcade,arcadeOptions,checkArcadeAction} from '../js/arcade-core.js';
 import {verifyBattle} from '../supabase/functions/_shared/arcade-engine-v5.mjs';
-const rd=p=>readFile(new URL('../'+p,import.meta.url),'utf8'),pool=parseCSV(await rd('data/cards.csv'));
-setCardPool(pool);setSkillData(JSON.parse(await rd('data/skills.json')),JSON.parse(await rd('data/combos.json')));
+const rd=p=>readFile(new URL('../'+p,import.meta.url),'utf8'),pool=[...parseCSV(await rd('data/cards.csv')),...parseCSV(await rd('data/arcade_cards.csv'))];
+setCardPool(pool);setSkillData({...JSON.parse(await rd('data/skills.json')),...JSON.parse(await rd('data/arcade_skills.json'))},JSON.parse(await rd('data/combos.json')));
 import {fixture} from './phase5_fixture.mjs';
 const kinds=new Set();let n=0;
 for(const grades of [null,...GRADES.map(g=>[g]),GRADES.slice(0,3),GRADES.slice(3),GRADES.filter(g=>g!=='MYTHIC RARE')])for(const turns of [10,40,0])for(const clearFirst of [false,true]){

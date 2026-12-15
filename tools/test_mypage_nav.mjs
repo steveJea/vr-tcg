@@ -36,7 +36,7 @@ store.set('vrTcgStory.v1:tester',JSON.stringify({v:1,openingSeen:true,starter:'9
 window.TCG.POOL.push({id:'10256',name:'오유나',grade:'RARE',ATK:10,HP:10,DEF:10,power:500,class:'LIGHT',region:'서울',cost:1});
 await window.VRStory.openShop();
 const shop=window.document.getElementById('story-screen');
-assert.match(shop.textContent,/인재영입/);
+assert.match(shop.textContent,/소환/);
 assert.doesNotMatch(shop.textContent,/사냥/);
 assert.doesNotMatch(shop.textContent,/화면을 누르면 계속/);
 await window.VRStory.openCards('mypage');

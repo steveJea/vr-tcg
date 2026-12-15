@@ -87,7 +87,7 @@ function lifecycleContext(){
 }
 // Related phase5 integration defect: dragging must log canonical move intents, not mutate silently.
 {
- const pool=parseCSV(fs.readFileSync('data/cards.csv','utf8'));setCardPool(pool);setSkillData(JSON.parse(fs.readFileSync('data/skills.json')),JSON.parse(fs.readFileSync('data/combos.json')));
+ const pool=[...parseCSV(fs.readFileSync('data/cards.csv','utf8')),...parseCSV(fs.readFileSync('data/arcade_cards.csv','utf8'))];setCardPool(pool);setSkillData({...JSON.parse(fs.readFileSync('data/skills.json')),...JSON.parse(fs.readFileSync('data/arcade_skills.json'))},JSON.parse(fs.readFileSync('data/combos.json')));   // 아케이드는 일반 카드 + 아케이드 전용 카드
  let moved=0;
  for(let seed=1;seed<=8;seed++){
   const options={grades:null,turns:40,clearFirst:false},core=createArcade(seed,options,pool),c=vm.createContext({S:Object.assign(core.state,{arcade:core,busy:false}),arcadeSimple:(who,a)=>core.act(a,who)});

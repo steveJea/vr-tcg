@@ -89,6 +89,23 @@ export const KILL_FX_SKILL = {
   10534: ['slash', 'slash'],
   10546: ['slash', 'poison', 'bubble', 'bubble'],
   10547: [null, 'bubble'],
+  // 12/15 아케이드 신규 캐릭터 (10556~10598) 스킬 시트 피니시 스타일
+  10556: ['burn'],   // 김태기
+  10561: ['burn'],   // 강현후
+  10565: [null, 'bubble', 'bubble'],   // 김도현
+  10566: ['slash', null],   // 김철
+  10567: ['slash', null, 'slash'],   // 임철영
+  10568: ['explode', 'explode', 'explode'],   // 유택근
+  10569: ['bubble', 'shotgun'],   // 김법중
+  10570: ['slash', 'shatter'],   // 조재필
+  10576: ['poison', 'poison', 'poison'],   // 김솔지
+  10578: ['shatter', 'shatter', 'shatter', null],   // 장은비
+  10579: ['shatter', 'shatter'],   // 장지형
+  10582: ['burn', null],   // 김영경
+  10583: ['freeze'],   // 박하나
+  10588: ['freeze', null],   // 김현지
+  10592: ['slash', 'slash', 'slash'],   // 김희원
+  10594: ['explode', 'explode'],   // 이미애
 };
 export const KILL_FX_SE = { slash: 8, shatter: 9, freeze: 10, burn: 11, shock: 12, pistol: 3, shotgun: 3, explode: 3 };   // 독·기포는 효과음 없음
 /** 연출 길이(ms). 효과음 길이에 맞추되 1.2~1.7초 안팎. */
