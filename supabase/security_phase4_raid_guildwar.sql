@@ -6,7 +6,7 @@ do $phase4_staging_guard$ begin
 end $phase4_staging_guard$;
 set local check_function_bodies=off;
 create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);
-insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'ba5ce41e5a3d9984dfca80fb0ebdd075987da2623ba395acce8397c1a5e1b255') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
+insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'6eea9817b9e5d6842f1a058beae03c767d7a977d481fb126fd818e7efdb35872') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 do $$ begin
  if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
 end $$;

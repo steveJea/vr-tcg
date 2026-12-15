@@ -12,8 +12,8 @@ import { clearBuff, refillMana, endTurnXp, makeUnit, resolveAttack, aiPickTarget
 import { createHandler } from '../supabase/functions/story-direct-verify-v7/handler.mjs';
 import { dashboardHandler } from './load_phase7_dashboard.mjs';
 
-assert.equal(SWEEP_HASH, '7b81df577a1feaa00deeb4e6143c465ba19c785349327ad20c25f5e9555ac6ad');
-assert.equal(ARCADE_HASH, '88c64a58cdf1e86de711f2e8132cea03deff53b1644d555b6a8b01ade9095c8d');
+assert.equal(SWEEP_HASH, '33749cacbbf0033ea3c3734009fbb77a136f0c4abf63d4f5ee8641aed71a14c0');
+assert.equal(ARCADE_HASH, 'b1f672f371bed94a593f371f6b5b02c6548beed697cded014a556e8a58336e92');
 assert.notEqual(ENGINE_VERSION, SWEEP_HASH);
 
 assert.throws(() => verifySweep({ mode: 'tower_sweep', target: 'normal:10', seed: 3, snapshot: { cards: [{ id: '10111', uid: 'u1', level: 80 }] } }), /boss floor/);

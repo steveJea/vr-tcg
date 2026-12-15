@@ -444,7 +444,9 @@
     "story_5_10_boss_first_1215_staging.sql": "Owner-pasted staging-only 12/15 catalog patch: story 5-10 enemy deck order (boss first) to match the client. No engine hash change. Not a fresh installer.",
     "story_5_10_boss_first_1215_check_staging.sql": "Read-only single-SELECT check for story_5_10_boss_first_1215_staging.sql.",
     "story_5_10_boss_first_1215_production.sql": "Production variant of story_5_10_boss_first_1215_staging.sql; never run on staging.",
-    "story_5_10_boss_first_1215_check_production.sql": "Read-only single-SELECT check for the production variant."
+    "story_5_10_boss_first_1215_check_production.sql": "Read-only single-SELECT check for the production variant.",
+    "arcade_chars1215_staging.sql": "Owner-pasted staging-only 12/15 arcade-only new characters (10556~10598) + 박하나 skill fix: engine hash rotation (accepts instakill1214 previous hashes). Guard 7703759698107299042. Not a fresh installer.",
+    "arcade_chars1215_check_staging.sql": "Read-only single-SELECT check for arcade_chars1215_staging.sql."
   },
   "partial": {
     "card_id_remap.sql": "card_id_alias 설정 자료 + 최신 _war_npc_deck만; 기존 사용자 ID 일괄 변경은 제외"

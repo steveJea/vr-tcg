@@ -62,7 +62,7 @@
     if (w === 'lobby') return '';   // 로비: 제목 없음 (왼쪽 계정 칩만)
     if (w === 'page') return document.querySelector('#vr-page .vr-page-title')?.textContent?.trim() || '';
     if (w === 'hub') return SS()?.querySelector('.hub-title')?.textContent?.trim() || '스토리';
-    if (w === 'gacha') return '🎴 인재 영입';
+    if (w === 'gacha') return '🎴 소환';
     const t = shown('#story-screen .story-top-title')?.textContent?.trim();
     if (t) return t;
     if (w === 'map') { const c = shown('#story-screen .story-map-ch b, #story-screen .story-map-title, #story-screen .smap-title')?.textContent?.trim(); return c || '챕터 지도'; }

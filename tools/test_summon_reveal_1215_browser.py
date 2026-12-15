@@ -19,7 +19,7 @@ CARDS=[('10074','NORMAL'),('10111','NORMAL'),('10019','RARE'),('10299','HIGH RAR
 def draw(n=10):
   return "window.__TICKET_MOCK={sync:async()=>({tickets:20,added:0}),draw:async n=>({ok:true,tickets:20-n,cards:%s.slice(0,n)})};"%json.dumps([{'card_id':c,'grade':g} for c,g in CARDS])
 SIGIL="""window.__SSUM_MOCK={status:async()=>({ok:true,tickets:20,sp_tickets:5,p_cnt:3,s_cnt:0,s_off:0,free_ready:false,cfg:{ss_gem:150,ss_ceil:50,ss_frags:10,ss_pick_after:2},target:{id:'gs01'},rates:[],pool:[]}),
- pull:async(b,n,m)=>({data:{ok:true,tickets:10,sp_tickets:5,p_cnt:4,s_cnt:0,s_off:0,free_ready:false,results:[{id:'gs01',rarity:'UR',full:true,dup:false},{id:'gs02',rarity:'N',full:false,n:10},{id:'gs03',rarity:'SR',full:false,n:10},{id:'gs04',rarity:'R',full:false,n:10},{id:'gs05',rarity:'HR',full:false,n:10},{id:'gs06',rarity:'N',full:false,n:10}].slice(0,n===1?1:6)},error:null})};"""
+ pull:async(b,n,m)=>({data:{ok:true,tickets:10,sp_tickets:5,p_cnt:4,s_cnt:0,s_off:0,free_ready:false,results:[{id:'gs01',rarity:'UR',full:true,dup:false},{id:'gs02',rarity:'N',full:false,n:10},{id:'gs03',rarity:'SR',full:true,dup:false},{id:'gs04',rarity:'R',full:false,n:10},{id:'gs05',rarity:'HR',full:false,n:10},{id:'gs06',rarity:'N',full:false,n:10}].slice(0,n===1?1:6)},error:null})};"""
 
 async def open_page(b, script, vp, mobile=True):
   ctx=await b.new_context(viewport=vp, is_mobile=mobile, has_touch=mobile)
