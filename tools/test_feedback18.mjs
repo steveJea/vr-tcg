@@ -16,11 +16,13 @@ const dom = () => parseHTML('<html><body><div id="arcade-verifying" class="hidde
  const dock=document.getElementById('me-dock');dock.getBoundingClientRect=()=>({top:540});
  const mine=document.getElementById('me-boss'),enemy=document.getElementById('ai-boss');
  for(const n of [mine,enemy])n.getBoundingClientRect=()=>({top:700,bottom:860,height:160});
- let scrolls=[];const c=vm.createContext({document,S:{turn:'ai',over:false},$:id=>document.getElementById(id),REDUCED:()=>false,window:{innerHeight:900,scrollY:0,scrollTo:o=>scrolls.push(o)},clearTimeout(){},setTimeout:f=>{if(!f.name)queueMicrotask(f);return 1;}});
+ let scrolls=[];const c=vm.createContext({document,arcadeField:()=>false,S:{turn:'ai',over:false},$:id=>document.getElementById(id),REDUCED:()=>false,window:{innerHeight:900,scrollY:0,scrollTo:o=>scrolls.push(o)},clearTimeout(){},setTimeout:f=>{if(!f.name)queueMicrotask(f);return 1;}});
  vm.runInContext(section('let peekOn =','function hitFx('),c);
  await c.peekBefore(mine);assert.equal(scrolls.length,1);assert.equal(scrolls[0].top,510);assert.equal(scrolls[0].behavior,'smooth');
  c.S.turn='me';await c.peekBefore(enemy);assert.equal(scrolls.length,2);
  c.window.TCG_FAST=true;await c.peekBefore(mine);assert.equal(scrolls.length,2);
+ // T161: 아케이드 전투는 페이지(window)를 스크롤하지 않고 전장 상자만 움직임 (여기선 전장 상자가 없어 아무것도 안 함)
+ c.window.TCG_FAST=false;c.arcadeField=()=>true;await c.peekBefore(enemy);assert.equal(scrolls.length,2);
  assert(!source.includes("if (who === 'me') await peekBefore(tEl)"));
  console.log('PASS 18 enemy/player target focus excludes sticky dock and precedes lunge');
 }
