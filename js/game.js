@@ -628,7 +628,8 @@ const cutinMs = ms => (FX_OFF() ? 0 : REDUCED() ? Math.round(ms * 0.3) : ms);
 const unitEl = (who, u) => document.querySelector(`#${who}-field [data-uid="${u.uid}"], #${who}-boss [data-uid="${u.uid}"]`);
 /** 아케이드 전투(스토리·PvP 아님): 화면(손패·조작판)은 고정하고 전장 상자(#field-box)만 움직임.
  *  전장이 상자보다 크면 상자 안에서 스크롤, 다 들어가면 위·아래로 살짝 미끄러짐(--pan). 페이지 자체는 스크롤하지 않음 */
-const arcadeField = () => { const g = $('game'); return !!(g && BFX() && !g.classList.contains('story-field') && !g.classList.contains('hidden')); };
+/** PC(768px 이상)만 전장만 움직임. 모바일은 예전처럼 페이지 전체 스크롤 (T162) */
+const arcadeField = () => { const g = $('game'); return !!(g && innerWidth >= 768 && BFX() && !g.classList.contains('story-field') && !g.classList.contains('hidden')); };
 const fieldOver = fb => fb.scrollHeight - fb.clientHeight > 4;
 const fieldPan = (px) => { const fb = $('field-box'); if (fb) fb.style.setProperty('--pan', px + 'px'); };
 /** 전장을 기본 구도로 되돌림: 넘칠 땐 내 쪽(맨 아래)·상대 턴은 위, 다 보이면 제자리 */

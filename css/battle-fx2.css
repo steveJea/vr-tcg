@@ -72,11 +72,12 @@
   .bfx #game:not(.story-field) #ai-boss:has(.base-thin) { margin: 0; min-height: calc(164px * var(--bz, 1)); align-items: flex-start; }
   .bfx #game:not(.story-field) #me-boss:has(.base-thin) { margin: -4px 0 0; min-height: calc(177px * var(--bz, 1)); align-items: flex-end; }
 }
-/* ===== 아케이드 전투(스토리·PvP 아님): 화면 높이에 고정 — 손패·조작판은 그대로, 전장 상자(#field-box)만 스크롤/미끄러짐 (T161) ===== */
-.bfx #game:not(.story-field):not(.hidden) { height: 100dvh; min-height: 0; overflow: hidden; }
-.bfx #game:not(.story-field):not(.hidden) > #field-box { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-top: 14px; translate: 0 var(--pan, 0px); transition: translate .28s ease; }
-.bfx #game:not(.story-field):not(.hidden) > #field-box::-webkit-scrollbar { display: none; }
-.bfx #game:not(.story-field):not(.hidden) > #me-dock { flex: 0 0 auto; margin-top: 0; }
-.bfx #game:not(.story-field):not(.hidden) > #hero-hint { margin-top: auto; }
+/* ===== PC(768px 이상) 아케이드 전투(스토리·PvP 아님): 화면 높이에 고정 — 손패·조작판은 그대로, 전장 상자(#field-box)만 스크롤/미끄러짐 (T161)
+   모바일(768px 미만)은 예전처럼 페이지 전체가 스크롤 (T162) ===== */
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) { height: 100dvh; min-height: 0; overflow: hidden; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #field-box { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-top: 14px; translate: 0 var(--pan, 0px); transition: translate .28s ease; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #field-box::-webkit-scrollbar { display: none; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #me-dock { flex: 0 0 auto; margin-top: 0; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #hero-hint { margin-top: auto; } }
 @media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #field-box { flex: 0 1 auto; } }
 @media (prefers-reduced-motion: reduce) { .bfx #game:not(.story-field):not(.hidden) > #field-box { transition: none; } }
