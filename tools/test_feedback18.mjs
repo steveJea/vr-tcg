@@ -16,7 +16,7 @@ const dom = () => parseHTML('<html><body><div id="arcade-verifying" class="hidde
  const dock=document.getElementById('me-dock');dock.getBoundingClientRect=()=>({top:540});
  const mine=document.getElementById('me-boss'),enemy=document.getElementById('ai-boss');
  for(const n of [mine,enemy])n.getBoundingClientRect=()=>({top:700,bottom:860,height:160});
- let scrolls=[];const c=vm.createContext({document,S:{turn:'ai',over:false},$:id=>document.getElementById(id),REDUCED:()=>false,window:{innerHeight:900,scrollY:0,scrollTo:o=>scrolls.push(o)},clearTimeout(){},setTimeout:f=>{if(!f.name)queueMicrotask(f);return 1;}});
+ let scrolls=[];const c=vm.createContext({document,S:{turn:'ai',over:false},$:id=>document.getElementById(id),REDUCED:()=>false,window:{innerHeight:900,scrollY:0,scrollTo:o=>scrolls.push(o)},clearTimeout(){},setTimeout:f=>{if(!f.name)queueMicrotask(f);return 1;},arcadeField:()=>false,fieldPan(){},scrollBottom(){}});   // #886(T161) 뒤 peek 코드가 쓰는 바깥 함수: 아케이드 전장 이동이 아닌 기존 페이지 스크롤 경로로 검사
  vm.runInContext(section('let peekOn =','function hitFx('),c);
  await c.peekBefore(mine);assert.equal(scrolls.length,1);assert.equal(scrolls[0].top,510);assert.equal(scrolls[0].behavior,'smooth');
  c.S.turn='me';await c.peekBefore(enemy);assert.equal(scrolls.length,2);
