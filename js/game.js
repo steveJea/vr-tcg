@@ -626,17 +626,32 @@ initStatusFx({ off: () => !!(window.TCG_FAST || SWEEPING()), quick: () => !!(ski
 const fxMs = ms => (FX_OFF() ? 0 : REDUCED() ? Math.round(ms * 0.3 * FX_SPEED) : Math.round(ms * FX_SPEED));
 const cutinMs = ms => (FX_OFF() ? 0 : REDUCED() ? Math.round(ms * 0.3) : ms);
 const unitEl = (who, u) => document.querySelector(`#${who}-field [data-uid="${u.uid}"], #${who}-boss [data-uid="${u.uid}"]`);
+/** 아케이드 전투(스토리·PvP 아님): 화면(손패·조작판)은 고정하고 전장 상자(#field-box)만 움직임.
+ *  전장이 상자보다 크면 상자 안에서 스크롤, 다 들어가면 위·아래로 살짝 미끄러짐(--pan). 페이지 자체는 스크롤하지 않음 */
+const arcadeField = () => { const g = $('game'); return !!(g && BFX() && !g.classList.contains('story-field') && !g.classList.contains('hidden')); };
+const fieldOver = fb => fb.scrollHeight - fb.clientHeight > 4;
+const fieldPan = (px) => { const fb = $('field-box'); if (fb) fb.style.setProperty('--pan', px + 'px'); };
+/** 전장을 기본 구도로 되돌림: 넘칠 땐 내 쪽(맨 아래)·상대 턴은 위, 다 보이면 제자리 */
+function fieldSettle(side = 'me') {
+  const fb = $('field-box'); if (!fb) return;
+  fieldPan(0);
+  if (fieldOver(fb)) { try { fb.scrollTo({ top: side === 'me' ? fb.scrollHeight : 0, behavior: REDUCED() ? 'auto' : 'smooth' }); } catch {} }
+}
 /** 턴이 바뀔 때만: 내 턴 = 내 진영 칸(필드) 쪽, 상대 턴 = 상대 진영 칸 쪽으로 부드럽게 스크롤. 화면이 다 보이면 안 움직임 */
 function turnScroll(who) {
   peekReset();
-  if (window.TCG_FAST || document.documentElement.scrollHeight <= window.innerHeight + 40) return;
+  if (window.TCG_FAST) return;
+  if (arcadeField()) { setTimeout(() => { try { fieldSettle(who === 'me' ? 'me' : 'ai'); } catch {} }, 60); return; }
+  if (document.documentElement.scrollHeight <= window.innerHeight + 40) return;
   if (who === 'me') return scrollBottom();   // 내 턴·상대 공격 = 맨 아래 (내 덱·손패)
   const el = who === 'me' ? $('me-field') : (!$('ai-boss').classList.contains('hidden') ? $('ai-boss') : $('ai-field'));
   setTimeout(() => { try { el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: who === 'me' ? 'center' : 'start' }); } catch {} }, 60);
 }
 /** 맨 아래(내 덱·손패)로 부드럽게. 단계가 바뀔 때만 호출 */
 function scrollBottom() {
-  if (window.TCG_FAST || document.documentElement.scrollHeight <= window.innerHeight + 40) return;
+  if (window.TCG_FAST) return;
+  if (arcadeField()) { fieldSettle('me'); return; }
+  if (document.documentElement.scrollHeight <= window.innerHeight + 40) return;
   setTimeout(() => { try { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: REDUCED() ? 'auto' : 'smooth' }); } catch {} }, 60);
 }
 /** 진영 = 둥근 진영 칸 (보이면). 진영 피해·회복 연출은 진영 칸에, 없으면 위/아래 정보 상자 */
@@ -658,15 +673,40 @@ const HIT_IMG = { impact: 'img/ui/hit_impact.webp', blood: 'img/ui/hit_blood.web
 /** 양쪽 모두 피격 대상을 먼저 보여 줌: 타격 '전에' 상대 쪽으로 스크롤하고 멈춘 뒤 연출 (연출은 화면 좌표로 그려서, 타격 중에 스크롤하면 이펙트·숫자가 엉뚱한 곳에 남음)
  *  마지막 타격 0.9초 뒤 + 전투 동작 끝나면 맨 아래로 (일괄공격·연쇄 스킬 중엔 위에 머묾) */
 let peekOn = false, peekT = 0;
-const peekOk = el => !!(el && !window.TCG_FAST && S && !S.over && el.isConnected && el.closest('#ai-field, #ai-boss, #me-field, #me-boss, #ai-hero, #me-hero') && document.documentElement.scrollHeight > window.innerHeight + 40);
+const peekOk = el => !!(el && !window.TCG_FAST && S && !S.over && el.isConnected && el.closest('#ai-field, #ai-boss, #me-field, #me-boss, #ai-hero, #me-hero') && (arcadeField() || document.documentElement.scrollHeight > window.innerHeight + 40));
 function peekArm() {
   clearTimeout(peekT);
   const back = () => { if (S?.busy && !S.over && S.turn === 'me') { peekT = setTimeout(back, 300); return; }
-    peekOn = false; if (S && !S.over && S.turn === 'me') scrollBottom(); };
+    peekOn = false; panDir = 0; if (S && !S.over && S.turn === 'me') scrollBottom(); else if (arcadeField()) fieldPan(0); };
   peekT = setTimeout(back, 900);
+}
+/** 아케이드: 손패·조작판은 그대로 두고 전장만 맞은 쪽으로 이동 (공격 = 위(상대) 쪽, 피격 = 아래(내) 쪽) */
+let panDir = 0;
+async function fieldPeek(el) {
+  const fb = $('field-box'); if (!fb) return;
+  const mine = !!el.closest('#me-field, #me-boss, #me-hero');
+  if (fieldOver(fb)) {
+    const r = el.getBoundingClientRect(), fr = fb.getBoundingClientRect();
+    const inView = r.top >= fr.top + 6 && r.bottom <= fr.bottom - 6;
+    if (!inView) {
+    peekArm(); fieldPan(0);
+    peekOn = true;
+    const top = Math.max(0, fb.scrollTop + (r.top - fr.top) - Math.max(6, (fr.height - r.height) / 2));
+    try { fb.scrollTo({ top, behavior: REDUCED() ? 'auto' : 'smooth' }); } catch {}
+    await new Promise(res => setTimeout(res, REDUCED() ? 30 : 380));
+    return;
+    }
+  }
+  const dir = mine ? -1 : 1;   // 상대 쪽을 보면 전장이 아래로, 내 쪽을 보면 위로 살짝
+  const same = peekOn && panDir === dir;
+  peekArm(); peekOn = true; panDir = dir;
+  if (same) return;
+  fieldPan(REDUCED() ? 0 : dir * 9);
+  await new Promise(res => setTimeout(res, REDUCED() ? 30 : 200));
 }
 async function peekBefore(el) {
   if (!peekOk(el)) return;
+  if (arcadeField()) return fieldPeek(el);
   const r = el.getBoundingClientRect(), dockTop = $('me-dock')?.getBoundingClientRect().top;
   // 아래 고정 패널을 제외한 실제 전장에 피격 대상을 맞춤 (상대 공격도 동일).
   const bottom = Number.isFinite(dockTop) && dockTop > 0 ? Math.min(window.innerHeight, dockTop) : window.innerHeight * 0.6;
@@ -682,7 +722,7 @@ async function peekBefore(el) {
 }
 /** 타격 때: 위에 올라가 있으면 복귀 타이머만 연장 (스크롤 안 함) */
 function peekHold(el) { if (peekOn && peekOk(el)) peekArm(); }
-function peekReset() { clearTimeout(peekT); peekOn = false; }
+function peekReset() { clearTimeout(peekT); peekOn = false; panDir = 0; }
 /** 연출 위치 읽기: 한 번 재면 지금 실행 중인 코드가 끝날 때까지(또는 render 전까지) 전장 카드 위치를 재사용.
  *  여러 장을 한꺼번에 때리는 스킬에서 대상마다 '이펙트 붙이기 → 다음 대상 위치 읽기'가 반복되면
  *  읽을 때마다 화면 전체 스타일·배치를 다시 계산해서(카드가 많을수록 오래) 아이폰에서 끊겼음. */
@@ -958,16 +998,19 @@ function fitBoard() {
   const g = $('game'), fb = $('field-box'); if (!g || !fb) return;
   const on = BFX() && innerWidth >= 1024 && innerWidth > innerHeight && !g.classList.contains('hidden');
   if (!on) { g.classList.remove('bfx-fit'); g.style.removeProperty('--bz'); return; }
-  // PC 아케이드: 아래 조작판이 화면 아래에 붙어(sticky) 넘친 높이가 가려지므로, 문서 전체 높이로 넘침을 재서
-  // 빈 필드(1턴)든 카드가 있을 때든 손패까지 한 화면에 들어오고 위 진영이 스크롤로 밀려나지 않게 줄임
+  // PC 아케이드: 화면 높이에 딱 맞게 고정된 레이아웃 (손패·조작판 고정, 전장만 움직임). 전장이 쓸 수 있는 높이(위·아래 고정 영역을 뺀 나머지)에
+  // 카드 크기를 맞춤: 남으면 키우고(최대 1.35배) 넘치면 줄임(최소 0.8배). 1턴 빈 필드와 카드가 있을 때가 같은 크기
   if (!g.classList.contains('story-field')) {
     g.classList.add('bfx-fit');
+    const cs = getComputedStyle(g), gap = parseFloat(cs.rowGap) || 0;
+    const others = [...g.children].filter(e => e !== fb && e.getClientRects().length && !/^(fixed|absolute)$/.test(getComputedStyle(e).position));
+    const avail = innerHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - gap * others.length - others.reduce((t, e) => t + e.getBoundingClientRect().height, 0);
+    const FIXED = 70;   // 카드 크기에 비례하지 않는 부분(안쪽 여백·칸 사이·턴 표시)
     let z = +g.style.getPropertyValue('--bz') || 1;
     for (let i = 0; i < 4; i++) {
-      const over = document.documentElement.scrollHeight - innerHeight;
-      if (over <= 1) break;
-      const fbH = fb.getBoundingClientRect().height || 1;
-      const nz = Math.max(0.8, Math.min(1.35, z * (1 - (over + 2) / fbH)));
+      const n = fb.scrollHeight + 2;
+      if (Math.abs(n - avail) <= 2 && z <= 1.35) break;
+      const nz = Math.max(0.8, Math.min(1.35, z * (avail - FIXED) / Math.max(40, n - FIXED)));
       if (Math.abs(nz - z) < 0.003) break;
       z = nz; g.style.setProperty('--bz', z.toFixed(3));
     }
