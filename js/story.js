@@ -693,7 +693,7 @@
     // 페이즈 누르면 팝업: 안 깬 페이즈 = [도전하기], 깬 페이즈 = [도전하기][소탕하기]
     root().querySelectorAll('[data-phase]').forEach(b => b.onclick = () => {
       const ph = ch.phases.find(p => p.no === +b.dataset.phase), cleared = done.includes(ph.no), canSw = swOn && cleared;
-      const pp = popup(`<div class="story-phpop"><div class="story-phpop-t">${esc(ch.title)} · Phase.${ph.no}${ph.type === 'boss' ? ' · BOSS' : ''}</div>${ph.title ? `<div class="story-phpop-s">${esc(ph.title)}</div>` : ''}
+      const pp = popup(`<div class="story-phpop"><div class="story-phpop-t">${esc(ch.title)} · Phase.${ph.no}</div>${ph.title ? `<div class="story-phpop-s">${esc(ph.title)}</div>` : ''}
         <div class="story-phpop-a"><button class="story-btn" data-ph-go>⚔️ 도전하기</button>${canSw ? `<button class="story-btn story-btn-sw" data-ph-sw>${SW()} 소탕하기</button>` : ''}</div></div>`);
       pp.el.querySelector('[data-ph-go]').onclick = () => { pp.close(true); startPhase(ch, ph); };
       pp.el.querySelector('[data-ph-sw]')?.addEventListener('click', () => {
@@ -709,7 +709,7 @@
   function sweepPop(ch, ph) {
     const P = window.VRPlayer?.now?.(), cost = window.VRPlayer?.cost ?? 6, st = P?.stamina ?? 0;
     popPage('story-psweep', '소탕');
-    const p = popup(`<div class="text-lg font-black">${SW()} 소탕 · ${esc(ch.title)} Phase.${ph.no}${ph.type === 'boss' ? ' BOSS' : ''}</div>
+    const p = popup(`<div class="text-lg font-black">${SW()} 소탕 · ${esc(ch.title)} Phase.${ph.no}</div>
       <div class="text-xs text-zinc-400 mt-1">🪙 🩸 💠 EXP</div>
       <div class="story-sweep-runs">${SWEEP_RUNS.map(n => { const c = n * cost, okk = st >= c; return `<button class="story-btn ${okk ? '' : 'short'}" data-runs="${n}" ${okk ? '' : 'disabled'}>${n}회<small>🔋 ${c}</small></button>`; }).join('')}</div>
       <div class="text-xs text-center text-zinc-400 mt-2">보유 행동력 🔋 ${st}</div>
@@ -816,7 +816,7 @@
     show(`<div class="story-hub-bg" aria-hidden="true"></div><div class="story-hub">
       <div class="story-top hub-top"><div class="hub-top-r1"><button class="story-back" data-go="home">← 처음으로</button><b class="hub-title">${ic('story_mode', { alt: '' })} 스토리</b><span data-vr-player></span></div><div class="hub-top-r2">${document.body.classList.contains('gnb-on') ? `<button class="hub-chip" data-go="cards" title="내 인재">🃏 내 인재</button><button class="hub-chip" data-go="bonds" title="인연 조합">🤝 인연</button>` : ''}<span data-dailybtn></span><span data-mailbtn></span></div></div>
       ${HUB_SECTIONS.map(f => { try { return f() || ''; } catch { return ''; } }).join('')}${sel}
-      <button class="story-hub-go main-btn" id="story-continue" ${nx ? '' : 'disabled'}><b>▶ 이어하기</b><small>${nx ? `${esc(nx.base.title)} · Phase.${nx.ph.no}${nx.ph.type === 'boss' ? ' · BOSS' : ''}` : '열린 챕터를 모두 클리어했어요'}</small></button>
+      <button class="story-hub-go main-btn" id="story-continue" ${nx ? '' : 'disabled'}><b>▶ 이어하기</b><small>${nx ? `${esc(nx.base.title)} · Phase.${nx.ph.no}` : '열린 챕터를 모두 클리어했어요'}</small></button>
       <button class="hub-gacha" data-go="gacha"><span class="hub-gacha-t"><b>🎴 인재영입</b><small>${canDraw() ? '오늘의 일반 영입 가능!' : '프리미엄 영입'}</small></span><span class="story-hub-tk">${tickets ? `🎟️ ${tickets}` : ''}</span>${canDraw() ? '<i class="story-badge">1</i>' : ''}</button>
       <div class="hub-menu">
         <button data-go="cards" title="내 인재"><span>🃏</span>내 인재</button>
@@ -863,14 +863,14 @@
       const ph = list[k]; if (!ph) return card0('', 'THE END', esc(ch.subtitle || ''), null, true);
       const pre = ph.lines?.[save.starter] || ph.lines?.default || [], enemies = ph.enemies?.ids ? pickEnemies(ph) : [], after = ph.after || [];
       const next = () => phase(k + 1), aft = () => after.length ? card0('', '[전투 후]', `Phase.${ph.no}${ph.afterTitle ? ` · ${esc(ph.afterTitle)}` : ''}`, () => playLines(after, [], next, /엔딩/.test(ph.afterTitle || '') ? 'ending' : 'story', ph.hero || ch.hero)) : next();   // 다시보기 전용: 전투 후 대사 앞 구분 페이지
-      card0('', `Phase.${ph.no}`, `${esc(ph.title || '')}${ph.type === 'boss' ? ' · BOSS' : ''}`, () => pre.length ? playLines(pre, enemies, aft, 'story', ph.hero || ch.hero) : aft());
+      card0('', `Phase.${ph.no}`, `${esc(ph.title || '')}`, () => pre.length ? playLines(pre, enemies, aft, 'story', ph.hero || ch.hero) : aft());
     };
     const start = [...(ch.single && ch.tagline ? [{ speaker: '내레이션', text: ch.tagline.replace(/\n/g, ' ') }] : []), ...(ch.start || [])];
     card0('', esc(ch.title), esc(ch.subtitle || ''), () => start.length ? playLines(start, [], () => phase(0), 'story', ch.hero) : phase(0));
   }
   function startPhase(ch, ph, opts = {}) {
     const enemies = ph.enemies?.ids ? pickEnemies(ph) : [];
-    show(`<div class="story-intro" id="story-intro"><div class="story-chapter-sub">${opts.fromNext ? '다음 페이즈 · ' : ''}${esc(ch.title)}</div><div class="story-chapter-big">Phase.${ph.no}</div><div class="story-chapter-name">${esc(ph.title)}${ph.type === 'boss' ? ' · BOSS' : ''}</div><div class="vr-more" aria-hidden="true">▼</div></div>`);
+    show(`<div class="story-intro" id="story-intro"><div class="story-chapter-sub">${opts.fromNext ? '다음 페이즈 · ' : ''}${esc(ch.title)}</div><div class="story-chapter-big">Phase.${ph.no}</div><div class="story-chapter-name">${esc(ph.title)}</div><div class="vr-more" aria-hidden="true">▼</div></div>`);
     // 재도전·이미 본 페이즈: 시작 전 대사 생략하고 바로 전투 준비 (첫 관람·튜토리얼 페이즈 첫 진입은 대사 그대로)
     // scene: 전투 없는 스토리 페이즈 (CH16 P12 · CH17 P7/P12/P15). 대사 후 클리어.
     const skip = phaseSeen(ch, ph);
@@ -1062,7 +1062,7 @@
     const draw = () => {
       popPage('story-pick', '출전 고르기');
       const pickNote = [opts?.note || '', (ph.rules?.mustKill || []).length && !boss ? '👑 보스를 쓰러뜨리면 승리해요.' : boss ? '👑 보스전' : ''].filter(Boolean).join('<br>');
-      const p = popup(`<div class="story-pop-title">출전 인재 선택 <span class="text-emerald-300">${forced.length + sel.length}/${forced.length + slots}</span></div>${ph?.no != null && ch?.title ? `<div class="story-pick-ph">${esc(ch.title)} · Phase.${ph.no}${ph.title ? ` ${esc(ph.title)}` : ''}${ph.type === 'boss' ? ' · BOSS' : ''}</div>` : ''}
+      const p = popup(`<div class="story-pop-title">출전 인재 선택 <span class="text-emerald-300">${forced.length + sel.length}/${forced.length + slots}</span></div>${ph?.no != null && ch?.title ? `<div class="story-pick-ph">${esc(ch.title)} · Phase.${ph.no}${ph.title ? ` ${esc(ph.title)}` : ''}</div>` : ''}
         ${pickNote ? `<div class="text-xs text-zinc-400 mb-2">${pickNote}</div>` : ''}
         ${forced.length ? `<div class="story-forced-h">${ic('crown', { alt: '' })} 필수 출전 ${forced.length}장</div><div class="story-grid story-deckpick story-forced">${forced.map(fTile).join('')}</div>
           ` : ''}${notes.length ? `<div class="story-forced-h">${notes.map(t => `<span class="text-red-300">${t}</span>`).join(' · ')}</div>` : ''}${ph.enemyFirst ? `<div class="story-hint">${ic('enemy_first', { alt: '' })} 이번 페이즈는 적이 먼저 공격해요</div>` : ''}
