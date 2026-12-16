@@ -45,6 +45,7 @@
   async function loadSkills() {
     if (skills) return;
     try { skills = await (await fetch('data/skills.json')).json(); globalThis.VRSkillFx?.(skills); } catch { skills = {}; }
+    try { const ask = await fetch('data/arcade_skills.json').then(r => r.ok ? r.json() : {}); skills = { ...skills, ...ask }; } catch {}   // 아케이드 전용 신규 캐릭터 스킬
     try { voices = new Set(await (await fetch('data/voice/index.json')).json()); } catch { voices = new Set(); }
   }
   const skillsOf = id => (skills && skills[id]) || [];
@@ -68,13 +69,18 @@
     } catch {}
   }
 
-  let cards = null, owned = new Map(), filter = 'ALL';
+  let cards = null, owned = new Map(), filter = 'ALL', arcadeIds = new Set();
   async function loadCards() {
     if (cards) return cards;
-    const txt = await (await fetch('data/cards.csv')).text();
-    const [head, ...rows] = txt.trim().split(/\r?\n/);
-    const h = head.split(',');
-    cards = rows.map(r => { const v = r.split(','), o = {}; h.forEach((k, i) => o[k] = v[i]); return o; })
+    const parse = txt => { const [head, ...rows] = txt.trim().split(/\r?\n/); const h = head.split(',');
+      return rows.filter(Boolean).map(r => { const v = r.split(','), o = {}; h.forEach((k, i) => o[k] = v[i]); return o; }); };
+    const base = parse(await (await fetch('data/cards.csv')).text());
+    // 아케이드 전용 신규 캐릭터 (data/arcade_cards.csv): 아케이드 MVP 가 되면 서버가 도감에 등록 (arcade_gallery_cards).
+    // 목록에는 보이지만 수집률(%)은 기존 도감 카드(cards.csv)만으로 계산 → 서버 도감 보상 %와 같게 유지.
+    const arc = await fetch('data/arcade_cards.csv').then(r => r.ok ? r.text() : '').then(t => t ? parse(t) : []).catch(() => []);
+    const baseIds = new Set(base.map(c => c.id));
+    arcadeIds = new Set(arc.filter(c => !baseIds.has(c.id)).map(c => c.id));
+    cards = [...base, ...arc.filter(c => !baseIds.has(c.id))]
       .sort((a, b) => ORDER.indexOf(a.grade) - ORDER.indexOf(b.grade) || (+a.cost - +b.cost) || a.name.localeCompare(b.name, 'ko'));
     return cards;
   }
@@ -182,7 +188,8 @@
     }).join('');
   }
   function draw() {
-    const total = cards.length, have = cards.filter(c => owned.has(c.id)).length;
+    const pctCards = cards.filter(c => !arcadeIds.has(c.id));
+    const total = pctCards.length, have = pctCards.filter(c => owned.has(c.id)).length;
     $('gal-progress').textContent = `${have}/${total} 수집 (${Math.floor(have / total * 100)}%)`;
     $('gal-bar-fill').style.width = `${have / total * 100}%`;
     drawMiles();
