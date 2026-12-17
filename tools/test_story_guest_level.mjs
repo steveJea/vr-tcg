@@ -11,9 +11,10 @@ assert.match(story, /const plv = serverMode \? \+\(window\.VRPlayer\?\.now\?\.\(
 // 2) 전투 카드는 서버 스냅샷 레벨로 (boosted 전에)
 assert.match(story, /const snapLv = new Map\(\(serverMode && Array\.isArray\(storySession\?\.snapshot\?\.cards\)/);
 assert.match(story, /\.map\(atSnap\)\.map\(o => gearOn\(mul\(\{ \.\.\.boosted\(o\)/);
-// 디버그 91: 게스트 = 플레이어 레벨(lv), 단 등급 한도 레벨까지. 시트 레벨(levels/loanLevel)은 쓰지 않음
+// 디버그 91b: 게스트 = 스테이지가 정한 레벨(fixedLevel/loanLevel/levels)이 있으면 그 레벨, 없으면 플레이어 레벨(lv), 단 등급 한도 레벨까지
 const sql = rd('../supabase/security_phase2_clears.sql');
-assert.match(sql, /'guest',true,'level',coalesce\(\(pp->'fixedLevel'->>cid\)::int,greatest\(1,least\(lv,public\._story_cap\(/);
+assert.match(sql, /debug 91b: story guest card level/);
+assert.match(sql, /\(pp->'levels'->>cid\)::int,greatest\(1,least\(lv,public\._story_cap\(/);
 assert.doesNotMatch(sql, /story floorLv \(js\/story\.js partyOf\)/);
 // 게스트 기본 레벨은 등급 한도 레벨을 넘지 않음
 assert.match(story, /g\.level = Math\.max\(1, Math\.min\(lvCap\(g\), plv > 0/);
