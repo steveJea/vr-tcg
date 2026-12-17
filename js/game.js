@@ -398,7 +398,7 @@ async function arcadeAiTurn() {
    else if(a.k==='skill')await castSkill('ai',u,u.sk.find(s=>s.name===a.s));
    else arcadeSimple('ai',a);
    await sleep(AI_DELAY());
- } } catch(e){reportError('arcadeAi',e);} finally { if(S===battle){S.busy=false;render();if(!checkEnd()&&S.arcade.nextWho)startTurn(S.arcade.nextWho);} }
+ } } catch(e){reportError('arcadeAi',e);} finally { if(S===battle){S.busy=false;fastForward=false;render();if(!checkEnd()&&S.arcade.nextWho)startTurn(S.arcade.nextWho);} }   // 2026-12-17: AI 턴 중 탭 빨리감기가 턴이 끝나도 안 풀려 다음 턴 등장 컷인이 계속 생략되던 문제
 }
 function useAction(who, type) {
   if(S?.arcade)return arcadeSimple(who,{k:'action',name:type});
@@ -1821,6 +1821,11 @@ function slashImpact(ms) {
     setTimeout(() => root.classList.remove('fx-shake'), 330);
   }, Math.round(ms * 0.19));
 }
+/** 2026-12-17: 앞 컷인(주로 패시브 이미지)의 애니메이션이 끝난 뒤에도 #cutin 이 cutin 클래스를 잠깐 갖고 있으면,
+ *  다음 스킬 컷인이 같은 클래스를 다시 붙여도 끝난 애니메이션이 다시 시작되지 않아 컷인이 화면 밖(끝난 위치)에 그대로 있었음
+ *  → 스킬 컷인이 가끔 안 보이던 원인. 매번 hidden 으로 되돌리고 다시 그리게 해서 애니메이션을 처음부터 시작 */
+function restartCutin(el) { cutTok++; clearTimeout(passiveTimer); el.className = 'hidden'; void el.offsetWidth; }   // 앞 패시브 컷인의 숨김 타이머도 취소 → 새 컷인이 곧바로 사라지지 않게
+let cutTok = 0, passiveTimer = null;
 async function cutIn(u, name, fx, passive = false) {
   playVoice(u, name);
   if (!passive) { skillEl = u?.card?.class; skillElAt = performance.now(); }
@@ -1830,6 +1835,7 @@ async function cutIn(u, name, fx, passive = false) {
   el.innerHTML = cutInHTML(u, name, fx, passive);
   const ms = FX_OFF() ? CUT_QUICK : cutinMs(fx ? 1300 : passive ? 500 : 750);
   el.style.setProperty('--dur', `${ms}ms`);
+  restartCutin(el);
   el.className = `cutin ${fx ? 'cutin-img' : ''} fixed left-0 right-0 z-40 pointer-events-none text-center ${whoOf(u.owner) === 'me' ? 'cutin-me' : 'cutin-ai'}`;
   // 폴리시4 #9: 피해는 컷인이 반대쪽으로 '베고 나가는' 순간(85%)에 들어가고, 남은 꼬리(15%)는 피해 연출과 겹쳐 사라짐. 연출 끔(SKIP·빨리감기·연출 스킵)이면 예전 그대로
   const hitAt = FX_OFF() || REDUCED() ? ms : Math.round(ms * 0.85), tok = ++cutTok;
@@ -1839,7 +1845,6 @@ async function cutIn(u, name, fx, passive = false) {
   el.classList.add('cutin-hit');
   setTimeout(() => { if (tok === cutTok && el.classList.contains('cutin')) { el.className = 'hidden'; resetHScroll(); } }, ms - hitAt);
 }
-let cutTok = 0;
 // ===== 등장 컷인 (data/voice/<id>_0 보이스 + data/fx/<id>_0 이미지, 없으면 프로필) · 만남/인연 이벤트 (data/events.json) =====
 let EVENTS = { entry: { fx: [] }, events: [] };
 fetch('data/events.json').then(r => r.ok ? r.json() : null).then(d => { if (d) EVENTS = { entry: { fx: [], ...(d.entry || {}) }, events: Array.isArray(d.events) ? d.events : [] }; }).catch(() => {});
@@ -1892,7 +1897,7 @@ async function entryCutIn(u, id) {
   el.innerHTML = `<img src="${img}" class="cutin-media ${img.startsWith('data/') ? '' : 'cutin-portrait'}" alt="" onerror="this.remove()"><div class="cutin-text"><div class="text-xl md:text-3xl font-black tracking-tight">${escHtml(u.card.name)}</div></div>`;
   const ms = cutinMs(1300);
   el.style.setProperty('--dur', `${ms}ms`);
-  el.className = 'hidden'; resetHScroll(); void el.offsetWidth;
+  restartCutin(el); resetHScroll();
   el.className = `cutin cutin-img cutin-entry fixed left-0 right-0 z-40 pointer-events-none text-center ${whoOf(u.owner) === 'me' ? 'cutin-me' : 'cutin-ai'}`;
   slashImpact(ms);
   await sleep(ms);
@@ -1956,7 +1961,6 @@ function flushHeldPassives() {
   if (held.length) runFxQueue();
 }
 /** 패시브 발동 연출: 카드별·스킬별 게임당 첫 발동만 큰 이미지(비동기, 턴 진행을 막지 않음), 이후는 작은 글자만 */
-let passiveTimer = null;
 // 패시브 이미지 컷인이 떠 있는 동안 일괄 공격은 다음 공격을 기다림 (가려서 안 보이던 문제) — 끝나는 시각까지 대기
 let passiveUntil = 0;
 const passiveWait = () => { const ms = passiveUntil - performance.now(); return ms > 0 ? sleep(Math.min(ms, 4000)) : Promise.resolve(); };
@@ -2007,10 +2011,10 @@ async function passiveCutInPlain(u, name, s, key = null) {
   el.innerHTML = cutInHTML(u, name, s.fx, true);
   const ms = FX_OFF() ? CUT_QUICK : cutinMs(1100);
   el.style.setProperty('--dur', `${ms}ms`);
-  el.className = 'hidden'; resetHScroll(); void el.offsetWidth; // 애니메이션 재시작
+  restartCutin(el); resetHScroll(); // 애니메이션 재시작
   el.className = `cutin cutin-img fixed left-0 right-0 z-40 pointer-events-none text-center ${whoOf(u.owner) === 'me' ? 'cutin-me' : 'cutin-ai'}`;
   slashImpact(ms); passiveUntil = performance.now() + ms;
-  clearTimeout(passiveTimer); passiveTimer = setTimeout(() => { el.className = 'hidden'; resetHScroll(); }, ms);
+  clearTimeout(passiveTimer); { const ptok = cutTok; passiveTimer = setTimeout(() => { if (ptok === cutTok && !el.classList.contains('cutin-entry')) { el.className = 'hidden'; resetHScroll(); } }, ms); }
 }
 
 /** MR 스킬 영상: data/fx/mr/<카드id>_<스킬번호>.mp4 (영상은 항상 음소거, 소리는 기존 스킬 보이스).
