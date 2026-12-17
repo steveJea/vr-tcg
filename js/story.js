@@ -976,16 +976,17 @@
     const lead = byUid(save.leader) || save.owned[0], g = { uid: 'guest:' + id, id: String(id), boost: {}, level: 1, exp: 0, totalExp: 0, cpts: 0, spentCard: 0, ex: 0, exb: 0, guest: true };
     // 서버(battle_session_start_v2)는 시트 레벨 없는 게스트를 '플레이어 레벨'로 스냅샷한다. 로그인(서버) 모드는 같은 값을 써야 v7 재계산과 결과가 같음 (2-8 김신현)
     const plv = serverMode ? +(window.VRPlayer?.now?.()?.level || 0) : 0;
-    g.level = plv > 0 ? Math.max(1, Math.min(100, plv | 0)) : Math.max(1, Math.min(lvCap(g), norm({ ...(lead || {}) }).level || 1)); return g;
+    // 디버그 91: 게스트 레벨 = 계정(플레이어) 레벨, 단 카드 등급 한도 레벨까지 (예: 계정 100 · UR 게스트 → 60)
+    g.level = Math.max(1, Math.min(lvCap(g), plv > 0 ? (plv | 0) : (norm({ ...(lead || {}) }).level || 1))); return g;
   }
-  // 스토리 게스트·대여 인재(보유 X, guest: uid)의 시트 레벨: 등급 최대 레벨 예외 (CH8 안소라 Lv80 · CH11 [염원] 최윤정 Lv70~86). 플레이어 보유 카드는 기존 최대 레벨 그대로
+  // party.fixedLevel 전용 (챕터 0 튜토리얼 Lv1 등)
   const guestLv = lv => Math.max(1, Math.min(100, lv | 0));
-  // 보유 카드인데 시트 레벨보다 낮으면 이번 전투만 시트 레벨로 올린 사본 (EX·강화·스킬 그대로, 같은 uid → EXP는 실제 카드에). 저장하지 않음
-  const floorLv = (o, lv) => { if (!o || !lv) return o; const want = guestLv(lv); return norm({ ...o }).level >= want ? o : { ...o, level: want, floored: true, overCap: (lv | 0) > lvCap(o) }; };
   function partyOf(ch, ph) {
     const pt = ph.party || (ch.hero ? { forced: [ch.hero] } : null);
     // party.levels { id: Lv }: 보유하지 않은 필수 카드(게스트)의 레벨 (CH7: 시트 강제배정 레벨)
-    const forced = (pt?.forced || []).map(id => (pt?.fixedLevel?.[id] ? null : floorLv(repOf(id), pt?.levels?.[id])) || (g => { const lv = pt?.fixedLevel?.[id] ?? pt?.levels?.[id]; return lv ? { ...g, level: guestLv(lv), overCap: (lv | 0) > lvCap(g) } : g; })(guestOf(id))).filter(o => card(o.id));
+    // 디버그 91: 시트 레벨(party.levels)로 올리던 자동 레벨 셋팅 제거. 보유 카드는 내 카드 레벨 그대로, 보유하지 않은 필수 카드(게스트)는 계정 레벨(등급 한도까지).
+    // party.fixedLevel (챕터 0 튜토리얼 등 정해 둔 예외)만 그대로 적용
+    const forced = (pt?.forced || []).map(id => { const fx = pt?.fixedLevel?.[id]; if (fx) return { ...guestOf(id), level: guestLv(fx) }; return repOf(id) || guestOf(id); }).filter(o => card(o.id));
     // 추가 조건 (챕터 3~): noMale · maxMor(필수 카드 제외) · maxGrade. 필수 카드는 조건 예외
     const GO = ['NORMAL', 'RARE', 'HIGH RARE', 'SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'], gi = pt?.maxGrade ? GO.indexOf(pt.maxGrade) : -1;
     const rules = [];
@@ -1006,9 +1007,9 @@
     // party.guests: 고를 수 있는 게스트(보유 안 해도 출전 후보, 필수 아님). 보유 중이면 내 카드로. 서버와 같이 출전 조건 예외
     // chapter.loan: 그 챕터에서만 빌려 쓰는 인재 (보유 X, 게스트로 출전 후보 · 챕터 끝나면 회수 = 저장 안 함). 보유 중이면 내 카드. 출전 금지·필수와 겹치면 제외
     // 보유 중인 loan도 loan:true 를 달아 두어야 고르기·출전 검사가 maxMor 등 조건을 적용함 (서버는 chapter.loan 을 party.guests 예외로 보지 않음)
-    const loanLv = id => ch.loanLevel?.[id] ?? pt?.levels?.[id];
     const asLoan = o => o ? { ...o, loan: true } : o;
-    const loans = (ch.loan || []).filter(id => !(pt?.guests || []).map(String).includes(String(id))).map(id => asLoan(floorLv(repOf(id), loanLv(id)) || (g => ({ ...g, ...(loanLv(id) ? { level: guestLv(loanLv(id)), overCap: (loanLv(id) | 0) > lvCap(g) } : {}) }))(guestOf(id))));
+    // 디버그 91: 대여 인재도 시트 레벨 없이 — 보유 중이면 내 카드 레벨, 아니면 게스트(계정 레벨, 등급 한도까지)
+    const loans = (ch.loan || []).filter(id => !(pt?.guests || []).map(String).includes(String(id))).map(id => asLoan(repOf(id) || guestOf(id)));
     const guests = [...(pt?.guests || []).map(id => repOf(id) || guestOf(id)), ...loans].filter(o => card(o.id));
     return { forced, guests, exclude: new Set([...(pt?.exclude || []), ...(pt?.forced || [])].map(String)), allow, notes: [...rules.map(r => r.note), ...banNotes], max: pt?.solo ? Math.max(1, forced.length) : pt?.max };
   }

@@ -68,7 +68,7 @@ begin
   owned:=coalesce(data_->'owned','[]');ids:='[]';n:=0;
   for cid in select id from pvp_card_meta where grade='HIGH RARE' order by cost desc,id limit 5 loop
    n:=n+1;select c into o from jsonb_array_elements(owned) c where c->>'uid'='sec4fixture:'||u||':'||n;
-   if o is null then o:=_story_new_card(cid)||jsonb_build_object('uid','sec4fixture:'||u||':'||n,'level',80);owned:=owned||jsonb_build_array(o); end if;
+   if o is null then o:=_story_new_card(cid)||jsonb_build_object('uid','sec4fixture:'||u||':'||n,'level',public._story_cap('HIGH RARE',0));owned:=owned||jsonb_build_array(o); end if;
    ids:=ids||jsonb_build_array(o->>'uid');
   end loop;
   if jsonb_array_length(ids)<>5 then raise exception 'STOP: card catalog missing'; end if;
