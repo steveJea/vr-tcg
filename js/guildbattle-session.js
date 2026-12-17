@@ -89,3 +89,41 @@ export async function sweepVerified(rpc) {
 export async function recoverSweepVerified(rpc) {
   return store('raid-sweep', undefined, cloud().user.id) ? sweepVerified(rpc) : null;
 }
+// Raid recovery support: remember the actions played so far (and whether the battle finished)
+// so reopening the raid screen can settle an interrupted battle instead of forfeiting it.
+export function noteProgress(kind, s, progress) {
+  const owner = s?._owner || cloud().user.id;
+  const p = store(kind, undefined, owner);
+  if (!p || p.phase !== 'active' || String(p.session?.id) !== String(s?.id)) return;
+  store(kind, { ...p, progress }, owner);
+}
+export function pendingProgress(kind, owner = cloud().user.id) {
+  return store(kind, undefined, owner);
+}
+// Returns { settled: result } when the pending battle already has a receipt, { active: session, progress }
+// when it is still open, or null when nothing is pending. Never forfeits.
+export async function inspectPending(kind) {
+  const owner = cloud().user.id;
+  let p = store(kind, undefined, owner); if (!p) return null;
+  if (p.phase === 'start') {
+    const { data, error } = await cloud(owner).sb.rpc('guildbattle_lookup_v4', { p_kind: kind, p_request: p.body.request });
+    cloud(owner); if (error) throw Error(error.message);
+    if (!data) { store(kind, null, owner); return null; }
+    p = store(kind, { phase: 'active', session: data }, owner);
+  }
+  if (p.phase === 'active') {
+    const s = await verifyRpc({ op: 'status', id: p.session.id }, owner);
+    if (s.status === 'settled') { store(kind, null, owner); return { settled: s.result }; }
+    return { active: { ...p.session, _owner: owner }, progress: p.progress || null };
+  }
+  // phase 'finish': a submission was already sent; retry it exactly (never replace it with a forfeit).
+  const r = await finishBody(p.body, owner);
+  store(kind, null, owner); return { settled: r.result };
+}
+export async function settlePending(kind, s, actions) {
+  const owner = s._owner || cloud().user.id; cloud(owner);
+  const body = { op: 'finish', id: s.id, actions };
+  store(kind, { phase: 'finish', body }, owner);
+  const r = await finishBody(body, owner);
+  store(kind, null, owner); return r.result;
+}
