@@ -1157,8 +1157,8 @@ begin
    elsif x like 'guest:%' then
     cid:=substr(x,7);
     if p_mode<>'story' or not allowed @> to_jsonb(cid) then raise exception 'guest not allowed'; end if;
-    -- debug 91: story guest card level = account (player) level, capped at the card grade's max level (account 100 + UR guest -> 60). Sheet levels (party.levels / loanLevel) no longer apply; party.fixedLevel stays (CH0 tutorial exception).
-    o:=jsonb_build_object('uid',x,'id',cid,'guest',true,'level',coalesce((pp->'fixedLevel'->>cid)::int,greatest(1,least(lv,public._story_cap(coalesce((select definition->>'grade' from public.battle_card_meta_v2 where id=cid),'NORMAL'),0)))));
+    -- debug 91b: story guest card level. A level the stage sets for the guest (party.fixedLevel, loanLevel, party.levels) is kept; otherwise account (player) level capped at the card grade's max level (account 100 + UR guest -> 60).
+    o:=jsonb_build_object('uid',x,'id',cid,'guest',true,'level',coalesce((pp->'fixedLevel'->>cid)::int,case when not forced @> to_jsonb(cid) then (cfg->'loanLevel'->>cid)::int end,(pp->'levels'->>cid)::int,greatest(1,least(lv,public._story_cap(coalesce((select definition->>'grade' from public.battle_card_meta_v2 where id=cid),'NORMAL'),0)))));
    else o:=public._pvp_snap(u,jsonb_build_array(x),'open')->'cards'->0;
    end if;
    if o is null then raise exception 'card not owned or loan expired'; end if;

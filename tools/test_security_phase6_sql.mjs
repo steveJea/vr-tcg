@@ -148,7 +148,10 @@ try {
     {
       const d91 = await rd('supabase/debug91_story_guest_level_staging.sql');
       const g91 = k => d91.match(new RegExp(k + ' text := \\$q\\$([\\s\\S]*?)\\$q\\$;'))[1];
-      assert.ok(def.includes(g91('new_guest')) && def.includes(g91('new_floor')), 'fresh install uses debug 91 story levels');
+      assert.ok(def.includes('debug 91b: story guest card level') && def.includes(g91('new_floor')), 'fresh install uses debug 91b story levels');
+      { const d91b = await rd('supabase/debug91b_story_guest_level_staging.sql');
+      const b91 = k => d91b.match(new RegExp(k + ' text := \\$q\\$([\\s\\S]*?)\\$q\\$;'))[1];
+        def = def.split(b91('new_guest')).join(g91('new_guest')); }
       def = def.split(g91('new_guest')).join(g91('old_guest')).split(g91('new_floor')).join(g91('old_floor'));
     }
     assert.ok(def.includes(grab('new_guest')) && def.includes(grab('new_cid')), 'the earlier floored body is restored for this check');
@@ -169,7 +172,12 @@ try {
       await assert.rejects(db.exec(d91sql), /STOP: this file is for staging only/);
       await db.exec(local(d91sql)); await db.exec(local(d91sql));
       const fresh = await val(`select pg_get_functiondef($1::regprocedure) v`, [fn]);
-      assert.match(fresh, /debug 91: story guest card level/); assert.doesNotMatch(fresh, /story floorLv/); }
+      assert.match(fresh, /debug 91: story guest card level/); assert.doesNotMatch(fresh, /story floorLv/);
+      const d91b = await rd('supabase/debug91b_story_guest_level_staging.sql');
+      await assert.rejects(db.exec(d91b), /STOP: this file is for staging only/);
+      await db.exec(local(d91b)); await db.exec(local(d91b));
+      const fresh2 = await val(`select pg_get_functiondef($1::regprocedure) v`, [fn]);
+      assert.match(fresh2, /debug 91b: story guest card level/); }
     // (the old floor check above compared against the earlier floored body)
     assert.match(check, /^select \($/m);
   }
@@ -253,7 +261,10 @@ try {
     assert.equal(lvOf(loaned, heroine.uid), heroine.level || 1, 'debug 91: owned loan card keeps its own level');
     { const plv = await val(`select level v from player_state where user_id=$1`, [me]);
       const gcap = await val(`select _story_cap(definition->>'grade', 0) v from battle_card_meta_v2 where id='10300'`);
-      assert.equal(lvOf(loaned, 'guest:10300'), Math.max(1, Math.min(plv, gcap)), 'debug 91: guest loan = account level capped at grade max'); }
+      assert.equal(lvOf(loaned, 'guest:10300'), 80, 'debug 91b: guest loan keeps the chapter loanLevel');
+      await put({ ...def0, party: { ...(def0.party || {}), forced: [] }, loan: ['10229', '10300'], loanLevel: { 10229: 55 } });
+      { const g2 = await start('story', '1:3', [heroine.uid, 'guest:10300'], req(131));
+        assert.equal(lvOf(g2, 'guest:10300'), Math.max(1, Math.min(plv, gcap)), 'debug 91b: guest without a stage level = account level capped at grade max'); } }
     await put(def0);
     assert.equal(await val(`select level v from jsonb_to_recordset((select data->'owned' from story_progress where user_id=$1)) as x(uid text, level int) where uid=$2`, [me, heroine.uid]), heroine.level || 1, 'saved level untouched');
   }

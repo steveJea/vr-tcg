@@ -979,14 +979,15 @@
     // 디버그 91: 게스트 레벨 = 계정(플레이어) 레벨, 단 카드 등급 한도 레벨까지 (예: 계정 100 · UR 게스트 → 60)
     g.level = Math.max(1, Math.min(lvCap(g), plv > 0 ? (plv | 0) : (norm({ ...(lead || {}) }).level || 1))); return g;
   }
-  // party.fixedLevel 전용 (챕터 0 튜토리얼 Lv1 등)
+  // 게스트의 스테이지 지정 레벨(party.levels · loanLevel)과 party.fixedLevel 에 씀. 등급 최대 레벨을 넘어도 됨 (CH8 안소라 Lv80 등)
   const guestLv = lv => Math.max(1, Math.min(100, lv | 0));
   function partyOf(ch, ph) {
     const pt = ph.party || (ch.hero ? { forced: [ch.hero] } : null);
     // party.levels { id: Lv }: 보유하지 않은 필수 카드(게스트)의 레벨 (CH7: 시트 강제배정 레벨)
-    // 디버그 91: 시트 레벨(party.levels)로 올리던 자동 레벨 셋팅 제거. 보유 카드는 내 카드 레벨 그대로, 보유하지 않은 필수 카드(게스트)는 계정 레벨(등급 한도까지).
-    // party.fixedLevel (챕터 0 튜토리얼 등 정해 둔 예외)만 그대로 적용
-    const forced = (pt?.forced || []).map(id => { const fx = pt?.fixedLevel?.[id]; if (fx) return { ...guestOf(id), level: guestLv(fx) }; return repOf(id) || guestOf(id); }).filter(o => card(o.id));
+    // 디버그 91: 보유 카드는 시트 레벨(party.levels)로 올리지 않고 내 카드 레벨 그대로.
+    // 형님 추가 지시: 스테이지가 보유하지 않은 필수 카드(게스트)에 정한 레벨(party.levels, 예: CH8 안소라 Lv80)은 그대로 쓰고, 정한 레벨이 없을 때만 계정 레벨(등급 한도까지).
+    // party.fixedLevel (챕터 0 튜토리얼)은 예전처럼 게스트 Lv 고정
+    const forced = (pt?.forced || []).map(id => { const fx = pt?.fixedLevel?.[id]; if (fx) return { ...guestOf(id), level: guestLv(fx) }; const o = repOf(id); if (o) return o; const g = guestOf(id), lv = pt?.levels?.[id]; return lv ? { ...g, level: guestLv(lv), overCap: (lv | 0) > lvCap(g) } : g; }).filter(o => card(o.id));
     // 추가 조건 (챕터 3~): noMale · maxMor(필수 카드 제외) · maxGrade. 필수 카드는 조건 예외
     const GO = ['NORMAL', 'RARE', 'HIGH RARE', 'SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'], gi = pt?.maxGrade ? GO.indexOf(pt.maxGrade) : -1;
     const rules = [];
@@ -1008,8 +1009,9 @@
     // chapter.loan: 그 챕터에서만 빌려 쓰는 인재 (보유 X, 게스트로 출전 후보 · 챕터 끝나면 회수 = 저장 안 함). 보유 중이면 내 카드. 출전 금지·필수와 겹치면 제외
     // 보유 중인 loan도 loan:true 를 달아 두어야 고르기·출전 검사가 maxMor 등 조건을 적용함 (서버는 chapter.loan 을 party.guests 예외로 보지 않음)
     const asLoan = o => o ? { ...o, loan: true } : o;
-    // 디버그 91: 대여 인재도 시트 레벨 없이 — 보유 중이면 내 카드 레벨, 아니면 게스트(계정 레벨, 등급 한도까지)
-    const loans = (ch.loan || []).filter(id => !(pt?.guests || []).map(String).includes(String(id))).map(id => asLoan(repOf(id) || guestOf(id)));
+    // 디버그 91: 대여 인재 — 보유 중이면 내 카드 레벨. 보유하지 않았으면 챕터가 정한 레벨(loanLevel / party.levels)이 있으면 그 레벨, 없으면 계정 레벨(등급 한도까지)
+    const loanLv = id => ch.loanLevel?.[id] ?? pt?.levels?.[id];
+    const loans = (ch.loan || []).filter(id => !(pt?.guests || []).map(String).includes(String(id))).map(id => { const o = repOf(id); if (o) return asLoan(o); const g = guestOf(id), lv = loanLv(id); return asLoan(lv ? { ...g, level: guestLv(lv), overCap: (lv | 0) > lvCap(g) } : g); });
     const guests = [...(pt?.guests || []).map(id => repOf(id) || guestOf(id)), ...loans].filter(o => card(o.id));
     return { forced, guests, exclude: new Set([...(pt?.exclude || []), ...(pt?.forced || [])].map(String)), allow, notes: [...rules.map(r => r.note), ...banNotes], max: pt?.solo ? Math.max(1, forced.length) : pt?.max };
   }

@@ -473,7 +473,8 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
     if (!force && unread != null && unreadUid === curUid() && Date.now() - unreadAt < UNREAD_TTL) return Promise.resolve(emitUnread());
     if (!force && unreadP) return unreadP;
     const seq = unreadSeq;
-    const p = (async () => { let n = null; try { const { data, error } = await sb().rpc('mail_unread'); n = error ? null : (data | 0); } catch { n = null; }
+    let p = null;   // 로그인 전 sb()가 없으면 await 전에 바로 실패해 p 초기화 전에 p를 읽던 오류(Cannot access 'p' before initialization) 방지
+    p = (async () => { let n = null; try { const { data, error } = await sb().rpc('mail_unread'); n = error ? null : (data | 0); } catch { n = null; }
       if (unreadP === p) unreadP = null; return seq === unreadSeq ? setUnread(n) : emitUnread(); })();
     unreadP = p; return p;
   }
