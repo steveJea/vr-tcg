@@ -216,7 +216,7 @@ export async function paintSettings() {
     $('main-withdraw-cancel').onclick = () => openDialog('account', st);
     return;
   }
-  box.innerHTML = `<div class="set-row wd-row-set"><span class="set-label">회원탈퇴<small>30일 뒤 삭제 · 그 사이 취소 가능</small></span><button id="main-withdraw" class="set-toggle as-btn wd-btn" type="button">탈퇴</button></div>`;
+  box.innerHTML = `<div class="set-row wd-row-set"><span class="set-label">회원탈퇴<small>30일 유예 후 삭제(취소 가능)</small></span><button id="main-withdraw" class="set-toggle as-btn wd-btn" type="button">탈퇴</button></div>`;
   $('main-withdraw').onclick = () => openDialog('account', st);
 }
 

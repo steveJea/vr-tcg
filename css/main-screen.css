@@ -209,6 +209,12 @@
 .gm-btn { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .6rem .2rem; border-radius: 12px; background: rgba(0,0,0,.35);
   border: 1px solid rgba(245,201,106,.25); color: #fde7b0; font-size: .72rem; font-weight: 800; cursor: pointer; }
 .gm-btn img { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.gm-btn[id^="main-link-"] img { width: 32px; height: 32px; padding: 5px; border-radius: 10px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+.ao-rates-det { margin-top: 6px; }
+.ao-rates-det summary { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #fcd34d; cursor: pointer; list-style: none; user-select: none; }
+.ao-rates-det summary::-webkit-details-marker { display: none; }
+.ao-rates-det summary span { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(252,211,77,.65); font-size: 11px; font-weight: 900; }
+.ao-rates-det[open] .ao-note { margin-top: 4px; }
 .gm-btn small { display: block; font-size: .6rem; opacity: .7; font-weight: 600; }
 .gm-btn:hover { border-color: #f5c96a; background: rgba(120,20,20,.35); }
 .gm-btn.hidden { display: none; }

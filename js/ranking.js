@@ -6,7 +6,7 @@ import { config } from './config.js';
   const KEY = config.anonKey;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let main = 'arcade', tab = 'weekly', tower = 'normal', league = 'open', pmode = '1v1';
-  const MAIN = [['arcade', '아케이드'], ['tower', '시탑'], ['pvp', 'PVP'], ['story', '스토리']];
+  const MAIN = [['arcade', '아케이드'], ['tower', '시탑'], ['pvp', 'PvP'], ['story', '스토리']];
   const TOWERS = [['normal', '시련'], ['wind', '바람'], ['ice', '얼음'], ['fire', '불'], ['light', '빛'], ['dark', '어둠']];
   const LEAGUES = [['open', '무제한'], ['hr', 'HR↓']], PMODES = [['1v1', '1v1'], ['3v3', '3v3'], ['boss', '보스']];
 
@@ -86,7 +86,7 @@ import { config } from './config.js';
   // 시탑·PVP·스토리 공용: { top:[{rank,name,me,...}], me:{rank,...} } 형태를 표로
   const SPEC = {
     tower: { th: ['최고 층'], td: r => [`${r.floor}층`], note: () => '탑마다 가장 높이 올라간 층 기준이에요 · 같은 층이면 먼저 도달한 사람이 위' },
-    pvp: { th: ['점수', '승/패'], td: r => [r.rating, `${r.wins}/${r.losses}`], note: () => '이번 시즌 PvP 점수 기준이에요 · 매주 새 시즌' },
+    pvp: { th: ['점수', '승/패'], td: r => [r.rating, `${r.wins}/${r.losses}`], note: () => '이번 시즌 PvP 점수 기준 · 동점 시 승수 우선 · 매주 새 시즌' },
     story: { th: ['진행'], td: r => [`${r.ch}-${r.ph}`], note: () => '<details class="vr-tip"><summary>ⓘ</summary><p>깬 곳 중 가장 먼 챕터-페이즈예요 (예: 9-15 = 9챕터 15페이즈)</p></details>' },
   };
   const nmCell = (r, nm) => { const label = (nm ?? r.name) + (r.me && nm == null ? ' (나)' : ''); const t = r.title_name || ''; return window.VRCosmo ? `${esc(label)}${t ? `<i class="cosmo-ttl t-${esc(r.title || '')}"> ${esc(t)}</i>` : ''}` : esc(label); };
@@ -116,14 +116,14 @@ import { config } from './config.js';
       : main === 'pvp' ? subBar(LEAGUES, league, 'lg') + subBar(PMODES, pmode, 'pm') : '';
     sub.querySelectorAll('button').forEach(b => b.onclick = () => { const d = b.dataset; if (d.t) tab = d.t; if (d.tw) tower = d.tw; if (d.lg) league = d.lg; if (d.pm) pmode = d.pm; load(); });
     if (main !== 'arcade') {
-      $('.rl').innerHTML = '<div class="empty">불러오는 중...</div>'; $('.mine').innerHTML = '';
+      $('.rl').innerHTML = '<div class="empty">불러오는 중이에요…</div>'; $('.mine').innerHTML = '';
       const logged = !!window.VRCloud?.user, cur = key();
       $('.rf').innerHTML = logged ? '' : `<button id="rank-login">${IC('login')} 로그인</button>`;
       const lb = $('#rank-login'); if (lb) lb.onclick = () => window.VRCloud ? window.VRCloud.login() : (window.VRGem?.toast || alert)('지금은 로그인 서버에 연결할 수 없어요.');
       return loadOther(cur, logged ? await token() : null);
     }
     $('.rn').textContent = tab === 'weekly' ? `⏱ 남은 시간 ${(() => { const now = Date.now() + 9 * 3600e3, day = 86400e3, wd = (Math.floor(now / day) + 4) % 7, into = now % day, ahead = (1 - wd + 7) % 7, ms = ahead === 0 ? (into === 0 ? 7 * day : 7 * day - into) : ahead * day - into, h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 6e4); return Math.floor(h / 24) + '일 ' + (h % 24) + ':' + String(m).padStart(2, '0'); })()} · 승3 무1` : '승3 무1';
-    $('.rl').innerHTML = '<div class="empty">불러오는 중...</div>'; $('.mine').innerHTML = '';
+    $('.rl').innerHTML = '<div class="empty">불러오는 중이에요…</div>'; $('.mine').innerHTML = '';
     const logged = !!window.VRCloud?.user;
     $('.rf').innerHTML = logged ? '' : `<button id="rank-login">${IC('login')} 로그인</button>`;
     const lb = $('#rank-login'); if (lb) lb.onclick = () => window.VRCloud ? window.VRCloud.login() : (window.VRGem?.toast || alert)('지금은 로그인 서버에 연결할 수 없어요.');

@@ -97,7 +97,10 @@
     if (!m) { m = document.createElement('div'); m.id = 'ss-rates-pop'; document.body.appendChild(m); }
     m.className = 'sp-rates-pop';
     m.innerHTML = `<div class="story-pop-panel sp-rates-panel" role="dialog" aria-label="증표 소환 확률">${ratesHtml()}</div>`;
-    m.onclick = e => { if (e.target === m || e.target.closest('[data-ss-close]')) m.remove(); };
+    const close = () => { document.removeEventListener('keydown', onKey); m.remove(); };
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    document.addEventListener('keydown', onKey);
+    m.onclick = e => { if (e.target === m || e.target.closest('[data-ss-close]')) close(); };
   }
   window.VRSigilSummon = { NAME, GL, info, tkIcon, refresh, pull, free, tickets, price, ceil, left, ownHtml, tile, best, ratesHtml, showRates,
     get status() { return S; }, get missing() { return missing; } };

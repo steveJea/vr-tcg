@@ -50,6 +50,9 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
     let down = false;
     m.onpointerdown = e => { down = e.target === m; };
     m.onclick = e => { if (down && e.target === m && !m.classList.contains('vr-in-page')) m.remove(); down = false; };   // 바깥 누르면 닫힘 (페이지일 땐 X)
+    const onKey = e => { if (e.key === 'Escape' && m.isConnected && !m.classList.contains('vr-in-page') && !m.hasAttribute('data-vr-under')) { const all = [...document.querySelectorAll('.gear-pop-bg:not(.vr-in-page):not([data-vr-under])')]; if (all[all.length - 1] === m) { e.stopPropagation(); document.removeEventListener('keydown', onKey); m.remove(); } } };
+    document.addEventListener('keydown', onKey);
+    const rm = m.remove.bind(m); m.remove = () => { document.removeEventListener('keydown', onKey); rm(); };
     document.body.appendChild(m); return m;
   }
   const fmt = n => Number(n || 0).toLocaleString('ko-KR');
@@ -413,7 +416,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
       m.querySelector('.gear-pop').innerHTML = `<div class="gear-bag-top"><b><img class="ui-ic" src="img/ui/bag.webp" alt="">${st.count}/${st.slots}</b>${nx ? `<button class="gear-btn" data-x>+10칸 ${window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮'} ${nx.gem}</button>` : '<small>최대</small>'}</div>
         <div class="gear-tabs">${[['all', '전체'], ...SLOTS].map(([k, l]) => `<button data-f="${k}" class="${filt === k ? 'on' : ''}">${k === 'all' ? '' : img(sil(k), k)}${l}</button>`).join('')}</div>
         ${ctx.cardId ? '' : `<div class="gear-sel">${pick ? `${[1, 2, 3, 4, 5].map(t => `<button data-t="${t}" class="gt${t}">${TIER[t]}</button>`).join('')}<button data-pk>취소</button>` : `<small><img class="ui-ic" src="img/ui/cur_dust.webp" alt="">가루 ${fmt(st.dust || 0)}</small><button class="gear-btn" data-pk>☑️ 여러 개 정리</button>`}</div>`}
-        <div class="gear-grid">${list.map(g => { const d = defs[g.def]; return `<button class="gear-cell gt${d.tier} ${pick?.has(g.id) ? 'pick' : ''} ${pick && (g.locked || g.card) ? 'nopick' : ''}" data-g="${g.id}">${img(iconOf(d), slotOf(g))}${g.plus ? `<i>+${g.plus}</i>` : ''}${g.card ? '<b class="gear-eq">E</b>' : ''}${g.locked ? '<b class="gear-lk"><img class="ui-ic" src="img/ui/lock.webp" alt=""></b>' : ''}</button>`; }).join('') || '<div class="gear-dim">ℹ️ 장비 없음</div>'}</div>`;
+        <div class="gear-grid">${list.map(g => { const d = defs[g.def]; return `<button class="gear-cell gt${d.tier} ${pick?.has(g.id) ? 'pick' : ''} ${pick && (g.locked || g.card) ? 'nopick' : ''}" data-g="${g.id}" title="${esc(d.name)}">${img(iconOf(d), slotOf(g))}${g.plus ? `<i>+${g.plus}</i>` : ''}${g.card ? '<b class="gear-eq">E</b>' : ''}${g.locked ? '<b class="gear-lk"><img class="ui-ic" src="img/ui/lock.webp" alt=""></b>' : ''}<span class="gear-cell-name">${esc(d.name)}</span></button>`; }).join('') || '<div class="gear-dim">ℹ️ 장비 없음</div>'}</div>`;
       if (pick) { const sel = st.gear.filter(g => pick.has(g.id)), sum = k => sel.reduce((a, g) => a + (cost.salv[defs[g.def].tier]?.[k] || 0), 0);
         m.querySelector('.gear-pop').insertAdjacentHTML('beforeend', `<div class="gear-acts gear-bulk"><b>${sel.length}개 선택</b><button class="gear-btn" data-bk="dis" ${sel.length ? '' : 'disabled'}>🔨 분해 <img class="ui-ic" src="img/ui/cur_dust.webp" alt="">+${sum('dust')}</button><button class="gear-btn main" data-bk="sell" ${sel.length ? '' : 'disabled'}><img class="ui-ic" src="img/ui/cur_gold.webp" alt="">매각 +${fmt(sum('gold'))}</button></div>`);
         m.querySelectorAll('[data-bk]').forEach(b => b.onclick = async () => { const dis = b.dataset.bk === 'dis', hi = sel.some(g => defs[g.def].tier >= 5);

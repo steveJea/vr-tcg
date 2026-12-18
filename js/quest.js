@@ -148,7 +148,7 @@
         <div class="th-shade"></div>
         ${lock ? `<div class="th-lock"><span>🔒</span>${lock.split(' · ').map((x, i) => i ? `<small>${esc(x)}</small>` : `<b>${esc(x)}</b>`).join('')}</div>` : ''}
         <div class="th-info"><div class="th-name">${esc(t.name)}</div>
-          <div class="th-meta"><span title="최고 층">🏔 ${s.best_floor | 0}층</span><span title="오늘 이긴 층 / 하루 제한">⏳ ${s.today | 0}/${s.daily | 0}</span></div></div></button>`; }).join('');
+          <div class="th-meta"><span title="최고 층">🏔 ${s.best_floor | 0}층</span><span title="오늘 이긴 층 / 하루 제한">오늘 ${s.today | 0}/${s.daily | 0}</span></div></div></button>`; }).join('');
     api.show(`<div class="story-top"><button class="story-back" id="q-home">← 처음으로</button><div class="story-top-title">🗼 탑</div><span class="th-lv">Lv.${hub?.level | 0}</span></div>
       <div class="th-grid">${cards}</div><div class="th-foot">⏱ 남은 시간 ${(() => { const ms = 86400e3 - ((Date.now() + 9 * 3600e3) % 86400e3); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 6e4); return h + ':' + String(m).padStart(2, '0'); })()}</div>`, 'tower');
     $('q-home').onclick = goHome; view = 'hub';

@@ -2861,7 +2861,7 @@ $('act-merc').onclick = () => { if (S?.limitedAids || S?.story || S?.turn !== 'm
 // ===== 초기화 =====
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => hideModal(b.dataset.close));
 // 바깥(어두운 배경) 탭 → 닫기. 누르기 시작과 끝이 모두 배경일 때만 (패널 안 스크롤/드래그로는 안 닫힘)
-const MODAL_IDS = ['detail', 'help', 'endturn-confirm', 'merc'];
+const MODAL_IDS = ['detail', 'help', 'endturn-confirm', 'merc', 'arcade-opts'];
 for (const id of MODAL_IDS) { const m = $(id); let downOnBg = false;
   m.addEventListener('pointerdown', e => { downOnBg = e.target === m; });
   m.addEventListener('click', e => { if (downOnBg && e.target === m) hideModal(id); downOnBg = false; }); }

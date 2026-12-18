@@ -125,7 +125,9 @@
     if (!m) { m = document.createElement('div'); m.id = 'sp-rates-pop'; document.body.appendChild(m); }
     m.className = 'sp-rates-pop';
     m.innerHTML = `<div class="story-pop-panel sp-rates-panel" role="dialog" aria-label="확률 안내">${ratesHtml()}</div>`;
-    const close = () => m.remove();
+    const close = () => { document.removeEventListener('keydown', onKey); m.remove(); };
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    document.addEventListener('keydown', onKey);
     m.onclick = e => { if (e.target === m || e.target.closest('[data-sp-close]')) close(); };
     m.querySelector('details')?.setAttribute('open', '');
   }

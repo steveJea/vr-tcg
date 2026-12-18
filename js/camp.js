@@ -90,7 +90,7 @@
   async function load() { st = await status(); try { const s = await window.VRStory?.summary?.(); owned = (s?.ok ? s.owned : []).map(meta); } catch { owned = []; } paint(); return st; }
   async function open() {
     if (window.VRUnlocks && !window.VRUnlocks.guard('camp')) return;
-    const box = shell('🏋️ 훈련소'); box.querySelector('.cbody').innerHTML = '<div class="camp-empty">불러오는 중...</div>';
+    const box = shell('🏋️ 훈련소'); box.querySelector('.cbody').innerHTML = '<div class="camp-empty">불러오는 중이에요…</div>';
     try { await load(); } catch (e) { box.querySelector('.cbody').innerHTML = `<div class="camp-empty">${off ? '🔒 훈련소' : esc(errText(e))}</div>`; return; }
     if (await autoClaim()) return;
     draw();
@@ -204,7 +204,7 @@
   async function pickGear() {
     if (window.VRUnlocks && !window.VRUnlocks.guard('forge')) return;
     const box = shell('⚒️ 연마할 장비'); const body = box.querySelector('.cbody');
-    body.innerHTML = '<div class="camp-empty">불러오는 중...</div>';
+    body.innerHTML = '<div class="camp-empty">불러오는 중이에요…</div>';
     const [ec] = await Promise.all([loadEnh(), window.VRGear?.load?.(true)]); const list = (window.VRGear?.myGear?.() || []).filter(g => g.plus < 5).sort((a, b) => b.plus - a.plus);
     const half = n => Math.ceil((n || 0) * 0.5);
     body.innerHTML = list.map(g => { const c = ec[g.plus + 1] || {}; const d = window.VRGear?._defs?.()?.[g.def]; return `<div class="camp-slot"><button type="button" class="camp-gear-peek gt${d?.tier || 1}" data-gear-peek="${g.id}" aria-label="${esc(gearName(g))} +${g.plus} 장비 정보"><span class="camp-gear-icon gt${d?.tier || 1}">${window.VRGear?.iconHTML?.(g) || ''}</span><span class="grow"><b>${esc(gearName(g))} +${g.plus}</b><small>${esc(window.VRGear?.txt?.tier?.(d?.tier) || '')} · ⏳ ${FH[g.plus + 1]}시간</small></span></button><button class="go" data-g="${g.id}">💰${fmt(half(c.gold))} ${window.VRIcon?.cur?.('dust') || ''}${fmt(half(c.dust))}</button></div>`; }).join('') || '<div class="camp-empty">연마할 장비가 없어요</div>';

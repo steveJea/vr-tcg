@@ -458,6 +458,7 @@
       if (silent !== true) onClose?.(); };
     m._close = () => close();   // close(true): 다음 팝업으로 넘어갈 때 onClose 생략
     m.querySelectorAll('[data-close-pop]').forEach(b => b.onclick = () => close());
+    if (!m._escBound) { m._escBound = true; document.addEventListener('keydown', e => { if (e.key === 'Escape' && !m.classList.contains('hidden') && !m.classList.contains('story-pop-page') && !m.hasAttribute('data-vr-under')) m._close?.(); }); }
     return { el: m, close };
   }
 
@@ -668,7 +669,8 @@
     const node = (p, i) => { const st = done.includes(p.no) ? 'done' : p.no === nextNo ? 'next' : 'lock', boss = p.type === 'boss';
       const dot = boss ? ic('crown', { alt: '보스', cls: 'story-node-ic' }) : st === 'done' ? '✔' : st === 'lock' ? '🔒' : p.no;
       return `${i ? `<div class="story-path ${st !== 'lock' ? 'on' : ''}"></div>` : ''}<span class="story-node-wrap"><button class="story-node ${st} ${p.type}" data-phase="${p.no}" ${st === 'lock' ? 'disabled' : ''} aria-label="Phase ${p.no}${boss ? ' 보스' : ''}${st === 'done' ? ' 다시 하기' : ''}"><span class="story-node-dot">${dot}${boss && st === 'done' ? '<i class="story-node-ok">✔</i>' : ''}</span><span class="story-node-label">${boss ? 'BOSS' : p.no}</span>${st === 'done' ? starHtml(starsOf(ch.id, p.no), 'node') : ''}</button></span>`; };
-    const per = mapColsNow = mapCols(); mapPcNow = mapPc(); const rows = []; for (let k = 0; k < ch.phases.length; k += per) rows.push(ch.phases.slice(k, k + per));   // 모바일 5칸, PC는 화면 폭만큼
+    const orderedPhases = [...ch.phases].sort((a, b) => (a.no | 0) - (b.no | 0));
+    const per = mapColsNow = mapCols(); mapPcNow = mapPc(); const rows = []; for (let k = 0; k < orderedPhases.length; k += per) rows.push(orderedPhases.slice(k, k + per));   // 모바일 5칸, PC는 화면 폭만큼
     // 챕터 탭 대신 제목 옆 ‹ › : 방향으로 가장 가까운 열린 챕터로 이동, 없으면 흐리게
     const seekCh = d => { for (let i = curCh + d; i >= 0 && i < D.chapters.length; i += d) if (chapterOpen(i)) return i; return -1; };
     const prevI = seekCh(-1), nextI = seekCh(1);

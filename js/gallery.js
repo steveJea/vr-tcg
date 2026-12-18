@@ -168,7 +168,7 @@
     ensureModal();
     if (!(window.VRPages?.current === 'gallery' || window.VRPages?.open?.('gallery'))) { $('gal-modal').classList.remove('hidden'); document.body.classList.add('gal-lock'); }
     $('gal-detail').classList.add('hidden');
-    $('gal-msg').textContent = '불러오는 중...'; $('gal-grid').innerHTML = '';
+    $('gal-msg').textContent = '불러오는 중이에요…'; $('gal-grid').innerHTML = '';
     try { await loadCards(); await loadSkills(); } catch { $('gal-msg').textContent = '인재 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; }
     let msg = '';
     if (!logged()) { owned = new Map(); msg = cloud()?.sb ? '🔑 로그인하면 인재가 갤러리에 수집돼요' : '📡 지금은 서버에 연결할 수 없어요.'; }
@@ -183,13 +183,12 @@
     if (!rewards?.milestones?.length) { el.innerHTML = ''; return; }
     el.innerHTML = rewards.milestones.map(m => {
       const pct = m.pct | 0, ok = !!m.ready, got = !!m.claimed;
-      const label = got ? '완료' : ok ? '받기' : `${pct}%`;
+      const label = got ? '완료' : ok ? '받기' : '미달성';
       return `<button class="gal-mile ${got ? 'got' : ''} ${ok && !got ? 'ready' : ''}" data-galrw="${pct}" ${got || !ok ? 'disabled' : ''} title="${rwText(m.reward)}"><b>${pct}%</b><span>${rwText(m.reward)}</span><i>${label}</i></button>`;
     }).join('');
   }
   function draw() {
-    const pctCards = cards.filter(c => !arcadeIds.has(c.id));
-    const total = pctCards.length, have = pctCards.filter(c => owned.has(c.id)).length;
+    const total = cards.length, have = cards.filter(c => owned.has(c.id)).length;
     $('gal-progress').textContent = `${have}/${total} 수집 (${Math.floor(have / total * 100)}%)`;
     $('gal-bar-fill').style.width = `${have / total * 100}%`;
     drawMiles();

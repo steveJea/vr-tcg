@@ -60,7 +60,7 @@
       const memoTabs = (memoOn && window.VRMemos?.tabs?.()) || [];
       const tabs = [['list', `친구 ${s ? s.friends.length : ''}${s ? '/' + s.cap : ''}`], ...(hasGift ? [['gift', `선물${gInbox ? ` <i class="story-badge">${gInbox}</i>` : ''}`]] : []), ...memoTabs, ['in', `받은 신청${s?.incoming.length ? ` <i class="story-badge">${s.incoming.length}</i>` : ''}`], ['out', '보낸 신청'], ['find', '🔍 찾기']];
       let body = '';
-      if (!s && tab !== 'memo-in' && tab !== 'memo-out' && tab !== 'blocks') body = empty('불러오는 중...');
+      if (!s && tab !== 'memo-in' && tab !== 'memo-out' && tab !== 'blocks') body = empty('불러오는 중이에요…');
       else if (tab === 'list') {
         const sendable = hasGift ? s.friends.filter(f => !f.gift_sent) : [];
         body = s.friends.length ? (rec ? `<div class="fr-fb">⚔️ 친구 대전 <button class="fr-tab ${fbMode === '1v1' ? 'on' : ''}" data-fbm="1v1">1v1</button><button class="fr-tab ${fbMode === '3v3' ? 'on' : ''}" data-fbm="3v3">3v3</button><small>오늘 ${rec.left}회 · 무제한 리그 덱</small></div>` : '')
@@ -74,7 +74,7 @@
             : empty((g.claimed_today | 0) >= (g.cap | 20) ? '오늘 받을 수 있는 선물을 다 받았어요' : '받은 선물이 없어요'));
       } else if (tab === 'in') body = s.incoming.length ? s.incoming.map(r => row(r, `<button class="fr-b" data-acc="${r.req_id}">수락</button><button class="fr-b ghost" data-dec="${r.req_id}">거절</button>`)).join('') : empty('받은 신청이 없어요');
       else if (tab === 'out') body = s.outgoing.length ? s.outgoing.map(r => row(r, `<button class="fr-b ghost" data-cancel="${r.req_id}">취소</button>`)).join('') : empty('보낸 신청이 없어요');
-      else if (tab === 'memo-in' || tab === 'memo-out' || tab === 'blocks') body = window.VRMemos?.boxHtml?.(tab === 'memo-in' ? 'inbox' : tab === 'memo-out' ? 'sent' : 'blocks') || empty('불러오는 중...');
+      else if (tab === 'memo-in' || tab === 'memo-out' || tab === 'blocks') body = window.VRMemos?.boxHtml?.(tab === 'memo-in' ? 'inbox' : tab === 'memo-out' ? 'sent' : 'blocks') || empty('불러오는 중이에요…');
       else body = `<form class="fr-search" data-clarity-mask="true"><input name="q" maxlength="20" placeholder="닉네임 또는 친구 코드" value="${esc(lastQ)}" autocomplete="off"><button class="fr-b">검색</button></form>
         ${found == null ? empty('닉네임 / 코드') : found.length ? found.map(p => row(p,
           p.state === 'friend' ? '<span class="fr-st">친구</span>' : p.state === 'sent' ? '<span class="fr-st">신청함</span>'
