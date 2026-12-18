@@ -113,9 +113,12 @@ function render(p) {
     const av = p?.avatar_url
       ? `<img src="${esc(p.avatar_url)}" alt="" referrerpolicy="no-referrer" class="acct-avatar" onerror="this.onerror=null;this.src='img/ui/profile.webp'">`
       : `<img src="img/ui/profile.webp" alt="" class="acct-avatar">`;
-    box.innerHTML = `<div class="acct-chip" data-clarity-mask="true" title="로그인됨 · 진행 상황이 클라우드에 저장 중">
+    box.innerHTML = `<div class="acct-chip" data-clarity-mask="true" role="button" tabindex="0" style="cursor:pointer" title="마이페이지 열기">
       ${av}<span class="acct-name">${esc(p?.nickname)}님</span>
       <button id="acct-logout" type="button" class="acct-logout">로그아웃</button></div>`;
+    const chip = box.querySelector('.acct-chip');
+    chip.onclick = e => { if (e.target.closest('#acct-logout')) return; window.VRMyPage?.open?.(); };
+    chip.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('#acct-logout')) { e.preventDefault(); window.VRMyPage?.open?.(); } };
     $('acct-logout').onclick = logout;
   }
   paintOAuth();
@@ -227,7 +230,7 @@ async function init() {
       fireUser();
       if (!u) return render();
       loadRecord();
-      render({ nickname: '불러오는 중...' });
+      render({ nickname: '불러오는 중이에요…' });
       if (isNew) await syncOnLogin(u.id);
       if (version !== userVersion) return;
       const nextProfile = await loadProfile(u);

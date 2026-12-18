@@ -39,8 +39,8 @@
       safe(() => m?.gallery ? m.gallery() : window.VRGallery?.collection?.()),
       safe(() => m?.quest ? m.quest() : window.VRQuest?.bestFloor?.()),
       safe(() => m?.wallet ? m.wallet() : walletStatus()),
-      safe(() => m?.player ? m.player() : window.VRPlayer?.status?.(true)),
-      safe(() => m?.gem ? m.gem() : window.VRGem?.status?.(true)),
+      safe(() => m?.player ? m.player() : (window.VRPlayer?.now?.() ? window.VRPlayer.status(false) : window.VRPlayer?.status?.(true))),
+      safe(() => m?.gem ? m.gem() : (window.VRGem?.now ? window.VRGem.status(false) : window.VRGem?.status?.(true))),
       safe(() => m?.guild ? m.guild() : window.VRGuild?.status?.()),
     ]);
     const pool = window.TCG?.POOL || [];
@@ -124,7 +124,7 @@
     return `<div class="mp-rec">
       ${s?.current ? (() => { const c = s.current; const art = window.VRStory?.chapterArt?.({ bg: c.bg || c.id, id: c.id, cover: c.cover, order: ['pc', 'm'] }) || { src: 'img/story/opening_poster.webp', pos: '' }; return `<button type="button" class="mp-story" data-nav="story" data-ch="${c.i}" aria-label="스토리 맵"><span class="mp-story-bg" style="background-image:url(${esc(art.src)})${art.pos ? `;background-position:${esc(art.pos)}` : ''}"></span>
         <span class="mp-story-t"><small>${esc(c.title)}</small><b>${esc(c.subtitle)}</b><i>${c.phase ? `Phase.${c.phase}` : `✔ ${c.done}/${c.total}`}</i></span></button>`; })() : ''}
-      <button type="button" class="mp-stat" data-nav="arcade" aria-label="아케이드로 이동"><span>아케이드 전적</span><b>${a ? `${a.wins}승 ${a.losses}패${a.draws ? ` ${a.draws}무` : ''}` : '-'}</b><small>${a && games ? `승률 ${pct(a.wins, games)}%` : '기록 없음'}</small></button>
+      <button type="button" class="mp-stat" data-nav="arcade" aria-label="아케이드로 이동"><span>아케이드 전적</span><b>${a ? `${a.wins}승 ${a.losses}패${a.draws ? ` ${a.draws}무` : ''}` : '-'}</b><small>${a && games ? `승률 ${Math.round(a.wins / games * 100)}%` : '기록 없음'}</small></button>
       <button type="button" class="mp-stat" data-nav="quest" aria-label="시련의 탑으로 이동"><span>시련의 탑</span><b>${ctx.questBest != null ? `${ctx.questBest}층` : '-'}</b><small>최고 기록</small></button>
       <button type="button" class="mp-stat" data-nav="gallery" aria-label="갤러리로 이동"><span>갤러리</span><b>${g ? `${pct(g.have, g.total)}%` : '-'}</b><small>${g ? `${g.have}/${g.total} 수집` : ''}</small></button></div>`;
   } });
@@ -163,19 +163,8 @@
   function close() { if (window.VRPages?.current === 'mypage') return window.VRPages.closeNow(); cleanup(); const m = $('mp-modal'); if (!m) return; m.classList.add('hidden'); }
   // 페이지 시스템: 마이페이지 판을 페이지로 옮겼다가 떠날 때 돌려놓음 (BGM 복귀·영상 정지 포함). 없거나 실패하면 예전 팝업
   window.VRPages?.register?.('mypage', { title: '👤 마이페이지', render: body => { const p = ensure().querySelector('.mp-panel'); if (p) body.appendChild(p); }, leave: () => { const p = document.querySelector('#vr-page .mp-panel'); if (p) $('mp-modal')?.appendChild(p); cleanup(); } });
-  let prevTrack = null;   // 열 때 mypage BGM, 닫으면 이전 트랙 복귀
-  async function open() {
-    if (prevTrack === null) { prevTrack = window.VRSound?.track || ''; try { window.VRSound?.setTrack?.('audio/mypage.mp3'); } catch {} }
-    const m = ensure(), body = $('mp-body');
-    if (!(window.VRPages?.current === 'mypage' || window.VRPages?.open?.('mypage'))) { m.classList.remove('hidden'); document.body.classList.add('gal-lock'); }
-    if (!user()) {
-      body.innerHTML = `<div class="mp-guest" data-clarity-mask="true"><img src="img/ui/profile.webp" alt="" width="72" height="72"><b>로그인 필요</b>${cloud()?.sb ? '<button id="mp-login" class="main-btn mp-login">로그인</button>' : '<small>오프라인</small>'}</div>`;
-      if ($('mp-login')) $('mp-login').onclick = () => cloud().login();
-      return;
-    }
-    body.innerHTML = '<div class="mp-note">불러오는 중이에요…</div>';
-    // 꾸미기 정보도 다른 요청과 함께 받아요 (이어서 받으면 그만큼 더 기다려요)
-    const [ctx, cos] = await Promise.all([gather(), Promise.resolve().then(() => window.VRCosmo?.status?.()).catch(() => null)]);
+  let prevTrack = null, lastCache = null, openSeq = 0;   // 열 때 mypage BGM, 닫으면 이전 트랙 복귀 · 캐시로 재진입 즉시 렌더
+  function paintBody(body, ctx, cos) {
     const meta = ctx.user.user_metadata || {};
     const nick = cloud()?.profile?.nickname || meta.name || meta.full_name || (ctx.user.email || '').split('@')[0] || '플레이어';
     const eq = cos?.equipped || {};
@@ -190,6 +179,26 @@
     const ne = $('mp-nick-edit'); if (ne) ne.onclick = async () => { const n = await cloud()?.askNickname?.(); if (n) { const b = body.querySelector('.cosmo-nm, .mp-nick'); if (b) b.textContent = n; } };
     const cb = $('mp-cosmo'); if (cb) cb.onclick = () => window.VRCosmo?.open?.();
     const lb = $('mp-leader'); if (lb) movieFor(lb.dataset.id).then(u => bindLeaderVideo(lb, u));
+  }
+  async function open() {
+    if (prevTrack === null) { prevTrack = window.VRSound?.track || ''; try { window.VRSound?.setTrack?.('audio/mypage.mp3'); } catch {} }
+    const m = ensure(), body = $('mp-body');
+    if (!(window.VRPages?.current === 'mypage' || window.VRPages?.open?.('mypage'))) { m.classList.remove('hidden'); document.body.classList.add('gal-lock'); }
+    const u = user();
+    if (!u) {
+      lastCache = null;
+      body.innerHTML = `<div class="mp-guest" data-clarity-mask="true"><img src="img/ui/profile.webp" alt="" width="72" height="72"><b>로그인 필요</b>${cloud()?.sb ? '<button id="mp-login" class="main-btn mp-login">로그인</button>' : '<small>오프라인</small>'}</div>`;
+      if ($('mp-login')) $('mp-login').onclick = () => cloud().login();
+      return;
+    }
+    const seq = ++openSeq;
+    if (lastCache && lastCache.uid === u.id) paintBody(body, lastCache.ctx, lastCache.cos);
+    else body.innerHTML = '<div class="mp-note">불러오는 중이에요…</div>';
+    // 꾸미기 정보도 다른 요청과 함께 받아요 (이어서 받으면 그만큼 더 기다려요)
+    const [ctx, cos] = await Promise.all([gather(), Promise.resolve().then(() => window.VRCosmo?.status?.()).catch(() => null)]);
+    if (seq !== openSeq || !user() || user().id !== u.id) return ctx;
+    lastCache = { uid: u.id, ctx, cos };
+    paintBody(body, ctx, cos);
     return ctx;
   }
   function mount() { const b = $('main-mypage'); if (b) b.onclick = open; }

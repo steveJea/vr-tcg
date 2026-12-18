@@ -25,8 +25,9 @@
   function progTxt(it) {
     if (it.id === 'pvp_tier') return TIER_LABEL.pvp_tier[it.raw] || (it.raw > 0 ? n(it.raw) : '브론즈');
     if (it.id === 'guild_join') return it.raw >= 1 ? '가입' : '미가입';
-    if (it.unit) return `${n(it.raw)}${it.unit}`;
-    return n(it.raw);
+    const v = it.goal > 0 ? Math.min(it.raw | 0, it.goal | 0) : (it.raw | 0);
+    if (it.unit) return `${n(v)}${it.unit}`;
+    return n(v);
   }
   function set(s) { if (s?.ok) { cache = s; paint(); } return cache; }
   async function status() {
@@ -85,7 +86,7 @@
     const pop = document.createElement('div'); pop.className = 'gem-pop ach-pop';
     const draw = () => {
       const s = cache;
-      if (!s) { pop.innerHTML = '<div class="gem-panel daily-panel ach-panel">불러오는 중...</div>'; return; }
+      if (!s) { pop.innerHTML = '<div class="gem-panel daily-panel ach-panel">불러오는 중이에요…</div>'; return; }
       const cats = s.cats || [];
       if (!cats.some(c => c.id === tab)) tab = cats[0]?.id || 'growth';
       const cur = cats.find(c => c.id === tab) || cats[0];

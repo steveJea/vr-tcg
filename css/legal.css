@@ -38,8 +38,8 @@
 @media(max-width:600px){.about-features li{grid-template-columns:1fr}.about-features img{height:140px}.about-features p{padding:0 12px 12px}}
 #intro .legal-links{margin:0;gap:0 8px}
 #intro .legal-links a{min-height:36px;font-size:13px;padding:2px 4px}
-#settings-legal-links{margin:8px 0 0}
-#settings-legal-links a{min-height:36px;font-size:13px;padding:2px 4px}
+#settings-legal-links{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(245,213,141,.2);gap:6px 12px}
+#settings-legal-links a{min-height:36px;font-size:13.5px;font-weight:700;padding:4px 6px;color:#fde68a;text-underline-offset:3px}
 
 .shop-card{margin:16px 0;padding:16px 18px;border:1px solid #805738;border-radius:12px;background:#1a0c10}
 .shop-card h3{margin:0 0 6px;color:#ffe7ac;font-size:18px}
