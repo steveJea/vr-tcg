@@ -78,11 +78,28 @@ assert.equal(document.querySelector('[data-sku="popup_special"]').disabled,false
 for(const f of ['js/drink.js','js/topnav.js'])assert.match(await read(f),/VRShop\.open\('gem'\)/);
 // mailbox shows new attachments
 const gearSrc=await read('js/gear.js');for(const k of ['gem_paid','special_tickets','drink_bound','p.card'])assert.ok(gearSrc.includes(k),k);
-// Production (no staging flag, no mock): the shop page never opens.
-{const mock=window.__SHOP_MOCK;delete window.__SHOP_MOCK;const cloud=window.VRCloud;window.VRCloud={...(cloud||{}),isStaging:false,user:{id:'u'}};
- assert.equal(window.VRShop.enabled,false);assert.equal(window.VRShop.open(),null);
+// Production (isStaging=false): shop opens, gem shop works, KRW cards show price + disabled '결제 준비 중' (never '테스트 지급' or shop_buy).
+{const mock=window.__SHOP_MOCK;delete window.__SHOP_MOCK;const cloud=window.VRCloud;
+ window.VRCloud=undefined;assert.equal(window.VRShop.enabled,false);assert.equal(window.VRShop.open(),null);
+ const prodCalls=[];
+ const prodStatus=()=>({...status(),krw_test:false});
+ window.VRCloud={isStaging:false,user:{id:'u'},sb:{rpc:async(name,args)=>{prodCalls.push({name,args});if(name==='shop_pass_days')return {today:'2026-12-19',via:'mail',mail_pending:0,passes:[]};return prodStatus();}}};
+ assert.equal(window.VRShop.enabled,true);
+ window.VRShop.open('charge');
+ await wait(()=>prodCalls.some(c=>c.name==='shop_status'));
+ await wait(()=>document.querySelector('[data-sku="gem_100"]')?.disabled===true);
+ const krwBtn=document.querySelector('[data-sku="gem_100"]');
+ assert.equal(krwBtn.disabled,true);assert.equal(krwBtn.textContent.trim(),'결제 준비 중');
+ assert.equal(krwBtn.classList.contains('test'),false);
+ assert.doesNotMatch(document.body.textContent,/테스트 지급/);
+ assert.match(document.body.textContent,/1,100원/);
+ krwBtn.disabled=false;krwBtn.click();await wait(()=>true);
+ assert.equal(prodCalls.some(c=>c.name==='shop_buy'),false,'production never calls shop_buy');
+ await tab('gem');
+ document.querySelector('[data-gem-item="gem_drink"]').click();
+ await wait(()=>prodCalls.some(c=>c.name==='shop_gem_buy'));
  window.VRCloud={...(cloud||{}),isStaging:true,user:{id:'u'}};assert.equal(window.VRShop.enabled,true);
  window.VRCloud=cloud;window.__SHOP_MOCK=mock;}
 for(const f of ['js/gem.js','js/topnav.js'])assert.match(await read(f),/window\.VRShop\?\.enabled && window\.VRShop\.open/);
 assert.match(await read('js/cloud.js'),/get isStaging\(\) \{ return config\.isStaging === true; \}/);
-console.log('Shop UI: 6 tabs (no skins), KRW test grant via mail, no Toss, pass 31d, monthly/account limits, gem shop qty + 9 gear slots, summon outlink, popup, production gate OK');
+console.log('Shop UI: 6 tabs (no skins), KRW test grant via mail, no Toss, pass 31d, monthly/account limits, gem shop qty + 9 gear slots, summon outlink, popup, production KRW disabled + gem shop OK');

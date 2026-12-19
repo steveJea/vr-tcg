@@ -1,7 +1,7 @@
 // ===== 상점 (전용 페이지) — 서버: supabase/shop_v2_staging.sql (디버그 시트 68 상점 구성안) =====
 // 상단 재화의 + 가 이 페이지를 연다. 탭: 시즌패스 · 심연석 패키지 · 아이템 패키지 · 심연석 상점 · 인재 소환(소환 화면으로 이동) · 팝업스토어. 스킨 상점 없음.
 // 구매한 것은 전부 📮 우편함으로 온다 (상점이 지갑에 바로 넣지 않음). 시즌패스·팝업스토어의 날짜별 보상도 그날 우편으로 온다.
-// 원화(KRW) 상품: 실결제(PG) 연결 전이라 테스트 서버에서만 '테스트 지급'(shop_buy). 운영은 상점 페이지 자체가 꺼져 있음.
+// 원화(KRW) 상품: 실결제(PG) 심사 전이라 테스트 서버에서만 '테스트 지급'(shop_buy), 운영에서는 상품·가격만 표시하고 버튼은 '결제 준비 중' 비활성.
 // 심연석 상점: shop_gem_buy(수량) · 장비 9칸 shop_gear_buy (매일 00시 KST 교체, 칸당 하루 1회). 무료 심연석부터 씀.
 (() => {
   const TABS = [['pass', '시즌패스'], ['charge', '심연석 패키지'], ['pack', '아이템 패키지'], ['gem', '심연석 상점'], ['soul', '영혼석 상점'], ['summon', '인재 소환'], ['popup', '팝업스토어']];
@@ -12,8 +12,9 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ERR = { 'not enough gem': '심연석이 부족해요', 'monthly limit': '이번 달 구매 횟수를 다 썼어요', 'account limit': '계정당 1번만 살 수 있어요', 'pass active': '이 패스는 이용 중이에요. 끝난 뒤 다시 살 수 있어요',
     'sold out': '오늘은 이미 산 칸이에요', 'invalid qty': '수량을 확인해 주세요', 'payment not ready': '결제 준비 중이에요', 'rate limited': '잠시 후 다시 시도해 주세요', 'invalid item': '없는 상품이에요', 'login required': '로그인이 필요해요', 'shop unavailable': '이 서버에서는 상점을 열 수 없어요' };
-  // 상점은 테스트 서버 전용. 운영에서는 상점 페이지를 열지 않고 예전 심연석 팝업을 쓴다.
-  const on = () => !!(window.__SHOP_MOCK || window.VRCloud?.isStaging === true);
+  // 상점은 운영·테스트 서버 모두 연다. 원화 '테스트 지급'은 서버(krw_test=true) + 스테이징에서만 허용.
+  const on = () => !!(window.__SHOP_MOCK || window.VRCloud);
+  const krwTest = () => cache?.krw_test === true && (!!window.__SHOP_MOCK || window.VRCloud?.isStaging === true);
   const GEM = '<img class="ui-ic" src="img/ui/guild/cur_gem.webp" alt="">', TK = '<img class="ui-ic" src="img/ui/ticket.webp" alt="">', SPT = '<img class="ui-ic" src="img/ui/ticket_special.webp" alt="" onerror="this.onerror=null;this.src=\'img/ui/ticket.webp\'">';
   const STK = '<img class="ui-ic tk-sig" src="img/ui/ticket.webp" alt="">', SSTK = '<img class="ui-ic tk-sig sp" src="img/ui/ticket_special.webp" alt="">';   // 증표 소환권 (색만 다르게)
   const DRK = '<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크">', DRF = '<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크">';   // 유료 = 금색 · 무료 = 초록
@@ -50,7 +51,7 @@
     return '';
   }
   function card(p) {
-    const done = soldOut(p), test = cache?.krw_test !== false;
+    const done = soldOut(p), test = krwTest();
     const label = done || (test ? `${n(p.price_krw)}원 · 테스트 지급` : '결제 준비 중');
     const x2 = p.tab === 'charge' && p.first_open ? '<span class="shop-x2">첫 구매 ×2</span>' : '';
     const ui = f => `<img class="ui-ic" src="img/ui/${f}.webp" alt="">`;
@@ -58,7 +59,7 @@
     return `<article class="shop-card shop-${esc(p.tab)}">${x2}<div class="shop-card-h"><span class="shop-ic">${ic}</span><b${p.grant?.special_tickets ? ' class="tk-name sp"' : p.grant?.tickets && p.tab === 'pack' ? ' class="tk-name prem"' : ''}>${esc(p.name)}</b></div>
       ${p.tab === 'charge' ? `<p class="shop-bonus">${esc(gemText(p))}</p>` : `<p>${drk(esc(p.blurb))}</p>`}
       <p class="shop-price">${n(p.price_krw)}원</p>${limitText(p)}
-      <button type="button" class="shop-go ${done ? '' : 'test'}" data-sku="${esc(p.sku)}" ${done || !test ? 'disabled' : ''}>${label}</button></article>`;
+      <button type="button" class="shop-go ${done || !test ? '' : 'test'}" data-sku="${esc(p.sku)}" ${done || !test ? 'disabled' : ''}>${label}</button></article>`;
   }
   const STATE = { active: '진행 중', queued: '대기', ended: '종료' };
   const addDay = (d, k) => new Date(Date.parse(d + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10);
@@ -124,6 +125,7 @@
   const MAILED = '📮 우편함으로 보냈어요';
   async function buy(sku) {
     const p = (cache?.products || []).find(x => x.sku === sku); if (!p || busy) return;
+    if (!krwTest()) return toast(ERR['payment not ready']);
     if (!await ask(`${p.name}을(를) 테스트 지급으로 받을까요? (${n(p.price_krw)}원 · 실제 결제 없음)\n받은 상품은 우편함으로 와요.`)) return;
     busy = true;
     try { const r = await rpc('shop_buy', { p_sku: sku }); after(r); if (p.tab === 'pass') await loadDays(); toast(r?.first_bonus ? `첫 구매 2배 · ${MAILED}` : MAILED); }
