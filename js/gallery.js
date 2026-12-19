@@ -183,16 +183,17 @@
     if (!rewards?.milestones?.length) { el.innerHTML = ''; return; }
     el.innerHTML = rewards.milestones.map(m => {
       const pct = m.pct | 0, ok = !!m.ready, got = !!m.claimed;
-      const label = got ? '완료' : ok ? '받기' : '미달성';
+      const label = got ? '완료' : ok ? '받기' : `${pct}% 필요`;
       return `<button class="gal-mile ${got ? 'got' : ''} ${ok && !got ? 'ready' : ''}" data-galrw="${pct}" ${got || !ok ? 'disabled' : ''} title="${rwText(m.reward)}"><b>${pct}%</b><span>${rwText(m.reward)}</span><i>${label}</i></button>`;
     }).join('');
   }
   function draw() {
-    const total = cards.length, have = cards.filter(c => owned.has(c.id)).length;
+    // 수집률·등급별 수는 서버 도감 보상과 같은 기준(기존 도감 카드 cards.csv, 아케이드 전용 카드 제외). 서버 값(gallery_rewards)이 있으면 그 값을 그대로 씀.
+    const { have, total } = progressOf();
     $('gal-progress').textContent = `${have}/${total} 수집 (${Math.floor(have / total * 100)}%)`;
     $('gal-bar-fill').style.width = `${have / total * 100}%`;
     drawMiles();
-    const cnt = s => { const l = cards.filter(c => SHORT[c.grade] === s); return `${l.filter(c => owned.has(c.id)).length}/${l.length}`; };
+    const cnt = s => { const l = cards.filter(c => SHORT[c.grade] === s && !arcadeIds.has(c.id)); return `${l.filter(c => owned.has(c.id)).length}/${l.length}`; };
     $('gal-filters').innerHTML = [['ALL', `전체 ${have}/${total}`], ...['N', 'R', 'HR', 'SR', 'UR', 'MR'].map(s => [s, `${s} ${cnt(s)}`])]
       .map(([f, t]) => `<button data-f="${f}" class="gal-f ${f !== 'ALL' ? 'rar-' + f : ''} ${filter === f ? 'on' : ''}">${t}</button>`).join('');
     const list = filter === 'ALL' ? cards : cards.filter(c => SHORT[c.grade] === filter);
@@ -280,12 +281,17 @@
       return shareCard(id, null);
     } finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
   }
+  /** 수집률 분자·분모: 서버 gallery_rewards 의 have/total 우선, 없으면 기존 도감 카드(아케이드 전용 제외)로 계산 */
+  function progressOf() {
+    if (logged() && rewards && Number(rewards.total) > 0) return { have: Number(rewards.have) || 0, total: Number(rewards.total) };
+    const pctCards = (cards || []).filter(c => !arcadeIds.has(c.id));
+    return { have: logged() ? pctCards.filter(c => owned.has(c.id)).length : 0, total: pctCards.length || 1 };
+  }
   /** 마이페이지용 수집률 { have, total, logged } */
   async function collection() {
     await loadCards();
-    if (logged()) { try { await fetchOwned(); } catch {} }
-    const have = logged() ? cards.filter(c => owned.has(c.id)).length : 0;
-    return { have, total: cards.length, logged: logged() };
+    if (logged()) { try { await Promise.all([fetchOwned(), fetchRewards()]); } catch {} }
+    return { ...progressOf(), logged: logged() };
   }
 
   // --- 타이틀 버튼 ---

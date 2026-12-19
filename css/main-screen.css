@@ -531,3 +531,12 @@ body:has(#ga-consent-banner) #intro .intro-body { padding-bottom: calc(76px + 17
 
 /* 노치·홈 지시바: 전투 화면이 잘리지 않게 */
 #game { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+/* 설정 › 방문 통계: 아이콘과 글자를 한 줄 가운데 정렬 (아이콘이 그림으로 바뀌어도 줄이 어긋나지 않게) */
+#ga-consent-settings .set-label{flex-wrap:nowrap;align-items:flex-start}
+#ga-consent-settings .set-label>span{display:inline-flex;align-items:center;line-height:1.3}
+#ga-consent-settings .set-label .ui-ic{display:block}
+#ga-consent-settings .set-row{align-items:center}
+#ga-consent-settings .set-label>span:last-child{font-size:.86rem;word-break:keep-all;overflow-wrap:anywhere;min-width:0}
+#ga-consent-settings .set-label>span:first-child{flex:0 0 auto}
+#ga-consent-settings .set-label>span:last-child{white-space:nowrap}
+@media (max-width:359px){#ga-consent-settings .set-label>span:last-child{white-space:normal}}
