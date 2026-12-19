@@ -1,0 +1,15 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.co.entincode.abyssgate",
+      "sha256_cert_fingerprints": [
+        "45:10:BE:34:4A:9E:44:3D:67:B9:B9:96:FC:01:88:A4:49:BE:16:46:77:2D:73:59:76:C1:27:13:58:52:12:40",
+        "B4:BD:A1:36:EF:F2:AA:9F:E9:8E:FA:08:01:18:50:9C:05:A9:A0:05:EC:FE:17:7F:8F:12:A9:F1:08:28:A3:6B",
+        "7C:38:97:B9:1C:3F:CD:A5:6A:B6:98:0D:B4:78:C8:1D:E8:EE:B5:8C:16:E2:5B:63:0B:7B:69:CA:07:38:35:9D",
+        "FE:D7:2A:2D:99:D5:8A:CC:15:90:74:FE:6E:41:83:48:49:24:58:17:43:31:59:B0:17:AC:3F:9E:DF:65:F8:5A"
+      ]
+    }
+  }
+]
