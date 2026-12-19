@@ -13,10 +13,11 @@ for (const name of ['index.html', 'admin.html', 'terms.html', 'privacy.html', 'a
   await cp(path.join(root, name), path.join(out, name), { recursive: true });
 }
 await writeFile(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-// 안드로이드 TWA 전체화면용 Digital Asset Links. 테스트 서명 지문만 있다.
+// 안드로이드 TWA 전체화면용 Digital Asset Links. 원본은 저장소 루트 .well-known/assetlinks.json
+// (구글 플레이 앱 서명·업로드 키 지문 + 테스트 서명 지문). android/assetlinks/staging.assetlinks.json 은 더 이상 복사하지 않는다.
 // 운영 빌드(tools/build_production_assets.mjs)에는 복사하지 않는다.
 await mkdir(path.join(out, '.well-known'), { recursive: true });
-await cp(path.join(root, 'android/assetlinks/staging.assetlinks.json'), path.join(out, '.well-known/assetlinks.json'));
+await cp(path.join(root, '.well-known/assetlinks.json'), path.join(out, '.well-known/assetlinks.json'));
 // 기기 캐시: 서비스 워커(sw.js)는 루트에서만 전체 범위를 잡을 수 있음 + 자산 목록(내용 해시)
 await cp(path.join(root, 'sw.js'), path.join(out, 'sw.js'));
 const assets = await buildAssetManifest(out);
