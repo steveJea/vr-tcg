@@ -121,7 +121,7 @@
 
   async function open() {
     if (window.VRUnlocks && !window.VRUnlocks.guard('dispatch')) return;
-    const box = shell('🧭 파견'); box.querySelector('.dbody').innerHTML = '<div class="dsp-empty">불러오는 중...</div>';
+    const box = shell('🧭 파견'); box.querySelector('.dbody').innerHTML = '<div class="dsp-empty">불러오는 중이에요…</div>';
     try { await load(); } catch (e) { box.querySelector('.dbody').innerHTML = `<div class="dsp-empty">${off ? '🔒 파견' : esc(errText(e))}</div>`; return; }
     draw();
   }

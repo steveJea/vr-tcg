@@ -11,8 +11,15 @@ assert.match(story, /const plv = serverMode \? \+\(window\.VRPlayer\?\.now\?\.\(
 // 2) 전투 카드는 서버 스냅샷 레벨로 (boosted 전에)
 assert.match(story, /const snapLv = new Map\(\(serverMode && Array\.isArray\(storySession\?\.snapshot\?\.cards\)/);
 assert.match(story, /\.map\(atSnap\)\.map\(o => gearOn\(mul\(\{ \.\.\.boosted\(o\)/);
-// 서버 시작 함수는 시트 레벨 없는 게스트를 플레이어 레벨(lv)로 저장
-assert.match(rd('../supabase/security_phase2_clears.sql'), /'guest',true,'level',coalesce\(\(pp->'fixedLevel'->>cid\)::int,case when not forced @> to_jsonb\(cid\) then \(cfg->'loanLevel'->>cid\)::int end,\(pp->'levels'->>cid\)::int,lv\)\)/);
+// 디버그 91b: 게스트 = 스테이지가 정한 레벨(fixedLevel/loanLevel/levels)이 있으면 그 레벨, 없으면 플레이어 레벨(lv), 단 등급 한도 레벨까지
+const sql = rd('../supabase/security_phase2_clears.sql');
+assert.match(sql, /debug 91b: story guest card level/);
+assert.match(sql, /\(pp->'levels'->>cid\)::int,greatest\(1,least\(lv,public\._story_cap\(/);
+assert.doesNotMatch(sql, /story floorLv \(js\/story\.js partyOf\)/);
+// 게스트 기본 레벨은 등급 한도 레벨을 넘지 않음
+assert.match(story, /g\.level = Math\.max\(1, Math\.min\(lvCap\(g\), plv > 0/);
+// 보유 필수 카드는 시트 레벨로 올리지 않음
+assert.doesNotMatch(story, /floorLv\(/);
 
 // 3) 엔진: 같은 행동 기록이라도 게스트 레벨이 다르면 결과가 갈림 → 레벨을 맞추면 같음
 const html = rd('../index.html'), ctx = vm.createContext({ window: {} });
@@ -32,7 +39,7 @@ function play(lv62, seed) {   // 탐욕 플레이: 소환 → 스킬/공격 → 
     for (let pass = 0; pass < 3; pass++) for (let i = 0; i < 5; i++) {
       const r = run(s, acts); if (r.win || !r.debug) return { acts, r };
       const u = r.debug.me.units[i]; if (!u) continue;
-      if ((skills[u.id] || []).filter(x => x.mode === 'active').some(sk => add({ t, k: 'skill', i, s: sk.name }))) continue;
+      if ((skills[u.id] || []).filter(x => x.mode === 'active' && x.name !== '우습네요').some(sk => add({ t, k: 'skill', i, s: sk.name }))) continue;   // 12/14: 김신현 [우습네요](흡혈 도발)는 빼고 — 쓰면 게스트 레벨과 상관없이 이겨 레벨 차이 검사가 안 됨
       r.debug.ai.units.some((f, g) => f.hp > 0 && add({ t, k: 'atk', i, g }));
     }
     const r = run(s, acts); if (r.win) return { acts, r };

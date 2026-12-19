@@ -68,7 +68,7 @@
     if (!visible($('start-screen')) || visible($('story-screen')) || window.VRPages?.depth) return false;
     if (window.__storyVideo?.el?.isConnected || Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended)) return false;
     if (window.VRGnb?.busy?.() || visible($('game')) || visible($('intro')) || visible($('story-intro'))) return false;
-    return !Array.from(document.querySelectorAll('#gr-vid,.story-vcut,.story-ovp,#story-video,.pvp-vsx,#pvp-play,.gr-forced,.gem-pop,#story-pop,#camp-ov,#dispatch-ov,#pvp-modal,#guild-modal,#fr-pop,[role="dialog"]:not(#unlock-intro)')).some(el => !el.closest('.hidden,[hidden]') && getComputedStyle(el).display !== 'none');
+    return !Array.from(document.querySelectorAll('.story-vcut,.story-ovp,#story-video,.pvp-vsx,#pvp-play,.gr-forced,.gem-pop,#story-pop,#camp-ov,#dispatch-ov,#pvp-modal,#guild-modal,#fr-pop,[role="dialog"]:not(#unlock-intro)')).some(el => !el.closest('.hidden,[hidden]') && getComputedStyle(el).display !== 'none');
   }
   async function rpc(name, args) {
     const c = window.VRCloud; if (!c?.user || !c?.sb) throw Error('login required');

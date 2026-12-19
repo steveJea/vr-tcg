@@ -160,3 +160,33 @@ export function statusDecor(u) {
   if (s.taunt) h += `<span class="stfx-t-emblem${ASSET.taunt_icon ? ' has-img' : ''}"${ASSET.taunt_icon ? ` style="background-image:url('${ASSET.taunt_icon}')"` : ''}></span>`;
   return h ? `<div class="stfx-decor" aria-hidden="true">${h}</div>` : '';
 }
+
+// ===== 맞는 순간 연출 (시트 12/14): 해로운 효과는 '맞는' 느낌(카드 흔들림·바깥으로 튀는 입자), 버프는 '강해지는' 느낌(위로 솟는 빛·화살표) =====
+// 연출 OFF(스킵·빨리감기·소탕)면 나오지 않음. 0.4~0.8초, CSS 만 사용
+const IMPACT = {
+  poison: { c: '#4ade80', bad: 1 }, burn: { c: '#fb923c', bad: 1 }, bleed: { c: '#ef4444', bad: 1 }, confuse: { c: '#c084fc', bad: 1 },
+  mpDown: { c: '#60a5fa', bad: 1 }, down: { c: '#a1a1aa', bad: 1, arrow: 'down' }, strip: { c: '#f472b6', bad: 1 }, debuffUp: { c: '#a855f7', bad: 1, arrow: 'down' },
+  mpUp: { c: '#60a5fa', inward: 1 }, atkUp: { c: '#f87171', arrow: 'up' }, defUp: { c: '#38bdf8', arrow: 'up' }, buff: { c: '#fcd34d', arrow: 'up' },
+  undying: { c: '#fbbf24' }, immune: { c: '#f8fafc' }, cleanse: { c: '#a7f3d0' }, cdDown: { c: '#67e8f9', spin: 1 }, counterKill: { c: '#dc2626' },
+};
+const impLast = new WeakMap();
+export const isImpactKind = k => k in IMPACT;
+export function impactFx(el, kind) {
+  const m = IMPACT[kind];
+  if (!el || !m || opt.off() || opt.quick() || !el.isConnected) return;
+  const now = performance.now(), seen = impLast.get(el) || {};
+  if (now - (seen[kind] || 0) < 180) return;   // 같은 카드·같은 효과가 한꺼번에 여러 번 와도 한 번만
+  seen[kind] = now; impLast.set(el, seen);
+  const r = rectOf(el); if (!r.width) return;
+  const col = d => d.style.setProperty('--c', m.c);
+  spawn(`stfx-imp-ring ${m.bad ? 'bad' : 'good'}${m.spin ? ' spin' : ''}`, r, m.bad ? 480 : 640, col);
+  const n = isIOS() ? 4 : 7;
+  for (let i = 0; i < n; i++) spawn(`stfx-imp-p ${m.bad ? 'bad' : m.inward ? 'in' : 'good'}`, r, 620, d => { col(d);
+    if (m.bad || m.inward) { const a = Math.random() * Math.PI * 2, s = 28 + Math.random() * 46; d.style.setProperty('--dx', Math.cos(a) * s + 'px'); d.style.setProperty('--dy', Math.sin(a) * s + 'px'); }
+    else { d.style.setProperty('--dx', ((Math.random() - .5) * r.width * .8) + 'px'); d.style.setProperty('--dy', (-(r.height * .35 + Math.random() * 30)) + 'px'); }
+    d.style.animationDelay = Math.round(i * 35) + 'ms'; });
+  if (m.arrow) for (let i = 0; i < 3; i++) spawn(`stfx-imp-arrow ${m.arrow}`, r, 700, d => { col(d); d.style.setProperty('--dx', ((i - 1) * r.width * .28) + 'px'); d.style.animationDelay = (i * 70) + 'ms'; });
+  const c = m.bad ? 'stfx-jolt' : 'stfx-rise';
+  el.classList.remove('stfx-jolt', 'stfx-rise'); restart(el, c);
+  setTimeout(() => el.classList.remove(c), m.bad ? 420 : 600);
+}

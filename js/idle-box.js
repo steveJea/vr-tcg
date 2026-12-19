@@ -68,7 +68,7 @@
     const pop = document.createElement('div'); pop.className = 'gem-pop idle-pop';
     const draw = () => {
       const s = cache;
-      if (!s) { pop.innerHTML = '<div class="gem-panel daily-panel idle-panel">불러오는 중...</div>'; return; }
+      if (!s) { pop.innerHTML = '<div class="gem-panel daily-panel idle-panel">불러오는 중이에요…</div>'; return; }
       const p = s.pending || {}, rate = s.rate || {}, b = s.boost || {};
       const pct = Math.min(100, Math.round((Number(s.hours) || 0) / (Number(s.max_hours) || 8) * 100));
       pop.innerHTML = `<div class="gem-panel daily-panel idle-panel" role="dialog" aria-label="방치 보상"><button class="gem-x" data-x aria-label="닫기">✕</button>

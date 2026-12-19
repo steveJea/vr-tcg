@@ -85,7 +85,7 @@
   function open() {
     document.querySelector('.daily-pop:not(.vr-in-page)')?.remove();
     const pop = document.createElement('div'); pop.className = 'gem-pop daily-pop';
-    const draw = () => { const s = cache; if (!s && !week) { pop.innerHTML = '<div class="gem-panel daily-panel">불러오는 중...</div>'; return; }
+    const draw = () => { const s = cache; if (!s && !week) { pop.innerHTML = '<div class="gem-panel daily-panel">불러오는 중이에요…</div>'; return; }
       const tabs = TABS.filter(t => t.get());
       if (!tabs.some(t => t.id === tab)) tab = tabs[0]?.id || 'daily';
       const cur = tabs.find(t => t.id === tab), src = cur?.get() || null, ready = readyMissions(src);

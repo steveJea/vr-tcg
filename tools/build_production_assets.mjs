@@ -24,11 +24,13 @@ console.log(`기기 캐시 목록: ${Object.keys(assets.files).length}개 · ${(
 // 그림·보이스 (#582): 10분은 그대로 쓰고, 그 뒤 하루는 캐시 것을 바로 쓰며 뒤에서 새로 확인. sw.js·자산 목록은 매번 서버 확인.
 const MEDIA_CACHE = 'public, max-age=600, stale-while-revalidate=86400';
 const mediaRules = ['/data/fx/*', '/data/event/*', '/data/voice/*', '/img/*'].map(p => `${p}\n  Cache-Control: ${MEDIA_CACHE}\n`).join('');
+// 보이스 한글 자막 파일은 매번 서버에 확인 (자막 수정이 바로 보이게)
+const koSubRules = '/data/voice/ko*.json\n  Cache-Control: no-cache\n';
 const swRules = ['/sw.js', '/asset-manifest.json'].map(p => `${p}\n  Cache-Control: no-cache\n`).join('');
 const manifestRules = '/manifest.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: no-cache\n';
 // 구글 앱 링크 검사기가 JSON 을 바로 받아야 한다. 리다이렉트 없이, 캐시에 오래 남기지 않음.
 const assetLinksRules = '/.well-known/assetlinks.json\n  Content-Type: application/json\n  Cache-Control: no-cache\n';
 // Only the candidate workers.dev host is noindex. This is not a TEST badge,
 // staging robots.txt, or a global production-domain search exclusion.
-await writeFile(path.join(out, '_headers'), 'https://vr-tcg-prod.notcold.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n' + mediaRules + swRules + manifestRules + assetLinksRules);
+await writeFile(path.join(out, '_headers'), 'https://vr-tcg-prod.notcold.workers.dev/*\n  X-Robots-Tag: noindex, nofollow\n' + mediaRules + koSubRules + swRules + manifestRules + assetLinksRules);
 console.log('운영 콘텐츠 후보 준비 완료 (.production-dist). DNS/Pages/DB 변경 없음.');

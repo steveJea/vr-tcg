@@ -1,2 +1,2 @@
 // GENERATED: node tools/build_phase3_engine.mjs
-export const PVP_ENGINE_VERSION = "0817368ce9d9565a34e092ca9a6634dc0c72981ad7ac59744fb401662f380c31";
+export const PVP_ENGINE_VERSION = "307ac728c1307af0b2bb7df84394a7ac08a99009a6c80a8c9b264c6d112f63a8";

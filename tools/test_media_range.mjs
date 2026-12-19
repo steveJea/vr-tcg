@@ -53,7 +53,7 @@ async function run({ url = '/video/opening.mp4', method = 'GET', headers = {}, s
 }
 for (const [url, value, start, end] of [
   ['/video/opening.mp4', 'bytes=0-1', 0, 1], ['/video/story/ch1.mp4', 'bytes=99-200', 99, 200],
-  ['/data/fx/mr/10060_1.mp4', 'bytes=500-', 500, 1023], ['/img/gacha/video/v1/a.mp4', 'bytes=-17', 1007, 1023],
+  ['/data/fx/mr/10060_1.mp4', 'bytes=500-', 500, 1023], ['/video/summon/a.mp4', 'bytes=-17', 1007, 1023],
   ['/audio/a.mp3', 'bytes=12-25', 12, 25], ['/data/voice/a.mp3', 'bytes=0-999999', 0, 1023],
 ]) {
   const r = await run({ url, headers: { Range: value } });

@@ -4,7 +4,9 @@
 // 원화(KRW) 상품: 실결제(PG) 연결 전이라 테스트 서버에서만 '테스트 지급'(shop_buy). 운영은 상점 페이지 자체가 꺼져 있음.
 // 심연석 상점: shop_gem_buy(수량) · 장비 9칸 shop_gear_buy (매일 00시 KST 교체, 칸당 하루 1회). 무료 심연석부터 씀.
 (() => {
-  const TABS = [['pass', '시즌패스'], ['charge', '심연석 패키지'], ['pack', '아이템 패키지'], ['gem', '심연석 상점'], ['summon', '인재 소환'], ['popup', '팝업스토어']];
+  const TABS = [['pass', '시즌패스'], ['charge', '심연석 패키지'], ['pack', '아이템 패키지'], ['gem', '심연석 상점'], ['soul', '영혼석 상점'], ['summon', '인재 소환'], ['popup', '팝업스토어']];
+  const soulOn = () => !!window.VRSoulstone && !window.VRSoulstone.missing;   // 영혼석 상점 (js/soulstone.js · SQL 실행 전엔 숨김)
+  const tabsNow = () => TABS.filter(([id]) => id !== 'soul' || soulOn());
   const missing = e => /PGRST202|PGRST205|42883|42P01|Could not find|does not exist|shop unavailable/i.test(`${e?.code} ${e?.message}`);
   const n = v => Number(v || 0).toLocaleString('ko-KR');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -13,6 +15,7 @@
   // 상점은 테스트 서버 전용. 운영에서는 상점 페이지를 열지 않고 예전 심연석 팝업을 쓴다.
   const on = () => !!(window.__SHOP_MOCK || window.VRCloud?.isStaging === true);
   const GEM = '<img class="ui-ic" src="img/ui/guild/cur_gem.webp" alt="">', TK = '<img class="ui-ic" src="img/ui/ticket.webp" alt="">', SPT = '<img class="ui-ic" src="img/ui/ticket_special.webp" alt="" onerror="this.onerror=null;this.src=\'img/ui/ticket.webp\'">';
+  const STK = '<img class="ui-ic tk-sig" src="img/ui/ticket.webp" alt="">', SSTK = '<img class="ui-ic tk-sig sp" src="img/ui/ticket_special.webp" alt="">';   // 증표 소환권 (색만 다르게)
   const DRK = '<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크">', DRF = '<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크">';   // 유료 = 금색 · 무료 = 초록
   const drk = h => h.replace(/유료 드링크/g, `${DRK}<span class="drk-name paid">유료 드링크</span>`).replace(/무료 드링크/g, `${DRF}<span class="drk-name free">무료 드링크</span>`);
   const BANNER = { pass: 'img/ui/shop/pass_banner.webp', popup: 'img/ui/shop/popup_banner.webp' };   // 그림순이 최종본 (1080×360)
@@ -51,7 +54,7 @@
     const label = done || (test ? `${n(p.price_krw)}원 · 테스트 지급` : '결제 준비 중');
     const x2 = p.tab === 'charge' && p.first_open ? '<span class="shop-x2">첫 구매 ×2</span>' : '';
     const ui = f => `<img class="ui-ic" src="img/ui/${f}.webp" alt="">`;
-    const ic = p.tab === 'charge' ? GEM : p.tab === 'pass' ? ui('star') : p.tab === 'popup' ? ui('reward') : p.grant?.special_tickets ? SPT : p.grant?.tickets ? TK : ui('level_up');
+    const ic = p.tab === 'charge' ? GEM : p.tab === 'pass' ? ui('star') : p.tab === 'popup' ? ui('reward') : p.grant?.sigil_sp_tickets ? SSTK : p.grant?.sigil_tickets ? STK : p.grant?.special_tickets ? SPT : p.grant?.tickets ? TK : ui('level_up');
     return `<article class="shop-card shop-${esc(p.tab)}">${x2}<div class="shop-card-h"><span class="shop-ic">${ic}</span><b${p.grant?.special_tickets ? ' class="tk-name sp"' : p.grant?.tickets && p.tab === 'pack' ? ' class="tk-name prem"' : ''}>${esc(p.name)}</b></div>
       ${p.tab === 'charge' ? `<p class="shop-bonus">${esc(gemText(p))}</p>` : `<p>${drk(esc(p.blurb))}</p>`}
       <p class="shop-price">${n(p.price_krw)}원</p>${limitText(p)}
@@ -87,8 +90,8 @@
     }).join('') + '<p class="shop-note">✓ 받음 · 📮 우편함에 있음 · 오늘 · 예정 — 매일 보상은 우편함으로 와요 (보관 기한 없음, 접속 안 한 날도 쌓여요).</p>';
   }
   function gemTab() {
-    const items = cache?.gem_items || [], gear = cache?.gear || [], R = cache?.gear_rates || {};
-    const icOf = g => g.grant?.special_tickets ? SPT : g.grant?.tickets ? TK : g.grant?.drink ? DRK : GEM;
+    const items = cache?.gem_items || [], gear = cache?.gear || [];
+    const icOf = g => g.grant?.sigil_sp_tickets ? SSTK : g.grant?.sigil_tickets ? STK : g.grant?.special_tickets ? SPT : g.grant?.tickets ? TK : g.grant?.drink ? DRK : GEM;
     const rows = items.map(g => { const k = qty[g.sku] || 1;
       return `<div class="shop-qrow"><span class="shop-ic">${icOf(g)}</span><div class="shop-qmeta"><b${g.grant?.special_tickets ? ' class="tk-name sp"' : g.grant?.tickets ? ' class="tk-name prem"' : ''}>${g.grant?.drink ? `<span class="drk-name paid">${esc(g.name)}</span>` : esc(g.name)}</b><small>${GEM}${n(g.price)} / 1개</small></div>
         <div class="shop-qty"><button type="button" data-q="${esc(g.sku)}" data-d="-1" aria-label="빼기">−</button><input type="number" inputmode="numeric" min="1" max="${g.max_qty | 0}" value="${k}" data-qi="${esc(g.sku)}" aria-label="${esc(g.name)} 수량"><button type="button" data-q="${esc(g.sku)}" data-d="1" aria-label="더하기">＋</button></div>
@@ -96,15 +99,15 @@
     const cells = gear.map(g => `<button type="button" class="shop-gear g-${esc(g.grade)} ${g.bought ? 'sold' : ''}" data-gear="${g.slot_no | 0}" ${g.bought ? 'disabled' : ''}>
         <span class="shop-gear-g">${esc(g.grade)}</span><img src="${gearIcon(g)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(g.name)}</b>
         <small>${g.bought ? '구매 완료' : `${GEM}${n(g.price)}`}</small></button>`).join('');
-    const wt = ['HR', 'SR', 'UR'].reduce((t, k) => t + (R[k]?.weight | 0), 0);
-    const rate = wt ? ['HR', 'SR', 'UR'].filter(k => R[k]).map(k => `${k} ${Number(((R[k].weight | 0) / wt * 100).toFixed(2))}%`).join(' · ') : '';   // 가중치 합 1000 → 95 · 4.9 · 0.1
     return `<p class="shop-note">무료 심연석을 먼저 써요 · 원하는 수량을 골라 사세요.</p><div class="shop-qlist">${rows}</div>
-      <h3 class="shop-sub">오늘의 장비 <small>매일 00시(한국 시간) 바뀌어요 · 칸마다 하루 1번${rate ? ` · ${rate}` : ''}</small></h3>
+      <button type="button" class="shop-go shop-sgacha" data-sgacha>증표 뽑기</button>
+      <h3 class="shop-sub">오늘의 장비 <small>매일 00시(한국 시간) 바뀌어요 · 칸마다 하루 1번</small></h3>
       <div class="shop-gears">${cells || '<div class="shop-empty">장비를 불러오지 못했어요.</div>'}</div>`;
   }
   function body() {
     if (!cache) return '<div class="shop-err">상점 정보를 불러오지 못했어요.</div>';
     if (tab === 'gem') return gemTab();
+    if (tab === 'soul') return '<div class="ss-shop" data-ss-host></div>';
     const list = (cache.products || []).filter(p => p.tab === tab);
     const banner = BANNER[tab] ? `<div class="shop-banner shop-banner-${tab}"><img src="${BANNER[tab]}" alt="" onerror="this.parentNode.classList.add('miss')"></div>` : '';
     const note = tab === 'pack' ? '<div class="shop-pack-head"><span class="shop-note">스페셜 소환권은 픽업 소환에 써요</span><button type="button" class="shop-rates" data-sp-rates>확률</button></div>'
@@ -151,15 +154,18 @@
   }
   function paint() {
     if (!host) return;
+    if (tab === 'soul' && !soulOn()) tab = 'gem';
     const c = cache || {};
     host.innerHTML = `<div class="shop" data-clarity-mask="true"><div class="shop-bal"><span>${GEM}<b>${n(c.gem)}</b><small>무료 ${n(c.free)} · 유료 ${n(c.paid)}</small></span>
       <span class="shop-tk">${TK}${n(c.tickets)} ${SPT}${n(c.special_tickets)}</span><button type="button" class="shop-mailbtn" data-mail aria-label="우편함">📮</button></div>
-      <p class="shop-mailnote">구매한 상품은 모두 📮 우편함으로 와요.</p>
-      <div class="shop-tabs" role="tablist">${TABS.map(([id, name]) => `<button type="button" role="tab" data-tab="${id}" class="${tab === id ? 'on' : ''} ${id === 'summon' ? 'out' : ''}">${name}${id === 'summon' ? ' ↗' : ''}</button>`).join('')}</div>${body()}</div>`;
+      ${tab === 'soul' ? '' : '<p class="shop-mailnote">구매한 상품은 모두 📮 우편함으로 와요.</p>'}
+      <div class="shop-tabs" role="tablist">${tabsNow().map(([id, name]) => `<button type="button" role="tab" data-tab="${id}" class="${tab === id ? 'on' : ''} ${id === 'summon' ? 'out' : ''}">${name}${id === 'summon' ? ' ↗' : ''}</button>`).join('')}</div>${body()}</div>`;
     host.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { if (b.dataset.tab === 'summon') return goSummon(); tab = b.dataset.tab; paint(); });
     host.querySelectorAll('[data-sku]').forEach(b => b.onclick = () => buy(b.dataset.sku));
     host.querySelectorAll('[data-gem-item]').forEach(b => b.onclick = () => buyGem(b.dataset.gemItem));
     host.querySelectorAll('[data-gear]').forEach(b => b.onclick = () => buyGear(+b.dataset.gear));
+    host.querySelector('[data-sgacha]')?.addEventListener('click', () => window.VRGear?.sigilGacha?.());
+    { const ss = host.querySelector('[data-ss-host]'); if (ss) window.VRSoulstone.mount(ss); }
     host.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const g = (cache?.gem_items || []).find(x => x.sku === b.dataset.q); if (!g) return; qty[g.sku] = Math.max(1, Math.min(g.max_qty | 0 || 99, (qty[g.sku] || 1) + (+b.dataset.d))); paint(); });
     host.querySelectorAll('[data-qi]').forEach(i => i.onchange = () => { const g = (cache?.gem_items || []).find(x => x.sku === i.dataset.qi); if (!g) return; qty[g.sku] = Math.max(1, Math.min(g.max_qty | 0 || 99, Math.floor(+i.value) || 1)); paint(); });
     host.querySelectorAll('[data-mail]').forEach(b => b.onclick = openMail);

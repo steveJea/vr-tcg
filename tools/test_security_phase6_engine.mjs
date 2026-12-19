@@ -48,7 +48,7 @@ assert.match(sweepFn, /story-tower-verify-v6/);
 assert.match(sweepFn, /settleSweep\(session\)/);
 assert.match(sweepFn, /replayNotReady/);
 assert.match(quest, new RegExp(ENGINE_VERSION));
-assert.match(sweepFn, /VRBattleSession\.finish/);
+assert.doesNotMatch(sweepFn, /VRBattleSession\.finish/);
 
 let losses = 0, wins = 0;
 for (let seed = 1; seed <= 12; seed++) {

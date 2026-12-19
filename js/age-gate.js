@@ -29,6 +29,7 @@ function css() {
   #age-gate-box .ag-err{color:#fecaca;font-size:12px;min-height:1.4em}
   #age-gate-box .ag-code{color:#fca5a5;font-size:11px;opacity:.8;margin:0 0 8px;word-break:break-all}
   #age-gate-box button{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(251,191,36,.35);background:#f59e0b;color:#1a1200;font-weight:800;font-size:14px;cursor:pointer}
+  #age-gate-box button.ag-out{margin-top:8px;background:transparent;color:#fde68a}
   #age-gate-box button:disabled{opacity:.45;cursor:not-allowed}`;
   document.head.appendChild(c);
 }
@@ -45,8 +46,11 @@ export function showBlocked({ sb, enabled = IDV_ENABLED } = {}) {
     <p>이 게임은 만 19세 미만 이용 불가입니다. 본인인증으로 연령을 확인한 뒤에 이용할 수 있어요.</p>
     <p class="ag-note">${canVerify ? '휴대폰 본인인증 창이 열리면 안내에 따라 완료해 주세요.' : otherProdHost ? '본인인증은 공식 주소에서만 할 수 있어요. <a href="https://ag.violenceroyale.com/" style="color:#fbbf24">ag.violenceroyale.com</a> 에서 같은 계정으로 로그인해 인증해 주세요.' : '인증 연동은 준비 중입니다. 지금은 게임을 진행하거나 결제할 수 없어요.'}</p>
     ${canVerify ? '<p class="ag-err" id="age-gate-err"></p><p class="ag-code" id="age-gate-code"></p><button type="button" class="ag-go">본인인증하기</button>' : ''}
+    <button type="button" class="ag-out">로그아웃</button>
   </div>`;
   document.body.appendChild(ov);
+  const leave = () => { ov.remove(); const out = window.VRCloud?.logout; if (typeof out === 'function') out(); };
+  ov.querySelector('.ag-out').onclick = leave;
   if (!canVerify || !sb) return Promise.resolve(false);
   return new Promise(resolve => {
     const btn = ov.querySelector('.ag-go'), err = ov.querySelector('#age-gate-err'), code = ov.querySelector('#age-gate-code');

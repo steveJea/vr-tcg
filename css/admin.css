@@ -35,7 +35,7 @@
 .ad-mtoggle{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}
 .ad-mtoggle input{width:18px;height:18px}
 .ad-mlab{display:block;margin:8px 0 4px;font-size:12px;opacity:.8}
-.ad-mform textarea,.ad-mform input[type=datetime-local],.ad-mform input[type=text],.ad-mform select{width:100%;box-sizing:border-box;background:#0f0c18;color:#eee;border:1px solid #3b2f63;border-radius:8px;padding:8px;font:inherit}
+.ad-mform textarea,.ad-mform input[type=datetime-local]{width:100%;box-sizing:border-box;background:#0f0c18;color:#eee;border:1px solid #3b2f63;border-radius:8px;padding:8px;font:inherit}
 .ad-mform input[type=datetime-local]{max-width:260px;color-scheme:dark}
 
 /* 문의 */

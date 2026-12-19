@@ -28,7 +28,7 @@ try {
     await delay(100);
   }
   const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n');
-  const samples = ['video/opening.mp4', ...['video/story/', 'data/fx/mr/', 'img/gacha/video/v1/', 'audio/', 'data/voice/', 'data/event/'].map(prefix => files.find(p => p.startsWith(prefix) && /\.(mp3|mp4)$/.test(p)))];
+  const samples = ['video/opening.mp4', ...['video/story/', 'data/fx/mr/', 'video/summon/', 'audio/', 'data/voice/', 'data/event/'].map(prefix => files.find(p => p.startsWith(prefix) && /\.(mp3|mp4)$/.test(p)))];
   assert.equal(samples.length, 7); assert.ok(samples.every(Boolean));
   for (const name of samples) {
     const size = (await stat(path.join(dist, name))).size;

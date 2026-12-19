@@ -40,8 +40,9 @@ assert(upgradedSkills > 0, 'real numeric skill-level maps must exercise the rest
   const id = '10118', c = byId(id), o = { id, level: 20, ex: 1, exb: 10, boost: { ATK: 7 }, gear: [{ stat: 'atk', pct: 10, plus: 0, opts: [] }], sigil: 5 };
   for (const mode of ['pvp', 'war', 'raid']) {
     const s = snapCard(o, byId, mode);
-    assert.equal(s.ATK, Math.round(expected(c, o, 'ATK') * (mode === 'raid' ? 1.10 : 1.05)));
-    assert.equal(s.sigil.plus, mode === 'raid' ? 5 : 3); assert.equal(s.slv, 20);
+    // 증표 v2 동생의 머리핀: 공 누적 LV4 25% · LV6 45% (PvP·war 50%)
+    assert.equal(s.ATK, Math.round(Math.round(expected(c, o, 'ATK') * (mode === 'raid' ? 1.10 : 1.05)) * (mode === 'raid' ? 1.45 : 1.125)));
+    assert.equal(s.sigil.lv, mode === 'raid' ? 5 : 3); assert.equal(s.slv, 20);
   }
 }
 const hr = pool.filter(c => ['NORMAL', 'RARE', 'HIGH RARE'].includes(c.grade));

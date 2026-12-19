@@ -47,7 +47,7 @@
   // ctx.after: 받은 뒤 부를 함수 (우편함에서 열었으면 우편함 다시 그리기)
   function open(ctx = {}) {
     if (!user()) {
-      shell(`<h2 class="wd-title" id="cp-title">🎁 쿠폰 입력</h2><p class="wd-p">쿠폰은 <b>로그인한 계정</b>만 사용할 수 있어요.</p><p class="wd-p">게스트로 플레이 중이라면 먼저 계정을 연결해 주세요.</p>
+      shell(`<h2 class="wd-title" id="cp-title">🎁 쿠폰 입력</h2><p class="wd-p">쿠폰은 <b>로그인한 계정</b>만 사용할 수 있어요.</p>
         <div class="wd-row"><button type="button" class="wd-no" data-cp-close>닫기</button><button type="button" class="main-btn" id="cp-login">로그인</button></div>`);
       $('cp-login').onclick = () => { close(); cloud()?.login?.(); };
       return;

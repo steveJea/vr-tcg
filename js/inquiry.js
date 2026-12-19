@@ -96,7 +96,7 @@
   }
 
   async function openMine(tabs) {
-    const ov = shell(`<h2 class="wd-title" id="iq-title">💬 문의하기</h2>${tabs}<div id="iq-mine" class="iq-mine"><p class="wd-p">불러오는 중...</p></div><div class="wd-row"><button type="button" class="wd-no" data-iq-close>닫기</button></div>`);
+    const ov = shell(`<h2 class="wd-title" id="iq-title">💬 문의하기</h2>${tabs}<div id="iq-mine" class="iq-mine"><p class="wd-p">불러오는 중이에요…</p></div><div class="wd-row"><button type="button" class="wd-no" data-iq-close>닫기</button></div>`);
     ov.querySelectorAll('[data-iq-view]').forEach(b => b.onclick = () => open(b.dataset.iqView));
     const box = $('iq-mine');
     try {

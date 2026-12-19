@@ -63,7 +63,7 @@ document.querySelector('[data-gem-item="gem_drink"]').click();await wait(()=>cal
 assert.deepEqual(JSON.parse(JSON.stringify(calls.find(c=>c.name==='shop_gem_buy').args)),{p_sku:'gem_drink',p_qty:3});
 await wait(()=>document.querySelectorAll('.shop-gear').length===9);
 assert.equal(document.querySelectorAll('.shop-gear').length,9);assert.equal(document.querySelector('[data-gear="1"]').disabled,true);
-assert.match(document.body.textContent,/HR 95% · SR 4.9% · UR 0.1%/);
+assert.match(document.body.textContent,/오늘의 장비/);assert.match(document.body.textContent,/매일 00시\(한국 시간\) 바뀌어요 · 칸마다 하루 1번/);assert.doesNotMatch(document.body.textContent,/HR 95% · SR 4.9% · UR 0.1%/);assert.doesNotMatch(document.body.textContent,/gear_rates/);
 // paid drink = gold icon + gold label in gem shop
 assert.ok(document.querySelector('.shop-qrow img[src="img/ui/cur_drink_paid.webp"]'),'paid drink icon');assert.ok(document.querySelector('.shop-qmeta .drk-name.paid'),'paid drink label');
 document.querySelector('[data-gear="9"]').click();await wait(()=>calls.some(c=>c.name==='shop_gear_buy'));

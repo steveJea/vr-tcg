@@ -10,11 +10,14 @@ const ARCADE_ERR = {
   'invalid arcade options': '아케이드 설정을 확인해 주세요.',
   'login required': '로그인이 필요해요',
   'session not found': '전투 세션을 찾지 못했어요. 다시 시작해 주세요.',
+  'illegal or incomplete': '전투 기록을 확인하지 못했어요. 다시 시도해 주세요.',
+  'server settlement failed': '결과를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.',
+  'invalid request': '요청을 확인하지 못했어요. 다시 시도해 주세요.',
 };
 export function arcadeUserError(e) {
   const m = String(e?.message || e || '');
   for (const [k, v] of Object.entries(ARCADE_ERR)) if (m.includes(k)) return v;
-  return m;
+  return /^[\x00-\x7f]*$/.test(m) ? '결과를 확인하지 못했어요. 다시 시도해 주세요.' : m;
 }
 const cloud=owner=>{const c=window.VRCloud;if(!c?.sb||!c.user)throw Error('로그인이 필요해요');if(owner&&owner!==c.user.id)throw Object.assign(Error('로그인 계정이 바뀌었어요'),{code:'account-changed'});return c;};
 const key=owner=>'vrArcade.pendingV5:'+owner;
@@ -35,13 +38,13 @@ async function rpc(body,owner,until=Date.now()+REQUEST_WINDOW_MS){
   try{
    const {data,error}=await beforeDeadline(()=>c.sb.functions.invoke('arcade-verify-v5',{body}),until);cloud(owner);
    if(error){
-    let d;try{d=await beforeDeadline(()=>error.context?.json(),until);}catch(e){if(e.code==='ARCADE_TIMEOUT')throw e;}
+    let d;try{const ctx=error.context;const txt=ctx&&typeof ctx.text==='function'?await beforeDeadline(()=>(typeof ctx.clone==='function'?ctx.clone():ctx).text(),until):ctx&&typeof ctx.json==='function'?JSON.stringify(await beforeDeadline(()=>ctx.json(),until)):'';try{d=txt?JSON.parse(txt):undefined;}catch{d=undefined;}}catch(e){if(e.code==='ARCADE_TIMEOUT')throw e;}
     const message=d?.error||error.message||'전투 검증에 실패했어요';
-    throw Object.assign(Error(message),{trace:d?.trace});
+    throw Object.assign(Error(message),{trace:d?.trace,detail:d?.detail,status:error.context?.status});
    }
    if(!data?.ok)throw Error(data?.error||'전투 검증에 실패했어요');
    return data;
-  }catch(e){cloud(owner);last=e;if(e.code==='ARCADE_TIMEOUT')throw e;}
+  }catch(e){cloud(owner);if(last){if(!e.detail&&last.detail)e.detail=last.detail;if(!e.trace&&last.trace)e.trace=last.trace;if(!e.status&&last.status)e.status=last.status;}last=e;if(e.code==='ARCADE_TIMEOUT')throw e;}
  }
  throw last;
 }
@@ -71,12 +74,26 @@ export async function startArcadeVerified(options){
  try{return await startSession(options);}finally{starting=false;}
 }
 async function startSession(options){
- const owner=cloud().user.id;let p=JSON.parse(localStorage.getItem(key(owner))||'null');
- if(p){if(p.phase==='start'){const s=await rpc(p.body,owner);p={phase:'active',session:s};save(owner,p);}
+ const owner=cloud().user.id;let recovered=false,p=JSON.parse(localStorage.getItem(key(owner))||'null');
+ // 예전 전투 버전으로 저장된 미완료 시작은 서버가 영원히 409로 거절하므로 버리고 새로 시작한다.
+ if(p?.phase==='start'&&p.body?.version!==version){save(owner,null);p=null;}
+ if(p){if(p.phase==='start'){let s;try{s=await rpc(p.body,owner);}catch(e){if(/새 전투 버전/.test(String(e?.message||''))){save(owner,null);p=null;}else throw e;}if(p){p={phase:'active',session:s};save(owner,p);}}
+  if(p){
   if(p.phase==='active'){p={phase:'finish',body:{op:'forfeit',id:p.session.id}};save(owner,p);}
-  receiptOf(await settle(p.body,owner));save(owner,null);refresh(owner);
+  // 서버가 전투 기록을 거절(422)한 미전송 결과는 다시 보내도 계속 거절되어 새 시작을 막으므로, 포기 처리로 바꿔 정리한다.
+  try{receiptOf(await settle(p.body,owner));}catch(e){
+   if(p.body?.op==='finish'&&/illegal or incomplete/.test(String(e?.message||''))){p={phase:'finish',body:{op:'forfeit',id:p.body.id}};save(owner,p);receiptOf(await settle(p.body,owner));}
+   else throw e;
+  }
+  save(owner,null);refresh(owner);recovered=true;
+ }}
+ const body={op:'start',request:crypto.randomUUID(),options,version};save(owner,{phase:'start',body});
+ let r;try{r=await rpc(body,owner);}catch(e){
+  // 방금 남은 전투를 정리했다면 서버의 2초 연속 시작 제한에 걸리므로 잠깐 기다렸다 같은 요청으로 한 번 더.
+  if(!recovered||!/rate limited/.test(String(e?.message||'')))throw e;
+  await new Promise(ok=>setTimeout(ok,2300));r=await rpc(body,owner);
  }
- const body={op:'start',request:crypto.randomUUID(),options,version};save(owner,{phase:'start',body});const s={...await rpc(body,owner),_owner:owner};save(owner,{phase:'active',session:s});return s;
+ const s={...r,_owner:owner};save(owner,{phase:'active',session:s});return s;
 }
 export async function finishArcadeVerified(session,actions){
  const owner=session._owner;cloud(owner);const body=actions===null?{op:'forfeit',id:session.id}:{op:'finish',id:session.id,actions};save(owner,{phase:'finish',body});

@@ -39,8 +39,8 @@
       safe(() => m?.gallery ? m.gallery() : window.VRGallery?.collection?.()),
       safe(() => m?.quest ? m.quest() : window.VRQuest?.bestFloor?.()),
       safe(() => m?.wallet ? m.wallet() : walletStatus()),
-      safe(() => m?.player ? m.player() : window.VRPlayer?.status?.(true)),
-      safe(() => m?.gem ? m.gem() : window.VRGem?.status?.(true)),
+      safe(() => m?.player ? m.player() : (window.VRPlayer?.now?.() ? window.VRPlayer.status(false) : window.VRPlayer?.status?.(true))),
+      safe(() => m?.gem ? m.gem() : (window.VRGem?.now ? window.VRGem.status(false) : window.VRGem?.status?.(true))),
       safe(() => m?.guild ? m.guild() : window.VRGuild?.status?.()),
     ]);
     const pool = window.TCG?.POOL || [];
@@ -51,7 +51,7 @@
   // ---- 리더 영상 훅 ----
   const movieCache = new Map();
   // 저장소에 있는 영상만 요청한다. 없는 id 는 HEAD 로 404 를 내지 않는다.
-  const MOVIES = new Set(['10002', '10007', '10012', '10013', '10014', '10024', '10025', '10045', '10047', '10051', '10052', '10053', '10054', '10058', '10060', '10061', '10062', '10067', '10068', '10070', '10072', '10073', '10085', '10091', '10093', '10097', '10100', '10102', '10103', '10108', '10109', '10110', '10111', '10112', '10115', '10118', '10121', '10126', '10127', '10130', '10141', '10176', '10177', '10181', '10183', '10186', '10189', '10200', '10203', '10207', '10208', '10213', '10216', '10217', '10224', '10231', '10236', '10255', '10256', '10257', '10264', '10265', '10268', '10269', '10281', '10290', '10291', '10297', '10298', '10300', '10304', '10306', '10308', '10311', '10312', '10317', '10321', '10322', '10323', '10324', '10325', '10326', '10331', '10333', '10336', '10338', '10341', '10354', '10355', '10358', '10359', '10361', '10362', '10367', '10369', '10373', '10376', '10384', '10392', '10393', '10394', '10395', '10399', '10400', '10413', '10414', '10415', '10418', '10423', '10433', '10435', '10438', '10439', '10440', '10442', '10443', '10451', '10452', '10457', '10459', '10460', '10461', '10465', '10466', '10473', '10511', '10512', '10513', '10521', '10522', '10523', '10524', '10525', '10526', '10527', '10528', '10529', '10530', '10531']);
+  const MOVIES = new Set(['10002', '10007', '10012', '10013', '10014', '10024', '10025', '10045', '10047', '10051', '10052', '10053', '10054', '10058', '10060', '10061', '10062', '10067', '10068', '10070', '10072', '10073', '10085', '10091', '10093', '10097', '10100', '10102', '10103', '10108', '10109', '10110', '10111', '10112', '10115', '10118', '10121', '10126', '10127', '10130', '10141', '10176', '10177', '10181', '10183', '10186', '10189', '10200', '10203', '10207', '10208', '10213', '10216', '10217', '10224', '10231', '10236', '10255', '10256', '10257', '10264', '10265', '10268', '10269', '10281', '10290', '10291', '10297', '10298', '10300', '10304', '10306', '10308', '10311', '10312', '10317', '10321', '10322', '10323', '10324', '10325', '10326', '10331', '10333', '10336', '10338', '10341', '10354', '10355', '10358', '10359', '10361', '10362', '10367', '10369', '10373', '10376', '10384', '10392', '10393', '10394', '10395', '10399', '10413', '10414', '10415', '10418', '10423', '10433', '10435', '10438', '10439', '10440', '10442', '10443', '10451', '10452', '10457', '10459', '10460', '10461', '10465', '10466', '10473', '10511', '10512', '10513', '10521', '10522', '10523', '10524', '10525', '10526', '10527', '10528', '10529', '10530', '10531']);
   async function movieFor(id) {
     const key = String(id);
     if (movieCache.has(key)) return movieCache.get(key);
@@ -123,8 +123,8 @@
     const games = a ? a.wins + a.losses + a.draws : 0;
     return `<div class="mp-rec">
       ${s?.current ? (() => { const c = s.current; const art = window.VRStory?.chapterArt?.({ bg: c.bg || c.id, id: c.id, cover: c.cover, order: ['pc', 'm'] }) || { src: 'img/story/opening_poster.webp', pos: '' }; return `<button type="button" class="mp-story" data-nav="story" data-ch="${c.i}" aria-label="스토리 맵"><span class="mp-story-bg" style="background-image:url(${esc(art.src)})${art.pos ? `;background-position:${esc(art.pos)}` : ''}"></span>
-        <span class="mp-story-t"><small>${esc(c.title)}</small><b>${esc(c.subtitle)}</b><i>${c.phase ? `Phase.${c.phase}${c.boss ? ' · BOSS' : ''}` : `✔ ${c.done}/${c.total}`}</i></span></button>`; })() : ''}
-      <button type="button" class="mp-stat" data-nav="arcade" aria-label="아케이드로 이동"><span>아케이드 전적</span><b>${a ? `${a.wins}승 ${a.losses}패${a.draws ? ` ${a.draws}무` : ''}` : '-'}</b><small>${a && games ? `승률 ${pct(a.wins, games)}%` : '기록 없음'}</small></button>
+        <span class="mp-story-t"><small>${esc(c.title)}</small><b>${esc(c.subtitle)}</b><i>${c.phase ? `Phase.${c.phase}` : `✔ ${c.done}/${c.total}`}</i></span></button>`; })() : ''}
+      <button type="button" class="mp-stat" data-nav="arcade" aria-label="아케이드로 이동"><span>아케이드 전적</span><b>${a ? `${a.wins}승 ${a.losses}패${a.draws ? ` ${a.draws}무` : ''}` : '-'}</b><small>${a && games ? `승률 ${Math.round(a.wins / games * 100)}%` : '기록 없음'}</small></button>
       <button type="button" class="mp-stat" data-nav="quest" aria-label="시련의 탑으로 이동"><span>시련의 탑</span><b>${ctx.questBest != null ? `${ctx.questBest}층` : '-'}</b><small>최고 기록</small></button>
       <button type="button" class="mp-stat" data-nav="gallery" aria-label="갤러리로 이동"><span>갤러리</span><b>${g ? `${pct(g.have, g.total)}%` : '-'}</b><small>${g ? `${g.have}/${g.total} 수집` : ''}</small></button></div>`;
   } });
@@ -163,19 +163,8 @@
   function close() { if (window.VRPages?.current === 'mypage') return window.VRPages.closeNow(); cleanup(); const m = $('mp-modal'); if (!m) return; m.classList.add('hidden'); }
   // 페이지 시스템: 마이페이지 판을 페이지로 옮겼다가 떠날 때 돌려놓음 (BGM 복귀·영상 정지 포함). 없거나 실패하면 예전 팝업
   window.VRPages?.register?.('mypage', { title: '👤 마이페이지', render: body => { const p = ensure().querySelector('.mp-panel'); if (p) body.appendChild(p); }, leave: () => { const p = document.querySelector('#vr-page .mp-panel'); if (p) $('mp-modal')?.appendChild(p); cleanup(); } });
-  let prevTrack = null;   // 열 때 mypage BGM, 닫으면 이전 트랙 복귀
-  async function open() {
-    if (prevTrack === null) { prevTrack = window.VRSound?.track || ''; try { window.VRSound?.setTrack?.('audio/mypage.mp3'); } catch {} }
-    const m = ensure(), body = $('mp-body');
-    if (!(window.VRPages?.current === 'mypage' || window.VRPages?.open?.('mypage'))) { m.classList.remove('hidden'); document.body.classList.add('gal-lock'); }
-    if (!user()) {
-      body.innerHTML = `<div class="mp-guest" data-clarity-mask="true"><img src="img/ui/profile.webp" alt="" width="72" height="72"><b>로그인 필요</b>${cloud()?.sb ? '<button id="mp-login" class="main-btn mp-login">로그인</button>' : '<small>오프라인</small>'}</div>`;
-      if ($('mp-login')) $('mp-login').onclick = () => cloud().login();
-      return;
-    }
-    body.innerHTML = '<div class="mp-note">불러오는 중이에요…</div>';
-    // 꾸미기 정보도 다른 요청과 함께 받아요 (이어서 받으면 그만큼 더 기다려요)
-    const [ctx, cos] = await Promise.all([gather(), Promise.resolve().then(() => window.VRCosmo?.status?.()).catch(() => null)]);
+  let prevTrack = null, lastCache = null, openSeq = 0;   // 열 때 mypage BGM, 닫으면 이전 트랙 복귀 · 캐시로 재진입 즉시 렌더
+  function paintBody(body, ctx, cos) {
     const meta = ctx.user.user_metadata || {};
     const nick = cloud()?.profile?.nickname || meta.name || meta.full_name || (ctx.user.email || '').split('@')[0] || '플레이어';
     const eq = cos?.equipped || {};
@@ -190,6 +179,26 @@
     const ne = $('mp-nick-edit'); if (ne) ne.onclick = async () => { const n = await cloud()?.askNickname?.(); if (n) { const b = body.querySelector('.cosmo-nm, .mp-nick'); if (b) b.textContent = n; } };
     const cb = $('mp-cosmo'); if (cb) cb.onclick = () => window.VRCosmo?.open?.();
     const lb = $('mp-leader'); if (lb) movieFor(lb.dataset.id).then(u => bindLeaderVideo(lb, u));
+  }
+  async function open() {
+    if (prevTrack === null) { prevTrack = window.VRSound?.track || ''; try { window.VRSound?.setTrack?.('audio/mypage.mp3'); } catch {} }
+    const m = ensure(), body = $('mp-body');
+    if (!(window.VRPages?.current === 'mypage' || window.VRPages?.open?.('mypage'))) { m.classList.remove('hidden'); document.body.classList.add('gal-lock'); }
+    const u = user();
+    if (!u) {
+      lastCache = null;
+      body.innerHTML = `<div class="mp-guest" data-clarity-mask="true"><img src="img/ui/profile.webp" alt="" width="72" height="72"><b>로그인 필요</b>${cloud()?.sb ? '<button id="mp-login" class="main-btn mp-login">로그인</button>' : '<small>오프라인</small>'}</div>`;
+      if ($('mp-login')) $('mp-login').onclick = () => cloud().login();
+      return;
+    }
+    const seq = ++openSeq;
+    if (lastCache && lastCache.uid === u.id) paintBody(body, lastCache.ctx, lastCache.cos);
+    else body.innerHTML = '<div class="mp-note">불러오는 중이에요…</div>';
+    // 꾸미기 정보도 다른 요청과 함께 받아요 (이어서 받으면 그만큼 더 기다려요)
+    const [ctx, cos] = await Promise.all([gather(), Promise.resolve().then(() => window.VRCosmo?.status?.()).catch(() => null)]);
+    if (seq !== openSeq || !user() || user().id !== u.id) return ctx;
+    lastCache = { uid: u.id, ctx, cos };
+    paintBody(body, ctx, cos);
     return ctx;
   }
   function mount() { const b = $('main-mypage'); if (b) b.onclick = open; }

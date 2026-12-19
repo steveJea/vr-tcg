@@ -31,11 +31,11 @@ setRng(() => 0.99);
   delete c.st.immune; c.hp = 1; cast(c, '러시안룰렛'); ok('HP 1이면 그대로 (죽지 않음)', c.hp === 1); }
 // 조윤하: 출전 시 회피 +20% 2턴
 { const { A } = sides([ID.조윤하], N); ok('조윤하 미쳐간다: 회피 +20%', A[0].st.evade?.p === 0.2); }
-// 이영아: 출전 즉시 아군 전체 불사 2턴, 즉사도 막음
+// 이영아: 출전 즉시 아군 전체 불사 2턴 (12/14 형님: 즉사는 불사 무시)
 { const { a, A, B } = sides([ID.김동욱, ID.이영아], [ID.김동욱]); const [c] = A;
   ok('이영아 잔상: 아군 전체 불사', A.every(x => x.st.endure));
   const cheap = A.slice().sort((x, y) => x.card.cost - y.card.cost)[0]; TURN.p = B[0].owner; cast(B[0], '러시안룰렛');
-  ok('잔상: 즉사도 막음 (HP 1)', a.field.includes(cheap) && cheap.hp === 1); }
+  ok('잔상(불사): 즉사 통일(12/14)로 즉사에 쓰러짐', !a.field.includes(cheap)); }
 // 피해 면역 버프들
 { const { A, B } = sides([ID.류하예, ID.조윤하, ID.이윤이, ID.서진성], N); cast(A[0], '무시하지 마세요.');
   ok('류하예: RARE 이하 여성만 면역', A[0].st.immune && A[1].st.immune && !A[2].st.immune && !A[3].st.immune); }

@@ -22,7 +22,7 @@ declare
 begin
  perform pg_advisory_xact_lock(hashtext('guildbattle:v4'));
  -- Generated, atomic installer: existing staging needs ONLY this seed file, no Edge redeploy.
- if not exists(select 1 from guildbattle_policy_v4 where singleton and engine_hash='9d4498b01571341aefd769d4a6e360d52814c68ab172e8135db9b22248db135e') then raise exception 'STOP: seed/phase4 engine version mismatch'; end if;
+ if not exists(select 1 from guildbattle_policy_v4 where singleton and engine_hash='6eea9817b9e5d6842f1a058beae03c767d7a977d481fb126fd818e7efdb35872') then raise exception 'STOP: seed/phase4 engine version mismatch'; end if;
 if to_regclass('public.guildbattle_sessions_v4') is null or exists(select 1 from unnest(array['public._raid_status_v4()','public._war_status_v4()','public._raid_start_v4(jsonb)','public._war_start_v4(integer,integer)','public.guildbattle_start_v4(text,jsonb,uuid,text,text)','public.raid_sweep_v4(uuid)']) sig where to_regprocedure(sig) is null) then raise exception 'STOP: install phase4 SQL first'; end if;
  execute $phase4_refill_install$
 -- Operator-only fixture budget baselines; never delete or relabel combat/reward evidence.
@@ -288,7 +288,7 @@ $phase4_refill_install$;
   owned:=coalesce(data_->'owned','[]');ids:='[]';n:=0;
   for cid in select id from pvp_card_meta where grade='HIGH RARE' order by cost desc,id limit 5 loop
    n:=n+1;select c into o from jsonb_array_elements(owned) c where c->>'uid'='sec4fixture:'||u||':'||n;
-   if o is null then o:=_story_new_card(cid)||jsonb_build_object('uid','sec4fixture:'||u||':'||n,'level',80);owned:=owned||jsonb_build_array(o); end if;
+   if o is null then o:=_story_new_card(cid)||jsonb_build_object('uid','sec4fixture:'||u||':'||n,'level',public._story_cap('HIGH RARE',0));owned:=owned||jsonb_build_array(o); end if;
    ids:=ids||jsonb_build_array(o->>'uid');
   end loop;
   if jsonb_array_length(ids)<>5 then raise exception 'STOP: card catalog missing'; end if;

@@ -18729,18 +18729,13 @@ begin
    elsif x like 'guest:%' then
     cid:=substr(x,7);
     if p_mode<>'story' or not allowed @> to_jsonb(cid) then raise exception 'guest not allowed'; end if;
-    o:=jsonb_build_object('uid',x,'id',cid,'guest',true,'level',coalesce((pp->'fixedLevel'->>cid)::int,case when not forced @> to_jsonb(cid) then (cfg->'loanLevel'->>cid)::int end,(pp->'levels'->>cid)::int,lv));
+    -- debug 91b: story guest card level. A level the stage sets for the guest (party.fixedLevel, loanLevel, party.levels) is kept; otherwise account (player) level capped at the card grade's max level (account 100 + UR guest -> 60).
+    o:=jsonb_build_object('uid',x,'id',cid,'guest',true,'level',coalesce((pp->'fixedLevel'->>cid)::int,case when not forced @> to_jsonb(cid) then (cfg->'loanLevel'->>cid)::int end,(pp->'levels'->>cid)::int,greatest(1,least(lv,public._story_cap(coalesce((select definition->>'grade' from public.battle_card_meta_v2 where id=cid),'NORMAL'),0)))));
    else o:=public._pvp_snap(u,jsonb_build_array(x),'open')->'cards'->0;
    end if;
    if o is null then raise exception 'card not owned or loan expired'; end if;
    cid:=o->>'id';
-   -- story floorLv (js/story.js partyOf): an owned forced/loan card below the sheet level fights at the sheet level
-   -- for this battle only (saved level untouched). The v7 replay must see the same level or it reads 'tampered'.
-   if p_mode='story' and not coalesce((o->>'guest')::boolean,false) then
-    v:=case when forced @> to_jsonb(cid) then case when pp->'fixedLevel' ? cid then null else pp->'levels'->>cid end
-     when coalesce(cfg->'loan','[]') @> to_jsonb(cid) and not coalesce(pp->'guests','[]') @> to_jsonb(cid) then coalesce(cfg->'loanLevel'->>cid,pp->'levels'->>cid) end;
-    if v ~ '^[0-9]{1,3}$' and coalesce((o->>'level')::int,1) < least(100,greatest(1,v::int)) then o:=jsonb_set(o,'{level}',to_jsonb(least(100,greatest(1,v::int)))); end if;
-   end if;
+   -- debug 91: owned cards fight at their own saved level in story (sheet level floor removed).
    if p_mode='story' and not forced @> to_jsonb(cid) and not coalesce(pp->'guests','[]') @> to_jsonb(cid) then
     if coalesce((pp->>'solo')::boolean,false) or coalesce((pp->>'noExtra')::boolean,false) or coalesce(pp->'exclude','[]') @> to_jsonb(cid)
       or (pp ? 'only' and not pp->'only' @> to_jsonb(cid)) then raise exception 'party restriction'; end if;
@@ -19135,7 +19130,7 @@ notify pgrst,'reload schema';
 
 create table if not exists public.pvp_policy_v3(
  singleton boolean primary key default true check(singleton), engine_hash text not null check(length(engine_hash)=64), enabled boolean not null default true);
-insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'0817368ce9d9565a34e092ca9a6634dc0c72981ad7ac59744fb401662f380c31')
+insert into public.pvp_policy_v3(singleton,engine_hash) values(true,'307ac728c1307af0b2bb7df84394a7ac08a99009a6c80a8c9b264c6d112f63a8')
  on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 -- A clean, verified ladder. Legacy rows remain intact, NOT copied as proof.
 create table if not exists public.pvp_ratings_v3(
@@ -19476,7 +19471,7 @@ revoke all on sequence public.pvp_attempts_id_seq from public,anon,authenticated
 -- Phase4 cluster guard is enforced by installer outer guard.
 set local check_function_bodies=off;
 create table if not exists public.guildbattle_policy_v4(singleton boolean primary key default true check(singleton),engine_hash text not null,enabled boolean not null default true);
-insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'9d4498b01571341aefd769d4a6e360d52814c68ab172e8135db9b22248db135e') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
+insert into public.guildbattle_policy_v4(singleton,engine_hash) values(true,'6eea9817b9e5d6842f1a058beae03c767d7a977d481fb126fd818e7efdb35872') on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 do $$ begin
  if not exists(select 1 from pvp_policy_v3) then raise exception 'STOP: install phases 1-3 first'; end if;
 end $$;
@@ -20773,7 +20768,7 @@ notify pgrst,'reload schema';
 -- Phase5 cluster guard is enforced by installer outer guard.
 create table if not exists public.arcade_policy_v5 (
  singleton boolean primary key default true check(singleton), enabled boolean not null default true, engine_hash text not null check(engine_hash ~ '^[a-f0-9]{64}$'));
-insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'470e744e0c059ddc5f44ee9a9d836c83940821f71949940caa57038a485bc9bb')
+insert into public.arcade_policy_v5(singleton,engine_hash) values(true,'b1f672f371bed94a593f371f6b5b02c6548beed697cded014a556e8a58336e92')
 on conflict(singleton) do update set engine_hash=excluded.engine_hash;
 create table if not exists public.arcade_sessions_v5 (
  id bigint generated always as identity primary key,
@@ -21012,7 +21007,7 @@ create table if not exists public.battle_replay_policy_v6 (
  engine_hash text not null check (engine_hash ~ '^[a-f0-9]{64}$'));
 -- Starts off. Re-running this file updates the engine hash only and does not turn enforcement on.
 insert into public.battle_replay_policy_v6(singleton, enabled, engine_hash)
- values (true, false, '99388503fd688bf0a934589f4eae863afa5f3af47d40a23348901abe8fc831fb')
+ values (true, false, '33749cacbbf0033ea3c3734009fbb77a136f0c4abf63d4f5ee8641aed71a14c0')
  on conflict (singleton) do update set engine_hash = excluded.engine_hash;
 alter table public.battle_replay_policy_v6 enable row level security;
 revoke all on public.battle_replay_policy_v6 from public, anon, authenticated;

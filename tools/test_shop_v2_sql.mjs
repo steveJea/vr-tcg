@@ -227,8 +227,8 @@ try{
 
 // follow-up odds SQL on a DB that already ran shop_v2_staging.sql at bd8e0700 (85/14/1, check weight<=100)
 {
- const {execSync}=await import('node:child_process');
- const old=execSync('git show bd8e0700c7670e95674ada85ee5a3f09275f38b8:supabase/shop_v2_staging.sql',{encoding:'utf8',maxBuffer:1e8});
+ const {gitShow}=await import('./git_show.mjs');
+ const old=gitShow('bd8e0700c7670e95674ada85ee5a3f09275f38b8','supabase/shop_v2_staging.sql');
  const db4=new PGlite();const q4=async(s,p=[])=>(await db4.query(s,p)).rows;
  try{
   await db4.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;

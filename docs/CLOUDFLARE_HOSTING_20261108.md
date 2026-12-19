@@ -15,7 +15,7 @@ Cloudflare Static Assets는 Range를 무시하고 전체 파일을 200으로 돌
 
 `worker/media-range.mjs`가 MP4/MP3만 가로채 ASSETS의 원본을 스트리밍으로 잘라 `206`, `Content-Range`, `Accept-Ranges: bytes`, 정확한 `Content-Length`로 반환한다. ASSETS 내부 응답에는 Content-Length가 빠질 수 있어 빌드 시 생성한 `worker/media-sizes.json`을 함께 번들한다. 자산과 크기 목록은 같은 버전으로 배포하며 두 빌드 모두 자동 생성한다. 전체 영상의 arrayBuffer 적재 없음. 시작/끝/접미 범위, 416, HEAD, ETag/If-Range/304, 취소를 처리한다. 다중·잘못된 범위는 RFC 허용대로 전체 200. 압축 표현/크기 미상은 무리하게 자르지 않는다.
 
-`/*.mp4`, `/*.mp3` 라우팅은 하위 경로도 포함한다. 오프닝뿐 아니라 `video/story`, `data/fx/mr`, `img/gacha/video/v1`, `audio`, `data/voice`, `data/event` 전체를 포함한다. 이미지/HTML/JS는 기존 무료 정적 자산 경로를 유지한다. 미디어 요청만 Worker 실행량에 포함되므로 사용량을 관찰한다. 대규모 스트리밍/반복 seek는 추후 R2/전용 미디어 CDN 검토.
+`/*.mp4`, `/*.mp3` 라우팅은 하위 경로도 포함한다. 오프닝뿐 아니라 `video/story`, `data/fx/mr`, `video/summon`, `audio`, `data/voice`, `data/event` 전체를 포함한다. 이미지/HTML/JS는 기존 무료 정적 자산 경로를 유지한다. 미디어 요청만 Worker 실행량에 포함되므로 사용량을 관찰한다. 대규모 스트리밍/반복 seek는 추후 R2/전용 미디어 CDN 검토.
 
 ## 분리 빌드와 배포
 

@@ -105,7 +105,8 @@
   if (window.VRPages) window.VRPages.register('quest', {
     title: '🗼 시련의 탑',
     render: body => { const ss = $('story-screen'); if (!ss) return; if (!ssHome) ssHome = { p: ss.parentNode, n: ss.nextSibling }; body.classList.add('vr-quest-body'); body.appendChild(ss); },
-    leave: body => { body?.classList.remove('vr-quest-body'); const ss = $('story-screen'); if (ss && ssHome) { ssHome.p.insertBefore(ss, ssHome.n?.parentNode === ssHome.p ? ssHome.n : null); ssHome = null; } view = null; if (!ss?.classList.contains('hidden')) A()?.home(); },
+    leave: body => { body?.classList.remove('vr-quest-body'); const ss = $('story-screen'); if (ss && ssHome) { ssHome.p.insertBefore(ss, ssHome.n?.parentNode === ssHome.p ? ssHome.n : null); ssHome = null; } view = null; cancelBattleWait(); if (window.VRPages?.inStack?.('quest')) return;   // 출전 고르기 등 위 페이지가 덮은 것뿐이면 탑은 아직 열린 것 → 로비·메인 BGM 으로 가지 않음
+      if (!ss?.classList.contains('hidden')) A()?.home(); },
     onBack: () => { if (view === 'result') { render(); return true; } if (view === 'tower' && hub?.towers && !legacy) { backToHub(); return true; } return false; },
   });
   const enterPage = () => { try { if (window.VRPages && !inPage()) window.VRPages.open('quest'); } catch (e) { console.error('[quest] page', e); } };
@@ -140,14 +141,14 @@
     if (!t.ready) why.unshift('준비중');
     return why.length ? why.join(' · ') : null;
   }
-  function renderHub() {
+  function renderHub() { cancelBattleWait();
     const api = A();
     const cards = TOWERS.map(t => { const s = hub?.towers?.[t.id] || {}, lock = lockOf(t), full = !lock && (s.today | 0) >= (s.daily | 0);
       return `<button class="th-card ${lock ? 'locked' : ''} ${full ? 'full' : ''}" data-tower="${t.id}" style="background-image:url('img/tower/${t.id}.webp')">
         <div class="th-shade"></div>
         ${lock ? `<div class="th-lock"><span>🔒</span>${lock.split(' · ').map((x, i) => i ? `<small>${esc(x)}</small>` : `<b>${esc(x)}</b>`).join('')}</div>` : ''}
         <div class="th-info"><div class="th-name">${esc(t.name)}</div>
-          <div class="th-meta"><span title="최고 층">🏔 ${s.best_floor | 0}층</span><span title="오늘 이긴 층 / 하루 제한">⏳ ${s.today | 0}/${s.daily | 0}</span></div></div></button>`; }).join('');
+          <div class="th-meta"><span title="최고 층">🏔 ${s.best_floor | 0}층</span><span title="오늘 이긴 층 / 하루 제한">오늘 ${s.today | 0}/${s.daily | 0}</span></div></div></button>`; }).join('');
     api.show(`<div class="story-top"><button class="story-back" id="q-home">← 처음으로</button><div class="story-top-title">🗼 탑</div><span class="th-lv">Lv.${hub?.level | 0}</span></div>
       <div class="th-grid">${cards}</div><div class="th-foot">⏱ 남은 시간 ${(() => { const ms = 86400e3 - ((Date.now() + 9 * 3600e3) % 86400e3); const h = Math.floor(ms / 3600e3), m = Math.floor(ms % 3600e3 / 6e4); return h + ':' + String(m).padStart(2, '0'); })()}</div>`, 'tower');
     $('q-home').onclick = goHome; view = 'hub';
@@ -167,7 +168,7 @@
     return `<div class="q-enemy rar-${SHORT[c.grade]}" title="${esc(c.name)}"><img src="${cardThumb(c.id)}" alt="${esc(c.name)}" loading="lazy" onerror="this.style.visibility='hidden'">
       <span class="q-rar">${SHORT[c.grade]}</span>${lead ? '<span class="q-lead">👑</span>' : ''}<span class="q-lv">Lv.${c.qLevel}</span></div>`;
   }
-  function render() {
+  function render() { cancelBattleWait();
     if (sel == null) sel = Math.min(best() + 1, maxF());
     const api = A(), n = sel, f = floorOf(n), g = enemiesOf(n), rw = rewardOf(n), cleared = n <= best(), unpaid = (status?.unpaid_floors || []).includes(n), open_ = unlocked(n);
     const dailyOut = !!status?.daily && (status.today | 0) >= status.daily, canGo = open_ && !dailyOut;
@@ -216,13 +217,26 @@
     const s = $('story-screen');
     if (s) s.innerHTML = '<div class="text-center py-10 text-zinc-400">전투를 준비하고 있어요.</div>';
   }
+  // 탑 화면을 바로 숨기면, 전투 화면(#game)이 뜨기 전(장비 불러오기·점검 확인을 기다리는 동안) #vr-page 가 숨겨져 뒤의 메인 화면이 잠깐 보였다 (보스 층 포함 모든 층).
+  // 그래서 전투 화면이 실제로 보일 때 탑 화면을 숨긴다. 그동안은 '전투를 준비하고 있어요.' 화면이 그대로 덮고 있는다.
+  let battleMo = null;
+  const cancelBattleWait = () => { battleMo?.disconnect(); battleMo = null; };
+  function hideTowerWhenBattleShown() {
+    cancelBattleWait();
+    const ss = $('story-screen'), g = $('game');
+    if (!ss) return;
+    if (!g || typeof MutationObserver !== 'function') { ss.classList.add('hidden'); return; }
+    if (!g.classList.contains('hidden')) { ss.classList.add('hidden'); return; }
+    battleMo = new MutationObserver(() => { if (!g.classList.contains('hidden')) { cancelBattleWait(); ss.classList.add('hidden'); } });
+    battleMo.observe(g, { attributes: true, attributeFilter: ['class'] });
+  }
   async function battle(n, list) {
     const api = A(), g = enemiesOf(n);
     clearTowerPane();
     try { towerSession = M() ? null : await window.VRBattleSession.start('tower', `${TOWER}:${n}`, list.map(o => o.uid)); if (M()) await trpc('quest_start', { p_floor: n }); }
     catch (e) { const m = String(e?.message || ''); api.toast(ERR(m) || (/locked/.test(m) ? '아직 열리지 않은 층이에요' : `⚠️ 시작 실패: ${m}`)); return render(); }
     startedAt = Date.now();
-    $('story-screen').classList.add('hidden'); api.bgm(n === cfg.floors.length ? 'crisis' : n % 10 === 0 ? 'boss' : 'tower');  // 최상층(350) = crisis
+    hideTowerWhenBattleShown(); api.bgm(n === cfg.floors.length ? 'crisis' : n % 10 === 0 ? 'boss' : 'tower');  // 최상층(350) = crisis
     await api.gearReady?.();
     const me = api.battleCards(list);
     const B = g.bossCard;
@@ -230,7 +244,7 @@
       dailyMode: 'tower', onEnd: (win, reason, st) => result(n, win, reason, st) });
     api.toast(B ? `👑 ${n}층 보스 ${B.name}: 적 진영을 무너뜨리세요!` : `🗼 ${n}층: 적 인재 5명을 모두 쓰러뜨리세요!`);
   }
-  async function result(n, win, reason, st = {}) {
+  async function result(n, win, reason, st = {}) { cancelBattleWait();
     const api = A(); view = 'result';
     if (!win) {
       if (towerSession) { try { await window.VRBattleSession.finish(towerSession, window.VRBattleSession.report(false, reason, st)); } catch (e) { api.toast(`⚠️ 패배 기록 저장 실패: ${e?.message || e}`); } }
@@ -268,7 +282,7 @@
 
   // ----- 소탕: 다음 층부터 연속된 일반 층을 내 덱으로 자동 전투 (supabase/quest_sweep.sql). 보스 층(10의 배수)에서 멈춤. 행동력 없음 -----
   const SWEEP_SECS = 1.1;   // 서버 최소 1초/층 + 여유
-  const SWEEP_V6 = '99388503fd688bf0a934589f4eae863afa5f3af47d40a23348901abe8fc831fb';
+  const SWEEP_V6 = '33749cacbbf0033ea3c3734009fbb77a136f0c4abf63d4f5ee8641aed71a14c0';
   const isBoss = k => k % 10 === 0;
   function sweepBtn() {
     const f = best() + 1; if (f > maxF()) return '';
@@ -325,11 +339,10 @@
       if (session) {
         try { accepted = await settleSweep(session); }
         catch (e) {
-          // Switch off or Edge not deployed yet: keep the previous one-time finish path.
-          // After battle_replay_policy_v6.enabled, that finish is rejected and this error stops the sweep.
+          // Verifier not ready: a loss may be dropped, but a win is never paid without the server replay.
           if (!e.replayNotReady) throw e;
           if (!r.win) { await window.VRBattleSession.abort(session); stop = { floor: k, why: r.timeout ? 'timeout' : 'lose' }; }
-          else accepted = await window.VRBattleSession.finish(session, window.VRBattleSession.report(true, 'wipe', { totalTurns: r.turns, myTurns: Math.ceil(r.turns / 2) }));
+          else throw new Error('소탕 결과를 서버가 확인하지 못했어요. 다시 시도해 주세요.');
         }
         if (!stop) {
           shown = accepted ? { win: !!accepted.win, turns: accepted.turns || r.turns, timeout: accepted.reason === 'timeout' } : r;

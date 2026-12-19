@@ -34,7 +34,12 @@ async function boot(page, { autoLegacy = null, autoStable = '0', name = '2층' }
     localStorage.setItem('vrBfx', '1');
   }, autoLegacy, autoStable);
   await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.waitForFunction(() => window.TCG?.ready, { timeout: 30000 });
+  await page.waitForFunction(() => window.TCG?.ready && window.VRCloud, { timeout: 30000 });
+  await page.evaluate(() => {
+    try { Object.defineProperty(window.VRCloud, 'playReady', { configurable: true, get: () => true }); } catch {}
+    document.documentElement.classList.remove('vr-gated');
+    document.getElementById('intro')?.classList.add('hidden');
+  });
   await page.evaluate((ids, name) => {
     const cloud = window.VRCloud || {};
     window.VRCloud = new Proxy(cloud, { get: (t, k) => k === 'user' ? { id: 'player-1' } : t[k] });

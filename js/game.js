@@ -3,7 +3,11 @@ import {startArcadeVerified,finishArcadeVerified,arcadeUserError} from './arcade
 import { fieldCount, GUARD_GRADES, GUARD_SWAP_TURNS, guardOf, levelUpOnce, RULES, calcPower, skillLvPowerMult, skillCountMult, ELEMENTS, elementMultiplier, calcDamage, canSummon, buildDeck, parseCSV, aiSummonOrder, aiPickTarget, recallCost, canRecall, aiShouldRecall, makeUnit, resolveAttack, refillMana, ACTIONS, canAction, doAction, clearBuff, aiWantShuffle, aiWantBuff, aiWantHeal, aiWantFieldHeal, aiPickItem, endTurnXp, ITEMS, canEquip, equip, attackTargets, canTarget, autoTarget, heroLocked, xpToNext, SKILLS, gainXp, setCardPool, canSacrifice, sacrifice, aiPickSacrifice, aiWantAccel, judgeTimeout, JUDGE_LABEL, genderMult, GRADES, GRADE_SHORT, allowedGrades, baseEvade, swapField } from './rules.js';
 import { autoNext, noteUsed } from './auto-ai.js';
 import { batchAttackReady, nextBatchAttack } from './battle-view-controls.js';
-import { initStatusFx, tickFx, statusApplyFx, paraSkipFx, confuseAllyFx, tauntPullFx, statusClasses, statusDecor, statusIconUrl, isStatusFxKind } from './status-fx.js';
+import { initStatusFx, tickFx, statusApplyFx, paraSkipFx, confuseAllyFx, tauntPullFx, statusClasses, statusDecor, statusIconUrl, isStatusFxKind, impactFx } from './status-fx.js';
+/** 상태가 걸리는 순간 연출 종류 (impactFx) */
+const impactOf = e => { const k = e.kind; if (k === 'poison' || k === 'dot') return 'poison'; if (k === 'burn' || k === 'bleed' || k === 'confuse') return k; if (k === 'endure') return 'undying'; if (k === 'immune' || k === 'debuffImmune') return 'immune'; if (k === 'blind' || k === '존재의 증명') return 'down';
+  if (k === 'mod') return (e.atk || 0) < 0 || (e.def || 0) < 0 ? 'down' : (e.atk || 0) > 0 ? 'atkUp' : (e.def || 0) > 0 ? 'defUp' : null;
+  if (k === 'lifesteal' || k === 'evade' || k === 'thorns' || k === 'vow' || k === 'pleading') return 'buff'; return null; };
 import { beginSkillKill, endSkillKill, skillKillKind, queueKillFx, takeKillFxWait, killFxWaitMs } from './kill-fx.js';
 import { skillCd, skillMp, setSpare, spareBlocked, setSkillData, setEmitter, setRng, initPlayers, placeUnit, turnStart, turnEnd, useSkill, forceSkill, skillState, aiPickSkill, skillLvOf, skillCdAt, skillLvMult, skillLvProb, SKILL_LV_MAX, refreshAll, statusIcons, skillsOf, combos, STATUS, SK, maleLure, checkDeath } from './skills.js';
 import { rngOf } from './direct-rng.js';
@@ -26,7 +30,8 @@ const Stats = {
 };
 
 // 카드 그림 대체는 js/img-fallback.js 가 맡는다. 여기선 없는 img/cards/<id>.webp 를 요청하지 않는다.
-let POOL = [], NPC = [];   // NPC: 스토리 적 전용 카드
+let POOL = [], NPC = [], ARCADE_X = [];   // NPC: 스토리 적 전용 카드 · ARCADE_X: 아케이드에만 나오는 카드 (data/arcade_cards.csv — 인재 소환·탑·스토리·도감에는 없음)
+const arcadeCardById = id => ARCADE_X.find(c => String(c.id) === String(id)) || null;
 const isNpc = c => !!c && /^(1|true|npc|y)$/i.test(String(c.npc || '').trim());
 
 // ===== 용병 시스템 =====
@@ -103,6 +108,7 @@ const CUT_OFF = () => !!(window.TCG_FAST || SWEEPING());
 const CUT_QUICK = 600;
 // 자동 전투: 스토리·탑(S.story)에서만. 마지막에 고른 값을 다음 층·다시 도전 모두에 쓴다.
 const AUTO_STORE = 'vrTcgAuto';
+// 새 아케이드 판은 playReady 아니면 시작하지 않음. guest 키는 예전 자동전투 선호만 읽히고, 플레이 경로가 아님.
 const AUTO_KEY = () => { const id = window.VRCloud?.user?.id; return id ? `vrTcgAuto:${id}` : 'vrTcgAuto:guest'; };
 let autoOn = false, autoRunning = false, autoGen = 0;
 function readAuto() {
@@ -204,8 +210,9 @@ const RNG_DEF = { CRIT_ON: RULES.CRIT_ON, EVADE_ON: RULES.EVADE_ON, EL_PASSIVE_O
 const rngOn = on => { for (const k of Object.keys(RNG_DEF)) RULES[k] = on ? RNG_DEF[k] : false; };
 async function startGame(story = null, at = null) {
   leaveBattleVoices();   // 다시하기는 서버 응답을 기다리는 동안에도 이전 결과 음성을 끊음
-  if (window.VRMaint && !await window.VRMaint.ensureOk()) return;
   if (story instanceof Event || story && typeof story.then === 'function') story = null;
+  if (!story && !(at && at.arcadeTut) && window.VRCloud && window.VRCloud.playReady === false) return;
+  if (window.VRMaint && !await window.VRMaint.ensureOk()) return;
   let arcadeSession=null;
   // 진행 중·시작 중인 아케이드 전투를 다시 시작하면 서버가 그 판을 포기(패배)로 닫은 뒤,
   // 2초 제한에 걸려 영어 'rate limited'가 뜨고, 화면의 승리는 저장되지 않는다.
@@ -237,11 +244,11 @@ async function startGame(story = null, at = null) {
   const ao = story || at ? ArcadeOpts.DEF : (arcadeSession?.options || ArcadeOpts.load()), grades = story || at ? null : allowedGrades(ao);
   const gPool = grades ? POOL.filter(c => grades.has(c.grade)) : null;
   S = { me: newPlayer('나', first !== 'me', at ? at.me : story?.me, at?.meHp || story?.meHp, fs, grades, !!at), ai: newPlayer(story?.aiName || '적군', first !== 'ai', at ? (at.aiDeck || []) : story?.ai, at?.aiHp || story?.aiHp, fs, grades, !!at), opts: ao, at, tutorial: at?.tutorial || null, maxTurns: story ? (story.rules?.maxTurns || RULES.MAX_TURNS) : (ao.turns || Infinity), first, story, turn: first, turnNo: 0, totalTurns: 0, myTurns: 0, over: false, busy: false, fxSeen: new Set(), mercBought: 0, mercHired: null, mercOffer: [], directLog: story?.seed ? [] : null, log: { dmg: new Map(), total: 0, skills: 0, merc: null, played: new Set(), kills: {}, blocks: {} } };
-  if (!story && !at) { try { const core=createArcade(arcadeSession?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0],arcadeSession?.options || ao,POOL); S=Object.assign(core.state,{arcade:core,arcadeSession,story:null,at:null,busy:false,fxSeen:new Set(),account:arcadeSession?._owner||window.VRCloud?.user?.id||null}); first=S.first; } finally { startGame.arcadeBusy = false; } }
+  if (!story && !at) { try { const core=createArcade(arcadeSession?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0],arcadeSession?.options || ao,[...POOL,...ARCADE_X]); S=Object.assign(core.state,{arcade:core,arcadeSession,story:null,at:null,busy:false,fxSeen:new Set(),account:arcadeSession?._owner||window.VRCloud?.user?.id||null}); first=S.first; } finally { startGame.arcadeBusy = false; } }
   // 아케이드 일반대전(기본 설정)만 기지 보강·필드 회복·용병 고용 가능. 스토리·퀘스트·아케이드 변형 설정은 공격력 강화만
   S.limitedAids = !!story || !ArcadeOpts.isDefault(ao);
   if (!S.arcade) S.mercOffer = S.limitedAids ? [] : at ? (at.mercs || []) : Merc.roll(gPool || POOL, S.me);
-  if (gPool) S.me.pool = S.ai.pool = gPool;   // 패 섞기도 허용 등급에서만
+  if (gPool && !S.arcade) S.me.pool = S.ai.pool = gPool;   // 패 섞기도 허용 등급에서만
   S.me.clearFirst = S.ai.clearFirst = !story && !!ao.clearFirst;   // 카드 먼저 제거: 양측 공통 규칙
   // 스토리: 내 진영 없음(일반·보스 공통). 상대 진영은 보스전에만 존재
   S.me.noBase = !!story; S.ai.noBase = story?.win === 'wipe';
@@ -391,7 +398,7 @@ async function arcadeAiTurn() {
    else if(a.k==='skill')await castSkill('ai',u,u.sk.find(s=>s.name===a.s));
    else arcadeSimple('ai',a);
    await sleep(AI_DELAY());
- } } catch(e){reportError('arcadeAi',e);} finally { if(S===battle){S.busy=false;render();if(!checkEnd()&&S.arcade.nextWho)startTurn(S.arcade.nextWho);} }
+ } } catch(e){reportError('arcadeAi',e);} finally { if(S===battle){S.busy=false;fastForward=false;render();if(!checkEnd()&&S.arcade.nextWho)startTurn(S.arcade.nextWho);} }   // 2026-12-17: AI 턴 중 탭 빨리감기가 턴이 끝나도 안 풀려 다음 턴 등장 컷인이 계속 생략되던 문제
 }
 function useAction(who, type) {
   if(S?.arcade)return arcadeSimple(who,{k:'action',name:type});
@@ -619,17 +626,33 @@ initStatusFx({ off: () => !!(window.TCG_FAST || SWEEPING()), quick: () => !!(ski
 const fxMs = ms => (FX_OFF() ? 0 : REDUCED() ? Math.round(ms * 0.3 * FX_SPEED) : Math.round(ms * FX_SPEED));
 const cutinMs = ms => (FX_OFF() ? 0 : REDUCED() ? Math.round(ms * 0.3) : ms);
 const unitEl = (who, u) => document.querySelector(`#${who}-field [data-uid="${u.uid}"], #${who}-boss [data-uid="${u.uid}"]`);
+/** 아케이드 전투(스토리·PvP 아님): 화면(손패·조작판)은 고정하고 전장 상자(#field-box)만 움직임.
+ *  전장이 상자보다 크면 상자 안에서 스크롤, 다 들어가면 위·아래로 살짝 미끄러짐(--pan). 페이지 자체는 스크롤하지 않음 */
+/** PC(768px 이상)만 전장만 움직임. 모바일은 예전처럼 페이지 전체 스크롤 (T162) */
+const arcadeField = () => { const g = $('game'); return !!(g && innerWidth >= 768 && BFX() && !g.classList.contains('story-field') && !g.classList.contains('hidden')); };
+const fieldOver = fb => fb.scrollHeight - fb.clientHeight > 4;
+const fieldPan = (px) => { const fb = $('field-box'); if (fb) fb.style.setProperty('--pan', px + 'px'); };
+/** 전장을 기본 구도로 되돌림: 넘칠 땐 내 쪽(맨 아래)·상대 턴은 위, 다 보이면 제자리 */
+function fieldSettle(side = 'me') {
+  const fb = $('field-box'); if (!fb) return;
+  fieldPan(0);
+  if (fieldOver(fb)) { try { fb.scrollTo({ top: side === 'me' ? fb.scrollHeight : 0, behavior: REDUCED() ? 'auto' : 'smooth' }); } catch {} }
+}
 /** 턴이 바뀔 때만: 내 턴 = 내 진영 칸(필드) 쪽, 상대 턴 = 상대 진영 칸 쪽으로 부드럽게 스크롤. 화면이 다 보이면 안 움직임 */
 function turnScroll(who) {
   peekReset();
-  if (window.TCG_FAST || document.documentElement.scrollHeight <= window.innerHeight + 40) return;
+  if (window.TCG_FAST) return;
+  if (arcadeField()) { setTimeout(() => { try { fieldSettle(who === 'me' ? 'me' : 'ai'); } catch {} }, 60); return; }
+  if (document.documentElement.scrollHeight <= window.innerHeight + 40) return;
   if (who === 'me') return scrollBottom();   // 내 턴·상대 공격 = 맨 아래 (내 덱·손패)
   const el = who === 'me' ? $('me-field') : (!$('ai-boss').classList.contains('hidden') ? $('ai-boss') : $('ai-field'));
   setTimeout(() => { try { el?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: who === 'me' ? 'center' : 'start' }); } catch {} }, 60);
 }
 /** 맨 아래(내 덱·손패)로 부드럽게. 단계가 바뀔 때만 호출 */
 function scrollBottom() {
-  if (window.TCG_FAST || document.documentElement.scrollHeight <= window.innerHeight + 40) return;
+  if (window.TCG_FAST) return;
+  if (arcadeField()) { fieldSettle('me'); return; }
+  if (document.documentElement.scrollHeight <= window.innerHeight + 40) return;
   setTimeout(() => { try { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: REDUCED() ? 'auto' : 'smooth' }); } catch {} }, 60);
 }
 /** 진영 = 둥근 진영 칸 (보이면). 진영 피해·회복 연출은 진영 칸에, 없으면 위/아래 정보 상자 */
@@ -651,15 +674,40 @@ const HIT_IMG = { impact: 'img/ui/hit_impact.webp', blood: 'img/ui/hit_blood.web
 /** 양쪽 모두 피격 대상을 먼저 보여 줌: 타격 '전에' 상대 쪽으로 스크롤하고 멈춘 뒤 연출 (연출은 화면 좌표로 그려서, 타격 중에 스크롤하면 이펙트·숫자가 엉뚱한 곳에 남음)
  *  마지막 타격 0.9초 뒤 + 전투 동작 끝나면 맨 아래로 (일괄공격·연쇄 스킬 중엔 위에 머묾) */
 let peekOn = false, peekT = 0;
-const peekOk = el => !!(el && !window.TCG_FAST && S && !S.over && el.isConnected && el.closest('#ai-field, #ai-boss, #me-field, #me-boss, #ai-hero, #me-hero') && document.documentElement.scrollHeight > window.innerHeight + 40);
+const peekOk = el => !!(el && !window.TCG_FAST && S && !S.over && el.isConnected && el.closest('#ai-field, #ai-boss, #me-field, #me-boss, #ai-hero, #me-hero') && (arcadeField() || document.documentElement.scrollHeight > window.innerHeight + 40));
 function peekArm() {
   clearTimeout(peekT);
   const back = () => { if (S?.busy && !S.over && S.turn === 'me') { peekT = setTimeout(back, 300); return; }
-    peekOn = false; if (S && !S.over && S.turn === 'me') scrollBottom(); };
+    peekOn = false; panDir = 0; if (S && !S.over && S.turn === 'me') scrollBottom(); else if (arcadeField()) fieldPan(0); };
   peekT = setTimeout(back, 900);
+}
+/** 아케이드: 손패·조작판은 그대로 두고 전장만 맞은 쪽으로 이동 (공격 = 위(상대) 쪽, 피격 = 아래(내) 쪽) */
+let panDir = 0;
+async function fieldPeek(el) {
+  const fb = $('field-box'); if (!fb) return;
+  const mine = !!el.closest('#me-field, #me-boss, #me-hero');
+  if (fieldOver(fb)) {
+    const r = el.getBoundingClientRect(), fr = fb.getBoundingClientRect();
+    const inView = r.top >= fr.top + 6 && r.bottom <= fr.bottom - 6;
+    if (!inView) {
+    peekArm(); fieldPan(0);
+    peekOn = true;
+    const top = Math.max(0, fb.scrollTop + (r.top - fr.top) - Math.max(6, (fr.height - r.height) / 2));
+    try { fb.scrollTo({ top, behavior: REDUCED() ? 'auto' : 'smooth' }); } catch {}
+    await new Promise(res => setTimeout(res, REDUCED() ? 30 : 380));
+    return;
+    }
+  }
+  const dir = mine ? -1 : 1;   // 상대 쪽을 보면 전장이 아래로, 내 쪽을 보면 위로 살짝
+  const same = peekOn && panDir === dir;
+  peekArm(); peekOn = true; panDir = dir;
+  if (same) return;
+  fieldPan(REDUCED() ? 0 : dir * 9);
+  await new Promise(res => setTimeout(res, REDUCED() ? 30 : 200));
 }
 async function peekBefore(el) {
   if (!peekOk(el)) return;
+  if (arcadeField()) return fieldPeek(el);
   const r = el.getBoundingClientRect(), dockTop = $('me-dock')?.getBoundingClientRect().top;
   // 아래 고정 패널을 제외한 실제 전장에 피격 대상을 맞춤 (상대 공격도 동일).
   const bottom = Number.isFinite(dockTop) && dockTop > 0 ? Math.min(window.innerHeight, dockTop) : window.innerHeight * 0.6;
@@ -675,7 +723,7 @@ async function peekBefore(el) {
 }
 /** 타격 때: 위에 올라가 있으면 복귀 타이머만 연장 (스크롤 안 함) */
 function peekHold(el) { if (peekOn && peekOk(el)) peekArm(); }
-function peekReset() { clearTimeout(peekT); peekOn = false; }
+function peekReset() { clearTimeout(peekT); peekOn = false; panDir = 0; }
 /** 연출 위치 읽기: 한 번 재면 지금 실행 중인 코드가 끝날 때까지(또는 render 전까지) 전장 카드 위치를 재사용.
  *  여러 장을 한꺼번에 때리는 스킬에서 대상마다 '이펙트 붙이기 → 다음 대상 위치 읽기'가 반복되면
  *  읽을 때마다 화면 전체 스타일·배치를 다시 계산해서(카드가 많을수록 오래) 아이폰에서 끊겼음. */
@@ -918,12 +966,15 @@ function shake(el, o = {}) {
   }, stop);
 }
 
-/** 치명타·큰 피해: 화면 가장자리 섬광 + 전장 살짝 줌 + 휴대폰 짧은 진동. CSS 애니메이션만 (턴 길이 그대로) */
+/** 치명타·큰 피해: 화면 가장자리 섬광 + 전장 살짝 줌 + 휴대폰 짧은 진동. CSS 애니메이션만 (턴 길이 그대로).
+ *  PC 아케이드(비모바일, #game 에 story-field 없음)는 줌인·줌아웃 없이 구도를 처음부터 유지 */
 let bigHitTimer;
 function bigHitFx(strong) {
   if (IS_IOS()) return;   // iOS 치명타는 작은 CRIT 링만 (전체 화면 flash/zoom 없음)
   const g = $('game'), fb = $('field-box'); if (!g) return;
-  g.classList.toggle('bfx-hit-strong', !!strong); restartCls(g, 'bfx-hit'); restartCls(fb, 'bfx-zoom');
+  g.classList.toggle('bfx-hit-strong', !!strong); restartCls(g, 'bfx-hit');
+  const pcArcade = !g.classList.contains('story-field') && matchMedia('(min-width: 768px)').matches;
+  if (!pcArcade) restartCls(fb, 'bfx-zoom');
   clearTimeout(bigHitTimer); bigHitTimer = setTimeout(() => { g.classList.remove('bfx-hit', 'bfx-hit-strong'); fb?.classList.remove('bfx-zoom'); }, 320);
   try { if (navigator.vibrate && matchMedia('(pointer: coarse)').matches) navigator.vibrate(strong ? 35 : 20); } catch {}
 }
@@ -948,6 +999,24 @@ function fitBoard() {
   const g = $('game'), fb = $('field-box'); if (!g || !fb) return;
   const on = BFX() && innerWidth >= 1024 && innerWidth > innerHeight && !g.classList.contains('hidden');
   if (!on) { g.classList.remove('bfx-fit'); g.style.removeProperty('--bz'); return; }
+  // PC 아케이드: 화면 높이에 딱 맞게 고정된 레이아웃 (손패·조작판 고정, 전장만 움직임). 전장이 쓸 수 있는 높이(위·아래 고정 영역을 뺀 나머지)에
+  // 카드 크기를 맞춤: 남으면 키우고(최대 1.35배) 넘치면 줄임(최소 0.8배). 1턴 빈 필드와 카드가 있을 때가 같은 크기
+  if (!g.classList.contains('story-field')) {
+    g.classList.add('bfx-fit');
+    const cs = getComputedStyle(g), gap = parseFloat(cs.rowGap) || 0;
+    const others = [...g.children].filter(e => e !== fb && e.getClientRects().length && !/^(fixed|absolute)$/.test(getComputedStyle(e).position));
+    const avail = innerHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - gap * others.length - others.reduce((t, e) => t + e.getBoundingClientRect().height, 0);
+    const FIXED = 70;   // 카드 크기에 비례하지 않는 부분(안쪽 여백·칸 사이·턴 표시)
+    let z = +g.style.getPropertyValue('--bz') || 1;
+    for (let i = 0; i < 4; i++) {
+      const n = fb.scrollHeight + 2;
+      if (Math.abs(n - avail) <= 2 && z <= 1.35) break;
+      const nz = Math.max(0.8, Math.min(1.35, z * (avail - FIXED) / Math.max(40, n - FIXED)));
+      if (Math.abs(nz - z) < 0.003) break;
+      z = nz; g.style.setProperty('--bz', z.toFixed(3));
+    }
+    return;
+  }
   const z0 = +g.style.getPropertyValue('--bz') || 1;
   g.classList.add('bfx-fit');
   const kids = [...g.children].filter(e => e.getClientRects().length && getComputedStyle(e).position !== 'fixed');
@@ -1160,8 +1229,8 @@ function countUp(root) {
 function finish(win, reason) {
   if(S?.arcadeSession&&!S.arcadeSettled){
    if(S.arcadeSaving)return true;const battle=S, view=battleViewEpoch;S.arcadeSaving=true;S.arcadeError=null;S.over=true;S.busy=true;
-   $('end-title').textContent='';for(const id of ['end-text','end-mvp-wrap','end-stats','end-share-msg'])$(id).textContent='';S.endShare=null;$('share-btn').disabled=true;$('restart-btn').disabled=true;$('end-screen').classList.remove('end-win','end-lose','end-draw');$('end-screen').classList.add('end-pending','hidden');setArcadeWait(true);$('end-screen').setAttribute('aria-busy','true');if($('gal-end'))$('gal-end').textContent='';
-   finishArcadeVerified(S.arcadeSession,S.arcade.result?S.arcade.actions:null).then(r=>{if(S!==battle)return;S.arcadeSettled=true;S.arcadeSaving=false;S.arcadeReceipt=r;S.log.total=r.damage;S.log.skills=r.skills;S.turnNo=r.turns;S.busy=false;if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;finish(r.result==='draw'?null:r.result==='win',r.reason);}).catch(e=>{if(S!==battle)return;if(e?.code==='account-changed'){S.arcadeSettled=true;S.arcadeSaving=false;S.busy=false;$('game').classList.add('hidden');$('end-screen').classList.add('hidden');setArcadeWait(false);S=null;return;}S.arcadeSaving=false;S.busy=false;S.arcadeError={message:e.message,trace:e.trace};if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;setArcadeWait(false);$('end-screen').classList.remove('hidden');$('end-screen').setAttribute('aria-busy','false');$('end-title').textContent='검증을 완료하지 못했어요';$('end-text').textContent=arcadeUserError(e)||'다시 시도해 주세요.';const b=document.createElement('button');b.className='main-btn';b.textContent='다시 시도';b.onclick=()=>finish(win,reason);$('end-text').appendChild(b);(window.VRGem?.toast||console.warn)(arcadeUserError(e));});return true;
+   $('end-title').textContent='';for(const id of ['end-text','end-mvp-wrap','end-stats','end-share-msg'])$(id).textContent='';S.endShare=null;$('share-btn').disabled=true;$('restart-btn').disabled=true;$('end-screen').classList.remove('end-win','end-lose','end-draw','end-verr');$('end-screen').classList.add('end-pending','hidden');setArcadeWait(true);$('end-screen').setAttribute('aria-busy','true');if($('gal-end'))$('gal-end').textContent='';
+   finishArcadeVerified(S.arcadeSession,S.arcade.result?S.arcade.actions:null).then(r=>{if(S!==battle)return;S.arcadeSettled=true;S.arcadeSaving=false;S.arcadeReceipt=r;S.log.total=r.damage;S.log.skills=r.skills;S.turnNo=r.turns;S.busy=false;if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;finish(r.result==='draw'?null:r.result==='win',r.reason);}).catch(e=>{if(S!==battle)return;if(e?.code==='account-changed'){S.arcadeSettled=true;S.arcadeSaving=false;S.busy=false;$('game').classList.add('hidden');$('end-screen').classList.add('hidden');setArcadeWait(false);S=null;return;}S.arcadeSaving=false;S.busy=false;S.arcadeError={message:e.message,trace:e.trace};if(view!==battleViewEpoch||$('game').classList.contains('hidden'))return;setArcadeWait(false);$('end-screen').classList.remove('hidden');$('end-screen').setAttribute('aria-busy','false');$('end-screen').classList.remove('end-pending');$('end-screen').classList.add('end-verr');$('end-title').textContent='검증을 완료하지 못했어요';const msg=document.createElement('div');msg.className='end-verr-msg';msg.textContent=arcadeUserError(e)||'다시 시도해 주세요.';const code=[e?.detail,e?.trace&&String(e.trace).slice(0,8),S.arcade?.actions&&('기록 '+S.arcade.actions.length+'개')].filter(Boolean).join(' · ')||'서버 사유 없음';const b=document.createElement('button');b.className='end-verr-btn';b.type='button';b.textContent='다시 시도';b.onclick=()=>finish(win,reason);$('end-text').replaceChildren(msg,b);if(code){const sm=document.createElement('div');sm.className='end-verr-code';sm.textContent='확인 코드 '+code;$('end-text').appendChild(sm);}(window.VRGem?.toast||console.warn)(arcadeUserError(e));});return true;
   }
 
   $('share-btn').disabled=false;$('restart-btn').disabled=false;$('end-screen').setAttribute('aria-busy','false');
@@ -1186,7 +1255,7 @@ function finish(win, reason) {
   try { showEnding(win, reason); } catch (err) {
     reportError('ending', err);
     // A cosmetic render failure must not leave an already-settled game on 검증 중.
-    $('end-screen').classList.remove('end-pending','end-win','end-lose');$('end-screen').classList.add('end-draw');
+    $('end-screen').classList.remove('end-pending','end-verr','end-win','end-lose');$('end-screen').classList.add('end-draw');
     $('end-title').textContent='결과 표시 오류';$('end-text').textContent='처음으로 돌아가 다시 시작해 주세요.';
     $('end-mvp-wrap').textContent='';$('end-stats').textContent='';S.endVoice=null;S.endShare=null;$('share-btn').disabled=true;
   }
@@ -1215,7 +1284,7 @@ function storyScaled(c, lv) {
   o.power = calcPower(o, skillsOf(o.id));
   return o;
 }
-function storyCardById(id) { return id == null ? null : (window.TCG?.cardById?.(id) || POOL.find(c => String(c.id) === String(id)) || NPC.find(c => String(c.id) === String(id)) || null); }
+function storyCardById(id) { return id == null ? null : (window.TCG?.cardById?.(id) || POOL.find(c => String(c.id) === String(id)) || NPC.find(c => String(c.id) === String(id)) || arcadeCardById(id) || null); }
 function storyIntrusionCard(spec, fallback) {
   const raw = spec?.card || storyCardById(spec?.become) || storyCardById(spec?.id) || fallback || null;
   return storyScaled(raw, spec?.storyLevel);
@@ -1421,7 +1490,7 @@ function mvpVoice(card) {
   } catch {}
 }
 function showEnding(win, reason) {
-  const receipt=S.arcadeReceipt;const mvp=receipt ? receipt.mvp_id ? {card:POOL.find(c=>String(c.id)===receipt.mvp_id)||{id:receipt.mvp_id,name:receipt.mvp_name},dmg:0} : null : pickMvp(), L = S.log;
+  const receipt=S.arcadeReceipt;const mvp=receipt ? receipt.mvp_id ? {card:POOL.find(c=>String(c.id)===receipt.mvp_id)||arcadeCardById(receipt.mvp_id)||{id:receipt.mvp_id,name:receipt.mvp_name},dmg:0} : null : pickMvp(), L = S.log;
   const kind = win === null ? 'draw' : win ? 'win' : 'lose';
   const title = { win: 'VICTORY', lose: 'DEFEAT', draw: 'DRAW' }[kind];
   const sub = { win: '승리!', lose: '패배...', draw: '무승부' }[kind];
@@ -1752,6 +1821,11 @@ function slashImpact(ms) {
     setTimeout(() => root.classList.remove('fx-shake'), 330);
   }, Math.round(ms * 0.19));
 }
+/** 2026-12-17: 앞 컷인(주로 패시브 이미지)의 애니메이션이 끝난 뒤에도 #cutin 이 cutin 클래스를 잠깐 갖고 있으면,
+ *  다음 스킬 컷인이 같은 클래스를 다시 붙여도 끝난 애니메이션이 다시 시작되지 않아 컷인이 화면 밖(끝난 위치)에 그대로 있었음
+ *  → 스킬 컷인이 가끔 안 보이던 원인. 매번 hidden 으로 되돌리고 다시 그리게 해서 애니메이션을 처음부터 시작 */
+function restartCutin(el) { cutTok++; clearTimeout(passiveTimer); el.className = 'hidden'; void el.offsetWidth; }   // 앞 패시브 컷인의 숨김 타이머도 취소 → 새 컷인이 곧바로 사라지지 않게
+let cutTok = 0, passiveTimer = null;
 async function cutIn(u, name, fx, passive = false) {
   playVoice(u, name);
   if (!passive) { skillEl = u?.card?.class; skillElAt = performance.now(); }
@@ -1761,6 +1835,7 @@ async function cutIn(u, name, fx, passive = false) {
   el.innerHTML = cutInHTML(u, name, fx, passive);
   const ms = FX_OFF() ? CUT_QUICK : cutinMs(fx ? 1300 : passive ? 500 : 750);
   el.style.setProperty('--dur', `${ms}ms`);
+  restartCutin(el);
   el.className = `cutin ${fx ? 'cutin-img' : ''} fixed left-0 right-0 z-40 pointer-events-none text-center ${whoOf(u.owner) === 'me' ? 'cutin-me' : 'cutin-ai'}`;
   // 폴리시4 #9: 피해는 컷인이 반대쪽으로 '베고 나가는' 순간(85%)에 들어가고, 남은 꼬리(15%)는 피해 연출과 겹쳐 사라짐. 연출 끔(SKIP·빨리감기·연출 스킵)이면 예전 그대로
   const hitAt = FX_OFF() || REDUCED() ? ms : Math.round(ms * 0.85), tok = ++cutTok;
@@ -1770,7 +1845,6 @@ async function cutIn(u, name, fx, passive = false) {
   el.classList.add('cutin-hit');
   setTimeout(() => { if (tok === cutTok && el.classList.contains('cutin')) { el.className = 'hidden'; resetHScroll(); } }, ms - hitAt);
 }
-let cutTok = 0;
 // ===== 등장 컷인 (data/voice/<id>_0 보이스 + data/fx/<id>_0 이미지, 없으면 프로필) · 만남/인연 이벤트 (data/events.json) =====
 let EVENTS = { entry: { fx: [] }, events: [] };
 fetch('data/events.json').then(r => r.ok ? r.json() : null).then(d => { if (d) EVENTS = { entry: { fx: [], ...(d.entry || {}) }, events: Array.isArray(d.events) ? d.events : [] }; }).catch(() => {});
@@ -1823,7 +1897,7 @@ async function entryCutIn(u, id) {
   el.innerHTML = `<img src="${img}" class="cutin-media ${img.startsWith('data/') ? '' : 'cutin-portrait'}" alt="" onerror="this.remove()"><div class="cutin-text"><div class="text-xl md:text-3xl font-black tracking-tight">${escHtml(u.card.name)}</div></div>`;
   const ms = cutinMs(1300);
   el.style.setProperty('--dur', `${ms}ms`);
-  el.className = 'hidden'; resetHScroll(); void el.offsetWidth;
+  restartCutin(el); resetHScroll();
   el.className = `cutin cutin-img cutin-entry fixed left-0 right-0 z-40 pointer-events-none text-center ${whoOf(u.owner) === 'me' ? 'cutin-me' : 'cutin-ai'}`;
   slashImpact(ms);
   await sleep(ms);
@@ -1887,7 +1961,6 @@ function flushHeldPassives() {
   if (held.length) runFxQueue();
 }
 /** 패시브 발동 연출: 카드별·스킬별 게임당 첫 발동만 큰 이미지(비동기, 턴 진행을 막지 않음), 이후는 작은 글자만 */
-let passiveTimer = null;
 // 패시브 이미지 컷인이 떠 있는 동안 일괄 공격은 다음 공격을 기다림 (가려서 안 보이던 문제) — 끝나는 시각까지 대기
 let passiveUntil = 0;
 const passiveWait = () => { const ms = passiveUntil - performance.now(); return ms > 0 ? sleep(Math.min(ms, 4000)) : Promise.resolve(); };
@@ -1938,10 +2011,10 @@ async function passiveCutInPlain(u, name, s, key = null) {
   el.innerHTML = cutInHTML(u, name, s.fx, true);
   const ms = FX_OFF() ? CUT_QUICK : cutinMs(1100);
   el.style.setProperty('--dur', `${ms}ms`);
-  el.className = 'hidden'; resetHScroll(); void el.offsetWidth; // 애니메이션 재시작
+  restartCutin(el); resetHScroll(); // 애니메이션 재시작
   el.className = `cutin cutin-img fixed left-0 right-0 z-40 pointer-events-none text-center ${whoOf(u.owner) === 'me' ? 'cutin-me' : 'cutin-ai'}`;
   slashImpact(ms); passiveUntil = performance.now() + ms;
-  clearTimeout(passiveTimer); passiveTimer = setTimeout(() => { el.className = 'hidden'; resetHScroll(); }, ms);
+  clearTimeout(passiveTimer); { const ptok = cutTok; passiveTimer = setTimeout(() => { if (ptok === cutTok && !el.classList.contains('cutin-entry')) { el.className = 'hidden'; resetHScroll(); } }, ms); }
 }
 
 /** MR 스킬 영상: data/fx/mr/<카드id>_<스킬번호>.mp4 (영상은 항상 음소거, 소리는 기존 스킬 보이스).
@@ -1956,8 +2029,8 @@ function mrVideo(u, s) {
 }
 function playMrVideo(u, s) {
   if (FX_OFF() || (u.base || u.card).grade !== 'MYTHIC RARE') return Promise.resolve(false);
-  // 스토리 [각성] 임유리(10326)만 영상 대신 이미지 컷인. 탑(quest)·대전 뷰(view)·아케이드는 영상 유지
-  if (S?.story && !S.story.quest && !S.story.view && String(u.card?.id) === '10326') return Promise.resolve(false);
+  // 스토리 전투에서는 모든 MR 카드의 스킬·패시브 영상을 끄고 기존 이미지 컷인 (형님 2026-12-16). 탑(quest)·대전 뷰(view)·아케이드는 영상 유지
+  if (S?.story && !S.story.quest && !S.story.view) return Promise.resolve(false);
   const i = skillsOf(u.card.id).findIndex(x => x.name === s.name); if (i < 0) return Promise.resolve(false);
   const seen = (u.mrVid ||= new Set()); if (seen.has(i)) return Promise.resolve(false);
   seen.add(i);
@@ -1996,7 +2069,7 @@ async function castSkill(who, u, s, force = false) {
     const targetWho = who === 'me' ? 'ai' : 'me';
     await peekBefore(!$(`${targetWho}-boss`).classList.contains('hidden') ? $(`${targetWho}-boss`) : $(`${targetWho}-field`));   // 상대 쪽 먼저 보이고 타격
     pendingDying = [];
-    beginSkillKill(u);
+    beginSkillKill(u, s);
     S.arcade ? arcadeRun(who,{k:'skill',i:p.field.indexOf(u),s:s.name}) : force ? forceSkill(u, s) : useSkill(u, s);
     await vidWait();
     if (who === 'me') { if(!S.arcade) S.log.skills++; try { window.dispatchEvent(new CustomEvent('vr:daily', { detail: { k: 'skill' } })); } catch {} }
@@ -2043,7 +2116,7 @@ function onEngine(e) {
     case 'refund': if (S.story && e.owner === S.me && e.killer?.card) { const k = String(e.killer.swap?.base.id || e.killer.card.id); S.log.kills[k] = (S.log.kills[k] || 0) + 1; }
       log(`${nm(e.killer)} 처치 보상: 마나 +${e.refund}`, 'text-sky-300'); if (e.refund > 0 && !FX_OFF()) dmgNumber(heroEl(whoOf(e.owner)), `${ic('mana')} +${e.refund} 마나`, '#7dd3fc', true); renderHero(whoOf(e.owner)); break;
     case 'levelup': log(`${nm(e.unit)} Lv${e.level}`, 'text-amber-300'); dmgNumber(uEl(e.unit), `⬆ Lv${e.level}`, '#fcd34d'); break;
-    case 'status': { const st = STATUS[e.kind]; const t = e.kind === 'mod' ? e.text : `${st?.icon || ''} ${st?.label || e.kind}`; dmgNumber(uEl(e.unit), e.kind === 'mod' ? escHtml(t) : `${icOf(st)} ${escHtml(st?.label || e.kind)}`, '#c4b5fd', true); log(`${nm(e.unit)}: ${t}`, 'text-purple-300'); if (isStatusFxKind(e.kind)) statusApplyFx(uEl(e.unit), e.kind); break; }
+    case 'status': { const st = STATUS[e.kind]; const t = e.kind === 'mod' ? e.text : `${st?.icon || ''} ${st?.label || e.kind}`; dmgNumber(uEl(e.unit), e.kind === 'mod' ? escHtml(t) : `${icOf(st)} ${escHtml(st?.label || e.kind)}`, '#c4b5fd', true); log(`${nm(e.unit)}: ${t}`, 'text-purple-300'); if (isStatusFxKind(e.kind)) statusApplyFx(uEl(e.unit), e.kind); { const ik = impactOf(e); if (ik) impactFx(uEl(e.unit), ik); } break; }
     case 'crit': critSet.add(e.unit); critFx(uEl(e.unit)); playSe(3); log(`💥 치명타! ${nm(e.src)} → ${nm(e.unit)}`, 'text-yellow-300'); break;
     case 'elfx': { const f = EL_FX[e.kind]; if (e.kind === 'drain') elemFx(uEl(e.unit), 'drain'); if (f) { dmgNumber(uEl(e.unit), f[0], f[1], false, 'fx-dmg-mini'); log(`${nm(e.unit)}: ${f[2]}`, 'text-zinc-300'); } break; }
     case 'immune': dmgNumber(uEl(e.unit), `${ic('immune')} 면역`, '#93c5fd', true); break;
@@ -2051,7 +2124,8 @@ function onEngine(e) {
     case 'stagger': { const el = uEl(e.unit); log(`💫 ${nm(e.unit)} 흔들림! (ATK·DEF -${Math.round(RULES.STAGGER_DOWN * 100)}%, 받는 피해 일부 → 진영)`, 'text-red-300'); if (el && !FX_OFF()) { el.classList.remove('fx-stagger'); void el.offsetWidth; el.classList.add('fx-stagger'); setTimeout(() => el.classList.remove('fx-stagger'), 700); } break; }
     case 'resist': dmgNumber(uEl(e.unit), '✳️ 면역', '#93c5fd'); break;
     case 'miss': log(`${nm(e.unit)}: ${e.text}`, 'text-zinc-400'); dmgNumber(uEl(e.unit), 'MISS', '#a1a1aa'); break;
-    case 'mp': if (typeof e.amt === 'string' || e.amt > 0) dmgNumber(uEl(e.unit), `MP +${e.amt}`, '#60a5fa'); else dmgNumber(uEl(e.unit), `MP ${e.amt}`, '#60a5fa'); break;
+    case 'mp': if (typeof e.amt === 'string' || e.amt > 0) dmgNumber(uEl(e.unit), `MP +${e.amt}`, '#60a5fa'); else dmgNumber(uEl(e.unit), `MP ${e.amt}`, '#60a5fa'); if (typeof e.amt === 'number' && e.amt) impactFx(uEl(e.unit), e.amt < 0 ? 'mpDown' : 'mpUp'); break;
+    case 'fx': impactFx(uEl(e.unit), e.fx); break;   // 맞는 순간 연출만 (디버프 해제·쿨타임 감소·버프 제거·디버프 +1·반격 처치)
     case 'forced': log(e.text, 'text-purple-300'); shake(uEl(e.unit)); if (e.target && e.unit.st?.confuse) confuseAllyFx(uEl(e.target)); break;
     case 'paraSkip': paraSkipFx(uEl(e.unit), e.freeze ? 'freeze' : 'para'); break;
     case 'revive': log(`${e.p.name}: ${e.card.name} 부활 → 손패`, 'text-emerald-300'); break;
@@ -2787,7 +2861,7 @@ $('act-merc').onclick = () => { if (S?.limitedAids || S?.story || S?.turn !== 'm
 // ===== 초기화 =====
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => hideModal(b.dataset.close));
 // 바깥(어두운 배경) 탭 → 닫기. 누르기 시작과 끝이 모두 배경일 때만 (패널 안 스크롤/드래그로는 안 닫힘)
-const MODAL_IDS = ['detail', 'help', 'endturn-confirm', 'merc'];
+const MODAL_IDS = ['detail', 'help', 'endturn-confirm', 'merc', 'arcade-opts'];
 for (const id of MODAL_IDS) { const m = $(id); let downOnBg = false;
   m.addEventListener('pointerdown', e => { downOnBg = e.target === m; });
   m.addEventListener('click', e => { if (downOnBg && e.target === m) hideModal(id); downOnBg = false; }); }
@@ -2960,9 +3034,11 @@ window.addEventListener('vr:user', () => {
   try {
     // NPC 카드 (npc 칸 = 1, data/npc_cards.csv): 스토리 적 전용. 뽑기·갤러리·보유 카드·아케이드·카드 풀(POOL)에서 제외
     { const all = parseCSV(await (await fetch('data/cards.csv')).text()), npc = await fetch('data/npc_cards.csv').then(r => r.ok ? r.text() : '').then(t => t ? parseCSV(t) : []).catch(() => []);
-      POOL = arcadePool(all); NPC = [...all.filter(isNpc), ...npc.filter(isNpc)]; }
+      POOL = arcadePool(all); NPC = [...all.filter(isNpc), ...npc.filter(isNpc)];
+      ARCADE_X = await fetch('data/arcade_cards.csv').then(r => r.ok ? r.text() : '').then(t => t ? parseCSV(t) : []).catch(() => []); }   // 아케이드 전용 신규 카드 (서버 아케이드 엔진도 같은 순서로 POOL 뒤에 붙임)
     setCardPool(POOL);
-    const [sk, co] = await Promise.all(['data/skills.json', 'data/combos.json'].map(u => fetch(u).then(r => r.json())));
+    const [sk0, co] = await Promise.all(['data/skills.json', 'data/combos.json'].map(u => fetch(u).then(r => r.json())));
+    const ask = await fetch('data/arcade_skills.json').then(r => r.ok ? r.json() : {}).catch(() => ({})), sk = { ...sk0, ...ask };   // 아케이드 전용 카드 스킬
     globalThis.VRSkillFx?.(sk);   // 추가 스킬 연출 이미지 (js/img-fallback.js, 엔진 입력 skills.json 은 그대로)
     setSkillData(sk, co); setEmitter(onEngine); globalThis.VRQuestSkillMult = c => skillCountMult(skillsOf(c?.id));
     $('start-btn').disabled = false; setStartLabel('아케이드');
@@ -2992,7 +3068,7 @@ function openZoom({ src, title, sub = '', stats = '', stars = '' }) {
 }
 function closeZoom() { const ov = $('zoom-view'); if (ov) ov.classList.remove('open'); }
 function zoomFromBtn(b) {
-  const base = POOL.find(x => String(x.id) === b.dataset.zoom) || NPC.find(x => String(x.id) === b.dataset.zoom); if (!base) return;   // 스토리 NPC(불량배 등)도 같은 정보창
+  const base = POOL.find(x => String(x.id) === b.dataset.zoom) || NPC.find(x => String(x.id) === b.dataset.zoom) || arcadeCardById(b.dataset.zoom); if (!base) return;   // 스토리 NPC(불량배 등)도 같은 정보창
   const unit = fieldUnitByUid(b.dataset.uid);
   const c = battleInfoCard({ ...base, name: b.dataset.name || base.name }, unit);
   const hp = unit ? unit.hp : (b.dataset.hp != null && b.dataset.hp !== '' ? +b.dataset.hp : null);
@@ -3090,7 +3166,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
         fastForward = false;   // 탭 빨리감기는 그 행동 하나만 (스토리처럼) — 안 풀면 한 번 탭 뒤 전투 전체가 연출 없이 순식간에 끝남
         if (a.k === 'turn' && !S.totalTurns) { $('me-order').textContent = who === 'me' ? '선공' : '후공'; $('ai-order').textContent = who === 'ai' ? '선공' : '후공'; }
         if (a.k === 'turn') { turnScroll(who); S.turn = who; S.totalTurns++; if (who === 'me') { S.myTurns++; S.meActed = false; } S.busy = true; render(); if (raid && who === 'me') floatText(`T${a.t}/${mt / 2}`, 'text-amber-200 text-2xl', 'me'); await play(evs, 160); if (raid) { bossNum(v.damage - (S.vDmg || 0)); S.vDmg = v.damage; raidPaint(v.damage, 1); } await sleep(AI_DELAY()); }
-        else if (a.k === 'skill') { S.busy = true; selected = null;   /* 컷인 전엔 다시 그리지 않음: 엔진은 이미 스킬 결과(처치 포함)를 반영 → 그리면 맞을 카드가 먼저 사라짐 */ if (!(await mrVideo(a.u, a.s))) await withTimeout(cutIn(a.u, a.s.name, a.s.fx), 3000); pendingDying = []; beginSkillKill(a.u); try { await play(evs, 160); if (raid) { bossNum(a.d, a.weak); S.vDmg = v.damage; raidPaint(v.damage, a.d); } if (who === 'me') S.log.skills++; render(); await sleep(fxMs(450)); await withTimeout(fadeDying(), fadeDyingLimit()); } finally { endSkillKill(); } if (who === 'me') TUT('skill_used', { skill: a.s?.name }); }
+        else if (a.k === 'skill') { S.busy = true; selected = null;   /* 컷인 전엔 다시 그리지 않음: 엔진은 이미 스킬 결과(처치 포함)를 반영 → 그리면 맞을 카드가 먼저 사라짐 */ if (!(await mrVideo(a.u, a.s))) await withTimeout(cutIn(a.u, a.s.name, a.s.fx), 3000); pendingDying = []; beginSkillKill(a.u, a.s); try { await play(evs, 160); if (raid) { bossNum(a.d, a.weak); S.vDmg = v.damage; raidPaint(v.damage, a.d); } if (who === 'me') S.log.skills++; render(); await sleep(fxMs(450)); await withTimeout(fadeDying(), fadeDyingLimit()); } finally { endSkillKill(); } if (who === 'me') TUT('skill_used', { skill: a.s?.name }); }
         else if (a.k === 'atk') {
           S.busy = true; const oWho = who === 'me' ? 'ai' : 'me';
           const shown = (a.hits || []).find(e => e.type === 'hit' || e.type === 'evade')?.target || a.t;
@@ -3137,7 +3213,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
     S = null; selected = null;
   }
 }
-window.TCG = { get fxOff() { return FX_OFF(); }, kickoff: () => S?.kickGo?.(), viewBattle, get NPC() { return NPC; }, cardById: id => { id = window.cardIdNew ? window.cardIdNew(id) : id; return POOL.find(c => String(c.id) === String(id)) || NPC.find(c => String(c.id) === String(id)); }, isNpc, cardTitle, cardTags, cardStats, regionShort, playStinger, showCardInfo, skillsOf, combos, arcadeOpts: ArcadeOpts, openArcadeOpts, playSe, onEnter, checkEvents, showEvent, mvpVoice, gachaVoice(id) { return !!playVoiceKey(`${id}_g`); }, hasVoice: k => !!voiceSet?.has(k), get events() { return EVENTS; }, get seOn() { return seOn; }, skillListHTML: (c, lv, opt) => skillListHTML(c, null, false, lv, opt), voiceTest(k) { if (!voiceSet?.has(k)) return false; const a = voiceAudio(k); a.volume = voiceVol; a.currentTime = 0; voiceCur = a; a.play().catch(() => {}); return true; }, get voiceActive() { return voiceActive.size; }, get voice() { return { on: voiceOn, vol: voiceVol, cur: voiceCur && { src: voiceCur.src, paused: voiceCur.paused, t: voiceCur.currentTime }, set: voiceSet && voiceSet.size }; }, openZoom, closeZoom, dupCheck, get errors() { return window.TCG_ERRORS || []; }, cutIn, passiveCutIn, sortedHand, get handSort() { return handSort; }, put: debugPut, castSkill, skillState, get S() { return S; }, RULES, calcPower: c => calcPower(c, skillsOf(c?.id)), skillLvPowerMult: (id, lvMap) => skillLvPowerMult(skillsOf(id), lvMap), elementMultiplier, calcDamage, canSummon, buildDeck, summon, attack, recall, attackAll, endTurn, canRecall, recallCost, undoSummon, closeDetail: () => { if (!$('detail').classList.contains('hidden')) hideModal('detail'); }, startArcadeTut: at => startGame(null, { ...at, arcadeTut: true }), canUndoSummon, makeUnit, resolveAttack, useAction, canAction, startGame, startStory, cardHTML, get ready() { return POOL.length > 0; }, equipItem, doSacrifice, finish, attackTargets, get POOL() { return POOL; }, render, Stats };
+window.TCG = { get fxOff() { return FX_OFF(); }, kickoff: () => S?.kickGo?.(), viewBattle, get NPC() { return NPC; }, cardById: id => { id = window.cardIdNew ? window.cardIdNew(id) : id; return POOL.find(c => String(c.id) === String(id)) || NPC.find(c => String(c.id) === String(id)) || arcadeCardById(id); }, isNpc, cardTitle, cardTags, cardStats, regionShort, playStinger, showCardInfo, skillsOf, combos, arcadeOpts: ArcadeOpts, openArcadeOpts, playSe, onEnter, checkEvents, showEvent, mvpVoice, gachaVoice(id) { return !!playVoiceKey(`${id}_g`); }, hasVoice: k => !!voiceSet?.has(k), get events() { return EVENTS; }, get seOn() { return seOn; }, skillListHTML: (c, lv, opt) => skillListHTML(c, null, false, lv, opt), voiceTest(k) { if (!voiceSet?.has(k)) return false; const a = voiceAudio(k); a.volume = voiceVol; a.currentTime = 0; voiceCur = a; a.play().catch(() => {}); return true; }, get voiceActive() { return voiceActive.size; }, get voice() { return { on: voiceOn, vol: voiceVol, cur: voiceCur && { src: voiceCur.src, paused: voiceCur.paused, t: voiceCur.currentTime }, set: voiceSet && voiceSet.size }; }, openZoom, closeZoom, dupCheck, get errors() { return window.TCG_ERRORS || []; }, cutIn, passiveCutIn, sortedHand, get handSort() { return handSort; }, put: debugPut, castSkill, skillState, get S() { return S; }, RULES, calcPower: c => calcPower(c, skillsOf(c?.id)), skillLvPowerMult: (id, lvMap) => skillLvPowerMult(skillsOf(id), lvMap), elementMultiplier, calcDamage, canSummon, buildDeck, summon, attack, recall, attackAll, endTurn, canRecall, recallCost, undoSummon, closeDetail: () => { if (!$('detail').classList.contains('hidden')) hideModal('detail'); }, startArcadeTut: at => startGame(null, { ...at, arcadeTut: true }), canUndoSummon, makeUnit, resolveAttack, useAction, canAction, startGame, startStory, cardHTML, get ready() { return POOL.length > 0; }, equipItem, doSacrifice, finish, attackTargets, get POOL() { return POOL; }, render, Stats };
 
 
 // ===== 손패 좌우: 스크롤바 대신 양쪽 화살표 + 휠/길게 눌러 도르륵 이동 =====

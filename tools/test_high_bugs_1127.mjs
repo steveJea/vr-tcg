@@ -31,7 +31,12 @@ try {
   await page.evaluateOnNewDocument(() => { localStorage.clear(); localStorage.setItem('vrTcgIntroSeen', '1'); window.__STORY_MOCK_USER = { id: 'hb-1' };
     localStorage.setItem('vrTcgStory.v1:hb-1', JSON.stringify({ openingSeen: true, owned: [], cleared: {} })); });
   await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'domcontentloaded', timeout: 60000 });
-  await page.waitForFunction(() => window.TCG?.ready && window.VRArcadeHub && window.VRGnb && window.VRConfirm, { timeout: 30000 });
+  await page.waitForFunction(() => window.TCG?.ready && window.VRArcadeHub && window.VRGnb && window.VRConfirm && window.VRCloud, { timeout: 30000 });
+  await page.evaluate(() => {
+    try { Object.defineProperty(window.VRCloud, 'playReady', { configurable: true, get: () => true }); } catch {}
+    document.documentElement.classList.remove('vr-gated');
+    document.getElementById('intro')?.classList.add('hidden');
+  });
 
   // 4) 아케이드
   const arc = await page.evaluate(async () => {

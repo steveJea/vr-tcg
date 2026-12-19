@@ -20,6 +20,10 @@
 @keyframes bfxHitEdge { 0% { opacity: 1; } 100% { opacity: 0; } }
 .bfx #field-box.bfx-zoom { animation: bfxZoom .26s ease-out; }
 @keyframes bfxZoom { 0% { scale: 1; } 35% { scale: 1.025; } 100% { scale: 1; } }
+/* PC 아케이드: 타격 시 전장 줌인·줌아웃 없이 구도 유지 (모바일·스토리 등은 기존) */
+@media (min-width: 768px) {
+  .bfx #game:not(.story-field) #field-box.bfx-zoom { animation: none; }
+}
 
 /* 2-2 필드 카드: HP 숫자 하나 크게, 뱃지는 두 모서리에 세로로 (왼쪽 = 비용·등급, 오른쪽 = 속성·스킬 수) */
 .bfx #game .unit:not(.base-unit) .u-hpnum { text-align: center; font-size: 13px; line-height: 15px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px rgba(239,68,68,.8); margin-top: 1px; font-variant-numeric: tabular-nums; }
@@ -59,3 +63,21 @@
   .bfx #field-box > #ai-field, .bfx #field-box > #me-field { flex: 1 1 0; align-items: center; }
   .bfx #game > #me-dock { margin-top: auto; position: sticky; bottom: 0; z-index: 20; padding-bottom: env(safe-area-inset-bottom); background: linear-gradient(180deg, rgba(9,9,11,0), rgba(9,9,11,.85) 18px); }
 }
+
+/* PC 아케이드: 빈 필드·빈 수비대장(EMPTY)일 때도 수비대장이 있을 때(좋은 구도)와 같은 자리를 차지하게 해서
+   위·아래 진영 칸이 가장자리에 잘리거나 카드가 오르내려도 구도가 움직이지 않게 함 (모바일·스토리·PvP 는 그대로) */
+@media (min-width: 768px) {
+  .bfx #game:not(.story-field) #field-box > #ai-field,
+  .bfx #game:not(.story-field) #field-box > #me-field { min-height: calc(175px * var(--bz, 1)); }
+  .bfx #game:not(.story-field) #ai-boss:has(.base-thin) { margin: 0; min-height: calc(164px * var(--bz, 1)); align-items: flex-start; }
+  .bfx #game:not(.story-field) #me-boss:has(.base-thin) { margin: -4px 0 0; min-height: calc(177px * var(--bz, 1)); align-items: flex-end; }
+}
+/* ===== PC(768px 이상) 아케이드 전투(스토리·PvP 아님): 화면 높이에 고정 — 손패·조작판은 그대로, 전장 상자(#field-box)만 스크롤/미끄러짐 (T161)
+   모바일(768px 미만)은 예전처럼 페이지 전체가 스크롤 (T162) ===== */
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) { height: 100dvh; min-height: 0; overflow: hidden; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #field-box { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-top: 14px; translate: 0 var(--pan, 0px); transition: translate .28s ease; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #field-box::-webkit-scrollbar { display: none; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #me-dock { flex: 0 0 auto; margin-top: 0; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #hero-hint { margin-top: auto; } }
+@media (min-width: 768px) { .bfx #game:not(.story-field):not(.hidden) > #field-box { flex: 0 1 auto; } }
+@media (prefers-reduced-motion: reduce) { .bfx #game:not(.story-field):not(.hidden) > #field-box { transition: none; } }

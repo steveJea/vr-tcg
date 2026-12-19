@@ -143,8 +143,18 @@ try {
     const fn = `public.battle_session_start_v2(text,text,jsonb,uuid)`;
     const fx = await rd('supabase/fix_start_v2_level_floor_staging.sql');
     const grab = k => fx.match(new RegExp(`${k} text := \\$q\\$([\\s\\S]*?)\\$q\\$;`))[1];
-    const def = await val(`select pg_get_functiondef($1::regprocedure) v`, [fn]);
-    assert.ok(def.includes(grab('new_guest')) && def.includes(grab('new_cid')), 'fresh install already floors story levels');
+    let def = await val(`select pg_get_functiondef($1::regprocedure) v`, [fn]);
+    // debug 91 replaced the floor: rebuild the earlier floored body from the debug 91 body, then test the old patch as before.
+    {
+      const d91 = await rd('supabase/debug91_story_guest_level_staging.sql');
+      const g91 = k => d91.match(new RegExp(k + ' text := \\$q\\$([\\s\\S]*?)\\$q\\$;'))[1];
+      assert.ok(def.includes('debug 91b: story guest card level') && def.includes(g91('new_floor')), 'fresh install uses debug 91b story levels');
+      { const d91b = await rd('supabase/debug91b_story_guest_level_staging.sql');
+      const b91 = k => d91b.match(new RegExp(k + ' text := \\$q\\$([\\s\\S]*?)\\$q\\$;'))[1];
+        def = def.split(b91('new_guest')).join(g91('new_guest')); }
+      def = def.split(g91('new_guest')).join(g91('old_guest')).split(g91('new_floor')).join(g91('old_floor'));
+    }
+    assert.ok(def.includes(grab('new_guest')) && def.includes(grab('new_cid')), 'the earlier floored body is restored for this check');
     await db.exec(def.replace(grab('new_guest'), grab('old_guest')).replace(grab('new_cid'), grab('old_cid')));
     assert.doesNotMatch(await val(`select prosrc v from pg_proc where oid=$1::regprocedure`, [fn]), /story floorLv/);
     const check = await rd('supabase/fix_start_v2_level_floor_check_staging.sql');
@@ -157,6 +167,18 @@ try {
     assert.equal(await val(`select prosrc v from pg_proc where oid=$1::regprocedure`, [fn]), def.slice(def.indexOf('AS $function$') + 13, def.lastIndexOf('$function$')), 'patched body equals the fresh-install body');
     assert.equal(await ok(), true, 'check is true after the fix');
     assert.equal(await val(local((await rd('supabase/fix_start_v2_level_floor_check_production.sql')).replaceAll("'7692130048193495360'", `'${system}'`)).replace(/^--.*$/gm, '').replace(/\) as ok;\s*$/, ') as v')), true);
+    // debug 91: apply the new staging patch on top of the floored body (idempotent), then the body is the fresh-install body again.
+    { const d91sql = (await rd('supabase/debug91_story_guest_level_staging.sql'));
+      await assert.rejects(db.exec(d91sql), /STOP: this file is for staging only/);
+      await db.exec(local(d91sql)); await db.exec(local(d91sql));
+      const fresh = await val(`select pg_get_functiondef($1::regprocedure) v`, [fn]);
+      assert.match(fresh, /debug 91: story guest card level/); assert.doesNotMatch(fresh, /story floorLv/);
+      const d91b = await rd('supabase/debug91b_story_guest_level_staging.sql');
+      await assert.rejects(db.exec(d91b), /STOP: this file is for staging only/);
+      await db.exec(local(d91b)); await db.exec(local(d91b));
+      const fresh2 = await val(`select pg_get_functiondef($1::regprocedure) v`, [fn]);
+      assert.match(fresh2, /debug 91b: story guest card level/); }
+    // (the old floor check above compared against the earlier floored body)
     assert.match(check, /^select \($/m);
   }
   assert.equal(await val('select enabled v from battle_replay_policy_v6'), false, 'install leaves sweep replay off');
@@ -229,15 +251,20 @@ try {
     const lvOf = (s, uid) => s.snapshot.cards.find(c => c.uid === uid).level;
     await put({ ...def0, party: { ...(def0.party || {}), forced: ['10229'], levels: { 10229: 60 } } });
     const floored = await start('story', '1:3', [heroine.uid], req(126));
-    assert.equal(lvOf(floored, heroine.uid), 60, 'forced owned card fights at the sheet level');
+    assert.equal(lvOf(floored, heroine.uid), heroine.level || 1, 'debug 91: forced owned card fights at its own level (no sheet floor)');
     await put({ ...def0, party: { ...(def0.party || {}), forced: ['10229'], levels: { 10229: 1 } } });
     assert.equal(lvOf(await start('story', '1:3', [heroine.uid], req(127)), heroine.uid), heroine.level || 1, 'never lowered');
     await put({ ...def0, party: { ...(def0.party || {}), forced: ['10229'], fixedLevel: { 10229: 70 } } });
     assert.equal(lvOf(await start('story', '1:3', [heroine.uid], req(128)), heroine.uid), heroine.level || 1, 'fixedLevel is a guest-only rule');
     await put({ ...def0, party: { ...(def0.party || {}), forced: [] }, loan: ['10229', '10300'], loanLevel: { 10229: 55, 10300: 80 } });
     const loaned = await start('story', '1:3', [heroine.uid, 'guest:10300'], req(130));
-    assert.equal(lvOf(loaned, heroine.uid), 55, 'owned loan card fights at loanLevel');
-    assert.equal(lvOf(loaned, 'guest:10300'), 80, 'guest loan uses loanLevel');
+    assert.equal(lvOf(loaned, heroine.uid), heroine.level || 1, 'debug 91: owned loan card keeps its own level');
+    { const plv = await val(`select level v from player_state where user_id=$1`, [me]);
+      const gcap = await val(`select _story_cap(definition->>'grade', 0) v from battle_card_meta_v2 where id='10300'`);
+      assert.equal(lvOf(loaned, 'guest:10300'), 80, 'debug 91b: guest loan keeps the chapter loanLevel');
+      await put({ ...def0, party: { ...(def0.party || {}), forced: [] }, loan: ['10229', '10300'], loanLevel: { 10229: 55 } });
+      { const g2 = await start('story', '1:3', [heroine.uid, 'guest:10300'], req(131));
+        assert.equal(lvOf(g2, 'guest:10300'), Math.max(1, Math.min(plv, gcap)), 'debug 91b: guest without a stage level = account level capped at grade max'); } }
     await put(def0);
     assert.equal(await val(`select level v from jsonb_to_recordset((select data->'owned' from story_progress where user_id=$1)) as x(uid text, level int) where uid=$2`, [me, heroine.uid]), heroine.level || 1, 'saved level untouched');
   }

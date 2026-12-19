@@ -55,7 +55,7 @@ const N = ['10074', '10080', '10445', '10375', '10404'];   // 상대용 아무 �
 // 6) 정다윤 영혼 강탈 MP -20%, 김소영 종료 시 MP -30%
 { setRng(() => 0.99); const { a, b, A, B } = sides(['10354', '10061'], ['10074']); const dy = A[0], ks = A[1], foe = B[0];
   cast(dy, '영혼을 강탈합니다'); TURN.p = b; foe.mp = 50; foe.canAttack = true; resolveAttack(b, a, foe, dy); ok('영혼 강탈: 기본 공격한 적 MP 20% 제거', foe.mp === 40, `mp=${foe.mp}`);
-  TURN.p = a; cast(ks, '저기…나랑 갈래?'); foe.mp = 50; turnEnd(a); turnStart(b); turnEnd(b); turnStart(a); turnEnd(a); turnStart(b); const before = foe.mp; turnEnd(b);
+  TURN.p = a; foe.maxHp = foe.hp = 99999; cast(ks, '저기…나랑 갈래?'); foe.mp = 50; turnEnd(a); turnStart(b); turnEnd(b); turnStart(a); turnEnd(a); turnStart(b); const before = foe.mp; turnEnd(b);
   ok('저기…나랑 갈래?: 종료 시 MP 30% 하락', foe.mp === before - Math.round(before * 0.3) && !foe.st.dot, `${before}→${foe.mp}`);
 }
 // 7) 정하루 드론 폭격 초과 피해 → 본진, 일반전은 무효

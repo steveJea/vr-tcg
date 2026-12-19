@@ -78,8 +78,8 @@ assert(!src.includes('goEdit(')&&!src.includes('setInterval('));
 console.log('PASS #14 pending summary/save/status, navigation/back and account switch cannot reopen or leak an old war editor into tower; polling removed');
 // Real damage aggregation: 6000 twice is TWO hits, not an extra multiplier. Other modes retain ×n.
 {
- let now=0;const {document}=parseHTML('<html><body></body></html>');const ctx=vm.createContext({Map,performance:{now:()=>now}});
- vm.runInContext(game.slice(game.indexOf('const fxStacks ='),game.indexOf('function dmgNumber(')),ctx);
+ let now=0;const {document}=parseHTML('<html><body></body></html>');const ctx=vm.createContext({Map,performance:{now:()=>now},requestAnimationFrame:fn=>fn()});
+ vm.runInContext(game.slice(game.indexOf('function restartCls('),game.indexOf('window.VRRestartCls'))+game.slice(game.indexOf('const fxStacks ='),game.indexOf('function dmgNumber(')),ctx);
  const d=document.createElement('div');document.body.appendChild(d);let r=ctx.fxStackSlot('boss','-6,000','hits');r.push(d);assert(ctx.fxStackSlot('boss','-6,000','hits').merged);assert.equal(d.dataset.n,'2타');assert(ctx.fxStackSlot('boss','-6,000','hits').merged);assert.equal(d.dataset.n,'3타');now=1000;assert(!ctx.fxStackSlot('boss','-6,000','hits').merged);
  r=ctx.fxStackSlot('normal','-10');const n=document.createElement('div');document.body.appendChild(n);r.push(n);ctx.fxStackSlot('normal','-10');assert.equal(n.dataset.n,'×2');
  assert(game.includes("extra.split(/\\s+/).includes('fx-dmg-raid') ? 'hits' : 'times'"));assert(game.includes('행동당 상한 ${fmt(raid.cap)}'));

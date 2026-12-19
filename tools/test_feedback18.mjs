@@ -16,11 +16,13 @@ const dom = () => parseHTML('<html><body><div id="arcade-verifying" class="hidde
  const dock=document.getElementById('me-dock');dock.getBoundingClientRect=()=>({top:540});
  const mine=document.getElementById('me-boss'),enemy=document.getElementById('ai-boss');
  for(const n of [mine,enemy])n.getBoundingClientRect=()=>({top:700,bottom:860,height:160});
- let scrolls=[];const c=vm.createContext({document,S:{turn:'ai',over:false},$:id=>document.getElementById(id),REDUCED:()=>false,window:{innerHeight:900,scrollY:0,scrollTo:o=>scrolls.push(o)},clearTimeout(){},setTimeout:f=>{if(!f.name)queueMicrotask(f);return 1;}});
+ let scrolls=[];const c=vm.createContext({document,arcadeField:()=>false,S:{turn:'ai',over:false},$:id=>document.getElementById(id),REDUCED:()=>false,window:{innerHeight:900,scrollY:0,scrollTo:o=>scrolls.push(o)},clearTimeout(){},setTimeout:f=>{if(!f.name)queueMicrotask(f);return 1;}});
  vm.runInContext(section('let peekOn =','function hitFx('),c);
  await c.peekBefore(mine);assert.equal(scrolls.length,1);assert.equal(scrolls[0].top,510);assert.equal(scrolls[0].behavior,'smooth');
  c.S.turn='me';await c.peekBefore(enemy);assert.equal(scrolls.length,2);
  c.window.TCG_FAST=true;await c.peekBefore(mine);assert.equal(scrolls.length,2);
+ // T161: 아케이드 전투는 페이지(window)를 스크롤하지 않고 전장 상자만 움직임 (여기선 전장 상자가 없어 아무것도 안 함)
+ c.window.TCG_FAST=false;c.arcadeField=()=>true;await c.peekBefore(enemy);assert.equal(scrolls.length,2);
  assert(!source.includes("if (who === 'me') await peekBefore(tEl)"));
  console.log('PASS 18 enemy/player target focus excludes sticky dock and precedes lunge');
 }
@@ -40,7 +42,7 @@ const dom = () => parseHTML('<html><body><div id="arcade-verifying" class="hidde
 // 20: real keyed reconciliation keeps images across mana/class/sort/partial shuffle.
 {
  const {document}=dom();let picked;const cards=[{id:1},{id:2},{id:3}];
- const c=vm.createContext({document,$:id=>document.getElementById(id),S:{me:{hand:cards},ai:{}},closeStaleHandDetail(){},renderSortBar(){},sortedHand:h=>h,canSummon:()=>({ok:c.ready}),cardHTML:x=>`<div><img class="card-img" src="img/thumb/${x.id}.webp" data-id="${x.id}"><b>${x.id}</b></div>`,showDetail:x=>picked=x,IMG:'full/'});c.ready=true;
+ const c=vm.createContext({document,$:id=>document.getElementById(id),S:{me:{hand:cards},ai:{}},closeStaleHandDetail(){},renderSortBar(){},sortedHand:h=>h,syncHandArr(){},canSummon:()=>({ok:c.ready}),cardHTML:x=>`<div><img class="card-img" src="img/thumb/${x.id}.webp" data-id="${x.id}"><b>${x.id}</b></div>`,showDetail:x=>picked=x,IMG:'full/'});c.ready=true;
  vm.runInContext(section('function sameCheck(','/** 진영 HP 글자:')+`function renderHand(){const myTurn=true;${section('  closeStaleHandDetail();','// ===== 손패 정렬')}`,c);
  c.renderHand();const hand=document.getElementById('me-hand'), old=hand.children[1],image=old.querySelector('img');
  c.ready=false;c.renderHand();assert.equal(hand.children[1],old);assert.equal(old.querySelector('img'),image);assert(old.className.includes('opacity-60'));
@@ -87,7 +89,7 @@ function lifecycleContext(){
 }
 // Related phase5 integration defect: dragging must log canonical move intents, not mutate silently.
 {
- const pool=parseCSV(fs.readFileSync('data/cards.csv','utf8'));setCardPool(pool);setSkillData(JSON.parse(fs.readFileSync('data/skills.json')),JSON.parse(fs.readFileSync('data/combos.json')));
+ const pool=[...parseCSV(fs.readFileSync('data/cards.csv','utf8')),...parseCSV(fs.readFileSync('data/arcade_cards.csv','utf8'))];setCardPool(pool);setSkillData({...JSON.parse(fs.readFileSync('data/skills.json')),...JSON.parse(fs.readFileSync('data/arcade_skills.json'))},JSON.parse(fs.readFileSync('data/combos.json')));   // 아케이드는 일반 카드 + 아케이드 전용 카드
  let moved=0;
  for(let seed=1;seed<=8;seed++){
   const options={grades:null,turns:40,clearFirst:false},core=createArcade(seed,options,pool),c=vm.createContext({S:Object.assign(core.state,{arcade:core,busy:false}),arcadeSimple:(who,a)=>core.act(a,who)});

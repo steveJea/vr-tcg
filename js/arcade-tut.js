@@ -53,6 +53,7 @@
     if (srv === null && sb()) status().then(d => { if (d && ov && document.querySelector('.yt-list')) open(); });
   }
   async function play(n) {
+    if (window.VRCloud && window.VRCloud.playReady === false) return;
     const st = STAGES.find(x => x.n === n); if (!st || !unlocked(st)) return;
     let def; try { const r = await fetch(`data/tutorials/${st.id}.json`, { cache: 'no-cache' }); def = await r.json(); } catch { return; }
     const A = def.arcade, C = id => window.TCG.cardById(id), L = a => (a || []).map(C).filter(Boolean);
@@ -72,14 +73,12 @@
     const say = win ? (st.n === 3 ? '…봤어? 이게 아케이드야. 이제 혼자 해 봐. 지면 웃어줄게~' : '흥, 이 정도는 개미도 해. 다음 거나 해.') : '…진짜? 정해진 덱으로 졌다고? 다시 해.';
     panel(`<div class="yt-head"><img src="${FACE}" alt=""><div><b>${st.name} ${win ? '클리어!' : '실패'}</b><p>${say}</p></div></div>
       <div class="yt-reward" data-reward="${st.n}" data-first="${first ? 1 : 0}"></div>
-      ${win && !window.VRCloud?.user ? `<button class="yt-login" data-login>로그인 후 다시 도전 · ${rwLabel(st.n)}${CUR[REWARD[st.n].kind].unit}</button>` : ''}
       <div class="yt-btns">${win && next && unlocked(next) ? `<button data-go="${next.n}" class="yt-main">${next.name} 도전</button>` : ''}${win ? '' : `<button data-go="${st.n}" class="yt-main">다시 하기</button>`}<button data-list>단계 목록</button><button data-x>닫기</button></div>`,
-      e => { if (e.target.closest('[data-login]')) { close(); return login(); } const g = e.target.closest('[data-go]'); if (g) return play(+g.dataset.go); if (e.target.closest('[data-list]')) open(); });
+      e => { const g = e.target.closest('[data-go]'); if (g) return play(+g.dataset.go); if (e.target.closest('[data-list]')) open(); });
     if (win) claim(st.n).then(r => { const el = ov?.querySelector('.yt-reward'); if (el) el.textContent = rewardText(r, st.n); });
     try { window.dispatchEvent(new CustomEvent('vr:arcade-tut', { detail: { stage: st.n, win: !!win, first } })); } catch {}
   }
-  // 게스트 → 로그인: 표시용 진행만 옮김. 보상은 로그인한 세션으로 다시 플레이해야 함.
-  function login() { if (window.VRCloud?.login) window.VRCloud.login(); else (window.VRGem?.toast || alert)('⏳ 연결 중…'); }
+  // 예전 게스트 진행 → 로그인 계정: 표시용만 옮김. 보상은 로그인한 세션으로 다시 플레이해야 함.
   let migrating = false;
   async function migrateGuest() {
     const u = window.VRCloud?.user; if (!u || migrating) return;
@@ -94,27 +93,21 @@
   window.addEventListener('vr:user', () => { if (window.VRCloud?.user && ov?.querySelector('.yt-promo')) close(); setTimeout(migrateGuest, 800); });   // 로그인하면 홍보 창 닫기 + 표시용 게스트 진행
   if (window.VRCloud?.user) setTimeout(migrateGuest, 1500);
 
-  // 첫 방문 게스트 홍보 창: 로그인 안 한 방문자에게 크게. 세션당 한 번 · '다시 보지 않기' 또는 로그인하면 더 안 뜸
+  // 게스트 자동 홍보(바로 시작)는 없음. 특강은 로그인한 아케이드 허브에서만.
   const PROMO_KEY = 'vrYuriPromoOff', PROMO_SS = 'vrYuriPromoShown';
   function promo(force) {
-    if (!force && (localStorage.getItem(PROMO_KEY) === '1' || sessionStorage.getItem(PROMO_SS) === '1' || window.VRCloud?.user)) return;
+    if (!window.VRCloud?.user || window.VRCloud.playReady === false) return;
+    if (!force && (localStorage.getItem(PROMO_KEY) === '1' || sessionStorage.getItem(PROMO_SS) === '1')) return;
     try { sessionStorage.setItem(PROMO_SS, '1'); } catch {}
     panel(`<div class="yt-promo"><img class="yt-promo-img" src="/img/bt_img/10325.webp" alt="임유리">
       <b class="yt-promo-t">📖 유리의 특강</b>
       <p>"하… 아케이드도 모르면서 들어온 거야? 언니가 딱 한 번만 알려줄게."</p>
       <p class="yt-note">초급·중급·상급 · 🎁 프리미엄 소환권 10 + 🔮 400</p>
-      <button class="yt-main yt-promo-go" data-promo-go>바로 시작 (게스트)</button>
+      <button class="yt-main yt-promo-go" data-promo-go>바로 시작</button>
       <label class="yt-promo-off"><input type="checkbox" data-promo-off> 다시 보지 않기</label></div>`,
       e => { if (e.target.closest('[data-promo-go]')) { offIf(); play(1); } });
     const offIf = () => { if (ov?.querySelector('[data-promo-off]')?.checked) localStorage.setItem(PROMO_KEY, '1'); };
     ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) offIf(); }, true);
   }
-  // 메인 화면이 보이고(인트로·전투·스토리 아님) 로그인 상태를 안 뒤에만
-  (function waitMain(n = 0) {
-    const vis = id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden') && e.offsetParent !== null; };
-    const ready = window.VRCloud?.ready || n > 60;
-    if (ready && window.TCG?.ready && localStorage.getItem('vrTcgIntroSeen') === '1' && !vis('intro') && !vis('game') && !(window.VRPages?.depth > 0) && !document.querySelector('.hub-ov, #story-screen:not(.hidden), #vr-confirm:not(.hidden), #story-dlg')) return promo();
-    if (n < 600) setTimeout(() => waitMain(n + 1), 500);
-  })();
   window.VRArcadeTut = { _end: (n, win = true) => end(STAGES[n - 1], win), promo: () => promo(true), migrateGuest, open, play, STAGES, cleared, reset: () => save({}) };
 })();

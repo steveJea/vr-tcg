@@ -8,10 +8,10 @@ import {COMPANY,ADDRESSES,ACTIVE_ADDRESS} from './company_info.mjs';
 const root=new URL('../',import.meta.url),read=p=>readFile(new URL(p,root),'utf8');
 const pages=await Promise.all(['terms.html','privacy.html'].map(read));
 for(const [i,html]of pages.entries()) {
- const {document:d}=parseHTML(html);assert.equal(d.documentElement.lang,'ko');assert.equal(d.querySelectorAll('h1').length,1);assert(d.title.includes('VR: Abyss Gate'));
+ const {document:d}=parseHTML(html);assert.equal(d.documentElement.lang,'ko');assert.equal(d.querySelectorAll('h1').length,1);assert(d.title.includes('Violence Royale : The Abyss Gate'));
  assert(!d.querySelector('.legal-draft'));assert(!html.includes('초안'));assert(!html.includes('검토용'));assert(!html.includes('legal-placeholder'));assert(!html.includes('[출시일 확정 시 기재]'));
  assert.match(html,/시행일: 2026년 12월 7일/);assert.match(html,/공고일: 2026년 12월 7일/);assert.match(html,/2026년 12월 7일부터 시행합니다/);
- if(i===0){assert(html.includes('등급분류 후 기재'));assert(!html.includes('[게임물 이용등급·등급분류번호 입력 필요]'));assert.match(html,/이 약관의 링크를 열람한 것만으로 동의한 것으로 보지 않습니다/);}
+ if(i===0){assert(html.includes('제 GC-CC-NP-261218-018 호'));assert(!html.includes('[게임물 이용등급·등급분류번호 입력 필요]'));assert.match(html,/이 약관의 링크를 열람한 것만으로 동의한 것으로 보지 않습니다/);}
  else{assert.match(html,/이 방침의 링크를 열람한 것만으로 개인정보 수집·국외 이전에 동의한 것으로 보지 않습니다/);}
  assert(d.querySelectorAll('h2').length>=10);assert(d.querySelector('main'));assert(d.querySelector('[href="/css/legal.css"]'));assert(!d.querySelector('script,iframe,form,input'));
  assert.match(d.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),/default-src 'none'/);assert.equal(d.querySelector('meta[name="referrer"]').getAttribute('content'),'no-referrer');
@@ -32,7 +32,7 @@ for(const [i,html]of pages.entries()) {
 assert.match(pages[0],/2026-서울성북-1401 \(서울특별시 성북구\)/);assert.match(pages[1],/장윤석 \(대표,/);
 assert.match(pages[0],/7일/);assert.match(pages[0],/3영업일/);assert.match(pages[0],/가분적/);assert.match(pages[0],/법정대리인/);assert.match(pages[0],/청약철회를 이유로 위약금/);assert.match(pages[0],/토스페이먼츠 주식회사/);assert.match(pages[0],/다날/);assert.match(pages[0],/PortOne|포트원/);
 assert.match(pages[0],/경고/);assert.match(pages[0],/14일 이내에 회신/);
-assert.match(pages[0],/등급분류 후 기재/);assert.doesNotMatch(pages[0],/\[게임물 이용등급·등급분류번호 입력 필요\]/);
+assert.match(pages[0],/제 GC-CC-NP-261218-018 호/);assert.doesNotMatch(pages[0],/\[게임물 이용등급·등급분류번호 입력 필요\]/);
 for(const name of ['Supabase','Cloudflare','Google','Kakao','X','Naver','Google Analytics','jsDelivr','GitHub Pages','localStorage','sessionStorage','법정대리인','국외','처리정지','계정삭제 버튼','공유 이미지','카카오에 업로드','토스페이먼츠','PortOne','다날','ap-northeast-2','7일간 보관','동의 배너'])assert(pages[1].includes(name),name);
 assert.match(pages[1],/선택 동의/);assert.match(pages[1],/분석 태그를 불러오지/);assert.doesNotMatch(pages[1],/동의 배너·거부 스위치는 구현되어 있지/);
 const index=await read('index.html'),{document:d}=parseHTML(index);

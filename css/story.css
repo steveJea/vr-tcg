@@ -418,7 +418,47 @@ span.story-lvpct { background: rgba(251,191,36,.12); border: 1px solid rgba(251,
 /* ===== 카드 뽑기방: 어비스 게이트 ===== */
 .gr-room{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#07060c}
 .gr-room .gr-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.gr-bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:0}
+.gr-bg-video.off{display:none}
+@media (prefers-reduced-motion: reduce){.gr-bg-video{display:none}}
 .gr-room::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at var(--gate-x,50%) var(--gate-y,75%),transparent 0,transparent 18%,rgba(0,0,0,.35) 70%);pointer-events:none}
+/* SR 이상 공개 연출 (img/gacha/reveal, 흰 그림 → 등급색 마스크). 영상 위 · 카드 UI 아래 */
+.gr-reveal{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.gr-rev{position:absolute;pointer-events:none;mix-blend-mode:screen;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center;
+  -webkit-mask-size:contain;mask-size:contain}
+.gr-reveal-sr .gr-rev{background:#c084fc}
+.gr-reveal-ur .gr-rev{background:#f5c542}
+.gr-reveal-mr .gr-rev{background:#ef4444}
+.gr-reveal-lr .gr-rev{background:linear-gradient(180deg,#ff4d6d 0%,#ffd23f 28%,#4ade80 52%,#38bdf8 76%,#c084fc 100%);background-size:100% 220%}
+.gr-reveal-lr{animation:grRevHue 1.8s linear both}
+@keyframes grRevHue{to{filter:hue-rotate(70deg)}}
+.gr-rev-pillar{left:50%;top:0;bottom:0;width:min(72vw,980px);height:100%;transform:translateX(-50%);
+  -webkit-mask-image:url(../img/gacha/reveal/fx_pillar.webp);mask-image:url(../img/gacha/reveal/fx_pillar.webp);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  animation:grRevPillar 1.8s ease-out both}
+.gr-rev-circle{left:50%;top:50%;width:min(92vw,88vh,820px);height:min(92vw,88vh,820px);transform:translate(-50%,-50%);
+  -webkit-mask-image:url(../img/gacha/reveal/fx_magic_circle.webp);mask-image:url(../img/gacha/reveal/fx_magic_circle.webp);
+  animation:grRevCircle 1.8s ease-out both}
+.gr-rev-w1{left:50%;top:50%;width:min(90vw,90vh,900px);height:min(90vw,90vh,900px);transform:translate(-50%,-50%);
+  -webkit-mask-image:url(../img/gacha/reveal/fx_shockwave_01.webp);mask-image:url(../img/gacha/reveal/fx_shockwave_01.webp);
+  animation:grRevWave1 1.15s ease-out both}
+.gr-rev-w2{left:50%;top:50%;width:min(90vw,90vh,900px);height:min(90vw,90vh,900px);transform:translate(-50%,-50%);
+  -webkit-mask-image:url(../img/gacha/reveal/fx_shockwave_02.webp);mask-image:url(../img/gacha/reveal/fx_shockwave_02.webp);
+  animation:grRevWave2 .95s ease-out both .06s}
+.gr-rev-s1,.gr-rev-s2,.gr-rev-s3{left:50%;top:50%;width:min(100vw,110vh,1100px);height:min(100vw,110vh,1100px);transform:translate(-50%,-50%)}
+.gr-rev-s1{-webkit-mask-image:url(../img/gacha/reveal/fx_sparkle_01.webp);mask-image:url(../img/gacha/reveal/fx_sparkle_01.webp);animation:grRevSparkA 1.8s ease-out both .08s}
+.gr-rev-s2{-webkit-mask-image:url(../img/gacha/reveal/fx_sparkle_02.webp);mask-image:url(../img/gacha/reveal/fx_sparkle_02.webp);animation:grRevSparkB 1.8s ease-out both .16s}
+.gr-rev-s3{-webkit-mask-image:url(../img/gacha/reveal/fx_sparkle_03.webp);mask-image:url(../img/gacha/reveal/fx_sparkle_03.webp);animation:grRevSparkC 1.5s ease-out both .04s}
+@keyframes grRevPillar{0%{opacity:0;transform:translateX(-50%) scaleY(.12)}16%{opacity:1;transform:translateX(-50%) scaleY(1)}65%{opacity:.95}100%{opacity:0;transform:translateX(-50%) scaleY(1.04)}}
+@keyframes grRevCircle{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(0deg)}18%{opacity:.92;transform:translate(-50%,-50%) scale(1) rotate(10deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.06) rotate(48deg)}}
+@keyframes grRevWave1{0%{opacity:0;transform:translate(-50%,-50%) scale(.18)}14%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.15)}}
+@keyframes grRevWave2{0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}10%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.85)}}
+@keyframes grRevSparkA{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}14%{opacity:.95}100%{opacity:0;transform:translate(-50%,-44%) scale(1.18)}}
+@keyframes grRevSparkB{0%{opacity:0;transform:translate(-50%,-50%) scale(.7) rotate(-8deg)}16%{opacity:.9}100%{opacity:0;transform:translate(-46%,-54%) scale(1.22) rotate(12deg)}}
+@keyframes grRevSparkC{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
+@media (prefers-reduced-motion: reduce){.gr-reveal{display:none}}
 .gr-fx-img{position:absolute;max-width:none;pointer-events:none;opacity:0;mix-blend-mode:screen}
 .gr-open{animation:grOpen .75s ease-out forwards}
 .gr-open.out{animation:grOut .5s ease-in forwards}
@@ -1066,13 +1106,7 @@ body.story-media-on .story-dlg-skip { left: 4px; right: auto; top: calc(4px + en
 /* 출전 고르기: 등급 배지 없이 별만 위쪽 가운데 */
 .story-deckpick .story-pick-stars{top:5px;bottom:auto;left:5px;right:auto;transform:none;justify-content:flex-start;font-size:11px;gap:0}
 .gr-own{text-align:center;font-size:13px;font-weight:800;color:#fde7b0;margin:2px 0 6px;text-shadow:0 1px 3px #000}.gr-own .ui-ic,.gr-own img{width:16px;height:16px;vertical-align:-3px}.gr-own b{color:#fbbf24}
-/* 영입 영상 (story.js playGachaVideo): 화면 가득, 위에 SKIP. 끝나면 살짝 사라짐 */
-.gr-vid{position:fixed;inset:0;z-index:9000;background:#07060c;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
-.gr-vid.out{opacity:0;pointer-events:none}
-.gr-vid-v{width:100%;height:100%;object-fit:cover;background:#07060c}
-.gr-vid-skip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:14px;letter-spacing:.04em;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);z-index:1}
-.gr-vid-skip:active{transform:scale(.96)}
-/* UR 이상 확대 공개 (story.js playUrReveal): 영상 다음·결과 그리드 앞. 페이지 팝업 층(9600+), 확인창·토스트(9700+) 아래 */
+/* UR 이상 확대 공개 (story.js playUrReveal): 결과 그리드 앞. 페이지 팝업 층(9600+), 확인창·토스트(9700+) 아래 */
 .gr-ur-zoom{position:fixed;inset:0;z-index:9600;background:#07060c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(48px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:opacity .2s}
 .gr-ur-zoom.out{opacity:0;pointer-events:none}
 .gr-ur-zoom-skip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-weight:800;font-size:14px;letter-spacing:.04em;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);z-index:1}
@@ -1266,3 +1300,54 @@ body.vr-story-dlg #story-screen .story-wrap:has(#story-dlg) {
 body.vr-story-dlg #story-screen .story-dlg {
   flex: 1; height: auto; min-height: 0;
 }
+/* 12/5 소환 종류 (인재 소환 / 증표 소환) · 증표 소환 결과 */
+.gr-kind{display:flex;gap:4px;justify-content:center;margin:2px auto 6px;padding:3px;border-radius:999px;background:rgba(0,0,0,.55);width:max-content}
+.gr-kind button{padding:6px 16px;border-radius:999px;font-size:13px;font-weight:900;color:#d4d4d8}
+.gr-kind button.on{background:linear-gradient(180deg,#7c3aed,#4c1d95);color:#fff}
+.tk-sig{filter:hue-rotate(150deg) saturate(1.3)}
+.gr-bn img.gr-bn-sigil{width:34%;object-fit:contain;object-position:50% 50%;padding:4px}
+.gr-go-free{background:linear-gradient(180deg,#16a34a,#14532d)}
+.ss-result{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.ss-result .gear-drop{width:86px;background:rgba(10,6,20,.7)}
+.ss-result .gear-drop img{width:60px;height:60px}
+.ss-result .gear-drop span{font-size:.68rem;text-align:center}
+.ss-tile.sg-sr{border-color:#f472b6}.ss-tile.sg-hr{border-color:#60a5fa}
+.ss-tile .ss-full{position:absolute;top:2px;left:2px;font-style:normal;font-size:.62rem;font-weight:900;padding:1px 5px;border-radius:6px;background:#facc15;color:#1a1300;z-index:1}
+.ss-tile.ss-tgt{box-shadow:0 0 14px rgba(250,204,21,.7)}
+.ss-rates{width:100%;font-size:12px;border-collapse:collapse;margin:4px 0}
+.ss-rates th,.ss-rates td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;vertical-align:top}
+.ss-items summary{cursor:pointer;color:#a1a1aa}
+.ss-items div{font-size:11px;padding:1px 0}.ss-items small{color:#a1a1aa}
+/* ---- 12/15 인재영입·증표소환 공개: 순서대로 열기 + 등급 배경 ---- */
+.tk-seq .tk-flip .tk-in{animation:none}
+.tk-seq .tk-flip.open .tk-in{animation:tkFlip .45s 0s both}
+.tk-seq.tk-skip .tk-flip.open .tk-in{animation-duration:.2s}
+.ss-flip{perspective:600px;width:86px}
+.ss-flip .tk-front .gear-drop{width:100%;margin:0}
+.ss-flip .tk-back{border-radius:10px}
+.ss-flip .tk-front{border:0;background:transparent}
+/* 소환 방 배경: SR 보라 · UR 금 · MR 적 · LR 무지개 (큰 카드가 뜰 때부터 마지막 카드가 열릴 때까지) */
+.gr-room .gr-bg img,.gr-room .gr-bg-video{transition:filter .6s}
+.gr-room::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s;mix-blend-mode:color}
+.gr-room.tone-sr::before{background:radial-gradient(ellipse at 50% 55%,#d8b4fe 0,#a855f7 45%,#7c3aed 100%);opacity:.85}
+.gr-room.tone-ur::before{background:radial-gradient(ellipse at 50% 55%,#fde047 0,#facc15 45%,#d97706 100%);opacity:.85}
+.gr-room.tone-mr::before{background:radial-gradient(ellipse at 50% 55%,#fca5a5 0,#ef4444 45%,#991b1b 100%);opacity:.85}
+.gr-room.tone-lr::before{background:linear-gradient(120deg,#ff4d6d,#ffd23f,#4ade80,#38bdf8,#c084fc,#ff4d6d);background-size:300% 300%;opacity:.85;animation:grToneRainbow 3s linear infinite}
+.gr-room.tone-sr .gr-bg img,.gr-room.tone-ur .gr-bg img,.gr-room.tone-mr .gr-bg img,.gr-room.tone-lr .gr-bg img,
+.gr-room.tone-sr .gr-bg-video,.gr-room.tone-ur .gr-bg-video,.gr-room.tone-mr .gr-bg-video,.gr-room.tone-lr .gr-bg-video{filter:brightness(1.4) saturate(1.5)}
+@keyframes grToneRainbow{to{background-position:300% 0}}
+@media (prefers-reduced-motion:reduce){.gr-room.tone-lr::before{animation:none}}
+/* 큰 카드 화면 배경도 등급 색 + 돌아가는 빛줄기 */
+.gr-ur-zoom{--zt:#facc15}
+.gr-ur-zoom.tone-sr{--zt:#c084fc;background:radial-gradient(ellipse at 50% 40%,rgba(192,132,252,.62),rgba(88,28,135,.55) 42%,#0a0614 88%)}
+.gr-ur-zoom.tone-ur{--zt:#facc15;background:radial-gradient(ellipse at 50% 40%,rgba(250,204,21,.62),rgba(133,77,14,.55) 42%,#0d0a03 88%)}
+.gr-ur-zoom.tone-mr{--zt:#ef4444;background:radial-gradient(ellipse at 50% 40%,rgba(248,113,113,.62),rgba(127,29,29,.6) 42%,#0d0305 88%)}
+.gr-ur-zoom.tone-lr{--zt:#e879f9;background:radial-gradient(ellipse at 50% 40%,rgba(232,121,249,.58),rgba(30,64,175,.5) 42%,#08040f 88%)}
+.gr-ur-zoom::before{content:'';position:absolute;inset:-40%;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 50%,var(--zt) 0 5deg,transparent 5deg 15deg);opacity:.22;-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 62%);mask-image:radial-gradient(circle at 50% 50%,#000 0,transparent 62%);animation:grZoomRays 16s linear infinite}
+.gr-ur-zoom.reduce::before{animation:none}
+@keyframes grZoomRays{to{transform:rotate(360deg)}}
+/* 증표 큰 카드: 정사각 + 뒤에 공개 그림 */
+.gr-ur-zoom-sigil .gr-ur-zoom-card{aspect-ratio:1/1;width:min(80vw,calc(60dvh));max-height:60dvh;overflow:visible;background:radial-gradient(circle,rgba(30,20,50,.9),rgba(5,3,12,.92));border-radius:22px}
+.gr-ur-zoom-sigil .gr-sig-big{position:relative;display:block;width:100%;height:100%;object-fit:contain;padding:12%;box-sizing:border-box}
+.gr-ur-zoom-sigil .gr-sig-rev{position:absolute;left:-14%;top:-14%;width:128%;height:128%;object-fit:contain;max-width:none;max-height:none;mix-blend-mode:screen;pointer-events:none}
+@media (orientation:landscape) and (max-height:520px){.gr-ur-zoom-sigil .gr-ur-zoom-card{width:auto;height:min(80dvh,60vw);max-width:50vw;max-height:80dvh}}

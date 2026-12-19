@@ -164,3 +164,5 @@
 .pvp-result-side{min-width:0}.pvp-result-side strong{display:block;font-size:15px;margin-bottom:6px}
 .pvp-round-boss .pvp-side{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 .pvp-round-boss .pvp-side .pvp-th{width:100%}
+/* PvP 랭킹 동점 기준 안내 (TOP 10 머리줄 · 랭킹 페이지 제목 옆) */
+.pvp-top-tie{margin-left:6px;font-size:11px;font-weight:600;color:#d6d3d1;opacity:.85;white-space:nowrap}

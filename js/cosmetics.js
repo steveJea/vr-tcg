@@ -113,7 +113,7 @@
     const pop = document.createElement('div'); pop.className = 'gem-pop cosmo-pop';
     const draw = () => {
       const s = cache;
-      if (!s) { pop.innerHTML = '<div class="gem-panel daily-panel cosmo-panel">불러오는 중...</div>'; return; }
+      if (!s) { pop.innerHTML = '<div class="gem-panel daily-panel cosmo-panel">불러오는 중이에요…</div>'; return; }
       const eq = s.equipped || equipped();
       const list = s[LIST_KEY[tab]] || [];
       const previewBoard = boardSrc(eq.board, false);

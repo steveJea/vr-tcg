@@ -39,7 +39,7 @@ const ctx = vm.createContext({
 });
 Object.assign(window, { localStorage, Image: FakeImage });
 window.TCG = { ready: true, POOL: [], NPC: [], skillsOf: () => [], RULES: { MAX_TURNS: 40 } };
-window.VRCloud = { user: { id: 'tester' }, ready: true };
+window.VRCloud = { user: { id: 'tester' }, ready: true, playReady: true };
 window.__NOTICE_MOCK = async () => [];
 window.VRPlayer = { status: async () => ({ level: 3 }), wallet: async () => ({ gold: 10 }) };
 window.cardThumb = id => `img/x/${id}.webp`;

@@ -1,0 +1,1119 @@
+{
+ "10556": [
+  {
+   "card": "김태기",
+   "name": "전부 날려드리죠!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "가장 공격력이 높은 적을 공격력의 35%로 3회 타격한다. 양 옆의 대상에게 데미지 70% 분산.",
+   "value": "",
+   "duration": 0,
+   "mp": 40,
+   "cooldown": 3,
+   "unlock": 3,
+   "fx": "10556_1.webp",
+   "note": ""
+  }
+ ],
+ "10557": [
+  {
+   "card": "변성철",
+   "name": "전부 얼려드리겠습니다.",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 50% 확률로 1턴 간 동결시킨다.",
+   "value": "",
+   "duration": 1,
+   "mp": 30,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10557_1.webp",
+   "note": ""
+  }
+ ],
+ "10558": [
+  {
+   "card": "김정대",
+   "name": "이게 말이 되는 겁니까?",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체의 HP를 현재 HP의 4/5로 만들고, 10% 확률로 마비 시킨다.(토벌전에서는 효과가 없다./ 본진에는 영향을 미치지 못한다.)",
+   "value": "",
+   "duration": 1,
+   "mp": 80,
+   "cooldown": 5,
+   "unlock": 5,
+   "fx": "10558_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김정대",
+   "name": "이건 수지타산이 안 맞는데요?",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체의 MP를 50% 확률로 현재 MP의 1/2로 만든다.(토벌전에서는 효과가 없다/ 본진에는 영향을 미치지 못한다.)",
+   "value": "",
+   "duration": 0,
+   "mp": 80,
+   "cooldown": 5,
+   "unlock": 7,
+   "fx": "10558_2.webp",
+   "note": ""
+  }
+ ],
+ "10559": [
+  {
+   "card": "강경수",
+   "name": "너 하나는 확실히 끝내줄게!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "(필드에 적이 있을 때만 발동, 보스는 공격하지 않는다) 가장 품성이 낮은 적을 공격력 120%로 1회 타격한다. 상대방 제거 시 쿨타임 리셋.",
+   "value": "",
+   "duration": 0,
+   "mp": 30,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10559_1.webp",
+   "note": ""
+  }
+ ],
+ "10560": [
+  {
+   "card": "강준식",
+   "name": "우리 이거 교환할까요?",
+   "type": "버프",
+   "mode": "active",
+   "target": "아군 전체",
+   "desc": "아군 전체의 HP를 현재 HP에서 5% 제거하고, 아군 전체의 공격력과 방어력이 2턴 간 10% 상승하며, 1턴 간 불사가 된다.",
+   "value": "",
+   "duration": 2,
+   "mp": 50,
+   "cooldown": 5,
+   "unlock": 2,
+   "fx": "10560_1.webp",
+   "note": ""
+  }
+ ],
+ "10561": [
+  {
+   "card": "강현후",
+   "name": "불 태워 드리죠!",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체에게 50% 확률로 1턴 간 화상을 입힌다.",
+   "value": "",
+   "duration": 1,
+   "mp": 30,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10561_1.webp",
+   "note": ""
+  }
+ ],
+ "10562": [
+  {
+   "card": "강형우",
+   "name": "아...당신, 정말 별로네...",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 70%로 공격하고, 40% 확률로 동결한다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10562_1.webp",
+   "note": ""
+  },
+  {
+   "card": "강형우",
+   "name": "아...당신, 이게 최선이야?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 4회 공격하고, 50% 확률로 동결한다.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10562_2.webp",
+   "note": ""
+  }
+ ],
+ "10563": [
+  {
+   "card": "경규성",
+   "name": "내 이름 아래 굴복하시죠?",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 10%로 2회 공격하고, 25% 확률로 혼란에 빠뜨린다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10563_1.webp",
+   "note": ""
+  },
+  {
+   "card": "경규성",
+   "name": "나는 당신과 레벨이 다릅니다.",
+   "type": "디버프",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "매 턴 시작 시 적 전체를 공격력 5%로 공격하고, 40% 확률로 출혈.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 5,
+   "fx": "10563_2.webp",
+   "note": ""
+  }
+ ],
+ "10564": [
+  {
+   "card": "국성민",
+   "name": "내가..그렇게 만만하냐?!",
+   "type": "도발",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 1턴 간 도발한다. 도발 완료 시 자신의 HP가 20% 회복된다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10564_1.webp",
+   "note": ""
+  },
+  {
+   "card": "국성민",
+   "name": "나는...오늘을 위해 살고있어!",
+   "type": "버프",
+   "mode": "passive",
+   "target": "자신",
+   "desc": "매 턴 자신의 HP를 10% 회복한다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 5,
+   "fx": "10564_2.webp",
+   "note": ""
+  }
+ ],
+ "10565": [
+  {
+   "card": "김도현",
+   "name": "THE FOOL",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "2턴 간 적 전체의 방어력과 공격력을 10% 하락하고, 회피율을 40% 하락한다.",
+   "value": "",
+   "duration": 2,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10565_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김도현",
+   "name": "THE MAGICIAN",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 15%로 3회 타격 후, 적 전체의 MP를 현재 MP의 60%를 제거한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 50,
+   "cooldown": 6,
+   "unlock": 5,
+   "fx": "10565_2.webp",
+   "note": ""
+  },
+  {
+   "card": "김도현",
+   "name": "THE HERMIT",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "적 전체를 공격력 15%로 3회 타격 후, 코스트 45 이하의 상대방 중 HP가 가장 낮은 대상 1인이 즉사한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 60,
+   "cooldown": 7,
+   "unlock": 7,
+   "fx": "10565_3.webp",
+   "note": ""
+  }
+ ],
+ "10566": [
+  {
+   "card": "김철",
+   "name": "정말 이런 것밖에 못하나요?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 15%로 3회 타격한다. 상대방 사망 시 MP 15회복(사망자 수에 따라 비례함)",
+   "value": "",
+   "duration": 0,
+   "mp": 30,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10566_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김철",
+   "name": "이러면 진짜 끝내는 수밖에 없어요.",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 15%로 4회 타격한다. 상대방 사망 시 MP 15회복(사망자 수에 따라 비례함)",
+   "value": "",
+   "duration": 0,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10566_2.webp",
+   "note": ""
+  }
+ ],
+ "10567": [
+  {
+   "card": "임철영",
+   "name": "맹수의 사냥법",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 4회 타격 후, 50% 확률로 출혈.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10567_1.webp",
+   "note": ""
+  },
+  {
+   "card": "임철영",
+   "name": "맹수의 표식",
+   "type": "디버프",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "(필드 내 임철영이 있을 경우 지속됨) 적 전체의 방어력을 10% 하락하고, 명중률을 5% 하락한다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 5,
+   "fx": "10567_2.webp",
+   "note": ""
+  },
+  {
+   "card": "임철영",
+   "name": "분노한 맹수",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 5회 타격한다. 사망자 발생 수에 비례하여 [분노한 맹수] 스킬 쿨타임 -1(사망자 수 x -1)",
+   "value": "",
+   "duration": 0,
+   "mp": 66,
+   "cooldown": 6,
+   "unlock": 7,
+   "fx": "10567_3.webp",
+   "note": ""
+  }
+ ],
+ "10568": [
+  {
+   "card": "유택근",
+   "name": "모두들 힘내주세요.",
+   "type": "회복",
+   "mode": "active",
+   "target": "아군 전체",
+   "desc": "적 전체를 공격력 20%로 1회 타격 후, 타격 데미지 만큼 아군의 HP를 회복한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 50,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10568_1.webp",
+   "note": ""
+  },
+  {
+   "card": "유택근",
+   "name": "모두들 집중해주세요.",
+   "type": "회복",
+   "mode": "active",
+   "target": "아군 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격 후, 타격 데미지 만큼 아군의 HP를 회복한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 60,
+   "cooldown": 5,
+   "unlock": 5,
+   "fx": "10568_2.webp",
+   "note": ""
+  },
+  {
+   "card": "유택근",
+   "name": "모두들 살아주세요.",
+   "type": "버프",
+   "mode": "active",
+   "target": "아군 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격 후, 타격 데미지의 50% 만큼 아군의 HP가 회복된다. 모든 아군은 1턴 간 불사상태가 된다.",
+   "value": "",
+   "duration": 1,
+   "mp": 80,
+   "cooldown": 7,
+   "unlock": 7,
+   "fx": "10568_3.webp",
+   "note": ""
+  }
+ ],
+ "10569": [
+  {
+   "card": "김법중",
+   "name": "넌 너무 말이 많네?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "가장 코스트가 높은 적을 공격력의 25%로 5회 타격한다. 상대방은 20% 확률로 마비된다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10569_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김법중",
+   "name": "넌 너무 관심이 많네?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "가장 코스트가 높은 적을 공격력의 30%로 5회 타격한다. 상대방은 30% 확률로 혼란에 빠진다.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10569_2.webp",
+   "note": ""
+  }
+ ],
+ "10570": [
+  {
+   "card": "조재필",
+   "name": "친구들! 아파보라고!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 40,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10570_1.webp",
+   "note": ""
+  },
+  {
+   "card": "조재필",
+   "name": "친구들! 죽어보라고!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격한다. 상대방은 20% 확률로 마비된다.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 3,
+   "unlock": 4,
+   "fx": "10570_2.webp",
+   "note": ""
+  }
+ ],
+ "10571": [
+  {
+   "card": "박세훈",
+   "name": "이게...나의 대답입니다.",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 2회 타격한다. 치명타 발동 시 상대방은 1턴 간 출혈.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10571_1.webp",
+   "note": ""
+  }
+ ],
+ "10572": [
+  {
+   "card": "장호",
+   "name": "내가...당신에게 질 것 같아?",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체의 버프를 제거하고 10% 확률로 마비 시킨다.",
+   "value": "",
+   "duration": 1,
+   "mp": 60,
+   "cooldown": 5,
+   "unlock": 5,
+   "fx": "10572_1.webp",
+   "note": ""
+  }
+ ],
+ "10573": [
+  {
+   "card": "장준영",
+   "name": "제가 힘을 보탭니다.",
+   "type": "버프",
+   "mode": "passive",
+   "target": "아군 전체",
+   "desc": "아군 스킬 사용 시, 장준영은 임의의 적을 일반공격으로 1회 타격한다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 3,
+   "fx": "10573_1.webp",
+   "note": ""
+  },
+  {
+   "card": "장준영",
+   "name": "저들은 후회할 것입니다.",
+   "type": "디버프",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "적군 스킬 사용 시, 장준영은 임의의 적을 일반공격으로 1회 타격한다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 7,
+   "fx": "10573_2.webp",
+   "note": ""
+  }
+ ],
+ "10574": [
+  {
+   "card": "남용한",
+   "name": "음...이번 건은 패스입니다.",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 20% 확률로 마비 시킨다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10574_1.webp",
+   "note": ""
+  }
+ ],
+ "10575": [
+  {
+   "card": "이찬주",
+   "name": "바쁘게 살아봐야 남는 건 뭘까요?",
+   "type": "디버프",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "이찬주 피격 시 공격자는 100% 확률로 1턴 간 화상.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 3,
+   "fx": "10575_1.webp",
+   "note": ""
+  },
+  {
+   "card": "이찬주",
+   "name": "한가롭게 산다면...과연 남는 게 있을까요?",
+   "type": "도발",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "1턴 간 모든 공격은 이찬주에게 집중되며, 1턴 간 이찬주의 방어력은 10% 상승하고, 다음턴 시작 시 이찬주의 HP는 30% 회복한다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10575_2.webp",
+   "note": ""
+  }
+ ],
+ "10576": [
+  {
+   "card": "김솔지",
+   "name": "만나서 정말 반가워~",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 15%로 5회 타격 한다. 적은 80% 확률로 1턴 간 중독된다.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10576_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김솔지",
+   "name": "아, 혹시 내 이름 알아?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 17%로 6회 타격 한다. 적은 80% 확률로 2턴 간 명중률이 40% 감소한다.",
+   "value": "",
+   "duration": 2,
+   "mp": 60,
+   "cooldown": 5,
+   "unlock": 5,
+   "fx": "10576_2.webp",
+   "note": ""
+  },
+  {
+   "card": "김솔지",
+   "name": "그런데...네 이름이 뭐였지?",
+   "type": "공격",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "매 턴 시작 시 적 전체를 공격력 20%로 타격하고, 10% 확률로 마비시킨다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 7,
+   "fx": "10576_3.webp",
+   "note": ""
+  }
+ ],
+ "10577": [
+  {
+   "card": "한세진",
+   "name": "활기찬 아침에는 진군입니다!",
+   "type": "버프",
+   "mode": "active",
+   "target": "아군 전체",
+   "desc": "2턴 간 아군 전체의 공격력을 15% 상승하고, 크리티컬 확률을 5% 상승한다.",
+   "value": "",
+   "duration": 2,
+   "mp": 50,
+   "cooldown": 5,
+   "unlock": 2,
+   "fx": "10577_1.webp",
+   "note": ""
+  },
+  {
+   "card": "한세진",
+   "name": "밤에도 활기찬 우리는 승리합니다!",
+   "type": "회복",
+   "mode": "active",
+   "target": "아군 전체",
+   "desc": "2턴 간 아군 전체의 HP를 매 턴마다 10%씩 회복하며, 매 턴마다 디버프를 1개씩 제거한다.",
+   "value": "",
+   "duration": 2,
+   "mp": 70,
+   "cooldown": 6,
+   "unlock": 5,
+   "fx": "10577_2.webp",
+   "note": ""
+  }
+ ],
+ "10578": [
+  {
+   "card": "장은비",
+   "name": "제가 좀 봐드릴까요?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격한다.(남성에게는 10% 추가 데미지)",
+   "value": "",
+   "duration": 0,
+   "mp": 30,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10578_1.webp",
+   "note": ""
+  },
+  {
+   "card": "장은비",
+   "name": "제가 좀 더 보살피겠습니다.",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격한다.(남성에게는 15% 추가 데미지, 품성이 50 미만인 대상에게는 15% 추가 데미지)",
+   "value": "",
+   "duration": 0,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10578_2.webp",
+   "note": ""
+  },
+  {
+   "card": "장은비",
+   "name": "제가 좀 과분한 사랑을 받았습니다.",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 3회 타격한다.(남성에게는 15% 추가 데미지, 품성이 50 미만인 대상에게는 15% 추가 데미지) 상대방 사망 시 장은비의 모든 스킬 쿨타임 -1(사망자 수에 비례함)",
+   "value": "",
+   "duration": 0,
+   "mp": 50,
+   "cooldown": 5,
+   "unlock": 7,
+   "fx": "10578_3.webp",
+   "note": ""
+  },
+  {
+   "card": "장은비",
+   "name": "제 바보 동생을 챙기겠습니다.",
+   "type": "도발",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "아군 필드에 장호가 있을 경우, 장호 대신 피격 당하고(장은비 피격 시 상대방 공격력 30% 감소), 즉시 기본 공격으로 반격.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 1,
+   "fx": "10578_4.webp",
+   "note": ""
+  }
+ ],
+ "10579": [
+  {
+   "card": "장지형",
+   "name": "안녕? 오늘도 좋은 하루 보내렴!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 5%로 15회 타격하고, 10% 확률로 1턴 간 마비.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10579_1.webp",
+   "note": ""
+  },
+  {
+   "card": "장지형",
+   "name": "안녕? 오늘은 꼭 살길 바랄게~",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 5%로 20회 타격한고, 20% 확률로 1턴 간 마비.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10579_2.webp",
+   "note": ""
+  }
+ ],
+ "10580": [
+  {
+   "card": "경규리",
+   "name": "이게 내가 내린 결론이야.",
+   "type": "공격",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "적 전체를 매 턴 시작 시 공격력의 5%로 타격한다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 3,
+   "fx": "10580_1.webp",
+   "note": ""
+  }
+ ],
+ "10581": [
+  {
+   "card": "김승은",
+   "name": "논리적으로 이게 맞거든?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "가장 체력이 낮은 적을 공격력 20%로 6회 타격한다. 상대방이 제거될 경우 랜덤한 적을 공격력 20%로 6회 타격한다.(상대방이 제거되지 않을 때까지 지속된다.)",
+   "value": "",
+   "duration": 0,
+   "mp": 40,
+   "cooldown": 5,
+   "unlock": 3,
+   "fx": "10581_1.webp",
+   "note": ""
+  }
+ ],
+ "10582": [
+  {
+   "card": "김영경",
+   "name": "한 줌의 불꽃을 당신에게 드립니다.",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "가장 코스트가 낮은 대상을 공격력 40%로 3회 타격 후 50%확률로 1턴 간 화상.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10582_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김영경",
+   "name": "한순간에 타오르세요!",
+   "type": "공격",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "매 턴 시작 시 적 전체를 25% 확률로 1턴 간 화상.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 5,
+   "fx": "10582_2.webp",
+   "note": ""
+  }
+ ],
+ "10583": [
+  {
+   "card": "박하나",
+   "name": "당신이 무너질 차례입니다!",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 10%로 1회 타격하고, 40% 확률로 동결된다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10583_1.webp",
+   "note": ""
+  }
+ ],
+ "10584": [
+  {
+   "card": "김한선",
+   "name": "제가 꼭 해야 하는 거죠?",
+   "type": "회복",
+   "mode": "active",
+   "target": "아군 단일",
+   "desc": "총HP 대비 잔여 HP의 비율이 가장 낮은(데미지율이 가장 높은) 아군의 HP를 80% 즉시 회복한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 50,
+   "cooldown": 3,
+   "unlock": 3,
+   "fx": "10584_1.webp",
+   "note": ""
+  }
+ ],
+ "10585": [
+  {
+   "card": "이지연",
+   "name": "뭐라는 거니? 건방지게...",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체의 MP를 30% 제거한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 20,
+   "cooldown": 5,
+   "unlock": 2,
+   "fx": "10585_1.webp",
+   "note": ""
+  }
+ ],
+ "10586": [
+  {
+   "card": "박인혜",
+   "name": "이러면 정말 큰일 날 수 있는데...",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체에게 20% 확률로 혼란에 빠뜨린다.",
+   "value": "",
+   "duration": 1,
+   "mp": 30,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10586_1.webp",
+   "note": ""
+  }
+ ],
+ "10587": [
+  {
+   "card": "오효정",
+   "name": "여러분~ 제가 해결해 볼게요!",
+   "type": "버프",
+   "mode": "active",
+   "target": "아군 전체",
+   "desc": "아군 전체의 디버프를 완전히 해제한다.",
+   "value": "",
+   "duration": 0,
+   "mp": 50,
+   "cooldown": 5,
+   "unlock": 2,
+   "fx": "10587_1.webp",
+   "note": ""
+  }
+ ],
+ "10588": [
+  {
+   "card": "김현지",
+   "name": "약품은....이렇게 만들면 된단다.",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 5%로 3회 타격한 후 70% 확률로 1턴 간 동결시킨다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10588_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김현지",
+   "name": "약품은...이렇게 하면 터진단다.",
+   "type": "디버프",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "동결된 적의 방어력을 40% 하락시키며, 동결된 적의 회피율은 0이 된다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 5,
+   "fx": "10588_2.webp",
+   "note": ""
+  }
+ ],
+ "10589": [
+  {
+   "card": "김혜리",
+   "name": "어디서 벌레 울음소리가 들리네?",
+   "type": "디버프",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "매 턴 시작 시 적 전체의 MP를 5% 제거한다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 5,
+   "fx": "10589_1.webp",
+   "note": ""
+  }
+ ],
+ "10590": [
+  {
+   "card": "김혜원",
+   "name": "따분한 나날들이네요...",
+   "type": "디버프",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "매 턴 종료 시 5% 확률로 적 전체의 스킬 쿨타임 회복을 저지한다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 5,
+   "fx": "10590_1.webp",
+   "note": ""
+  }
+ ],
+ "10591": [
+  {
+   "card": "김혜진",
+   "name": "정말로 얼어붙는다!",
+   "type": "디버프",
+   "mode": "passive",
+   "target": "적 전체",
+   "desc": "김혜진 피격 시 공격자는 40% 확률로 동결된다.",
+   "value": "",
+   "duration": 99,
+   "mp": 0,
+   "cooldown": 0,
+   "unlock": 3,
+   "fx": "10591_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김혜진",
+   "name": "얼음은 단단하다고!",
+   "type": "도발",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "1턴 간 모든 공격은 김혜진에게 집중되며, 1턴 간 김혜진의 방어력은 40% 상승한다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10591_2.webp",
+   "note": ""
+  }
+ ],
+ "10592": [
+  {
+   "card": "김희원",
+   "name": "THE STAR",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 15%로 타격한 후, 모든 적을 40% 확률로 혼란에 빠뜨린다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 3,
+   "unlock": 2,
+   "fx": "10592_1.webp",
+   "note": ""
+  },
+  {
+   "card": "김희원",
+   "name": "THE MOON",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 20%로 타격한 후, 모든 적을 50% 확률로 마비시킨다.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 5,
+   "fx": "10592_2.webp",
+   "note": ""
+  },
+  {
+   "card": "김희원",
+   "name": "THE SUN",
+   "type": "디버프",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 공격력 50%로 타격한 후, 모든 적을 90% 확률로 혼란에 빠뜨린다.",
+   "value": "",
+   "duration": 1,
+   "mp": 60,
+   "cooldown": 5,
+   "unlock": 7,
+   "fx": "10592_3.webp",
+   "note": ""
+  }
+ ],
+ "10593": [
+  {
+   "card": "박소영",
+   "name": "어머, 너희 정말 미쳐버린 거니?",
+   "type": "도발",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 1턴간 도발한다. 1턴 간 박소영의 방어력은 50% 상승한다.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 5,
+   "unlock": 3,
+   "fx": "10593_1.webp",
+   "note": ""
+  }
+ ],
+ "10594": [
+  {
+   "card": "이미애",
+   "name": "대장을 향해 돌격~",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "가장 공격력이 높은 대상을 공격력의 150%로 타격한 후 20% 확률로 출혈.",
+   "value": "",
+   "duration": 1,
+   "mp": 40,
+   "cooldown": 4,
+   "unlock": 2,
+   "fx": "10594_1.webp",
+   "note": ""
+  },
+  {
+   "card": "이미애",
+   "name": "적을 무찔렀다!",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "가장 공격력이 높은 대상을 공격력의 200%로 타격한 후 50% 확률로 출혈.",
+   "value": "",
+   "duration": 1,
+   "mp": 60,
+   "cooldown": 5,
+   "unlock": 5,
+   "fx": "10594_2.webp",
+   "note": ""
+  }
+ ],
+ "10595": [
+  {
+   "card": "이미진",
+   "name": "당신에게 어울리는 선물입니다.",
+   "type": "도발",
+   "mode": "active",
+   "target": "적 전체",
+   "desc": "적 전체를 1턴간 도발한다. 1턴 간 적 전체의 공격력은 20% 하락한다. 턴 종료 시 이미진의 HP는 10% 회복한다.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 5,
+   "unlock": 5,
+   "fx": "10595_1.webp",
+   "note": ""
+  }
+ ],
+ "10596": [
+  {
+   "card": "공지현",
+   "name": "야! 네가 그렇게 잘났니?",
+   "type": "공격",
+   "mode": "active",
+   "target": "적 단일",
+   "desc": "랜덤한 적 1인을 공격력 20%로 5회 타격 후 40% 확률로 혼란에 빠뜨린다.",
+   "value": "",
+   "duration": 1,
+   "mp": 50,
+   "cooldown": 4,
+   "unlock": 3,
+   "fx": "10596_1.webp",
+   "note": ""
+  }
+ ]
+}

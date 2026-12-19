@@ -10,8 +10,8 @@ const root = new URL('../', import.meta.url), rd = p => readFile(new URL(p, root
 const G = '7703759698107299042';
 const OLDS = ['abd91862cf30ca7758ff783a51161f3a2dd51220ac517e5fdec2851acc4211bb',   // raid_hitcap15k_staging.sql (#798) 실행 후 값
   'dcfa5aa136fd712b43ea4fb14946a5a80127bd1b8ad5c248e15a42882a9a8fea'];  // min_age18_hash_staging.sql (12/2) 실행 후 값
-const NEW = (await rd('js/guildbattle-engine-version.js')).match(/[0-9a-f]{64}/)[0];
-if (OLDS.includes(NEW)) throw Error('엔진 해시가 그대로입니다 — node tools/build_phase4_engine.mjs 먼저');
+// 12/2 당시 엔진 해시로 고정 (이후 12/4 스킬 수정은 skills1204_hash_staging.sql 이 이 값을 직전 해시로 사용)
+const NEW = '9d4498b01571341aefd769d4a6e360d52814c68ab172e8135db9b22248db135e';
 const p4 = await rd('supabase/security_phase4_raid_guildwar.sql');
 const m = p4.match(/create or replace function public\._raid_numbers_v4\(\) returns jsonb language sql immutable as \$\$ select '([\s\S]*?)'::jsonb \$\$;/);
 if (!m) throw Error('_raid_numbers_v4 를 찾지 못함');

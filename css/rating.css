@@ -1,0 +1,38 @@
+/* ===== 게임물 등급 표시 (GCRB 청소년이용불가, 2026-12-18) ===== */
+/* 1) 게임 시작 전 경고문: 3초 이상 */
+#vr-rating-warn{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;padding:16px;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+#vr-rating-warn p{margin:0;width:min(92vw,1100px);min-width:50vw;text-align:center;font-weight:800;font-size:clamp(18px,3.4vw,40px);line-height:1.5;word-break:keep-all;text-wrap:balance;letter-spacing:-.3px}
+#vr-rating-warn.rw-out{opacity:0;transition:opacity .3s;pointer-events:none}
+
+/* 2) 초기화면·1시간마다 우측 상단: 이용등급 + 내용정보표시(폭력성) */
+#vr-rating-badge{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:2147482000;display:flex;align-items:flex-start;gap:6px;padding:6px;border-radius:10px;background:rgba(0,0,0,.55);pointer-events:none;opacity:0;transition:opacity .25s}
+#vr-rating-badge.on{opacity:1}
+#vr-rating-badge img{display:block;height:auto}
+#vr-rating-badge .rb-grade{width:var(--rb-g)}
+#vr-rating-badge .rb-desc{width:var(--rb-d)}
+#vr-rating-badge.rb-col{flex-direction:column;align-items:flex-end}
+
+/* 3) 등급표 (적색 바탕) */
+.grb{box-sizing:border-box;max-width:560px;margin:16px auto;background:#a81039;color:#fff;border:3px solid #fff;outline:2px solid #a81039;border-radius:10px;padding:14px 16px;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:left}
+.grb *{box-sizing:border-box}
+.grb-head{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.grb-head img{display:block;height:auto;flex:0 0 auto}
+.grb-head .grb-grade{width:64px}
+.grb-head .grb-desc{width:58px}
+.grb-head b{font-size:22px;font-weight:900;letter-spacing:-.3px}
+.grb dl{display:grid;grid-template-columns:minmax(96px,9.5em) 1fr;gap:0;margin:0;border-top:1px solid rgba(255,255,255,.45)}
+.grb dt,.grb dd{margin:0;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.45);font-size:15px;line-height:1.45;word-break:keep-all}
+.grb dt{font-weight:800;color:#ffe1e8}
+.grb dd{font-weight:700;color:#fff}
+@media (max-width:420px){.grb{padding:12px}.grb dl{grid-template-columns:1fr;gap:0}.grb dt{border-bottom:0;padding-bottom:0;font-size:13px}.grb dd{padding-top:1px}}
+
+/* 설정 안 이용등급 줄 */
+.set-row.set-rating .set-rating-btn{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#a81039;color:#fff;font-weight:800;border:1px solid rgba(255,255,255,.35);cursor:pointer}
+.set-row.set-rating .set-rating-btn img{width:22px;height:auto;display:block}
+
+/* 등급표 팝업 */
+#vr-rating-pop{position:fixed;inset:0;z-index:2147482500;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.72)}
+#vr-rating-pop.hidden{display:none}
+#vr-rating-pop .rp-card{position:relative;width:min(560px,100%);max-height:92dvh;overflow:auto}
+#vr-rating-pop .grb{margin:0}
+#vr-rating-pop .rp-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font-size:16px;line-height:1;cursor:pointer;z-index:1}

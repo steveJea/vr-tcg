@@ -62,7 +62,7 @@
     if (w === 'lobby') return '';   // 로비: 제목 없음 (왼쪽 계정 칩만)
     if (w === 'page') return document.querySelector('#vr-page .vr-page-title')?.textContent?.trim() || '';
     if (w === 'hub') return SS()?.querySelector('.hub-title')?.textContent?.trim() || '스토리';
-    if (w === 'gacha') return '🎴 인재 영입';
+    if (w === 'gacha') return '🎴 소환';
     const t = shown('#story-screen .story-top-title')?.textContent?.trim();
     if (t) return t;
     if (w === 'map') { const c = shown('#story-screen .story-map-ch b, #story-screen .story-map-title, #story-screen .smap-title')?.textContent?.trim(); return c || '챕터 지도'; }
@@ -80,7 +80,7 @@
   // 조직·PvP 작은 창도 포함 → 상단바가 팝업 위에 남지 않음. 페이지 자체(상점·친구 등)는 상단바 유지
   const ovVis = q => { const e = document.querySelector(q); return !!(e && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none' && e.getClientRects().length); };
   const ovLive = q => [...document.querySelectorAll(q)].some(e => !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none' && e.getClientRects().length);
-  const overlay = () => ovLive('.gem-pop:not(.vr-in-page)') || ovVis('.main-pop') || ovVis('.mp-modal') || ovLive('.tr-bg:not(.vr-in-page)') || ovLive('#story-pop:not(.story-pop-page)') || ovVis('.gal-detail') || ovVis('#detail') || ovVis('#vr-mailbox') || ovVis('.vr-mail-pop') || ovLive('#camp-ov:not(.vr-in-page)') || ovLive('.gear-pop-bg:not(.vr-in-page):not([data-vr-under])') || ovLive('.gd-pop:not(.vr-in-page):not([data-vr-under])') || ovLive('.pvp-modal:not(.vr-in-page):not(#pvp-play)');
+  const overlay = () => ovLive('.gem-pop:not(.vr-in-page)') || ovVis('.main-pop') || ovVis('.mp-modal') || ovLive('.tr-bg:not(.vr-in-page)') || ovLive('#story-pop:not(.story-pop-page):not([data-vr-under])') || ovVis('.gal-detail') || ovVis('#detail') || ovVis('#vr-mailbox') || ovVis('.vr-mail-pop') || ovLive('#camp-ov:not(.vr-in-page)') || ovLive('.gear-pop-bg:not(.vr-in-page):not([data-vr-under])') || ovLive('.gd-pop:not(.vr-in-page):not([data-vr-under])') || ovLive('.pvp-modal:not(.vr-in-page):not(#pvp-play)');
   const busy = () => (window.VRGnb?.busy?.() ?? (vis($('game')))) || vis($('game')) || overlay();
   let last = '';
   function paint(force) {

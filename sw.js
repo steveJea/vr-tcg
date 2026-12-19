@@ -71,6 +71,8 @@ async function handle(e, req, url) {
   let path; try { path = decodeURIComponent(url.pathname); } catch { return fetch(req); }
   const ent = m && (m.files[path] || m.files[url.pathname]);
   if (!ent) return fetch(req);
+  // 2026-12-17: 보이스 한글 자막(data/voice/ko*.json)은 기기 캐시를 쓰지 않고 매번 서버에 확인 → 자막을 고치면 바로 반영
+  if (/^\/data\/voice\/ko[^/]*\.json$/.test(path)) return fetch(req, { cache: 'no-cache' });
   const key = keyOf(url.pathname, ent[1]), range = req.headers.get('range');
   let hit; try { hit = await (await caches.open(CACHE)).match(key); } catch {}
   if (hit) return range ? partial(hit, range) : hit;

@@ -1,7 +1,7 @@
 // ===== 조직 토벌 「균열 토벌」 화면 =====
 // 서버: security_phase4_raid_guildwar.sql + guildbattle-verify-v4. 공식 피해·보상은 서버 재생만.
 // 그림: img/ui/guild/raid_banner.webp · raid_bg.webp · raid_icon.webp · raid_diff_<normal|hard|abyss>.webp (없으면 이모지). 보스는 카드 그림(IMG)
-import { startVerified,finishVerified,forfeitVerified,recoverVerified,sweepVerified,recoverSweepVerified } from './guildbattle-session.js';
+import { startVerified,finishVerified,forfeitVerified,recoverVerified,sweepVerified,recoverSweepVerified,noteProgress,inspectPending,settlePending } from './guildbattle-session.js';
 import { snapCard } from './pvp-core.js';
 import { runRaid, manualRaid, hitCap, tickCap, RAID_DIFF, RAID_BOSSES, RAID_TURNS } from './raid-core.js';
 import { modeToggle, bindMode, battleMode, playManual } from './manual-ui.js';
@@ -58,7 +58,7 @@ export async function open() {
   window.VRPages?.host?.('raid', '🐉 균열 토벌', M);   // 페이지 시스템 (실패하면 예전 팝업)
   try { [S, DL] = await Promise.all([rpc('raid_status'), decks()]); } catch (e) { toast(errText(e)); M.remove(); return; }
   paint();
-  try { const r=await recoverVerified('raid');if(r){S=await rpc('raid_status');paint();result(r);}const sw=await recoverSweepVerified(rpc);if(sw){S=await rpc('raid_status');paint();result(sw.result);} } catch(e){ if (e?.code !== 'account-changed') toast(errText(e)); }
+  try { const r=await recoverRaid();if(r){S=await rpc('raid_status');paint();result(r);}const sw=await recoverSweepVerified(rpc);if(sw){S=await rpc('raid_status');paint();result(sw.result);} } catch(e){ if (e?.code !== 'account-changed') toast(errText(e)); }
 }
 function paint() {
   if (!M?.isConnected) return;
@@ -129,18 +129,24 @@ async function fight(e) {
     const feed = manual ? ses : { events: ses.events, next: inp => { let x = ses.next(inp); while (!x.done && x.value.ask) x = ses.next({ k: 'auto' }); return x; } };
     const started = st.started_at ? new Date(st.started_at).getTime() : t0;
     M?.style && (M.style.display = 'none');
+    const saver = setInterval(() => { try { noteProgress('raid', st, { acts: ses.acts.slice(), done: false }); } catch {} }, 1000);
+    const onHide = () => { try { noteProgress('raid', st, { acts: ses.acts.slice(), done: false }); } catch {} };
+    addEventListener('pagehide', onHide);
     try {
       res = await V({ session: feed, aiName: st.boss.name, manual, maxTurns: RAID_TURNS * 2, music: window.VR_BGM?.raid, bg: 'raid', title: `🐉 균열 토벌 · ${st.stage}단계 ${st.boss.name}`,
         raid: { stage: st.stage, bossId: st.boss.id, bossName: st.boss.name, hpLeft: +S?.hp_left || 0, hpMax: +S?.hp_max || 0, cap: hitCap(st.stage), tick: tickCap(st.stage), weakLabel: ATTR[st.boss.weak] || st.boss.weak || '', deadline: new Date(st.expires_at).getTime() || started + 20 * 60000 } });
       if (res?.abandon) { if (!res.accountChanged) { try { const r = await forfeitVerified('raid', st); S = await rpc('raid_status'); result(r); } catch (er) { toast(errText(er)); } } paint(); return; }
-    } finally { if (M?.style) M.style.display = ''; }
+    } finally { clearInterval(saver); removeEventListener('pagehide', onHide); if (M?.style) M.style.display = ''; }
     actions=ses.acts;
+    noteProgress('raid', st, { acts: ses.acts.slice(), done: !res?.abandon });
   } else if (battleMode() === 'manual') {   // 수동: 같은 seed·스냅샷으로 내가 조작. 행동 기록을 서버에 남겨 tools/raid_verify.mjs 로 재생 검증
     const ses = manualRaid(deck, st.stage, st.difficulty, st.seed, card, log);
     res = await playManual({ session: ses, rec: log, title: `${st.boss.name} · ${st.stage}단계`, maxTurns: RAID_TURNS, raid: true });
     actions=ses.acts;
+    noteProgress('raid', st, { acts: ses.acts.slice(), done: true });
   } else {
     res = runRaid(deck, st.stage, st.difficulty, st.seed, card, log);
+    noteProgress('raid', st, { acts: null, done: true });
     await playback(st, res, log, t0);
   }
   try { const r=await finishVerified('raid',st,actions);S=await rpc('raid_status');result(r); } catch(er){toast('결과 미정산 · '+errText(er));}
@@ -181,6 +187,37 @@ function playback(st, res, log, t0) {
     };
     tick();
   });
+}
+
+// 끝내지 못한 토벌 판 복구: 예전에는 토벌 화면을 다시 열면 진행 중이던 판을 포기로 마감해 「무효 0」이 떴다.
+// 이제는 저장된 행동 기록을 이어서 자동(AUTO)으로 끝까지 진행한 뒤 그 기록을 서버에 보내 정상 정산한다.
+// 서버가 같은 seed·스냅샷으로 다시 계산하므로 피해는 서버 값만 반영된다. 20분이 지났으면 서버 규칙대로 무효.
+function completeActs(st, saved) {
+  const deck = st.deck.map(o => snapCard(o, card, 'raid')).filter(Boolean);
+  if (deck.length !== st.deck.length) throw Error('deck changed');
+  if (st.control !== 'actions') return null;
+  const ses = manualRaid(deck, st.stage, st.difficulty, st.seed, card, [], { view: true });
+  const pre = Array.isArray(saved) ? saved.slice() : [];
+  let x = ses.next(), guard = 0;
+  while (!x.done && guard++ < 20000) {
+    if (x.value?.ask) x = ses.next(pre.length ? pre.shift() : { k: 'auto' });
+    else x = ses.next();
+  }
+  if (!x.done || pre.length) throw Error('cannot complete');
+  return ses.acts;
+}
+async function recoverRaid() {
+  const p = await inspectPending('raid');
+  if (!p) return null;
+  if ('settled' in p) return p.settled;
+  const st = p.active, prog = p.progress;
+  let actions;
+  try {
+    if (st.control !== 'actions') actions = null;
+    else if (prog?.done && Array.isArray(prog.acts)) actions = prog.acts;
+    else actions = completeActs(st, prog?.acts);
+  } catch (e) { return recoverVerified('raid'); }
+  return settlePending('raid', st, actions);
 }
 // 조직 홈 토벌 점: 받을 보상이 있거나, 이번 주 토벌 중이고 오늘 횟수가 남았을 때만
 const dot = () => rpc('raid_status').then(s => !!s && (+s.claimable > 0 || (+s.attempts_left > 0 && !s.ended))).catch(() => false);

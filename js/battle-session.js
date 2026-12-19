@@ -19,7 +19,7 @@
     data.readyAt = Date.now() + Number(data.min_seconds || 0) * 1000 + 250;
     return data;
   }
-  const DIRECT_V7 = '5ccec27dbb623794c3704060570dd3ed9d1874a9cfcbaf07dec3bae5e47c5762';
+  const DIRECT_V7 = 'd160ec0849417e0b0ef571197d1a3ca0f0cff6b2ccdf7532eaac0cf84b714496';
   function replayError(message) {
     const err = new Error(message || '전투 결과를 서버가 확인하지 못했어요');
     err.replayNotReady = /verifier unavailable|staging verifier unavailable|Failed to send a request to the Edge Function|Function not found|404 Not Found/i.test(err.message);
@@ -53,7 +53,11 @@
     await wait(Math.max(0, (session.readyAt || 0) - Date.now()));
     if (session.mode === 'story' || session.mode === 'tower') {
       try { return await verifyDirect(session, report); }
-      catch (e) { if (!e.replayNotReady && !e.unverifiedFight) throw e; }
+      catch (e) {
+        if (!e.replayNotReady && !e.unverifiedFight) throw e;
+        // A win is only paid after the server's own replay. Only an explicit loss may use the plain finish call.
+        if (report?.win === true) throw new Error('전투 결과를 서버가 확인하지 못했어요. 다시 도전해 주세요.');
+      }
     }
     const { actions, ...plain } = report || {};
     try { return await rpc('battle_session_finish_v2', { p_session: session.session, p_report: plain }); }
