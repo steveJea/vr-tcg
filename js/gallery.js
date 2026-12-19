@@ -193,12 +193,14 @@
     $('gal-progress').textContent = `${have}/${total} 수집 (${Math.floor(have / total * 100)}%)`;
     $('gal-bar-fill').style.width = `${have / total * 100}%`;
     drawMiles();
-    const cnt = s => { const l = cards.filter(c => SHORT[c.grade] === s && !arcadeIds.has(c.id)); return `${l.filter(c => owned.has(c.id)).length}/${l.length}`; };
-    $('gal-filters').innerHTML = [['ALL', `전체 ${have}/${total}`], ...['N', 'R', 'HR', 'SR', 'UR', 'MR'].map(s => [s, `${s} ${cnt(s)}`])]
+    // 등급별 탭 분자도 서버 수집 기준(gallery_rewards.ids). ids 가 아직 없으면(서버 SQL 적용 전) 등급 이름만 표시해 전체 수집률과 어긋난 숫자가 보이지 않게 함.
+    const srv = serverIds();
+    const cnt = s => { const l = cards.filter(c => SHORT[c.grade] === s && !arcadeIds.has(c.id)); return srv ? `${s} ${l.filter(c => srv.has(c.id)).length}/${l.length}` : s; };
+    $('gal-filters').innerHTML = [['ALL', `전체 ${have}/${total}`], ...['N', 'R', 'HR', 'SR', 'UR', 'MR'].map(s => [s, cnt(s)])]
       .map(([f, t]) => `<button data-f="${f}" class="gal-f ${f !== 'ALL' ? 'rar-' + f : ''} ${filter === f ? 'on' : ''}">${t}</button>`).join('');
     const list = filter === 'ALL' ? cards : cards.filter(c => SHORT[c.grade] === filter);
     $('gal-grid').innerHTML = list.map(c => {
-      const o = owned.get(c.id), s = SHORT[c.grade];
+      const o = shown(c), s = SHORT[c.grade];
       if (!o) return `<div class="gal-card locked rar-${s}"><div class="gal-q">?</div><span class="gal-rar">${s}</span></div>`;
       const t = crownTier(o);
       return `<button class="gal-card rar-${s} ${t ? 'vip vip-' + TIERS[t].k : ''}" data-cid="${c.id}">
@@ -212,7 +214,7 @@
   const exTier = o => 0;   // TODO(EX): o.ex_level 등 → 0~4
   const crownTier = o => Math.max(tierOf(o?.mvp_count || 0), exTier(o));
   function detail(id) {
-    const c = cardById(id), o = owned.get(id); if (!c || !o) return;
+    const c = cardById(id), o = c && shown(c); if (!c || !o) return;
     const s = SHORT[c.grade], t = crownTier(o), sk = skillsOf(c.id);
     const d = new Date(o.first_at), date = isNaN(d) ? '-' : d.toLocaleDateString('ko-KR');
     const row = (k, v) => `<div class="gal-row"><span>${k}</span><b>${v}</b></div>`;
@@ -245,7 +247,7 @@
 
   // --- 이미지 공유 (js/share-card.js). 스킬 이미지는 넣지 않음: 프로필 + 이름·등급·스탯만 ---
   function shareInfo(id) {
-    const c = cardById(id), o = owned.get(id); if (!c || !o) return null;
+    const c = cardById(id), o = c && shown(c); if (!c || !o) return null;
     const s = SHORT[c.grade], t = crownTier(o), d = new Date(o.first_at);
     return { name: c.name, short: s, label: LABEL[s], portrait: `${IMG}${c.id}.webp`, hp: c.HP, atk: c.ATK, def: c.DEF, power: c.power,
       count: o.count, mvp: o.mvp_count, crown: t ? { e: TIERS[t].e, n: TIERS[t].n } : null,
@@ -280,6 +282,17 @@
       if (btn) btn.textContent = old;
       return shareCard(id, null);
     } finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
+  }
+  /** 서버가 수집으로 세는 카드 id 집합 (gallery_rewards.ids). 서버가 아직 ids 를 주지 않으면 null */
+  function serverIds() {
+    if (!(logged() && rewards && Array.isArray(rewards.ids))) return null;
+    return new Set(rewards.ids.map(String));
+  }
+  /** 카드 공개 여부: 서버 ids 가 있으면 기존 도감 카드는 서버 수집 기준으로 맞춤(아케이드 전용 카드는 갤러리 등록 그대로) */
+  function shown(c) {
+    const o = owned.get(c.id), srv = serverIds();
+    if (!srv || arcadeIds.has(c.id)) return o;
+    return srv.has(c.id) ? (o || { count: 0, mvp_count: 0 }) : undefined;
   }
   /** 수집률 분자·분모: 서버 gallery_rewards 의 have/total 우선, 없으면 기존 도감 카드(아케이드 전용 제외)로 계산 */
   function progressOf() {
