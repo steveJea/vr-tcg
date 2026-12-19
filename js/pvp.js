@@ -136,7 +136,7 @@ function paint() {
     <div class="pvp-bmode">${modeToggle()}</div>
     <div class="pvp-acts"><button class="pvp-rank" data-rank title="랭킹">🏅</button><button class="pvp-rank" data-shop title="PvP 상점">🛒</button>${st.left <= 0 && window.VRGem?.item?.('pvp_try') ? `<button class="pvp-gemtry" data-gemtry ${window.VRGem.item('pvp_try').left === 0 ? 'disabled' : ''} title="추가 도전 (하루 3회)">🎫+1 <small>🔮${window.VRGem.item('pvp_try').price}</small></button>` : ''}<button class="pvp-go" data-go ${ready ? '' : 'disabled'}>${pendingStart() ? '매칭 다시 확인' : '⚔️ 매칭'}</button></div>
     <div class="pvp-tabs pvp-tabs-more">${tabsMore}</div>
-    <div class="pvp-top"><div class="pvp-top-h">🏅 TOP 10</div><div class="pvp-rk">${rkRows(top)}</div></div>`;
+    <div class="pvp-top"><div class="pvp-top-h">🏅 TOP 10 <small class="pvp-top-tie">동점 시 승수 우선</small></div><div class="pvp-rk">${rkRows(top)}</div></div>`;
   window.VRUnlocks?.paint?.();
   m.querySelectorAll('[data-league]').forEach(b => b.onclick = () => { if (window.VRUnlocks && !window.VRUnlocks.guard(window.VRUnlocks.pvpKey(b.dataset.league,view.mode))) return; view.league = b.dataset.league; save(); open(); });
   m.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (window.VRUnlocks && !window.VRUnlocks.guard(window.VRUnlocks.pvpKey(view.league,b.dataset.mode))) return; view.mode = b.dataset.mode; save(); open(); });
@@ -536,7 +536,7 @@ const rkRows = r => ((r?.top || []).slice(0, 10).map((x, i) => rkRow(x, undefine
 async function rankings() {
   const m = modal('pvp-ranking', `<div class="pvp-empty">…</div>`, 'pvp-sub');
   let r; try { r = await rpc('pvp_rankings', { p_league: view.league, p_mode: view.mode, p_season: null }); } catch (e) { m.querySelector('.pvp-panel').innerHTML = `<div class="pvp-empty">${esc(errText(e))}</div>`; return; }
-  m.querySelector('.pvp-panel').innerHTML = `<button class="pvp-x" data-x>✕</button><div class="pvp-h">🏅 ${LEAGUES[view.league].label} · ${view.mode}</div>
+  m.querySelector('.pvp-panel').innerHTML = `<button class="pvp-x" data-x>✕</button><div class="pvp-h">🏅 ${LEAGUES[view.league].label} · ${view.mode} <small class="pvp-top-tie">동점 시 승수 우선</small></div>
     <div class="pvp-rk">${(r.top || []).map((x, i) => rkRow(x, undefined, i + 1)).join('') || '<div class="pvp-empty">—</div>'}</div>
     ${r.me && !(r.top || []).some(x => x.me) ? `<div class="pvp-rk-row me"><b>${r.me.rank}</b><span>나</span><small>${r.me.wins}W ${r.me.losses}L</small><em>${r.me.rating}</em></div>` : ''}`;
   bindWho(m);
