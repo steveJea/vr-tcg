@@ -4,13 +4,12 @@
 #vr-rating-warn p{margin:0;width:min(92vw,1100px);min-width:50vw;text-align:center;font-weight:800;font-size:clamp(18px,3.4vw,40px);line-height:1.5;word-break:keep-all;text-wrap:balance;letter-spacing:-.3px}
 #vr-rating-warn.rw-out{opacity:0;transition:opacity .3s;pointer-events:none}
 
-/* 2) 초기화면·1시간마다 우측 상단: 이용등급 + 내용정보표시(폭력성) */
-#vr-rating-badge{position:fixed;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));z-index:2147482000;display:flex;align-items:flex-start;gap:6px;padding:6px;border-radius:10px;background:rgba(0,0,0,.55);pointer-events:none;opacity:0;transition:opacity .25s}
+/* 2) 초기화면·1시간마다 우측 상단: 이용등급 + 내용정보표시(폭력성)
+   크기: 다른 국내 PC 온라인 게임처럼 우측 상단 모서리에 자연스럽게 (PC 가로 약 80~96px, 모바일 가로 약 56~64px) */
+#vr-rating-badge{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:2147482000;display:flex;align-items:flex-start;gap:6px;pointer-events:none;opacity:0;transition:opacity .25s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
 #vr-rating-badge.on{opacity:1}
-#vr-rating-badge img{display:block;height:auto}
-#vr-rating-badge .rb-grade{width:var(--rb-g)}
-#vr-rating-badge .rb-desc{width:var(--rb-d)}
-#vr-rating-badge.rb-col{flex-direction:column;align-items:flex-end}
+#vr-rating-badge img{display:block;height:auto;width:clamp(56px,6.5vw,96px)}
+@media (max-height:480px) and (orientation:landscape){#vr-rating-badge img{width:56px}}
 
 /* 3) 등급표 (적색 바탕) */
 .grb{box-sizing:border-box;max-width:560px;margin:16px auto;background:#a81039;color:#fff;border:3px solid #fff;outline:2px solid #a81039;border-radius:10px;padding:14px 16px;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;text-align:left}

@@ -4,21 +4,6 @@
   const WARN_MS = 3200, BADGE_MS = 3500, HOUR_MS = 3600 * 1000;
   const warn = document.getElementById('vr-rating-warn');
 
-  // 우측 상단 표시 크기: 이용등급 ≥ 화면 넓이(폭×높이)의 15%, 내용정보 포함 ≥ 25% (여유 있게 16% / 27%)
-  function sizeBadge(b) {
-    const W = innerWidth, H = innerHeight, A = W * H, PAD = 6, GAP = 6, M = 8;
-    let gw = Math.sqrt(A * 0.16 * 56 / 66), gh = gw * 66 / 56;     // 이용등급 16%
-    let dw = Math.sqrt(A * 0.115 * 61 / 70), dh = dw * 70 / 61;    // 내용정보 포함 27.5%
-    const rowW = gw + dw + GAP + PAD * 2 + M * 2, rowH = Math.max(gh, dh) + PAD * 2 + M * 2;
-    const colW = Math.max(gw, dw) + PAD * 2 + M * 2, colH = gh + dh + GAP + PAD * 2 + M * 2;
-    let col = false, k = 1;
-    if (rowW <= W && rowH <= H) col = false;
-    else if (colW <= W && colH <= H) col = true;
-    else { const kr = Math.min(1, W / rowW, H / rowH), kc = Math.min(1, W / colW, H / colH); col = kc > kr; k = Math.max(kr, kc); }
-    b.classList.toggle('rb-col', col);
-    b.style.setProperty('--rb-g', Math.floor(gw * k) + 'px');
-    b.style.setProperty('--rb-d', Math.floor(dw * k) + 'px');
-  }
   const badge = document.createElement('div');
   badge.id = 'vr-rating-badge'; badge.setAttribute('role', 'img');
   badge.setAttribute('aria-label', '이용등급 청소년이용불가, 내용정보 폭력성');
@@ -26,10 +11,9 @@
   document.body.appendChild(badge);
   let hideT = 0;
   function showBadge() {
-    sizeBadge(badge); badge.classList.add('on');
+    badge.classList.add('on');
     clearTimeout(hideT); hideT = setTimeout(() => badge.classList.remove('on'), BADGE_MS);
   }
-  addEventListener('resize', () => { if (badge.classList.contains('on')) sizeBadge(badge); });
 
   // 1시간마다: 페이지를 연 뒤 흐른 시간 기준. 탭이 숨어 있다가 돌아오면 바로 확인
   const t0 = Date.now(); let shown = 0;
