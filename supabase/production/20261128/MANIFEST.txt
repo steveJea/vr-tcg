@@ -1,0 +1,6 @@
+release 2026-11-28: production bundle for PRs #677-#746 (staging e06e2c19)
+source: e06e2c19 supabase/functions/*/dashboard_single_file.ts + official productionBundle() transform
+Do NOT use supabase/functions/... (staging-only, 503 on production) or production/20261111, production/20261120 (older hashes).
+JWT verification ON for all five. Deploy on production project htarwisgkkphutxxnuak only.
+Hashes: pvp 3a138362 guild 0ddd7f34 arcade 2eb1ba9c v6 a1a8e166 v7 95c51573
+Excluded: #747-#750 (sheet_skills1127, story_sheet1128/1128b, 3-2 loan fix).
