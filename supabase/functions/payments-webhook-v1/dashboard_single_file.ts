@@ -6,6 +6,8 @@
 // Retries without HTTP 200: 1, 4, 16, 64, 256, 1024, 4096 minutes, at most 7.
 // This event has no eventId. transmission-id changes every send and is not an idempotency key.
 export const STAGING='https://cuyqchmdcnsgzkwyclji.supabase.co';
+// Production accepts the Toss TEST secret only (review phase) — live keys are rejected until live payments open.
+export const PRODUCTION='https://htarwisgkkphutxxnuak.supabase.co';
 const ORDER=/^vrs_[a-f0-9]{32}$/;
 export const RETIRED_CLIENT_KEY='test_ck_D5GePWvyJnrK0W0k6q8gLzN97Eoq';
 function envKey(env,plural,legacy){let keys;try{keys=JSON.parse(env[plural]||'{}');}catch{return null;}return keys.default||Object.values(keys)[0]||env[legacy];}
@@ -30,7 +32,8 @@ export function createHandler(env,fetcher=fetch,timeoutMs=8000){
   if(req.method!=='POST')return reply(405,{error:'POST required'});
   const controller=new AbortController();let timer,stage='request';
   const work=async()=>{
-   if(env.SUPABASE_URL!==STAGING)return reply(503,{error:'staging only'});
+   const prod=env.SUPABASE_URL===PRODUCTION, DB=prod?PRODUCTION:STAGING;
+   if(env.SUPABASE_URL!==STAGING&&!prod)return reply(503,{error:'staging only'});
    const secret=env.TOSS_SECRET_KEY;
    if(typeof secret!=='string'||!/^test_sk_[A-Za-z0-9_]+$/.test(secret)||secret===RETIRED_CLIENT_KEY)return reply(503,{error:'test payment configuration required'});
    const service=envKey(env,'SUPABASE_SECRET_KEYS','SUPABASE_SERVICE_ROLE_KEY');
@@ -49,7 +52,7 @@ export function createHandler(env,fetcher=fetch,timeoutMs=8000){
    const request=(url,opts={})=>fetcher(url,{...opts,signal:controller.signal});
    const rpc=async(name,args)=>{
     const headers={'content-type':'application/json',apikey:service};if(!service.startsWith('sb_secret_'))headers.authorization='Bearer '+service;
-    const r=await request(STAGING+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args)});
+    const r=await request(DB+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args)});
     if(!r.ok){const e=await r.json().catch(()=>({}));const code=String(e.message).includes('payments unavailable')?'payment database unavailable':String(e.message).includes('payment mismatch')?'payment mismatch':'refund pending';throw Error(code);}return r.json();
    };
    stage='order';const order=await rpc('_payment_provider_key_v1',{p_order:hinted});

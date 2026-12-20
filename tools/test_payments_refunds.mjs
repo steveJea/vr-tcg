@@ -155,7 +155,7 @@ const list=mock();assert.equal((await createHandler(env,list.fetcher)(req('order
 const abandon=mock();assert.equal((await createHandler(env,abandon.fetcher)(req('abandon',{reason:'failed'}))).status,200);assert(!abandon.state.events.some(e=>e.url.endsWith('/admin_check')));
 const guarded=mock(),h=createHandler(env,guarded.fetcher);for(const extra of [{amount:1},{paymentKey:'foreign'},{userId:admin}])assert.equal((await h(req('refund',extra))).status,400);assert.equal(guarded.state.events.length,0);
 assert.equal((await h(req('refund',{},'Bearer admin','https://ag.violenceroyale.com'))).status,403);
-assert.equal((await createHandler({...env,SUPABASE_URL:'https://htarwisgkkphutxxnuak.supabase.co'},guarded.fetcher)(req())).status,503);
+assert.equal((await createHandler({...env,SUPABASE_URL:'https://htarwisgkkphutxxnuak.supabase.co'},guarded.fetcher)(req())).status,403,'production DB + staging origin rejected');
 assert.equal((await createHandler({...env,TOSS_SECRET_KEY:'live_sk_never'},guarded.fetcher)(req())).status,503);
 const authed={auth:{getSession:async()=>({data:{session:{access_token:'unit'}}})}},config={isStaging:true,supabaseUrl:STAGING,anonKey:'public'};
 for(const error of ['forbidden','refund cs review','refund not eligible','refund pending','payment refunded','payment closed']){
