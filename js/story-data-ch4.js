@@ -849,17 +849,17 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "이민채",
       "text": "나의 사랑을 증명하는 방법은 이것뿐이야.",
-      "expr": "기쁨"
+      "expr": "미침"
      },
      {
       "speaker": "이민채",
       "text": "그래, 유리야. 나를 영원히 잊지 못하게 해 줄게.",
-      "expr": "기쁨"
+      "expr": "미침"
      },
      {
       "speaker": "이민채",
       "text": "내 모든 걸 너라는 호수에 바칠게.",
-      "expr": "기쁨"
+      "expr": "미침"
      },
      {
       "speaker": "내레이션",
@@ -868,7 +868,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "이민채",
       "text": "사랑해. 사랑해. 사랑해. 영원히.",
-      "expr": "기쁨"
+      "expr": "미침"
      },
      {
       "speaker": "김지수",
@@ -888,7 +888,7 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "이민채",
       "text": "유리야!!!!!!!! 나만 봐!!!!!!!!",
-      "expr": "분노"
+      "expr": "미침"
      }
     ]
    },
