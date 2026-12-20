@@ -12,6 +12,7 @@
       const msg = '<b>아케이드 전투를 시작할까요?</b>';
       const ok = window.VRConfirm ? await window.VRConfirm(msg, { y: '시작', n: '취소' }) : confirm('아케이드 전투를 시작할까요?');
       if (!ok || !ov) return;
+      window.VRArcadeLoad?.show();   // 허브를 닫기 전에 로딩바를 먼저 덮어 메인 화면이 비치지 않게
       close(); window.TCG?.startGame?.();
     } finally { asking = false; }
   }
