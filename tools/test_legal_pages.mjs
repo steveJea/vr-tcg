@@ -65,7 +65,9 @@ if(process.argv.includes('--production-build')) {
  for(const r of ['/sw.js','/asset-manifest.json'])assert(h.includes(r+'\n  Cache-Control: no-cache\n'),'no-cache '+r);
  assert(h.includes('/manifest.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: no-cache\n'),'manifest headers');
  assert(!/^\/\*\n  X-Robots-Tag/m.test(h),'production domain stays indexable');
- for(const p of ['payment-return.html','admin-payments.html','age-verify-return.html'])assert(!existsSync(new URL('.production-dist/'+p,root)),'no payment pages in production');
+ for(const p of ['admin-payments.html'])assert(!existsSync(new URL('.production-dist/'+p,root)),'no payment admin pages in production');
+ // payment-return.html: 운영 토스페이먼츠(테스트 키) 결제창 복귀 페이지 — PG 심사 계정용 (2026-12-20)
+ for(const p of ['payment-return.html','age-verify-return.html'])assert(existsSync(new URL('.production-dist/'+p,root)),'production includes '+p);
 }
 
 assert(Object.keys(ADDRESSES).includes(ACTIVE_ADDRESS));

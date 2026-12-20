@@ -157,7 +157,8 @@ const retry=mock(fullPay,{ok:true,state:'processing',retry:true});assert.equal((
 const hang=mock(fullPay);hang.fetcher=async url=>{if(String(url).includes('api.tosspayments.com'))return new Promise(()=>{});return mock(fullPay).fetcher(url);};
 assert.equal((await createHandler(env,hang.fetcher,40)(posted(raw))).status,503);
 assert.equal((await createHandler({...env,TOSS_SECRET_KEY:'live_sk_never'},mock(fullPay).fetcher)(posted(raw))).status,503);
-assert.equal((await createHandler({...env,SUPABASE_URL:'https://htarwisgkkphutxxnuak.supabase.co'},mock(fullPay).fetcher)(posted(raw))).status,503);
+assert.equal((await createHandler({...env,SUPABASE_URL:'https://htarwisgkkphutxxnuak.supabase.co'},mock(fullPay).fetcher)(posted(raw))).status,200,'production accepts test secret webhook');
+assert.equal((await createHandler({...env,SUPABASE_URL:'https://htarwisgkkphutxxnuak.supabase.co',TOSS_SECRET_KEY:'live_sk_never'},mock(fullPay).fetcher)(posted(raw))).status,503,'production rejects live secret in review phase');
 const remembered=[];
 const confirmPayment={paymentKey:'opaque_key',orderId,currency:'KRW',totalAmount:1100,balanceAmount:1100,status:'DONE',approvedAt:'2026-11-08T21:00:00+09:00',method:'카드',secret:approvalSecret};
 const confirmFetch=async(url,opt={})=>{

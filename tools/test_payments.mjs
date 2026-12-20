@@ -81,7 +81,9 @@ const handler=createHandler(env,fetcher);
 const created=await handler(req({op:'create',product:'gem_100',request:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'}));assert.equal(created.status,200);assert.equal((await created.json()).clientKey,env.TOSS_CLIENT_KEY);
 events=[];for(const bad of [{...body,amount:0},{...body,amount:'1100'},{...body,uid:u},{...body,paymentKey:'x'.repeat(201)}])assert.equal((await handler(req(bad))).status,400);assert.equal(events.length,0);
 assert.equal((await handler(req(body,'https://ag.violenceroyale.com'))).status,403);assert.equal((await handler(req(body,undefined,''))).status,401);
-assert.equal((await createHandler({...env,SUPABASE_URL:'https://htarwisgkkphutxxnuak.supabase.co'},fetcher)(req())).status,503);
+// 운영 DB + 스테이징 Origin 은 거부(403). 운영 Origin 에서의 운영 동작은 test_payments_review_production.mjs 에서 검증.
+assert.equal((await createHandler({...env,SUPABASE_URL:'https://htarwisgkkphutxxnuak.supabase.co'},fetcher)(req())).status,403);
+assert.equal((await createHandler({...env,SUPABASE_URL:'https://other.supabase.co'},fetcher)(req())).status,503);
 assert.equal((await createHandler({...env,TOSS_SECRET_KEY:'live_sk_never'},fetcher)(req())).status,503);
 assert.equal((await createHandler({...env,TOSS_SECRET_KEY:''},fetcher)(req())).status,503);
 assert.equal((await createHandler({...env,TOSS_CLIENT_KEY:'live_ck_never'},fetcher)(req())).status,503);
@@ -127,7 +129,7 @@ console.log('Pre-checkout diagnostics: gateway 401, missing function, SQL/ACL/ru
 
 const callback=await read('payment-return.html');assert(callback.indexOf('history.replaceState')<callback.indexOf('src='));assert(!/googletagmanager|gtag\(|google-analytics/.test(callback));assert(callback.includes('no-referrer'));
 const client=await read('js/payments.js');assert(client.includes('test_ck_'));assert(!/test_sk_[A-Za-z0-9]{5}|live_[sc]k_|TOSS_SECRET_KEY/.test(client));assert(client.includes('checkoutParams(o,uid,location.origin)'));assert((await read('js/payments-core.js')).includes('value:order.amount'));assert(!client.includes('customerEmail'));
-assert((await read('tools/build_staging.mjs')).includes("'payment-return.html'"));assert(!(await read('tools/build_production_assets.mjs')).includes("'payment-return.html'"));
+assert((await read('tools/build_staging.mjs')).includes("'payment-return.html'"));assert((await read('tools/build_production_assets.mjs')).includes("'payment-return.html'"),'production ships the payment return page for the PG review checkout');
 assert.equal(await read('supabase/functions/payments-confirm-v1/dashboard_single_file.ts'),'// Generated from handler.mjs; staging only; JWT verification ON.\n'+await read('supabase/functions/payments-confirm-v1/handler.mjs')+'\nDeno.serve(createHandler(Deno.env.toObject()));\n');
 console.log('Payments client: staging-only, no-email safe, trusted server checkout amount, account-scoped durable recovery, URL scrub before SDK/no analytics, bounded API, no secret in public assets, dashboard parity OK');
 
