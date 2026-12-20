@@ -15,6 +15,9 @@
   // 상점은 운영·테스트 서버 모두 연다. 원화 '테스트 지급'은 서버(krw_test=true) + 스테이징에서만 허용.
   const on = () => !!(window.__SHOP_MOCK || window.VRCloud);
   const krwTest = () => cache?.krw_test === true && (!!window.__SHOP_MOCK || window.VRCloud?.isStaging === true);
+  // 운영: 토스페이먼츠 테스트 결제창은 허용된 PG 심사·관리자 계정에게만 (payments-core isProduction + 서버 payment_review_allowed_v1).
+  let reviewPay = false;
+  const krwPay = () => reviewPay && !krwTest() && window.VRPayments?.production === true && typeof window.VRPayments?.checkout === 'function';
   const GEM = '<img class="ui-ic" src="img/ui/guild/cur_gem.webp" alt="">', TK = '<img class="ui-ic" src="img/ui/ticket.webp" alt="">', SPT = '<img class="ui-ic" src="img/ui/ticket_special.webp" alt="" onerror="this.onerror=null;this.src=\'img/ui/ticket.webp\'">';
   const STK = '<img class="ui-ic tk-sig" src="img/ui/ticket.webp" alt="">', SSTK = '<img class="ui-ic tk-sig sp" src="img/ui/ticket_special.webp" alt="">';   // 증표 소환권 (색만 다르게)
   const DRK = '<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크">', DRF = '<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크">';   // 유료 = 금색 · 무료 = 초록
@@ -51,15 +54,15 @@
     return '';
   }
   function card(p) {
-    const done = soldOut(p), test = krwTest();
-    const label = done || (test ? `${n(p.price_krw)}원 · 테스트 지급` : '결제 준비 중');
+    const done = soldOut(p), test = krwTest(), pay = !test && krwPay();
+    const label = done || (test ? `${n(p.price_krw)}원 · 테스트 지급` : pay ? `${n(p.price_krw)}원 결제` : '결제 준비 중');
     const x2 = p.tab === 'charge' && p.first_open ? '<span class="shop-x2">첫 구매 ×2</span>' : '';
     const ui = f => `<img class="ui-ic" src="img/ui/${f}.webp" alt="">`;
     const ic = p.tab === 'charge' ? GEM : p.tab === 'pass' ? ui('star') : p.tab === 'popup' ? ui('reward') : p.grant?.sigil_sp_tickets ? SSTK : p.grant?.sigil_tickets ? STK : p.grant?.special_tickets ? SPT : p.grant?.tickets ? TK : ui('level_up');
     return `<article class="shop-card shop-${esc(p.tab)}">${x2}<div class="shop-card-h"><span class="shop-ic">${ic}</span><b${p.grant?.special_tickets ? ' class="tk-name sp"' : p.grant?.tickets && p.tab === 'pack' ? ' class="tk-name prem"' : ''}>${esc(p.name)}</b></div>
       ${p.tab === 'charge' ? `<p class="shop-bonus">${esc(gemText(p))}</p>` : `<p>${drk(esc(p.blurb))}</p>`}
       <p class="shop-price">${n(p.price_krw)}원</p>${limitText(p)}
-      <button type="button" class="shop-go ${done || !test ? '' : 'test'}" data-sku="${esc(p.sku)}" ${done || !test ? 'disabled' : ''}>${label}</button></article>`;
+      <button type="button" class="shop-go ${done || !test ? '' : 'test'}" data-sku="${esc(p.sku)}" ${done || !(test || pay) ? 'disabled' : ''}>${label}</button></article>`;
   }
   const STATE = { active: '진행 중', queued: '대기', ended: '종료' };
   const addDay = (d, k) => new Date(Date.parse(d + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10);
@@ -119,13 +122,15 @@
   }
   async function loadDays() { try { const r = await rpc('shop_pass_days'); cal = r?.passes ? r : null; } catch { cal = null; } }
   async function refresh() {
-    try { const r = await rpc('shop_status'); if (r?.ok) cache = r; return r; } catch (e) { toast(errText(e)); return null; }
+    try { const r = await rpc('shop_status'); if (r?.ok) cache = r; } catch (e) { toast(errText(e)); }
+    if (!krwTest() && window.VRPayments?.production === true && window.VRPayments?.reviewAllowed) { try { reviewPay = (await window.VRPayments.reviewAllowed()) === true; } catch { reviewPay = false; } }
+    return cache;
   }
   const after = r => { if (r?.ok) cache = r; window.VRGem?.status?.(true); window.VRGear?.unread?.(true); };
   const MAILED = '📮 우편함으로 보냈어요';
   async function buy(sku) {
     const p = (cache?.products || []).find(x => x.sku === sku); if (!p || busy) return;
-    if (!krwTest()) return toast(ERR['payment not ready']);
+    if (!krwTest()) { if (krwPay() && !soldOut(p)) return window.VRPayments.checkout({ id: p.sku }); return toast(ERR['payment not ready']); }
     if (!await ask(`${p.name}을(를) 테스트 지급으로 받을까요? (${n(p.price_krw)}원 · 실제 결제 없음)\n받은 상품은 우편함으로 와요.`)) return;
     busy = true;
     try { const r = await rpc('shop_buy', { p_sku: sku }); after(r); if (p.tab === 'pass') await loadDays(); toast(r?.first_bonus ? `첫 구매 2배 · ${MAILED}` : MAILED); }

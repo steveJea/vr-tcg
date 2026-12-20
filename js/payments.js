@@ -1,5 +1,5 @@
 import {config} from './config.js';
-import {enabled,api,paymentError,savePending,loadPending,pendingKey,checkoutParams,sdkErrorCode,sdkFailure,RETIRED_TOSS_CLIENT_KEY} from './payments-core.js';
+import {enabled,isProduction,api,paymentError,savePending,loadPending,pendingKey,checkoutParams,sdkErrorCode,sdkFailure,RETIRED_TOSS_CLIENT_KEY} from './payments-core.js';
 const on=enabled(config),toast=t=>window.VRGem?.toast?.(t);let sdk,buying=false;
 async function startCheckout(p,c,uid){
  let intent=loadPending(localStorage,uid);
@@ -58,4 +58,10 @@ async function checkout(p){
  if(buying)return;buying=true;
  try{await startCheckout(p,c,uid);}catch(e){failCheckout(e,uid);}finally{buying=false;}
 }
-window.VRPayments={open,checkout,enabled:on};
+// Production review checkout: only when the server says this account is an allowlisted PG-review/admin account.
+async function reviewAllowed(){
+ if(!on||!isProduction(config))return false;
+ const c=window.VRCloud;if(!c?.sb||!c?.user)return false;
+ try{const {data,error}=await deadline(c.sb.rpc('payment_review_allowed_v1'),6000);return !error&&data?.allowed===true;}catch{return false;}
+}
+window.VRPayments={open,checkout,enabled:on,production:isProduction(config),reviewAllowed};

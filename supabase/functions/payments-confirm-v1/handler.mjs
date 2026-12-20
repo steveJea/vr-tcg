@@ -1,10 +1,14 @@
-// Staging-only test checkout. All privileged values come from env, never source.
+// Test checkout. Staging: test keys, staging origin. Production: test keys ONLY, and only
+// allowlisted PG-review/admin accounts (DB payment_review_testers / admin_allowlist) until live keys exist.
 export const STAGING='https://cuyqchmdcnsgzkwyclji.supabase.co';
 const HOST='https://vr-tcg-staging.notcold.workers.dev';
+export const PRODUCTION='https://htarwisgkkphutxxnuak.supabase.co';
+const PROD_HOSTS=['https://ag.violenceroyale.com','https://tcg.mbbs.kr','https://vr-tcg-prod.notcold.workers.dev'];
+const SHOP_SKU=/^(gem_(100|500|1000|3000|55000)|pass_[123]|(prem|spec|sprem|sspec)_(10|25|45)|level_1|popup_(first|special))$/;
 // This formerly public example now returns UNAUTHORIZED_KEY. Never silently fall back to it.
 export const RETIRED_CLIENT_KEY='test_ck_D5GePWvyJnrK0W0k6q8gLzN97Eoq';
 const UUID=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i, ORDER=/^vrs_[a-f0-9]{32}$/;
-const RPC_ERRORS=['order not found','order expired','payment mismatch','payment conflict','product unavailable','request conflict','rate limited','login required','forbidden','refund cs review','refund not eligible','refund pending','payment refunded','payment closed'];
+const RPC_ERRORS=['payment not ready','monthly limit','account limit','pass active','order not found','order expired','payment mismatch','payment conflict','product unavailable','request conflict','rate limited','login required','forbidden','refund cs review','refund not eligible','refund pending','payment refunded','payment closed'];
 const exact=(x,keys)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).sort().join(',')===[...keys].sort().join(',');
 export const validPayment=(p,o,key)=>p&&p.paymentKey===key&&p.orderId===o.order_id&&p.currency==='KRW'&&p.totalAmount===o.amount&&p.balanceAmount===o.amount&&p.status==='DONE'&&typeof p.approvedAt==='string'&&Number.isFinite(Date.parse(p.approvedAt))&&(!p.cancels||p.cancels.length===0)&&['카드','간편결제'].includes(p.method);
 // Never accept a browser-supplied amount/key or a webhook assertion as cancellation proof.
@@ -13,15 +17,17 @@ function envKey(env,plural,legacy){let keys;try{keys=JSON.parse(env[plural]||'{}
 export function createHandler(env,fetcher=fetch,timeoutMs=9000) {
  return async req=>{
   const origin=req.headers.get('origin');
-  const cors={'access-control-allow-origin':HOST,'access-control-allow-headers':'authorization, apikey, content-type, x-client-info','access-control-allow-methods':'POST, OPTIONS','vary':'Origin'};
+  const prod=env.SUPABASE_URL===PRODUCTION, DB=prod?PRODUCTION:STAGING;
+  const originOk=!origin||(prod?PROD_HOSTS.includes(origin):origin===HOST);
+  const cors={'access-control-allow-origin':origin&&originOk&&prod?origin:HOST,'access-control-allow-headers':'authorization, apikey, content-type, x-client-info','access-control-allow-methods':'POST, OPTIONS','vary':'Origin'};
   const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers:{...cors,'content-type':'application/json','cache-control':'no-store'}});
-  if(origin&&origin!==HOST)return reply(403,{error:'origin not allowed'});
+  if(!originOk)return reply(403,{error:'origin not allowed'});
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(req.method!=='POST')return reply(405,{error:'POST required'});
   const controller=new AbortController();let timer,stage='request';
   // One bounded deadline includes body reads/Auth/REST/Toss/response JSON. Lost responses preserve the bound key and can retry.
   const work=async()=>{
-   if(env.SUPABASE_URL!==STAGING)return reply(503,{error:'staging only'});
+   if(env.SUPABASE_URL!==STAGING&&!prod)return reply(503,{error:'staging only'});
    const secret=env.TOSS_SECRET_KEY,clientKey=env.TOSS_CLIENT_KEY;
    if(typeof secret!=='string'||!/^test_sk_[A-Za-z0-9_]+$/.test(secret)||typeof clientKey!=='string'||!/^test_ck_[A-Za-z0-9_]+$/.test(clientKey)||clientKey===RETIRED_CLIENT_KEY)return reply(503,{error:'test payment configuration required'});
    const pub=envKey(env,'SUPABASE_PUBLISHABLE_KEYS','SUPABASE_ANON_KEY'),service=envKey(env,'SUPABASE_SECRET_KEYS','SUPABASE_SERVICE_ROLE_KEY');
@@ -31,7 +37,7 @@ export function createHandler(env,fetcher=fetch,timeoutMs=9000) {
    for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>4096){await reader.cancel();return reply(413,{error:'invalid request'});}parts.push(value);}
    const bytes=new Uint8Array(size);let at=0;for(const p of parts){bytes.set(p,at);at+=p.length;}let b;try{b=JSON.parse(new TextDecoder().decode(bytes));}catch{return reply(400,{error:'invalid request'});}
    if(!b||typeof b!=='object'||Array.isArray(b))return reply(400,{error:'invalid request'});
-   if(b.op==='create') {if(!exact(b,['op','product','request'])||typeof b.product!=='string'||!/^(gem_[0-9]+|pass_[123])$/.test(b.product)||typeof b.request!=='string'||!UUID.test(b.request))return reply(400,{error:'invalid request'});}
+   if(b.op==='create') {if(!exact(b,['op','product','request'])||typeof b.product!=='string'||!(prod?SHOP_SKU:/^(gem_[0-9]+|pass_[123])$/).test(b.product)||typeof b.request!=='string'||!UUID.test(b.request))return reply(400,{error:'invalid request'});}
    else if(b.op==='confirm') {if(!exact(b,['op','orderId','paymentKey','amount'])||typeof b.orderId!=='string'||!ORDER.test(b.orderId)||typeof b.paymentKey!=='string'||b.paymentKey.length<1||b.paymentKey.length>200||/[\x00-\x1f\x7f]/.test(b.paymentKey)||!Number.isSafeInteger(b.amount)||b.amount<100||b.amount>1000000)return reply(400,{error:'invalid request'});}
    else if(b.op==='abandon') {if(!exact(b,['op','orderId','reason'])||!ORDER.test(b.orderId||'')||!['canceled','failed'].includes(b.reason))return reply(400,{error:'invalid request'});}
    else if(['refund','refund-status'].includes(b.op)) {if(!exact(b,['op','orderId'])||typeof b.orderId!=='string'||!ORDER.test(b.orderId))return reply(400,{error:'invalid request'});}
@@ -39,11 +45,11 @@ export function createHandler(env,fetcher=fetch,timeoutMs=9000) {
    else return reply(400,{error:'invalid request'});
    const token=req.headers.get('authorization');if(!/^Bearer \S+$/i.test(token||''))return reply(401,{error:'login required'});
    const request=(url,opts={})=>fetcher(url,{...opts,signal:controller.signal});
-   stage='auth';const auth=await request(STAGING+'/auth/v1/user',{headers:{authorization:token,apikey:pub}});if(!auth.ok)return reply(401,{error:'login required'});
+   stage='auth';const auth=await request(DB+'/auth/v1/user',{headers:{authorization:token,apikey:pub}});if(!auth.ok)return reply(401,{error:'login required'});
    const user=await auth.json();if(typeof user.id!=='string'||!UUID.test(user.id))return reply(401,{error:'login required'});
    const rpc=async(name,args,trusted=true)=>{
     const headers={'content-type':'application/json',apikey:trusted?service:pub};if(!trusted)headers.authorization=token;else if(!service.startsWith('sb_secret_'))headers.authorization='Bearer '+service;
-    const r=await request(STAGING+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args)});
+    const r=await request(DB+'/rest/v1/rpc/'+name,{method:'POST',headers,body:JSON.stringify(args)});
     if(!r.ok){
      const e=await r.json().catch(()=>({}));
      const known=RPC_ERRORS.find(s=>String(e.message).includes(s));
@@ -53,6 +59,7 @@ export function createHandler(env,fetcher=fetch,timeoutMs=9000) {
      throw Error(code);
     }return r.json();
    };
+   if(prod&&b.op!=='orders'&&!['refund','refund-status'].includes(b.op)){stage='review-allow';const allowed=await rpc('payment_review_allowed_v1',{},false);if(allowed?.allowed!==true)return reply(403,{error:'payment not ready'});}
    if(b.op==='abandon') {stage='abandon';return reply(200,await rpc('payment_abandon_v1',{p_order:b.orderId,p_reason:b.reason},false));}
    if(['orders','refund','refund-status'].includes(b.op)) {
     stage='admin';const admin=await rpc('admin_check',{},false);if(admin?.admin!==true)return reply(403,{error:'forbidden'});
