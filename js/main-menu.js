@@ -84,7 +84,7 @@
   $('intro-logout')?.addEventListener('click', () => window.VRCloud?.logout?.());
   document.addEventListener('click', e => {
     if (playReady()) return;
-    if (e.target.closest('#intro, #ga-consent-banner, #age-gate-ov, #consent-ov, #nick-ov, #withdraw-ov, #vr-maint, .mt-ov, .oauth-overlay, #vr-rating-pop')) return;
+    if (e.target.closest('#intro, #ga-consent-banner, #age-gate-ov, #consent-ov, #nick-ov, #withdraw-ov, #vr-maint, .mt-ov, .oauth-overlay, #vr-rating-pop, #review-login-ov')) return;
     e.preventDefault();
     e.stopPropagation();
   }, true);
