@@ -286,7 +286,21 @@
     document.getElementById('story-zoom')?.remove();
     const z = document.createElement('div'); z.id = 'story-zoom'; z.className = 'story-zoom';
     z.innerHTML = `<img src="${esc(src)}" alt=""><button type="button" class="story-zoom-x" aria-label="닫기">✕</button>`;
-    const close = e => { e?.stopPropagation(); z.remove(); removeEventListener('keydown', key, true); };
+    // 크게 보기: 화면(뷰포트)에 맞춰 최대한 크게. 세로 화면에서 가로 CG 는 90도 돌려 긴 쪽을 세로로 써서 본문(잘라 채운 패널)보다 크게 보여 줌
+    const zi = z.querySelector('img');
+    const zfit = () => {
+      const nw = zi.naturalWidth, nh = zi.naturalHeight; if (!nw || !nh) return;
+      const vw = window.visualViewport?.width || innerWidth, vh = window.visualViewport?.height || innerHeight;
+      const rot = vh > vw && nw > nh;
+      const aw = (rot ? vh : vw) * 0.98, ah = (rot ? vw : vh) * 0.98;
+      const k = Math.min(aw / nw, ah / nh);
+      zi.style.width = `${Math.round(nw * k)}px`; zi.style.height = `${Math.round(nh * k)}px`;
+      zi.style.maxWidth = 'none'; zi.style.maxHeight = 'none';
+      zi.classList.toggle('rot', rot);
+    };
+    zi.onload = zfit; if (zi.complete) zfit();
+    addEventListener('resize', zfit); window.visualViewport?.addEventListener?.('resize', zfit);
+    const close = e => { e?.stopPropagation(); z.remove(); removeEventListener('keydown', key, true); removeEventListener('resize', zfit); window.visualViewport?.removeEventListener?.('resize', zfit); };
     const key = e => { e.stopPropagation(); e.preventDefault(); if (e.key === 'Escape') close(); };
     z.onclick = e => { if (e.target.tagName !== 'IMG') close(e); else e.stopPropagation(); };
     addEventListener('keydown', key, true); document.body.appendChild(z);
@@ -835,7 +849,9 @@
     preloadMapBgs([c - 1, c, c + 1]);   // 지금 칸과 이웃 챕터의 맵 배경만. 화면 종류(PC/모바일)에 맞는 한 장.
     if (tickets == null) syncTickets().then(r => { if (r.added) toast(`🎟️ 프리미엄 소환권 +${r.added} (챕터 클리어 보상)`); if (r.special_added) toastSpecial(r.special_added); const el = root().querySelector('.story-hub-tk'); if (el) el.textContent = tickets ? `🎟️ ${tickets}` : ''; });
     root().querySelectorAll('[data-hubch]').forEach(b => b.onclick = () => renderMap(+b.dataset.hubch));
-    root().querySelectorAll('[data-hubvid]').forEach(b => b.onclick = e => { e.stopPropagation(); endingVideo(D.chapters[+b.dataset.hubvid]); });
+    // 챕터 카드의 「연출」(엔딩 영상) 아이콘: 카드(지도 이동)보다 먼저  capture 단계에서 잡아 바로 그 챕터 엔딩 영상 재생
+    $('hub-ch')?.addEventListener('click', e => { const v = e.target.closest?.('[data-hubvid]'); if (!v) return; e.preventDefault(); e.stopPropagation(); endingVideo(D.chapters[+v.dataset.hubvid]); }, true);
+    root().querySelectorAll('[data-hubvid]').forEach(b => { b.onclick = e => { e.preventDefault(); e.stopPropagation(); endingVideo(D.chapters[+b.dataset.hubvid]); }; });
     $('story-continue').onclick = goContinue;
   }
   /** 이어하기: 허브 큰 버튼 · 로비 타일 공용 */
@@ -864,11 +880,11 @@
     const phase = k => {
       const ph = list[k]; if (!ph) return card0('', 'THE END', esc(ch.subtitle || ''), null, true);
       const pre = ph.lines?.[save.starter] || ph.lines?.default || [], enemies = ph.enemies?.ids ? pickEnemies(ph) : [], after = ph.after || [];
-      const next = () => phase(k + 1), aft = () => after.length ? card0('', '[전투 후]', `Phase.${ph.no}${ph.afterTitle ? ` · ${esc(ph.afterTitle)}` : ''}`, () => playLines(after, [], next, /엔딩/.test(ph.afterTitle || '') ? 'ending' : 'story', ph.hero || ch.hero)) : next();   // 다시보기 전용: 전투 후 대사 앞 구분 페이지
-      card0('', `Phase.${ph.no}`, `${esc(ph.title || '')}`, () => pre.length ? playLines(pre, enemies, aft, 'story', ph.hero || ch.hero) : aft());
+      const next = () => phase(k + 1), aft = () => after.length ? card0('', '[전투 후]', `Phase.${ph.no}${ph.afterTitle ? ` · ${esc(ph.afterTitle)}` : ''}`, () => playLines(after, [], next, /엔딩/.test(ph.afterTitle || '') ? 'ending' : 'story', ph.hero || ch.hero, exit)) : next();   // 다시보기 전용: 전투 후 대사 앞 구분 페이지
+      card0('', `Phase.${ph.no}`, `${esc(ph.title || '')}`, () => pre.length ? playLines(pre, enemies, aft, 'story', ph.hero || ch.hero, exit) : aft());
     };
     const start = [...(ch.single && ch.tagline ? [{ speaker: '내레이션', text: ch.tagline.replace(/\n/g, ' ') }] : []), ...(ch.start || [])];
-    card0('', esc(ch.title), esc(ch.subtitle || ''), () => start.length ? playLines(start, [], () => phase(0), 'story', ch.hero) : phase(0));
+    card0('', esc(ch.title), esc(ch.subtitle || ''), () => start.length ? playLines(start, [], () => phase(0), 'story', ch.hero, exit) : phase(0));
   }
   function startPhase(ch, ph, opts = {}) {
     const enemies = ph.enemies?.ids ? pickEnemies(ph) : [];
@@ -900,7 +916,7 @@
   }
   // 대사 초상화: 스토리 전용 NPC 카드는 이 저장소 img/npc/<id>.webp, 나머지는 bt_img (없으면 img-fallback.js 가 img/npc 로 재시도)
   const picOf = c => (window.TCG?.NPC || []).some(n => String(n.id) === String(c.id)) ? `img/npc/${c.id}.webp` : `${IMG}${c.id}.webp`;
-  function playLines(lines, enemies, next, track = 'story', heroId = null) {
+  function playLines(lines, enemies, next, track = 'story', heroId = null, exitReplay = null) {
     const heroes = (Array.isArray(heroId) ? heroId : [heroId || save.starter]).map(card).filter(Boolean);   // 대사 왼쪽(주인공) 자리. 여러 명 가능
     const starter = heroes[0] || card(save.starter), enemy = enemies[0];
     const byName = n => enemies.find(c => c.name === n) || pool().filter(c => c.name === n).sort((a, b) => (a.region === starter?.region ? -1 : 0) - (b.region === starter?.region ? -1 : 0))[0] || (window.TCG?.NPC || []).find(c => c.name === n) || null;   // NPC(불량배·수상한 남자 등)는 적에 없어도 이름으로 찾기
@@ -936,9 +952,9 @@
       show(`<div class="story-dlg" id="story-dlg">
         <div class="story-dlg-stage">${pc || slug ? (slug ? `<img class="story-portrait sp ${left ? 'left' : 'right'}" src="${portraitSrc(slug, ex)}" alt="${esc(pc?.name || sp)}" data-fb="${[...[D.exprAlt?.[ex]].filter(Boolean).map(x => `${slug}_${x}`), ...(slug0 && slug0 !== slug && ex !== 'base' ? [ex, D.exprAlt?.[ex]].filter(Boolean).map(x => `${slug0}_${x}`) : []), ex !== 'base' && `${slug}_base`].filter(Boolean).map(x => `img/story/portraits/${x}.webp`).join('|')}" onerror="const q=(this.dataset.fb||'').split('|').filter(Boolean);if(q.length){this.dataset.fb=q.slice(1).join('|');this.src=q[0]}else{this.onerror=null;this.classList.remove('sp');${pc ? `this.src='${picOf(pc)}'` : `this.remove()`}}">` : `<img class="story-portrait ${left ? 'left' : 'right'}" src="${picOf(pc)}" alt="${esc(pc?.name || sp)}">`) : ''}</div>
         <div class="story-dlg-box">${sp ? `<div class="story-dlg-name">${esc(sp)}</div>` : ''}<div class="story-dlg-text">${esc(L.text)}</div><div class="story-dlg-next">▼ ${i + 1}/${lines.length}</div></div>
-        <button class="story-dlg-skip" id="story-dlg-skip">건너뛰기 ⏭</button></div>`, track);
+        <button class="story-dlg-skip" id="story-dlg-skip">건너뛰기 ⏭</button>${exitReplay ? '<button type="button" class="story-dlg-exit" id="story-dlg-exit" aria-label="나가기" title="나가기">✕</button>' : ''}</div>`, track);
       media.fit();
-      $('story-dlg').onclick = e => { if (e.target.id === 'story-dlg-skip') { i = lines.length; } else i++; step(); };
+      $('story-dlg').onclick = e => { if (exitReplay && e.target.closest('#story-dlg-exit')) { e.stopPropagation(); media.dispose(); document.getElementById('story-zoom')?.remove(); return exitReplay(); } if (e.target.id === 'story-dlg-skip') { i = lines.length; } else i++; step(); };
     };
     step();
   }
