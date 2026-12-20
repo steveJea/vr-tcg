@@ -211,118 +211,129 @@ const rngOn = on => { for (const k of Object.keys(RNG_DEF)) RULES[k] = on ? RNG_
 async function startGame(story = null, at = null) {
   leaveBattleVoices();   // 다시하기는 서버 응답을 기다리는 동안에도 이전 결과 음성을 끊음
   if (story instanceof Event || story && typeof story.then === 'function') story = null;
-  if (!story && !(at && at.arcadeTut) && window.VRCloud && window.VRCloud.playReady === false) return;
-  if (window.VRMaint && !await window.VRMaint.ensureOk()) return;
-  let arcadeSession=null;
-  // 진행 중·시작 중인 아케이드 전투를 다시 시작하면 서버가 그 판을 포기(패배)로 닫은 뒤,
-  // 2초 제한에 걸려 영어 'rate limited'가 뜨고, 화면의 승리는 저장되지 않는다.
-  if (!story && !at && window.VRCloud?.user) {
-    if (startGame.arcadeBusy || (typeof S !== 'undefined' && S?.arcadeSession && !S.arcadeSettled)) {
-      (window.VRGem?.toast || alert)('이미 아케이드 전투가 진행 중이에요.');
-      return;
-    }
-    startGame.arcadeBusy = true;
-    try { arcadeSession=await startArcadeVerified(ArcadeOpts.load()); }
-    catch(e) {
-      startGame.arcadeBusy = false;
-      if (e?.code === 'account-changed') return;
-      (window.VRGem?.toast || alert)(arcadeUserError(e));
-      return;
-    }
-  }
-  at = at && at.arcadeTut ? at : null; if (at) story = null; rngOn(!at);
-  try { window.VRArcadeHub?.close?.(); } catch {}   // 아케이드 설정 [시작]으로 바로 시작하면 허브 창이 전투 위에 남아 있었음
-  applyAutoPref();
-  if (story && typeof story.then === 'function' || story instanceof Event) story = null;
-  setSpare(story?.spare);   // 스토리 보호 규칙 (없으면 해제)
-  const battleRng = story?.rng || (story?.seed ? rngOf(story.seed) : null);
-  let first = at?.first || story?.first || (battleRng ? (battleRng() < 0.5 ? 'me' : 'ai') : (Math.random() < 0.5 ? 'me' : 'ai'));   // 선공: 서버 시드. 시드가 없으면 예전 동전
-  if (battleRng) setRng(battleRng);
-  if (!story) { try { window.VRSound?.setTrack?.('audio/arcade_battle.mp3'); } catch {} }   // 아케이드 전용 BGM (ARCADE_MODE) (나가면 메인으로)
-  const fs = !!story;   // 스토리: 손패 없이 출전 카드 전부 필드에서 시작
-  const MP = story && Number.isFinite(story.manaPool) ? Math.max(0, Math.round(story.manaPool)) : null;   // 스토리 제한 마나: 전투 시작에 한 번, 다시 차지 않음 (story.js 에서만 줌)
-  const ao = story || at ? ArcadeOpts.DEF : (arcadeSession?.options || ArcadeOpts.load()), grades = story || at ? null : allowedGrades(ao);
-  const gPool = grades ? POOL.filter(c => grades.has(c.grade)) : null;
-  S = { me: newPlayer('나', first !== 'me', at ? at.me : story?.me, at?.meHp || story?.meHp, fs, grades, !!at), ai: newPlayer(story?.aiName || '적군', first !== 'ai', at ? (at.aiDeck || []) : story?.ai, at?.aiHp || story?.aiHp, fs, grades, !!at), opts: ao, at, tutorial: at?.tutorial || null, maxTurns: story ? (story.rules?.maxTurns || RULES.MAX_TURNS) : (ao.turns || Infinity), first, story, turn: first, turnNo: 0, totalTurns: 0, myTurns: 0, over: false, busy: false, fxSeen: new Set(), mercBought: 0, mercHired: null, mercOffer: [], directLog: story?.seed ? [] : null, log: { dmg: new Map(), total: 0, skills: 0, merc: null, played: new Set(), kills: {}, blocks: {} } };
-  if (!story && !at) { try { const core=createArcade(arcadeSession?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0],arcadeSession?.options || ao,[...POOL,...ARCADE_X]); S=Object.assign(core.state,{arcade:core,arcadeSession,story:null,at:null,busy:false,fxSeen:new Set(),account:arcadeSession?._owner||window.VRCloud?.user?.id||null}); first=S.first; } finally { startGame.arcadeBusy = false; } }
-  // 아케이드 일반대전(기본 설정)만 기지 보강·필드 회복·용병 고용 가능. 스토리·퀘스트·아케이드 변형 설정은 공격력 강화만
-  S.limitedAids = !!story || !ArcadeOpts.isDefault(ao);
-  if (!S.arcade) S.mercOffer = S.limitedAids ? [] : at ? (at.mercs || []) : Merc.roll(gPool || POOL, S.me);
-  if (gPool && !S.arcade) S.me.pool = S.ai.pool = gPool;   // 패 섞기도 허용 등급에서만
-  S.me.clearFirst = S.ai.clearFirst = !story && !!ao.clearFirst;   // 카드 먼저 제거: 양측 공통 규칙
-  // 스토리: 내 진영 없음(일반·보스 공통). 상대 진영은 보스전에만 존재
-  S.me.noBase = !!story; S.ai.noBase = story?.win === 'wipe';
-  S.ai.heroGuard = story?.heroGuard || 0;   // 진영 방어 장수 덮어쓰기 (탑 보스 층)
-  S.guardMode = !story;   // 아케이드(AI 상대): 진영 칸에 수비대장 1명 (HR 이하)
-  S.me.noActs = S.ai.noActs = !!story;   // 스토리: 마나 가속기·필드 회복 없음 (공격력 강화는 가능)
-  S.me.limitedAids = S.ai.limitedAids = S.limitedAids;
-  for (const t of ['accel', 'buff', 'fieldheal', 'heal']) $(`act-${t}`)?.classList.toggle('hidden', t === 'buff' ? false : t === 'accel' ? !!story : S.limitedAids);
-  $('act-merc')?.classList.toggle('hidden', S.limitedAids);
-  $('story-giveup')?.classList.toggle('hidden', !story);
-  for (const w of ['me', 'ai']) { $(`${w}-hp`).classList.toggle('hidden', S[w].noBase); $(`${w}-hpbar`).parentElement.classList.toggle('hidden', S[w].noBase); }
-  $('game').classList.toggle('story-field', !!story);
-  dockStoryBuff(!!story);
-  setBattleBg(story?.win === 'ko' ? 'boss' : 'normal', { story, key: story?.bgKey }); preloadHit();
-  $('ai-name').textContent = story ? (story.aiName || '적군') : '';   // 아케이드: 이름·아이콘 없음
-  primeBattleMedia(story ? 0 : 4);   // 아케이드: 손패 + 덱 앞 4장씩 등장 그림 미리 디코드 (나머지는 뽑을 때 preloadFx)
-  selected = null; $('log').innerHTML = ''; fxQueue.length = 0; mrCancel?.(); vidGate = Promise.resolve();
-  $('end-screen').classList.add('hidden'); $('start-screen').classList.add('hidden'); renderAutoBtn(); $('game').classList.remove('hidden', 'bfx-final', 'bfx-lose'); fitBoardSoon();
-  if(!S.arcade) initPlayers(S.me, S.ai, S[first]);   // 0턴 배치 상태(불사·회피 등) 지속 턴 기준 = 선공
-  if (at) atSetup(at);
-  if (fs) {   // 스토리: 양측 카드 전부 필드에 배치 (최대 FIELD_MAX)
-    S.holdPassive = [];   // 0턴 패시브 컷인은 UR 등장 컷인 뒤로 미룸 (아래 onEnter 뒤에 재생)
-    for (const who of ['me', 'ai']) {
-      const p = S[who];
-      if (who === 'me' && MP) { p.hand = p.deck.splice(0); continue; }   // 제한 마나: 출전 카드는 손패로, 코스트 내고 소환
-      // 보스(bossId·invuln)는 진영 칸 → 필드 5칸과 따로. 보스가 덱 앞 5장 안에 있으면 부하를 1장 더 꺼냄
-      const bossIds = who === 'ai' ? [story.bossId, story.rules?.invuln].filter(x => x != null).map(String) : [];
-      const nb = p.deck.slice(0, RULES.FIELD_MAX + bossIds.length).filter(c => bossIds.includes(String(c.id))).length;
-      const extra = (who === 'ai' && !bossIds.length) ? Math.max(0, p.deck.length - RULES.FIELD_MAX) : 0;   // wipe 전투에 적 6명(CH16 P11 · CH17 P14)
-      for (const c of p.deck.splice(0, RULES.FIELD_MAX + nb + extra)) {
-        const u = placeUnit(p, c, makeUnit);
-        if (who === 'me') S.log.played.add(String(c.id));
-        if (who === 'me') storyMeInit(u, c);
-        if (who === 'ai' && story.bossId != null && String(c.id) === String(story.bossId) && !p.field.some(x => x.undying)) { u.undying = true; u.boss = true; }
-        if (who === 'ai') { const lv = +(story.enemyLevels?.[String(c.id)] || 0); while (u.level < Math.min(lv, RULES.LEVEL_MAX)) levelUpOnce(u); }   // 페이즈 적 시작 레벨 (enemies.levels)
-        if (who === 'ai' && (story.rules?.undying || []).map(String).includes(String(c.id))) u.undying = true;   // 불사 적 (피해는 받지만 쓰러지지 않음)
-        if (who === 'ai' && story.rules?.invuln != null && String(c.id) === String(story.rules.invuln) && !p.field.some(x => x.noDamage)) { u.undying = true; u.noDamage = true; u.boss = true; }
+  // 아케이드(일반·특강) 입장: 서버 응답을 기다리는 동안 메인 화면이 비치지 않게 전체 화면 로딩바 (js/arcade-load.js)
+  const arcLoad = !story && window.VRArcadeLoad ? window.VRArcadeLoad.track() : null;
+  let arcShown = false;
+  try {
+    if (!story && !(at && at.arcadeTut) && window.VRCloud && window.VRCloud.playReady === false) return;
+    if (window.VRMaint && !await window.VRMaint.ensureOk()) return;
+    arcLoad?.step(30);
+    let arcadeSession=null;
+    // 진행 중·시작 중인 아케이드 전투를 다시 시작하면 서버가 그 판을 포기(패배)로 닫은 뒤,
+    // 2초 제한에 걸려 영어 'rate limited'가 뜨고, 화면의 승리는 저장되지 않는다.
+    if (!story && !at && window.VRCloud?.user) {
+      if (startGame.arcadeBusy || (typeof S !== 'undefined' && S?.arcadeSession && !S.arcadeSettled)) {
+        (window.VRGem?.toast || alert)('이미 아케이드 전투가 진행 중이에요.');
+        arcLoad?.fail(); return;
       }
-      p.deck = [];
-      p.fieldCap = Math.max(RULES.FIELD_MAX, p.field.length);
+      startGame.arcadeBusy = true;
+      try { arcadeSession=await startArcadeVerified(ArcadeOpts.load()); }
+      catch(e) {
+        startGame.arcadeBusy = false;
+        if (e?.code === 'account-changed') return;
+        (window.VRGem?.toast || alert)(arcadeUserError(e));
+        arcLoad?.fail(); return;
+      }
     }
-    S.reserve = (story.reserve || []).map(c => ({ card: c, cost: 0 }));   // 소환 대기 (챕터 0). cost: 나중에 '마나 100 고정 · 코스트 소환' 설계에서 쓸 자리 (지금은 0 = 무료)
-    { const PS = story.rules?.pairShield;   // 챕터 3 밸런스: 조윤하·조윤이가 둘 다 내 필드에 있으면 조윤하 처음 N턴 피해 무효
-      const tgt = PS && S.me.field.find(u => String(u.card.id) === String(PS.id));
-      if (tgt && S.me.field.some(u => String(u.card.id) === String(PS.with))) { tgt.noDamage = true; tgt.pairShield = PS.turns; S.pairShield = { u: tgt, turns: PS.turns }; log(`🛡️ 자매의 가호: ${tgt.card.name}은(는) ${PS.turns}턴 동안 피해를 입지 않아요.`, 'text-sky-300'); } }
-    refreshAll(S.me); refreshAll(S.ai);
-    S.kick = story.kickoff ? kickoffGate(story.kickoff !== 'external') : null;   // story.kickoff: [시작하기] 를 눌러야 등장 연출·첫 턴·가이드 시작 (챕터 0)
-    const s0 = S, after = (fn, ms) => (s0.kick || Promise.resolve()).then(() => setTimeout(() => { if (S === s0 && !S.over) fn(); }, ms));
-    after(() => { for (const w of ['me', 'ai']) for (const u of S[w].field) onEnter(w, u); flushHeldPassives(); }, 400);
-    if (story.tutorial) after(async () => { for (let k = 0; k < 50 && (fxQueueRun || fxQueue.length); k++) await sleep(200); if (S === s0 && !S.over) window.VRTutorial?.start(story.tutorial, { force: !!story.tutorialForce }); }, 900);   // 등장 연출이 끝난 뒤 가이드   // 페이즈의 tutorial id → 가이드 (data/tutorials/<id>.json)   // 출전 카드 등장 컷인·이벤트
-    if (S.me.leaderSkill) log(`👑 리더 스킬 [${S.me.leaderSkill.name} · ${S.me.leaderSkill.label}]: ${S.me.leaderSkill.text}. 리더가 쓰러지면 해제되고 아군 진영 HP −${Math.round((S.me.leaderSkill.deathPenalty ?? 0.3) * 100)}%`, 'text-amber-300');
-    const kill = (story.rules?.mustKill || []).map(String);
-    log(story.win === 'ko' ? '👑 보스전: 보스는 진영 안에서 쓰러지지 않아요. 상대 진영 HP를 0으로!' : kill.length ? '👑 보스를 쓰러뜨리면 승리해요.' : '⚔️ 일반전: 상대 카드를 모두 쓰러뜨리세요!', 'text-amber-300');
+    arcLoad?.step(62);
+    at = at && at.arcadeTut ? at : null; if (at) story = null; rngOn(!at);
+    try { window.VRArcadeHub?.close?.(); } catch {}   // 아케이드 설정 [시작]으로 바로 시작하면 허브 창이 전투 위에 남아 있었음
+    applyAutoPref();
+    if (story && typeof story.then === 'function' || story instanceof Event) story = null;
+    setSpare(story?.spare);   // 스토리 보호 규칙 (없으면 해제)
+    const battleRng = story?.rng || (story?.seed ? rngOf(story.seed) : null);
+    let first = at?.first || story?.first || (battleRng ? (battleRng() < 0.5 ? 'me' : 'ai') : (Math.random() < 0.5 ? 'me' : 'ai'));   // 선공: 서버 시드. 시드가 없으면 예전 동전
+    if (battleRng) setRng(battleRng);
+    if (!story) { try { window.VRSound?.setTrack?.('audio/arcade_battle.mp3'); } catch {} }   // 아케이드 전용 BGM (ARCADE_MODE) (나가면 메인으로)
+    const fs = !!story;   // 스토리: 손패 없이 출전 카드 전부 필드에서 시작
+    const MP = story && Number.isFinite(story.manaPool) ? Math.max(0, Math.round(story.manaPool)) : null;   // 스토리 제한 마나: 전투 시작에 한 번, 다시 차지 않음 (story.js 에서만 줌)
+    const ao = story || at ? ArcadeOpts.DEF : (arcadeSession?.options || ArcadeOpts.load()), grades = story || at ? null : allowedGrades(ao);
+    const gPool = grades ? POOL.filter(c => grades.has(c.grade)) : null;
+    S = { me: newPlayer('나', first !== 'me', at ? at.me : story?.me, at?.meHp || story?.meHp, fs, grades, !!at), ai: newPlayer(story?.aiName || '적군', first !== 'ai', at ? (at.aiDeck || []) : story?.ai, at?.aiHp || story?.aiHp, fs, grades, !!at), opts: ao, at, tutorial: at?.tutorial || null, maxTurns: story ? (story.rules?.maxTurns || RULES.MAX_TURNS) : (ao.turns || Infinity), first, story, turn: first, turnNo: 0, totalTurns: 0, myTurns: 0, over: false, busy: false, fxSeen: new Set(), mercBought: 0, mercHired: null, mercOffer: [], directLog: story?.seed ? [] : null, log: { dmg: new Map(), total: 0, skills: 0, merc: null, played: new Set(), kills: {}, blocks: {} } };
+    if (!story && !at) { try { const core=createArcade(arcadeSession?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0],arcadeSession?.options || ao,[...POOL,...ARCADE_X]); S=Object.assign(core.state,{arcade:core,arcadeSession,story:null,at:null,busy:false,fxSeen:new Set(),account:arcadeSession?._owner||window.VRCloud?.user?.id||null}); first=S.first; } finally { startGame.arcadeBusy = false; } }
+    // 아케이드 일반대전(기본 설정)만 기지 보강·필드 회복·용병 고용 가능. 스토리·퀘스트·아케이드 변형 설정은 공격력 강화만
+    S.limitedAids = !!story || !ArcadeOpts.isDefault(ao);
+    if (!S.arcade) S.mercOffer = S.limitedAids ? [] : at ? (at.mercs || []) : Merc.roll(gPool || POOL, S.me);
+    if (gPool && !S.arcade) S.me.pool = S.ai.pool = gPool;   // 패 섞기도 허용 등급에서만
+    S.me.clearFirst = S.ai.clearFirst = !story && !!ao.clearFirst;   // 카드 먼저 제거: 양측 공통 규칙
+    // 스토리: 내 진영 없음(일반·보스 공통). 상대 진영은 보스전에만 존재
+    S.me.noBase = !!story; S.ai.noBase = story?.win === 'wipe';
+    S.ai.heroGuard = story?.heroGuard || 0;   // 진영 방어 장수 덮어쓰기 (탑 보스 층)
+    S.guardMode = !story;   // 아케이드(AI 상대): 진영 칸에 수비대장 1명 (HR 이하)
+    S.me.noActs = S.ai.noActs = !!story;   // 스토리: 마나 가속기·필드 회복 없음 (공격력 강화는 가능)
+    S.me.limitedAids = S.ai.limitedAids = S.limitedAids;
+    for (const t of ['accel', 'buff', 'fieldheal', 'heal']) $(`act-${t}`)?.classList.toggle('hidden', t === 'buff' ? false : t === 'accel' ? !!story : S.limitedAids);
+    $('act-merc')?.classList.toggle('hidden', S.limitedAids);
+    $('story-giveup')?.classList.toggle('hidden', !story);
+    for (const w of ['me', 'ai']) { $(`${w}-hp`).classList.toggle('hidden', S[w].noBase); $(`${w}-hpbar`).parentElement.classList.toggle('hidden', S[w].noBase); }
+    $('game').classList.toggle('story-field', !!story);
+    dockStoryBuff(!!story);
+    setBattleBg(story?.win === 'ko' ? 'boss' : 'normal', { story, key: story?.bgKey }); preloadHit();
+    $('ai-name').textContent = story ? (story.aiName || '적군') : '';   // 아케이드: 이름·아이콘 없음
+    primeBattleMedia(story ? 0 : 4);   // 아케이드: 손패 + 덱 앞 4장씩 등장 그림 미리 디코드 (나머지는 뽑을 때 preloadFx)
+    selected = null; $('log').innerHTML = ''; fxQueue.length = 0; mrCancel?.(); vidGate = Promise.resolve();
+    $('end-screen').classList.add('hidden'); $('start-screen').classList.add('hidden'); renderAutoBtn(); $('game').classList.remove('hidden', 'bfx-final', 'bfx-lose'); fitBoardSoon();
+    arcLoad?.step(70);
+    if(!S.arcade) initPlayers(S.me, S.ai, S[first]);   // 0턴 배치 상태(불사·회피 등) 지속 턴 기준 = 선공
+    if (at) atSetup(at);
+    if (fs) {   // 스토리: 양측 카드 전부 필드에 배치 (최대 FIELD_MAX)
+      S.holdPassive = [];   // 0턴 패시브 컷인은 UR 등장 컷인 뒤로 미룸 (아래 onEnter 뒤에 재생)
+      for (const who of ['me', 'ai']) {
+        const p = S[who];
+        if (who === 'me' && MP) { p.hand = p.deck.splice(0); continue; }   // 제한 마나: 출전 카드는 손패로, 코스트 내고 소환
+        // 보스(bossId·invuln)는 진영 칸 → 필드 5칸과 따로. 보스가 덱 앞 5장 안에 있으면 부하를 1장 더 꺼냄
+        const bossIds = who === 'ai' ? [story.bossId, story.rules?.invuln].filter(x => x != null).map(String) : [];
+        const nb = p.deck.slice(0, RULES.FIELD_MAX + bossIds.length).filter(c => bossIds.includes(String(c.id))).length;
+        const extra = (who === 'ai' && !bossIds.length) ? Math.max(0, p.deck.length - RULES.FIELD_MAX) : 0;   // wipe 전투에 적 6명(CH16 P11 · CH17 P14)
+        for (const c of p.deck.splice(0, RULES.FIELD_MAX + nb + extra)) {
+          const u = placeUnit(p, c, makeUnit);
+          if (who === 'me') S.log.played.add(String(c.id));
+          if (who === 'me') storyMeInit(u, c);
+          if (who === 'ai' && story.bossId != null && String(c.id) === String(story.bossId) && !p.field.some(x => x.undying)) { u.undying = true; u.boss = true; }
+          if (who === 'ai') { const lv = +(story.enemyLevels?.[String(c.id)] || 0); while (u.level < Math.min(lv, RULES.LEVEL_MAX)) levelUpOnce(u); }   // 페이즈 적 시작 레벨 (enemies.levels)
+          if (who === 'ai' && (story.rules?.undying || []).map(String).includes(String(c.id))) u.undying = true;   // 불사 적 (피해는 받지만 쓰러지지 않음)
+          if (who === 'ai' && story.rules?.invuln != null && String(c.id) === String(story.rules.invuln) && !p.field.some(x => x.noDamage)) { u.undying = true; u.noDamage = true; u.boss = true; }
+        }
+        p.deck = [];
+        p.fieldCap = Math.max(RULES.FIELD_MAX, p.field.length);
+      }
+      S.reserve = (story.reserve || []).map(c => ({ card: c, cost: 0 }));   // 소환 대기 (챕터 0). cost: 나중에 '마나 100 고정 · 코스트 소환' 설계에서 쓸 자리 (지금은 0 = 무료)
+      { const PS = story.rules?.pairShield;   // 챕터 3 밸런스: 조윤하·조윤이가 둘 다 내 필드에 있으면 조윤하 처음 N턴 피해 무효
+        const tgt = PS && S.me.field.find(u => String(u.card.id) === String(PS.id));
+        if (tgt && S.me.field.some(u => String(u.card.id) === String(PS.with))) { tgt.noDamage = true; tgt.pairShield = PS.turns; S.pairShield = { u: tgt, turns: PS.turns }; log(`🛡️ 자매의 가호: ${tgt.card.name}은(는) ${PS.turns}턴 동안 피해를 입지 않아요.`, 'text-sky-300'); } }
+      refreshAll(S.me); refreshAll(S.ai);
+      S.kick = story.kickoff ? kickoffGate(story.kickoff !== 'external') : null;   // story.kickoff: [시작하기] 를 눌러야 등장 연출·첫 턴·가이드 시작 (챕터 0)
+      const s0 = S, after = (fn, ms) => (s0.kick || Promise.resolve()).then(() => setTimeout(() => { if (S === s0 && !S.over) fn(); }, ms));
+      after(() => { for (const w of ['me', 'ai']) for (const u of S[w].field) onEnter(w, u); flushHeldPassives(); }, 400);
+      if (story.tutorial) after(async () => { for (let k = 0; k < 50 && (fxQueueRun || fxQueue.length); k++) await sleep(200); if (S === s0 && !S.over) window.VRTutorial?.start(story.tutorial, { force: !!story.tutorialForce }); }, 900);   // 등장 연출이 끝난 뒤 가이드   // 페이즈의 tutorial id → 가이드 (data/tutorials/<id>.json)   // 출전 카드 등장 컷인·이벤트
+      if (S.me.leaderSkill) log(`👑 리더 스킬 [${S.me.leaderSkill.name} · ${S.me.leaderSkill.label}]: ${S.me.leaderSkill.text}. 리더가 쓰러지면 해제되고 아군 진영 HP −${Math.round((S.me.leaderSkill.deathPenalty ?? 0.3) * 100)}%`, 'text-amber-300');
+      const kill = (story.rules?.mustKill || []).map(String);
+      log(story.win === 'ko' ? '👑 보스전: 보스는 진영 안에서 쓰러지지 않아요. 상대 진영 HP를 0으로!' : kill.length ? '👑 보스를 쓰러뜨리면 승리해요.' : '⚔️ 일반전: 상대 카드를 모두 쓰러뜨리세요!', 'text-amber-300');
+    }
+    if (MP != null) {
+      S.me.manaPool = true; S.me.mana = S.me.maxMana = MP;
+      const need = (story.mustSummon || []).map(String).filter(id => S.me.hand.some(c => String(c.id) === id));
+      S.mustSummon = need.length ? { ids: need, by: need.length >= 2 ? 3 : 2 } : null;
+      $('game').classList.add('story-pool');
+      log(`💧 제한 마나 ${MP} · 회복 없음`, 'text-sky-300');
+      if (S.mustSummon) log(`📌 필수 인재 ${S.mustSummon.ids.map(id => S.me.hand.find(c => String(c.id) === id)?.name).join('·')}: 내 ${S.mustSummon.by}번째 턴이 끝나기 전에 소환해야 해요.`, 'text-amber-300');
+    } else { $('game').classList.remove('story-pool'); S.mustSummon = null; }
+    if (!story && !ArcadeOpts.isDefault(ao)) log(`🎛️ 게임 설정: ${ArcadeOpts.summary(ao)}`, 'text-amber-300');
+    if (at) log('📖 특강 · 확률 없음', 'text-fuchsia-300');
+    if (!fs) log(first === 'me' ? '🪙 동전 던지기: 내가 선공!' : `🪙 동전 던지기: 컴퓨터가 선공! (나는 후공, 시작 손패 +${RULES.SECOND_PLAYER_BONUS_CARDS})`, 'text-emerald-400');
+    $('me-order').textContent = first === 'me' ? '선공' : '후공';
+    $('ai-order').textContent = first === 'ai' ? '선공' : '후공';
+    if (S.kick) { S.turn = 'wait'; render(); }   // 시작 전: 카드는 보이지만 아무 행동 불가
+    const vs = S.kick ? null : vsIntro();
+    if (S.kick) { const s0 = S; S.kick.then(() => setTimeout(() => { if (S === s0 && !S.over) { startTurn(first); render(); } }, 1200)); }
+    else if (vs) { const s0 = S; S.turn = 'wait'; render(); vs.then(() => { if (S === s0 && !S.over) { startTurn(first); render(); } }); }
+    else startTurn(first);
+    if (at?.tutorial) { const s0 = S; setTimeout(() => { if (S === s0 && !S.over) window.VRTutorial?.start(at.tutorial, { force: true }); }, 900); }   // 특강 가이드
+    arcShown = true;
+  } finally {
+    // 성공: 전투 화면이 그려진 뒤 페이드아웃 · 실패·중간 종료·예외: 즉시 걷음
+    if (arcShown) arcLoad?.done(); else arcLoad?.fail();
   }
-  if (MP != null) {
-    S.me.manaPool = true; S.me.mana = S.me.maxMana = MP;
-    const need = (story.mustSummon || []).map(String).filter(id => S.me.hand.some(c => String(c.id) === id));
-    S.mustSummon = need.length ? { ids: need, by: need.length >= 2 ? 3 : 2 } : null;
-    $('game').classList.add('story-pool');
-    log(`💧 제한 마나 ${MP} · 회복 없음`, 'text-sky-300');
-    if (S.mustSummon) log(`📌 필수 인재 ${S.mustSummon.ids.map(id => S.me.hand.find(c => String(c.id) === id)?.name).join('·')}: 내 ${S.mustSummon.by}번째 턴이 끝나기 전에 소환해야 해요.`, 'text-amber-300');
-  } else { $('game').classList.remove('story-pool'); S.mustSummon = null; }
-  if (!story && !ArcadeOpts.isDefault(ao)) log(`🎛️ 게임 설정: ${ArcadeOpts.summary(ao)}`, 'text-amber-300');
-  if (at) log('📖 특강 · 확률 없음', 'text-fuchsia-300');
-  if (!fs) log(first === 'me' ? '🪙 동전 던지기: 내가 선공!' : `🪙 동전 던지기: 컴퓨터가 선공! (나는 후공, 시작 손패 +${RULES.SECOND_PLAYER_BONUS_CARDS})`, 'text-emerald-400');
-  $('me-order').textContent = first === 'me' ? '선공' : '후공';
-  $('ai-order').textContent = first === 'ai' ? '선공' : '후공';
-  if (S.kick) { S.turn = 'wait'; render(); }   // 시작 전: 카드는 보이지만 아무 행동 불가
-  const vs = S.kick ? null : vsIntro();
-  if (S.kick) { const s0 = S; S.kick.then(() => setTimeout(() => { if (S === s0 && !S.over) { startTurn(first); render(); } }, 1200)); }
-  else if (vs) { const s0 = S; S.turn = 'wait'; render(); vs.then(() => { if (S === s0 && !S.over) { startTurn(first); render(); } }); }
-  else startTurn(first);
-  if (at?.tutorial) { const s0 = S; setTimeout(() => { if (S === s0 && !S.over) window.VRTutorial?.start(at.tutorial, { force: true }); }, 900); }   // 특강 가이드
-
 }
 /** 3-2 VS 인트로 (BFX): 양쪽 대표 카드(리더 → 가장 강한 카드) 0.85초, 탭하면 바로 넘김. 연출 스킵·모션 줄이기면 없음 */
 function vsIntro() {
@@ -3013,7 +3024,7 @@ function openArcadeOpts() {
     else if (b.dataset.t != null) o.turns = Number(b.dataset.t);
     else if (b.id === 'ao-clear') o.clearFirst = !o.clearFirst;
     else if (b.id === 'ao-reset') o = { ...ArcadeOpts.DEF };
-    else if (b.id === 'ao-start') { hideModal('arcade-opts'); startGame(); return; }
+    else if (b.id === 'ao-start') { window.VRArcadeLoad?.show(); hideModal('arcade-opts'); startGame(); return; }
     else return;
     draw();
   };
