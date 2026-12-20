@@ -1,0 +1,15 @@
+/* 모바일 세로 고정 (2026-12-20): 스마트폰을 가로로 돌리면 화면을 덮는 안내. PC·태블릿·세로 화면에서는 표시 안 함 */
+#vr-rotate-lock { display: none; }
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 540px) and (max-width: 1024px) {
+  #vr-rotate-lock {
+    position: fixed; inset: 0; z-index: 2147483647;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: #07050b; color: #f3e7cf;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+  }
+  #vr-rotate-lock svg { width: 64px; height: 64px; animation: vrRotateHint 2.2s ease-in-out infinite; }
+  #vr-rotate-lock p { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: .2px; }
+}
+@keyframes vrRotateHint { 0%, 25% { transform: rotate(90deg); } 60%, 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { #vr-rotate-lock svg { animation: none; } }
