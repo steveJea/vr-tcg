@@ -370,6 +370,7 @@
   <script>/* 아이폰·아이패드(사파리 엔진) 표시 → css/ios-lite.css 가벼운 연출 */(function(){var u=navigator.userAgent,i=/iP(hone|ad|od)/.test(u)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(i||/[?&]ioslite=1/.test(location.search))document.documentElement.classList.add("ios");})();</script>
   <script>document.documentElement.classList.add("vr-gated");</script>
   <link rel="stylesheet" href="css/rating.css">
+  <link rel="stylesheet" href="css/portrait-lock.css">
 </head>
 <body class="bg-zinc-950 text-white min-h-screen select-none">
 <!-- 게임 시작 전 청소년이용불가 경고문 (3초 이상, js/rating.js) -->
@@ -826,7 +827,18 @@
         </dl>
       </div>
     </div></div>
+<!-- 모바일 가로 회전 안내 (css/portrait-lock.css) -->
+<div id="vr-rotate-lock" role="dialog" aria-modal="true" aria-label="세로 화면으로 돌려 주세요">
+  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="21" y="7" width="22" height="40" rx="4"/>
+    <path d="M29 42h6"/>
+    <path d="M50 20a22 22 0 0 1 2 22"/>
+    <path d="M52 42l-5-4M52 42l4-5"/>
+  </svg>
+  <p>세로 화면으로 돌려 주세요</p>
+</div>
 <script src="js/rating.js"></script>
+<script src="js/portrait-lock.js"></script>
 <script src="js/footer.js" data-current="tcg" data-mode="flow"></script>
 </body>
 </html>
