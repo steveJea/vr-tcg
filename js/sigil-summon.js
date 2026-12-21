@@ -1,4 +1,4 @@
-// 증표 소환 (프리미엄 · 스페셜 픽업): 서버 supabase/sigil_summon_staging.sql (ssum_status / ssum_pull). 화면 틀은 js/story.js 인재영입의 '증표 소환'
+// 증표 소환 (프리미엄 · 스페셜 픽업): 서버 supabase/sigil_summon_staging.sql (ssum_status / ssum_pull). 화면 틀은 js/story.js 카드 소환의 '증표 소환'
 // 추첨·천장·지급은 전부 서버. 여기는 상태·표시·확률 안내만.
 (() => {
   const RC = { N: 'n', R: 'r', HR: 'hr', SR: 'sr', UR: 'ur' };

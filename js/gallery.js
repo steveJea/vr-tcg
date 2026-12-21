@@ -120,8 +120,8 @@
     if ($('gal-modal')) return;
     const m = document.createElement('div');
     m.id = 'gal-modal'; m.className = 'gal-modal hidden';
-    m.innerHTML = `<div class="gal-panel" role="dialog" aria-label="인재 갤러리">
-      <div class="gal-head"><div><div class="gal-title">${IC('gallery')} 인재 갤러리</div><div id="gal-progress" class="gal-progress"></div></div>
+    m.innerHTML = `<div class="gal-panel" role="dialog" aria-label="카드 갤러리">
+      <div class="gal-head"><div><div class="gal-title">${IC('gallery')} 카드 갤러리</div><div id="gal-progress" class="gal-progress"></div></div>
         <button id="gal-close" class="gal-x" aria-label="닫기">✕</button></div>
       <div class="gal-bar"><div id="gal-bar-fill"></div></div>
       <div id="gal-milestones" class="gal-miles"></div>
@@ -138,7 +138,7 @@
       const kb = e.target.closest('[data-kshare]'); if (kb) { kakaoCard(kb.dataset.kshare, kb); return; }
       const vb = e.target.closest('[data-voice]'); if (vb) { playVoice(vb.dataset.voice); return; }
       if (e.target.id === 'gal-detail' || e.target.closest('.gal-x')) $('gal-detail').classList.add('hidden'); });
-    $('gal-grid').addEventListener('click', e => { const t = e.target.closest('[data-cid]'); if (t) return detail(t.dataset.cid); if (e.target.closest('.gal-card.locked')) galToast('아직 만나지 못한 인재예요'); });
+    $('gal-grid').addEventListener('click', e => { const t = e.target.closest('[data-cid]'); if (t) return detail(t.dataset.cid); if (e.target.closest('.gal-card.locked')) galToast('아직 만나지 못한 카드예요'); });
     $('gal-filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } });
     $('gal-milestones').addEventListener('click', async e => {
       const b = e.target.closest('[data-galrw]'); if (!b || b.disabled) return;
@@ -158,7 +158,7 @@
   }
   function cleanup() { if (prevTrack !== null) { const t = prevTrack; prevTrack = null; if (t) try { window.VRSound?.setTrack?.(t); } catch {} } document.body.classList.remove('gal-lock'); }
   // 페이지 시스템: 갤러리 판(+상세 창)을 페이지로 옮겼다가 떠날 때 돌려놓음. 없거나 실패하면 예전 팝업
-  window.VRPages?.register?.('gallery', { title: '🖼️ 인재 갤러리', render: body => { ensureModal(); const m = $('gal-modal'); body.append(m.querySelector('.gal-panel'), $('gal-detail')); },
+  window.VRPages?.register?.('gallery', { title: '🖼️ 카드 갤러리', render: body => { ensureModal(); const m = $('gal-modal'); body.append(m.querySelector('.gal-panel'), $('gal-detail')); },
     leave: () => { const m = $('gal-modal'), p = document.querySelector('#vr-page .gal-panel'), d = $('gal-detail'); if (m && p) m.append(p); if (m && d) { d.classList.add('hidden'); m.append(d); } cleanup(); } });
   function close() { if (window.VRPages?.current === 'gallery') return window.VRPages.closeNow(); cleanup(); $('gal-modal').classList.add('hidden'); }
 
@@ -169,9 +169,9 @@
     if (!(window.VRPages?.current === 'gallery' || window.VRPages?.open?.('gallery'))) { $('gal-modal').classList.remove('hidden'); document.body.classList.add('gal-lock'); }
     $('gal-detail').classList.add('hidden');
     $('gal-msg').textContent = '불러오는 중이에요…'; $('gal-grid').innerHTML = '';
-    try { await loadCards(); await loadSkills(); } catch { $('gal-msg').textContent = '인재 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; }
+    try { await loadCards(); await loadSkills(); } catch { $('gal-msg').textContent = '카드 목록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; return; }
     let msg = '';
-    if (!logged()) { owned = new Map(); msg = cloud()?.sb ? '🔑 로그인하면 인재가 갤러리에 수집돼요' : '📡 지금은 서버에 연결할 수 없어요.'; }
+    if (!logged()) { owned = new Map(); msg = cloud()?.sb ? '🔑 로그인하면 카드가 갤러리에 수집돼요' : '📡 지금은 서버에 연결할 수 없어요.'; }
     else { try { await fetchOwned(); await fetchRewards(); } catch (e) { console.warn('[gallery] load failed', e); msg = '📡 갤러리를 불러오지 못했어요. 잠시 후 다시 시도해 주세요'; } }
     $('gal-msg').innerHTML = msg ? (logged() || !cloud()?.sb ? esc(msg) : `${window.VRIcon ? VRIcon.swap(esc(msg)) : esc(msg)} <button id="gal-login" class="gal-login">로그인</button>`) : '';
     if ($('gal-login')) $('gal-login').onclick = () => cloud().login();

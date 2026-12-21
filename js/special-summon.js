@@ -12,7 +12,7 @@
   };
   /** 배너별 화면 설정 (배너 id 기준 · 여기만 고치면 됨)
    *  bg.portrait = 세로(모바일 ~1080x1920) · bg.landscape = 가로(PC ~1920x1080). 화면 방향으로 고름, 없거나 안 열리면 기본 배경
-   *  intro = 픽업 인재 소개 창 한두 줄 */
+   *  intro = 픽업 카드 소개 창 한두 줄 */
   const BANNER_UI = {
     'hajihye-20261113': {
       // 전용 배경 (세로 = 모바일, 가로 = PC). art: 전용 그림이라 흐림 없이 아래쪽만 살짝 어둡게
@@ -70,7 +70,7 @@
   const EL = { DARK: '어둠', LIGHT: '빛', FIRE: '불', ICE: '얼음', WIND: '바람', ABYSS: '심연', VOID: '공허' };
   const ROLE = { CHARGE: '돌격', CRUSH: '분쇄', DEFENSE: '방어', SUPPORT: '지원', DISTURB: '교란', FASCINATION: '매혹', OVERWHELMING: '압도', FURIOUS: '격노', PHENOMENAL: '경이' };
   const PORTRAIT = id => `/img/bt_img/${id}.webp`;
-  /** 픽업 인재 소개 (i 버튼): 그림 · 이름 · 등급/속성 · 스킬 · 소개 */
+  /** 픽업 카드 소개 (i 버튼): 그림 · 이름 · 등급/속성 · 스킬 · 소개 */
   function showIntro() {
     const b = banner(), id = String(b.pickup_id || CONFIG.pickup_id), c = window.TCG?.cardById?.(id) || {};
     const sk = (() => { try { return window.TCG?.skillsOf?.(id) || []; } catch { return []; } })();
@@ -83,7 +83,7 @@
   }
   // ----- 확률 공개 -----
   const pct = p => Number.isFinite(+p) ? `${+(p * 100).toFixed(4)}%` : '-';   // 숫자가 아니면 NaN% 대신 '-'
-  /** 등급별 인재 목록: 서버 목록 우선, 없으면 게임 데이터(참고) */
+  /** 등급별 카드 목록: 서버 목록 우선, 없으면 게임 데이터(참고) */
   function pools() {
     const by = {}, ur = [];
     if (status?.pool) { for (const c of status.pool) (by[c.grade] ||= []).push(c); for (const c of status.premium_ur || []) ur.push(c); return { by, ur, server: true }; }
@@ -116,7 +116,7 @@
       ${table(`스페셜 소환 · 픽업 ${pick.name}`, sp, `스페셜 소환권 1장 = 1회 · 10회 = 10장<br>UR 천장: UR 없이 ${b.pity || CONFIG.pity}회째 소환은 UR 확정 (어떤 UR이든 나오면 초기화 · 확정 UR도 픽업:그 외 = 1:1)<br>픽업 확정: 픽업 아닌 UR이 ${after}번 나오면 다음 UR은 <b>${esc(pick.name)}</b> 확정 (${esc(pick.name)}가 나오면 초기화 · 처음부터 나올 수도 있어요) · 배너별 · 서버 기록<br>기간: ${new Date(b.starts_at || CONFIG.starts_at).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })} ~ ${esc(end)}`)}
       ${table('프리미엄 소환', std(G.special, STD_DEF.special), '프리미엄 소환권 1장 = 1회 · 10회 소환은 HR 이상 1장 보장 · UR은 프리미엄 UR 목록에서만<br>UR 천장: UR 없이 50회째 소환은 UR 확정 (어떤 UR이든 나오면 초기화 · 목록에서 무작위) · 일반 소환(하루 1회 무료)에는 천장이 없어요')}
       ${table('일반 소환 (하루 1회 무료)', std(G.rates, STD_DEF.rates), '매일 자정(KST) 초기화 · UR은 프리미엄 UR 목록에서만')}
-      <div class="sp-rate-note">${P.server ? '인재 목록은 서버 기준입니다.' : '인재 목록은 게임 데이터 기준(참고)입니다. 로그인하면 서버 목록을 보여 줘요.'} 각 표를 누르면 인재별 확률이 보여요.</div>
+      <div class="sp-rate-note">${P.server ? '카드 목록은 서버 기준입니다.' : '카드 목록은 게임 데이터 기준(참고)입니다. 로그인하면 서버 목록을 보여 줘요.'} 각 표를 누르면 카드별 확률이 보여요.</div>
       <button data-sp-close class="w-full mt-2 py-2 rounded-xl bg-white/10">닫기</button></div>`;
   }
   async function showRates() {

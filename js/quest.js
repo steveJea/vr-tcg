@@ -122,7 +122,7 @@
       return;
     }
     await api.load(); await loadCfg();
-    if (!api.ownedCount()) { api.popup(`<div class="text-lg font-black mb-2">🗼 시련의 탑</div><div class="text-sm text-zinc-300 mb-4">보유 인재가 없어요. 스토리 모드에서 먼저 인재를 골라 주세요.</div><button data-close-pop class="w-full py-2 rounded-xl bg-zinc-700">닫기</button>`); return; }
+    if (!api.ownedCount()) { api.popup(`<div class="text-lg font-black mb-2">🗼 시련의 탑</div><div class="text-sm text-zinc-300 mb-4">보유 카드가 없어요. 스토리 모드에서 먼저 카드를 골라 주세요.</div><button data-close-pop class="w-full py-2 rounded-xl bg-zinc-700">닫기</button>`); return; }
     try { status = await trpc('quest_status'); }
     catch (e) { status = null; api.popup(`<div class="text-lg font-black mb-2">🗼 시련의 탑</div><div class="text-sm text-zinc-300 mb-4">${/quest_status|function/.test(e?.message || '') ? '🔒 탑 준비 중' : '진행 상황을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'}</div><button data-close-pop class="w-full py-2 rounded-xl bg-zinc-700">닫기</button>`); return; }
     enterPage();   // 실패하면 예전처럼 전체 화면
@@ -200,8 +200,8 @@
   function deckOk() {
     const c = tCls(); if (!c) return true;
     const n = myCls().length;
-    if (!n) { A().popup(`<div class="text-lg font-black mb-2">${EL[c]} 속성 인재 필요</div><button data-close-pop class="w-full py-2 rounded-xl bg-zinc-700">닫기</button>`); return false; }
-    if (n <= 5) A().toast(`${EL[c]} 속성 인재 ${n}명이 모두 출전해요 (${esc(tName())}은 ${EL[c]} 속성만)`);
+    if (!n) { A().popup(`<div class="text-lg font-black mb-2">${EL[c]} 속성 카드 필요</div><button data-close-pop class="w-full py-2 rounded-xl bg-zinc-700">닫기</button>`); return false; }
+    if (n <= 5) A().toast(`${EL[c]} 속성 카드 ${n}명이 모두 출전해요 (${esc(tName())}은 ${EL[c]} 속성만)`);
     return true;
   }
   function challenge(n) {
@@ -209,7 +209,7 @@
     if (!unlocked(n)) return;
     const can = QUEST_HOOKS.canChallenge(n); if (!can.ok) { api.toast(can.reason || '지금은 도전할 수 없어요'); return; }
     if (!deckOk()) return;
-    api.pickDeck(g.enemies, list => battle(n, list), () => render(), `🗼 ${esc(tName())} ${n}층 · ${g.bossCard ? `👑 보스 ${esc(g.bossCard.name)} + 부하 5장 (진영 HP ${fmt(towerBossHp(n))})` : `적 5장 (리더 ${window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡'} ${fmt(g.leader?.power)})`}${tCls() ? `<br><b class="text-amber-300">${EL[tCls()]} 속성 인재만 출전할 수 있어요</b>` : ''}`, party(), { mode: 'tower' });
+    api.pickDeck(g.enemies, list => battle(n, list), () => render(), `🗼 ${esc(tName())} ${n}층 · ${g.bossCard ? `👑 보스 ${esc(g.bossCard.name)} + 부하 5장 (진영 HP ${fmt(towerBossHp(n))})` : `적 5장 (리더 ${window.VRIcon?.icon('power', { alt: '전투력' }) || '⚡'} ${fmt(g.leader?.power)})`}${tCls() ? `<br><b class="text-amber-300">${EL[tCls()]} 속성 카드만 출전할 수 있어요</b>` : ''}`, party(), { mode: 'tower' });
   }
 // AUTO·X2 로 빨리 끝나도 서버 최소 전투 시간(_quest_min_secs 5초)을 채운 뒤 기록 → 'too fast' 방지. 서버 검사는 그대로
   const MIN_BATTLE_MS = 5600; let startedAt = 0, towerSession = null;
@@ -242,13 +242,13 @@
     const B = g.bossCard;
     window.TCG.startStory({ me, ai: g.enemies.map(c => ({ ...c })), leader: api.leaderFor(me), win: B ? 'ko' : 'wipe', bgKey: B ? 'tower_boss' : 'tower', aiHp: B ? towerBossHp(n) : undefined, bossId: B ? String(B.id) : undefined, heroGuard: B ? 5 : undefined, aiName: `${n}층`, quest: true, seed: towerSession?.seed,
       dailyMode: 'tower', onEnd: (win, reason, st) => result(n, win, reason, st) });
-    api.toast(B ? `👑 ${n}층 보스 ${B.name}: 적 진영을 무너뜨리세요!` : `🗼 ${n}층: 적 인재 5명을 모두 쓰러뜨리세요!`);
+    api.toast(B ? `👑 ${n}층 보스 ${B.name}: 적 진영을 무너뜨리세요!` : `🗼 ${n}층: 적 카드 5명을 모두 쓰러뜨리세요!`);
   }
   async function result(n, win, reason, st = {}) { cancelBattleWait();
     const api = A(); view = 'result';
     if (!win) {
       if (towerSession) { try { await window.VRBattleSession.finish(towerSession, window.VRBattleSession.report(false, reason, st)); } catch (e) { api.toast(`⚠️ 패배 기록 저장 실패: ${e?.message || e}`); } }
-      api.show(`<div class="text-center py-10"><div class="story-chapter-big text-red-400">DEFEAT</div><div class="text-zinc-300 mt-2">${n}층 · ${reason === 'giveup' ? '도전을 포기했어요.' : reason === 'timeout' ? `${cfg.maxTurns || 40}턴 안에 적을 모두 쓰러뜨리지 못했어요.` : '내 인재가 모두 쓰러졌어요.'}</div>
+      api.show(`<div class="text-center py-10"><div class="story-chapter-big text-red-400">DEFEAT</div><div class="text-zinc-300 mt-2">${n}층 · ${reason === 'giveup' ? '도전을 포기했어요.' : reason === 'timeout' ? `${cfg.maxTurns || 40}턴 안에 적을 모두 쓰러뜨리지 못했어요.` : '내 카드가 모두 쓰러졌어요.'}</div>
         <div class="flex flex-col gap-2 max-w-xs mx-auto mt-6"><button class="story-btn" id="q-retry">다시 도전</button><button class="story-back" id="q-back">탑으로</button></div></div>`, 'tower');
       $('q-retry').onclick = () => { clearTowerPane(); challenge(n); }; $('q-back').onclick = render; return;
     }
@@ -295,7 +295,7 @@
   async function sweep() {
     if (!deckOk()) return;
     const api = A(), c = tCls(), deck = (api.lastDeck?.() || []).filter(o => !c || api.card(o.id)?.class === c);
-    if (!deck.length) { api.toast('출전 인재를 먼저 골라 주세요'); return api.pickDeck([], list => runSweep(list), () => render(), `${SW()} 소탕에 쓸 덱${tCls() ? ` · ${EL[tCls()]} 속성만` : ''}`, party(), { noLend: true, mode: 'tower' }); }
+    if (!deck.length) { api.toast('출전 카드를 먼저 골라 주세요'); return api.pickDeck([], list => runSweep(list), () => render(), `${SW()} 소탕에 쓸 덱${tCls() ? ` · ${EL[tCls()]} 속성만` : ''}`, party(), { noLend: true, mode: 'tower' }); }
     runSweep(deck);
   }
   async function settleSweep(session) {
@@ -378,7 +378,7 @@
   function mount() {
     const s = $('story-btn'); if (!s || $('quest-btn')) return !!$('quest-btn');
     const b = document.createElement('button'); b.id = 'quest-btn'; b.type = 'button'; b.className = 'main-btn quest-btn';
-    b.title = '시련의 탑 · 보유 인재로 한 층씩 도전'; b.innerHTML = `${window.VRIcon?.icon('tower', { alt: '' }) || '🗼'}<span>시련의 탑</span>`;
+    b.title = '시련의 탑 · 보유 카드로 한 층씩 도전'; b.innerHTML = `${window.VRIcon?.icon('tower', { alt: '' }) || '🗼'}<span>시련의 탑</span>`;
     b.disabled = !window.TCG?.ready; b.onclick = open; s.after(b);
     window.addEventListener('tcg:ready', () => { b.disabled = false; });
     return true;
