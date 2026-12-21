@@ -320,6 +320,9 @@
     const set = (kind, src) => {
       const key = kind + ':' + src; if (key === cur) return; clear(); cur = key;
       el = document.createElement('div'); el.className = 'story-media'; el.setAttribute('aria-hidden', 'true');
+      // 장면 그림·영상의 가로/세로 비율 판별 → data-orient (모바일 세로 표시 방식 분기: 가로 = 꽉 차게+위아래 페이드, 세로 = 채우기)
+      const orientEl = el;
+      const markOrient = (w, h) => { if (w > 0 && h > 0) orientEl.dataset.orient = w > h ? 'landscape' : 'portrait'; };
       el.innerHTML = kind === 'video' ? `<video playsinline preload="auto" src="${esc(src)}"></video>` : `<img src="${esc(src)}" alt="">`;
       document.body.appendChild(el); document.body.classList.add('story-media-on'); fit();
       if (kind !== 'video') {   // 돋보기 버튼은 대사 화면보다 위 레이어 (미디어 패널은 대사 화면 뒤)
@@ -331,7 +334,13 @@
         v = el.querySelector('video'); snd?.hold?.(true); held = true;
         v.onended = unhold; v.onerror = unhold;
         v.play().catch(() => { if (!v) return; v.muted = true; unhold(); v.play().catch(() => {}); });
-      } else { const im = el.querySelector('img'); im.onerror = () => clear(); }
+        v.addEventListener('loadedmetadata', () => markOrient(v.videoWidth, v.videoHeight));
+        if (v.videoWidth) markOrient(v.videoWidth, v.videoHeight);
+      } else {
+        const im = el.querySelector('img'); im.onerror = () => clear();
+        im.addEventListener('load', () => markOrient(im.naturalWidth, im.naturalHeight));
+        if (im.complete && im.naturalWidth) markOrient(im.naturalWidth, im.naturalHeight);
+      }
     };
     // 대사 상자 위의 실제 가용 높이. 회전·주소창·긴 대사·메뉴 숨김 뒤에도 다시 맞춤.
     let observedBox = null;
@@ -358,9 +367,11 @@
     let out = false, t;
     const close = () => { if (out) return; out = true; clearTimeout(t); el.classList.remove('on'); setTimeout(() => { el.remove(); done(); }, 450); };
     el.onclick = e => { e.stopPropagation(); close(); };
-    const img = el.querySelector('img'); img.addEventListener('load', () => { if (img.naturalWidth > img.naturalHeight) img.classList.add('wide'); });
+    const img = el.querySelector('img');
+    const markCutin = () => { if (!img.naturalWidth) return; if (img.naturalWidth > img.naturalHeight) img.classList.add('wide'); el.dataset.orient = img.naturalWidth > img.naturalHeight ? 'landscape' : 'portrait'; };
+    img.addEventListener('load', markCutin);
     const go = () => { requestAnimationFrame(() => el.classList.add('on')); t = setTimeout(close, 2600); };
-    if (img.complete && img.naturalWidth > img.naturalHeight) img.classList.add('wide');
+    if (img.complete) markCutin();
     img.complete ? go() : (img.onload = go, img.onerror = () => { out = true; el.remove(); done(); });
   }
   // ----- 챕터 선택 -----
