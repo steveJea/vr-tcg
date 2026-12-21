@@ -95,7 +95,7 @@
   /** 한 소환 종류의 표. gr = [[grade|label, rate(0~1), members[], key]] */
   function table(title, rows, note) {
     const head = `<div class="sp-rate-grades">${rows.map(([g, p, , lbl]) => `<span class="g-text-${GLOW[g] || 'ur'}">${esc(lbl || RAR[g])}</span><b>${pct(p)}</b>`).join('')}</div>`;
-    const each = rows.map(([g, p, ms, lbl]) => ms.length ? `<div class="sp-rate-sec"><div class="sp-rate-h g-text-${GLOW[g] || 'ur'}">${esc(lbl || RAR[g])} ${pct(p)} · ${ms.length}명 · 1명당 ${pct(p / ms.length)}</div><div class="sp-rate-names">${ms.map(m => esc(m.name)).join(', ')}</div></div>` : '').join('');
+    const each = rows.map(([g, p, ms, lbl]) => ms.length ? `<div class="sp-rate-sec"><div class="sp-rate-h g-text-${GLOW[g] || 'ur'}">${esc(lbl || RAR[g])} ${pct(p)} · ${ms.length}종 · 1종당 ${pct(p / ms.length)}</div><div class="sp-rate-names">${ms.map(m => esc(m.name)).join(', ')}</div></div>` : '').join('');
     return `<details class="sp-rate-box"><summary><b>${esc(title)}</b>${head}</summary>${note ? `<div class="sp-rate-note">${note}</div>` : ''}${each}</details>`;
   }
   function ratesHtml() {
