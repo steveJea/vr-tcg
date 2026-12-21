@@ -90,7 +90,10 @@
       if (shown(res)) { if (el.previousElementSibling !== res) res.after(el); return 'inline'; }
     }
     if (el.parentNode !== document.body) document.body.appendChild(el);
-    return shown(document.getElementById('game')) ? 'battle' : 'float';
+    if (!shown(document.getElementById('game'))) return 'float';
+    // 2026-12-21: 전투 자막은 아래 조작 영역(me-dock)을 가리지 않게 — 컷인(등장·스킬) 그림이 보이면 그 그림 하단 안쪽에 겹쳐 표시
+    const cut = document.getElementById('cutin');
+    return shown(cut) && cut.classList.contains('cutin-img') ? 'battle vr-sub-oncut' : 'battle';
   }
   /** 문장 → n 덩어리 (글자 수 비슷하게) */
   function split(t, n) {
