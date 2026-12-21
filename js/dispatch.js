@@ -8,9 +8,9 @@
   const CLS_IC = { CHARGE: 'atk', CRUSH: 'critical', DEFENSE: 'def', SUPPORT: 'heal', DISTURB: 'st_disrupt', FASCINATION: 'dark_heart', OVERWHELMING: 'crown', FURIOUS: 'buff_up', PHENOMENAL: 'mr_star', EXTERMINATE: 'forbidden', BALANCE: 'balance', UNLIMITED: 'unlimited' };
   const CLS_ALT = { CHARGE: '돌격', CRUSH: '분쇄', DEFENSE: '방어', SUPPORT: '지원', DISTURB: '교란', FASCINATION: '매혹', OVERWHELMING: '압도', FURIOUS: '격노', PHENOMENAL: '경이', EXTERMINATE: '섬멸', BALANCE: '균형', UNLIMITED: '무한' };
   const HOURS = [1, 4, 8, 12];
-  const ERR = { 'slots full': '파견 슬롯이 꽉 찼어요', 'daily cap': '오늘 파견 횟수(12번)를 다 썼어요', busy: '이미 파견 중인 인재가 있어요', 'duplicate card': '같은 인재는 한 명만 보낼 수 있어요', 'need grade': '필수 등급을 채우지 못했어요', 'banned grade': 'MR·LR 인재는 아직 파견할 수 없어요', 'not owned': '보유하지 않은 인재예요', taken: '이미 보낸 의뢰예요', 'no offer': '의뢰가 바뀌었어요. 다시 열어 주세요', 'not enough gem': '심연석이 부족해요', 'nothing to claim': '받을 보상이 없어요', 'bad cards': '인원 수가 맞지 않아요' };
+  const ERR = { 'slots full': '파견 슬롯이 꽉 찼어요', 'daily cap': '오늘 파견 횟수(12번)를 다 썼어요', busy: '이미 파견 중인 카드가 있어요', 'duplicate card': '같은 카드는 한 명만 보낼 수 있어요', 'need grade': '필수 등급을 채우지 못했어요', 'banned grade': 'MR·LR 카드는 아직 파견할 수 없어요', 'not owned': '보유하지 않은 카드예요', taken: '이미 보낸 의뢰예요', 'no offer': '의뢰가 바뀌었어요. 다시 열어 주세요', 'not enough gem': '심연석이 부족해요', 'nothing to claim': '받을 보상이 없어요', 'bad cards': '인원 수가 맞지 않아요' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const errText = e => { const m = e?.message || String(e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return '⚠️ ' + m; };
+  const errText = e => { const m = (e?.message || String(e)).replaceAll('인재', '카드'); for (const k in ERR) if (m.includes(k)) return ERR[k]; return '⚠️ ' + m; };
   const toast = t => { const el = document.createElement('div'); el.className = 'gem-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
   let st = null, owned = [], off = false, hours = +(localStorage.getItem('vr:dsp_h') || 8), tick = 0;
 
@@ -131,7 +131,7 @@
     box.querySelector('.dbody').innerHTML = `<h4>진행 중 (${st.runs.length}/${st.slots})</h4>${st.runs.map(runHTML).join('') || '<div class="dsp-empty">보낸 파견이 없어요</div>'}
       <h4>오늘의 의뢰</h4><div class="dsp-h">${HOURS.map(h => `<button data-h="${h}" class="${h === hours ? 'on' : ''}">${h}시간</button>`).join('')}</div><div style="height:6px"></div>
       ${st.offers.map(offHTML).join('')}
-      <details class="vr-tip"><summary>ⓘ 성공 확률</summary><p>필수: 등급(보낸 인재 중 1명 이상) · 속성·클래스가 맞는 인재 1명당 +15% (최대 60%) · 필수보다 높은 등급 +10% · 보너스 최대면 10% 확률 대성공(2배)</p></details>`;
+      <details class="vr-tip"><summary>ⓘ 성공 확률</summary><p>필수: 등급(보낸 카드 중 1명 이상) · 속성·클래스가 맞는 카드 1명당 +15% (최대 60%) · 필수보다 높은 등급 +10% · 보너스 최대면 10% 확률 대성공(2배)</p></details>`;
     box.insertAdjacentHTML('beforeend', `<div class="dsp-acts"><button data-auto ${st.runs.length >= st.slots || st.starts >= st.cap ? 'disabled' : ''}>🤖 자동 보내기</button><button class="go" data-all ${done ? '' : 'disabled'}>🎁 모두 받기${done ? ` (${done})` : ''}</button><button data-ref>🔄 새로고침<br><small>${free ? `무료 ${free}/${st.free}` : `🔮${st.refresh_cost}`}</small></button></div>`);
     box.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { hours = +b.dataset.h; localStorage.setItem('vr:dsp_h', hours); draw(); });
     box.querySelectorAll('[data-more]').forEach(b => b.onclick = e => { e.stopPropagation(); morePop(st.offers.find(o => o.slot === +b.dataset.more)); });
@@ -157,7 +157,7 @@
       draw(); } catch (e) { toast(errText(e)); }
   }
 
-  // 인재 고르기: 보낼 수 있는 인재(파견 중·MR 이상 제외), 조건 맞는 인재 위로
+  // 카드 고르기: 보낼 수 있는 카드(파견 중·MR 이상 제외), 조건 맞는 카드 위로
   function pick(o) {
     const z = zone(o.zone), bz = busy(), bid = busyIds(); let sel = [];
     const pool = uniqueCopies(owned.filter(c => !bz.has(c.uid) && !bid.has(String(c.id)) && c.g <= 4)).sort((a, b) => ((b.el === o.el) + (b.cls === o.cls)) - ((a.el === o.el) + (a.cls === o.cls)) || a.g - b.g);
@@ -167,7 +167,7 @@
     const paintP = () => {
       const cards = sel.map(u => pool.find(c => c.uid === u)).filter(Boolean), ok = cards.some(c => c.g >= z.min_grade), b = bonusOf(cards, o, z), ids = selIds();
       body.innerHTML = `<div class="dsp-need"><span class="${ok ? 'ok' : 'no'}">${ok ? '✔' : '✖'}</span>${condIcons(z.min_grade, o.el, o.cls)}<span class="dsp-tag">+${b}%</span></div>
-        <div class="dsp-pk-list">${pool.map(c => { const on = sel.includes(c.uid), blocked = !on && ids.has(String(c.id)); return `<button class="dsp-card ${on ? 'on' : ''} ${blocked ? 'dim' : ''} ${c.el === o.el || c.cls === o.cls ? 'hit' : ''}" data-u="${esc(c.uid)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" ${blocked ? 'disabled' : ''}><img class="dsp-th" src="${esc(thumbOf(c.id))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="dsp-ics">${gBadge(c.g)}${elIcon(c.el)}${clsIcon(c.cls)}</span></button>`; }).join('') || '<div class="dsp-empty">보낼 수 있는 인재가 없어요</div>'}</div>`;
+        <div class="dsp-pk-list">${pool.map(c => { const on = sel.includes(c.uid), blocked = !on && ids.has(String(c.id)); return `<button class="dsp-card ${on ? 'on' : ''} ${blocked ? 'dim' : ''} ${c.el === o.el || c.cls === o.cls ? 'hit' : ''}" data-u="${esc(c.uid)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" ${blocked ? 'disabled' : ''}><img class="dsp-th" src="${esc(thumbOf(c.id))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="dsp-ics">${gBadge(c.g)}${elIcon(c.el)}${clsIcon(c.cls)}</span></button>`; }).join('') || '<div class="dsp-empty">보낼 수 있는 카드가 없어요</div>'}</div>`;
       body.querySelectorAll('[data-u]').forEach(btn => btn.onclick = () => {
         const u = btn.dataset.u, c = pool.find(x => x.uid === u); if (!c) return;
         if (sel.includes(u)) sel = sel.filter(x => x !== u);
@@ -183,7 +183,7 @@
     paintP();
   }
 
-  // 자동: 의뢰마다 필수 등급을 겨우 넘는 가장 낮은 인재 1명 + 보너스 맞는 인재(낮은 등급부터)로 채움. 같은 카드 id 는 한 명.
+  // 자동: 의뢰마다 필수 등급을 겨우 넘는 가장 낮은 카드 1명 + 보너스 맞는 카드(낮은 등급부터)로 채움. 같은 카드 id 는 한 명.
   function teamFor(o, used, usedId) {
     const z = zone(o.zone); if (!z || o.taken) return null;
     const free = owned.filter(c => !used.has(c.uid) && !usedId.has(String(c.id)) && c.g <= 4), hit = c => (c.el === o.el) + (c.cls === o.cls);
@@ -206,14 +206,14 @@
   async function quickSend(o) {
     if (!o || o.taken || sending) return;
     if (st.runs.length >= st.slots || st.starts >= st.cap) return toast(st.runs.length >= st.slots ? ERR['slots full'] : ERR['daily cap']);
-    const x = teamFor(o, busy(), busyIds()); if (!x) return toast('보낼 수 있는 의뢰·인재가 없어요');
+    const x = teamFor(o, busy(), busyIds()); if (!x) return toast('보낼 수 있는 의뢰·카드가 없어요');
     sending = true;
     try { st = await rpc('dispatch_start', { p_slot: o.slot, p_uids: x.team.map(c => c.uid), p_hours: hours }); toast(`🧭 ${x.z.name}(으)로 보냈어요`); draw(); }
     catch (e) { toast(errText(e)); }
     finally { sending = false; }
   }
   function auto() {
-    const p = plan(); if (!p.length) return toast('보낼 수 있는 의뢰·인재가 없어요');
+    const p = plan(); if (!p.length) return toast('보낼 수 있는 의뢰·카드가 없어요');
     const box = shell('🤖 자동 보내기 미리보기', `${hours}시간 · ${p.length}건`);
     box.querySelector('.dbody').innerHTML = `<div class="dsp-prev">${p.map(x => `<div class="dsp-prev-row"><b>${esc(x.z.name)}</b> ${gBadge(x.z.min_grade)}<div class="dsp-prev-team">${x.team.map(face).join('')}</div></div>`).join('')}</div>`;
     box.insertAdjacentHTML('beforeend', `<div class="dsp-pk-acts"><button data-back>취소</button><button class="go" data-go>🧭 모두 보내기</button></div>`);

@@ -83,7 +83,7 @@
   };
   // 트랙 전환(크로스페이드): 스토리 모드 장면별 BGM. 덕킹·음소거·볼륨 설정은 그대로 적용
   let src = 'audio/main.mp3', xfRaf = 0;
-  // 페이드아웃 중인 이전 트랙들: 전환이 연달아 오면(예: 마이페이지 닫기 → 내 인재 열기) 앞 크로스페이드가 취소돼 이전 트랙이 계속 재생되던 문제 → 새 전환·징글 때 즉시 정지
+  // 페이드아웃 중인 이전 트랙들: 전환이 연달아 오면(예: 마이페이지 닫기 → 내 카드 열기) 앞 크로스페이드가 취소돼 이전 트랙이 계속 재생되던 문제 → 새 전환·징글 때 즉시 정지
   const fading = new Set();
   const kill = o => { fading.delete(o); try { o.pause(); o.removeAttribute('src'); o.load(); } catch {} };
   const killFading = () => { for (const o of [...fading]) if (o !== audio) kill(o); };

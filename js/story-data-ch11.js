@@ -1,5 +1,5 @@
 // ===== 스토리 챕터 11 「사라지지 않는 약속」 (시트 CH11 → python3 tools/ch9_11_import.py <csv9> <csv10> <csv11> 로 생성. 직접 고쳐도 됨) =====
-// 단일 루트(single) · 페이즈 16개 (마지막 보스). 최윤희 복장 = 대사 slug. 적 레벨은 시트 값 → enemies.boost · loan: 챕터 한정 대여 인재
+// 단일 루트(single) · 페이즈 16개 (마지막 보스). 최윤희 복장 = 대사 slug. 적 레벨은 시트 값 → enemies.boost · loan: 챕터 한정 대여 카드
 window.STORY_DATA.chapters.push({
  "id": 11,
  "title": "CHAPTER 11",

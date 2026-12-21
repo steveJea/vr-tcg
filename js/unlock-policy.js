@@ -42,7 +42,7 @@ window.VR_UNLOCK_POLICY = {
     {
       "key": "leader",
       "level": 1,
-      "title": "인재 레벨업",
+      "title": "카드 레벨업",
       "text": "리더 레벨업 (+1 / +10)",
       "reward": {
         "blood": 5000,
@@ -236,7 +236,7 @@ window.VR_UNLOCK_POLICY = {
       "reward": {},
       "route": "tower",
       "trigger": "",
-      "source_text": "같은 속성 인재로 도전하는 세 탑이 열렸어요. 각 탑의 개방 요일에 도전해 보세요."
+      "source_text": "같은 속성 카드로 도전하는 세 탑이 열렸어요. 각 탑의 개방 요일에 도전해 보세요."
     },
     {
       "key": "attr40",
@@ -246,7 +246,7 @@ window.VR_UNLOCK_POLICY = {
       "reward": {},
       "route": "tower",
       "trigger": "",
-      "source_text": "빛과 어둠의 인재를 위한 두 탑이 열렸어요. 각 탑의 개방 요일에 도전해 보세요."
+      "source_text": "빛과 어둠의 카드를 위한 두 탑이 열렸어요. 각 탑의 개방 요일에 도전해 보세요."
     }
   ]
 };

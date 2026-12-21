@@ -17,7 +17,7 @@
       m.onclick = e => { const yn = e.target.closest('[data-yn]')?.dataset.yn; if (yn) done(yn === 'y'); else if (e.target === m) done(false); };
     });
   }
-  window.VRConfirm = confirmYN;   // 다른 화면에서도 같은 Y/N 확인창 (예: 인재 상세 버튼)
+  window.VRConfirm = confirmYN;   // 다른 화면에서도 같은 Y/N 확인창 (예: 카드 상세 버튼)
   const login = provider => window.VRCloud?.login ? window.VRCloud.login(provider) : (window.VRGem?.toast || alert)('⏳ 연결 중…');
 
   // --- 로그인 게이트: 입장이 허용되기 전에는 이 화면만 ---

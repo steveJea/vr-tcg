@@ -1,10 +1,10 @@
 // ===== 상점 (전용 페이지) — 서버: supabase/shop_v2_staging.sql (디버그 시트 68 상점 구성안) =====
-// 상단 재화의 + 가 이 페이지를 연다. 탭: 시즌패스 · 심연석 패키지 · 아이템 패키지 · 심연석 상점 · 인재 소환(소환 화면으로 이동) · 팝업스토어. 스킨 상점 없음.
+// 상단 재화의 + 가 이 페이지를 연다. 탭: 시즌패스 · 심연석 패키지 · 아이템 패키지 · 심연석 상점 · 카드 소환(소환 화면으로 이동) · 팝업스토어. 스킨 상점 없음.
 // 구매한 것은 전부 📮 우편함으로 온다 (상점이 지갑에 바로 넣지 않음). 시즌패스·팝업스토어의 날짜별 보상도 그날 우편으로 온다.
 // 원화(KRW) 상품: 실결제(PG) 심사 전이라 테스트 서버에서만 '테스트 지급'(shop_buy), 운영에서는 상품·가격만 표시하고 버튼은 '결제 준비 중' 비활성.
 // 심연석 상점: shop_gem_buy(수량) · 장비 9칸 shop_gear_buy (매일 00시 KST 교체, 칸당 하루 1회). 무료 심연석부터 씀.
 (() => {
-  const TABS = [['pass', '시즌패스'], ['charge', '심연석 패키지'], ['pack', '아이템 패키지'], ['gem', '심연석 상점'], ['soul', '영혼석 상점'], ['summon', '인재 소환'], ['popup', '팝업스토어']];
+  const TABS = [['pass', '시즌패스'], ['charge', '심연석 패키지'], ['pack', '아이템 패키지'], ['gem', '심연석 상점'], ['soul', '영혼석 상점'], ['summon', '카드 소환'], ['popup', '팝업스토어']];
   const soulOn = () => !!window.VRSoulstone && !window.VRSoulstone.missing;   // 영혼석 상점 (js/soulstone.js · SQL 실행 전엔 숨김)
   const tabsNow = () => TABS.filter(([id]) => id !== 'soul' || soulOn());
   const missing = e => /PGRST202|PGRST205|42883|42P01|Could not find|does not exist|shop unavailable/i.test(`${e?.code} ${e?.message}`);

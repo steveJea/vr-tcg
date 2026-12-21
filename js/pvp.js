@@ -61,8 +61,8 @@ async function retryResult() {
   try { const rep = await finishVerified(p.body); pendingResult(null); showResult(p.session, rep); }
   catch (e) { toast('결과 미정산 · ' + errText(e)); }
 }
-const ERR = { 'PvP verifier unavailable': 'PvP 검증 서버 준비 중', 'rate limited': '잠시 후 다시 도전해 주세요', 'server settlement failed': '서버 정산 실패 · 다시 저장해 주세요', 'reward verification pending': '지급 보류', 'guard grade': '리더(수비대장)는 HR 이하', 'boss members': '멤버 1장 이상', 'no attempts left': '오늘 횟수 끝', 'not enough gem': '🔮 부족', 'deck required': '덱 필요', 'card not owned': '없는 인재', 'duplicate card': '중복', 'grade not allowed': 'HR 이하만', 'cost over 150': '코스트 150 초과', 'card used in another deck': '다른 덱에 있음', 'login required': '로그인 필요' };
-const errText = e => { const m = String(e?.message || e); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : m.slice(0, 40); };
+const ERR = { 'PvP verifier unavailable': 'PvP 검증 서버 준비 중', 'rate limited': '잠시 후 다시 도전해 주세요', 'server settlement failed': '서버 정산 실패 · 다시 저장해 주세요', 'reward verification pending': '지급 보류', 'guard grade': '리더(수비대장)는 HR 이하', 'boss members': '멤버 1장 이상', 'no attempts left': '오늘 횟수 끝', 'not enough gem': '🔮 부족', 'deck required': '덱 필요', 'card not owned': '없는 카드', 'duplicate card': '중복', 'grade not allowed': 'HR 이하만', 'cost over 150': '코스트 150 초과', 'card used in another deck': '다른 덱에 있음', 'login required': '로그인 필요' };
+const errText = e => { const m = String(e?.message || e).replaceAll('인재', '카드'); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : m.slice(0, 40); };
 function toast(t) { const el = document.createElement('div'); el.className = 'pvp-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 1800); }
 
 // ---- 공통 창 (바깥 누르면 닫힘) ----
@@ -200,7 +200,7 @@ function vsScreen(s) {
 }
 
 // ---- 덱 편집 (PvP 전용 · 마이 덱에서 불러오기) ----
-// 인재 정렬 (스토리·거래소와 같은 칩: 같은 버튼 다시 누르면 ▼▲ 전환, localStorage 기억)
+// 카드 정렬 (스토리·거래소와 같은 칩: 같은 버튼 다시 누르면 ▼▲ 전환, localStorage 기억)
 const PSORTS = { grade: '등급', level: '레벨', power: '전투력', cost: '코스트', name: '이름', new: '획득' }, PSORT_KEY = 'vr-pvp-card-sort';
 const GRADE_ORD = ['NORMAL', 'RARE', 'HIGH RARE', 'SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'];
 let psort = (() => { try { const v = JSON.parse(localStorage.getItem(PSORT_KEY)); if (v && PSORTS[v.k]) return { k: v.k, desc: v.desc !== false }; } catch {} return { k: 'power', desc: true }; })();
@@ -220,7 +220,7 @@ const sortChips = () => `<div class="pvp-chips pvp-sort">${Object.entries(PSORTS
 function editDeck(slot, keep) {
   const cur = st.decks.find(d => d.slot === slot);
   let sel = keep ? keep.sel.filter(u => owned.some(o => o.uid === u)) : cur ? [...cur.uids] : [];
-  if (keep && sel.length < keep.sel.length) toast('합성 등으로 빠진 인재가 있어요');
+  if (keep && sel.length < keep.sel.length) toast('합성 등으로 빠진 카드가 있어요');
   const L = LEAGUES[view.league];
   let query = keep?.query || '', maxCost = keep?.maxCost ?? '';
   const usedElsewhere = new Set(st.decks.filter(d => d.slot !== slot).flatMap(d => d.uids.map(u => owned.find(o => o.uid === u)?.id)));
@@ -254,15 +254,15 @@ function editDeck(slot, keep) {
     if (BOSS) step = sel.length > 1 ? 'confirm' : 'members';
     drawAll();
   };
-  // 인재 육성: PvP 창 잠깐 숨김 → 보유 인재 상세 (레벨업·합성·장비) → 돌아오면 최신 정보로 다시 열기
+  // 카드 육성: PvP 창 잠깐 숨김 → 보유 카드 상세 (레벨업·합성·장비) → 돌아오면 최신 정보로 다시 열기
   const train = async uid => {
-    const S = window.VRStory; if (!S?.trainCard) return toast('인재 화면 없음');
+    const S = window.VRStory; if (!S?.trainCard) return toast('카드 화면 없음');
     const hid = [...document.querySelectorAll('.pvp-modal')]; hid.forEach(e => e.style.display = 'none');
     const back = async () => { hid.forEach(e => e.remove()); await open(); if ($('pvp-modal')) editDeck(slot, { sel, step, query, maxCost }); };
     const ran = await S.trainCard(uid, back, 'PvP 덱으로');
     if (!ran) hid.forEach(e => e.style.display = '');
   };
-  // 꾹 누르기 = 바로 인재 육성 · 짧게 = 카드 정보(덱 배치 / 인재 육성)
+  // 꾹 누르기 = 바로 카드 육성 · 짧게 = 카드 정보(덱 배치 / 카드 육성)
   const bindPick = () => m.querySelectorAll('.pvp-pick [data-u]').forEach(b => {
     let t = 0, long = false;
     const clear = () => { clearTimeout(t); t = 0; };
@@ -346,7 +346,7 @@ function editDeck(slot, keep) {
       <div class="pvp-ci-name">${esc(c.name)} <small>${GS[c.grade] || ''} · Lv${o.level || 1}${L.costCap ? ` · 💰${c.cost}` : ''}</small></div>
       <div class="pvp-ci-st"><span>⚔️ ${sc.ATK}</span><span>❤️ ${sc.HP}</span><span>🛡 ${sc.DEF}</span></div>
       ${sk ? `<div class="pvp-ci-sk">${sk}</div>` : ''}
-      <div class="pvp-acts"><button class="pvp-ghost" data-x>취소</button><button class="pvp-ghost pvp-train" data-train>🌱 인재 육성</button><button class="pvp-go" data-pick ${full ? 'disabled' : ''}>${on ? (BOSS && step === 'leader' ? '리더 ✔' : '빼기') : full ? (BOSS ? `${BOSS_MEMBERS[1]}/${BOSS_MEMBERS[1]}` : '5/5') : BOSS && step === 'leader' ? '👑 리더로 배치' : '덱 배치'}</button></div>`, 'pvp-sub pvp-top');
+      <div class="pvp-acts"><button class="pvp-ghost" data-x>취소</button><button class="pvp-ghost pvp-train" data-train>🌱 카드 육성</button><button class="pvp-go" data-pick ${full ? 'disabled' : ''}>${on ? (BOSS && step === 'leader' ? '리더 ✔' : '빼기') : full ? (BOSS ? `${BOSS_MEMBERS[1]}/${BOSS_MEMBERS[1]}` : '5/5') : BOSS && step === 'leader' ? '👑 리더로 배치' : '덱 배치'}</button></div>`, 'pvp-sub pvp-top');
     z.querySelector('[data-train]').onclick = () => { z.remove(); train(uid); };
     z.querySelector('[data-pick]').onclick = () => {
       if (BOSS) {

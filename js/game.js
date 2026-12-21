@@ -30,7 +30,7 @@ const Stats = {
 };
 
 // 카드 그림 대체는 js/img-fallback.js 가 맡는다. 여기선 없는 img/cards/<id>.webp 를 요청하지 않는다.
-let POOL = [], NPC = [], ARCADE_X = [];   // NPC: 스토리 적 전용 카드 · ARCADE_X: 아케이드에만 나오는 카드 (data/arcade_cards.csv — 인재 소환·탑·스토리·도감에는 없음)
+let POOL = [], NPC = [], ARCADE_X = [];   // NPC: 스토리 적 전용 카드 · ARCADE_X: 아케이드에만 나오는 카드 (data/arcade_cards.csv — 카드 소환·탑·스토리·도감에는 없음)
 const arcadeCardById = id => ARCADE_X.find(c => String(c.id) === String(id)) || null;
 const isNpc = c => !!c && /^(1|true|npc|y)$/i.test(String(c.npc || '').trim());
 
@@ -154,7 +154,7 @@ async function autoTurn() {
       if (typeof cutsceneWait === 'function') await cutsceneWait();
       while ((S.busy || autoBlocked()) && !S.over) await sleep(80);
       if (gen !== autoGen || !autoActive() || S.turn !== 'me') return;
-      if (S.me.manaPool) {   // 제한 마나 자동: 필수 인재 먼저, 그다음 낼 수 있는 가장 비싼 카드로 빈 칸 채우기
+      if (S.me.manaPool) {   // 제한 마나 자동: 필수 카드 먼저, 그다음 낼 수 있는 가장 비싼 카드로 빈 칸 채우기
         const can = affordable(), must = mustLeft(), c = can.find(x => must.includes(String(x.id))) || can.sort((a, b) => b.cost - a.cost)[0];
         if (c) { summon('me', c); await sleep(AI_DELAY()); continue; }
       }
@@ -316,7 +316,7 @@ async function startGame(story = null, at = null) {
       S.mustSummon = need.length ? { ids: need, by: need.length >= 2 ? 3 : 2 } : null;
       $('game').classList.add('story-pool');
       log(`💧 제한 마나 ${MP} · 회복 없음`, 'text-sky-300');
-      if (S.mustSummon) log(`📌 필수 인재 ${S.mustSummon.ids.map(id => S.me.hand.find(c => String(c.id) === id)?.name).join('·')}: 내 ${S.mustSummon.by}번째 턴이 끝나기 전에 소환해야 해요.`, 'text-amber-300');
+      if (S.mustSummon) log(`📌 필수 카드 ${S.mustSummon.ids.map(id => S.me.hand.find(c => String(c.id) === id)?.name).join('·')}: 내 ${S.mustSummon.by}번째 턴이 끝나기 전에 소환해야 해요.`, 'text-amber-300');
     } else { $('game').classList.remove('story-pool'); S.mustSummon = null; }
     if (!story && !ArcadeOpts.isDefault(ao)) log(`🎛️ 게임 설정: ${ArcadeOpts.summary(ao)}`, 'text-amber-300');
     if (at) log('📖 특강 · 확률 없음', 'text-fuchsia-300');
@@ -355,7 +355,7 @@ function storyMeInit(u, c) {
   if (story.leader && c.uid && c.uid === story.leader.uid && !p.field.some(x => x !== u && x.isLeader)) { u.isLeader = true; p.leaderSkill = story.leader; }
   const lv = +(story.meLevels?.[String(c.id)] || 0); while (u.level < Math.min(lv, RULES.LEVEL_MAX)) levelUpOnce(u); if (story.fullMp) u.mp = u.maxMp;   // 챕터 0: 내 카드 시작 레벨(party.battleLevels) · 시작 MP 가득
 }
-/** 제한 마나: 남은 필수 인재 (아직 소환 안 함) */
+/** 제한 마나: 남은 필수 카드 (아직 소환 안 함) */
 const mustLeft = () => S?.mustSummon ? S.mustSummon.ids.filter(id => !S.log.played.has(id)) : [];
 /** 제한 마나: 손패에서 지금 낼 수 있는 카드 */
 const affordable = () => (S.me.hand || []).filter(c => { try { return canSummon(c, S.me, S.ai).ok; } catch { return false; } });
@@ -1403,7 +1403,7 @@ function awakenCheck() {
   runFxQueue();
 }
 /** 턴 난입 아군 (story.joinAlly = { id, card, afterTurn, battleLevel, line }): 내 턴 afterTurn 번이 지난 뒤 내 턴 시작에 내 필드로 합류 (한 번).
- *  필드가 가득 차면 다음 내 턴에 다시 시도. 손패·출전 조건·필수 인재와 무관, 플레이 기록(played)에 넣지 않음 */
+ *  필드가 가득 차면 다음 내 턴에 다시 시도. 손패·출전 조건·필수 카드와 무관, 플레이 기록(played)에 넣지 않음 */
 function joinAllyCheck() {
   const J = S.story?.joinAlly;
   if (!J || S.allyJoined || S.myTurns < (J.afterTurn || 1)) return;
@@ -1474,7 +1474,7 @@ function endTurn() {
   selected = null; S.undo = null;
   endTurnXp(S.me); turnEnd(S.me);
   render();
-  if (S.mustSummon && S.myTurns >= S.mustSummon.by && mustLeft().length) { S.mustSummonMiss = mustLeft().map(id => S.me.hand.find(c => String(c.id) === id)?.name).filter(Boolean).join('·'); log(`📌 필수 인재 ${S.mustSummonMiss}을(를) ${S.mustSummon.by}턴 안에 소환하지 못했다!`, 'text-red-400'); return finish(false, 'mustsummon'); }
+  if (S.mustSummon && S.myTurns >= S.mustSummon.by && mustLeft().length) { S.mustSummonMiss = mustLeft().map(id => S.me.hand.find(c => String(c.id) === id)?.name).filter(Boolean).join('·'); log(`📌 필수 카드 ${S.mustSummonMiss}을(를) ${S.mustSummon.by}턴 안에 소환하지 못했다!`, 'text-red-400'); return finish(false, 'mustsummon'); }
   if (checkEnd() || checkTimeout()) return;
   startTurn('ai');
 }
@@ -2350,7 +2350,7 @@ function renderHero(who) {
   countTo($(`${who}-hp`), p.hp, max);
   { const bar = $(`${who}-hpbar`), w = Math.max(0, p.hp / max * 100) + '%'; bar.style.width = w;
     let g = bar.parentElement.querySelector('.hp-ghost'); if (!g) { g = document.createElement('div'); g.className = 'hp-ghost hud-ghost'; g.style.width = w; bar.parentElement.classList.add('hp-bar'); bar.parentElement.prepend(g); } g.style.width = w; }
-  $(`${who}-mana`).innerHTML = (p.manaPool ? `<b class="pool-mana">${p.mana}</b> / ${p.maxMana} <small class="pool-note">(충전 없음)</small>${(() => { const n = mustLeft().length; if (!n) return ''; const left = Math.max(0, S.mustSummon.by - S.myTurns + (S.turn === 'me' ? 1 : 0)); return ` <span class="pool-must">📌 필수 인재 소환까지 ${left}턴</span>`; })()}` : `${p.mana} / ${p.maxMana}`) + (p.accel ? ` ${ic('mana_accel', { cls: 'ui-ic-sm' })}+${RULES.MANA_PER_TURN + p.accel * RULES.ACCEL_BONUS}/턴` : '');
+  $(`${who}-mana`).innerHTML = (p.manaPool ? `<b class="pool-mana">${p.mana}</b> / ${p.maxMana} <small class="pool-note">(충전 없음)</small>${(() => { const n = mustLeft().length; if (!n) return ''; const left = Math.max(0, S.mustSummon.by - S.myTurns + (S.turn === 'me' ? 1 : 0)); return ` <span class="pool-must">📌 필수 카드 소환까지 ${left}턴</span>`; })()}` : `${p.mana} / ${p.maxMana}`) + (p.accel ? ` ${ic('mana_accel', { cls: 'ui-ic-sm' })}+${RULES.MANA_PER_TURN + p.accel * RULES.ACCEL_BONUS}/턴` : '');
   $(`${who}-deck`).textContent = p.deck.length;
   $(`${who}-handcount`).textContent = p.hand.length;
 }
@@ -2555,7 +2555,7 @@ if (!SORTS[handSort]) handSort = 'none';
 function sortedHand(hand) {
   const f = sortVal[handSort];
   const out = !f ? [...hand] : [...hand].sort((a, b) => (f(b) || 0) - (f(a) || 0) || (b.cost || 0) - (a.cost || 0));
-  // 필수 출전 인재(아직 안 낸 카드)는 정렬과 상관없이 맨 앞 — 나머지는 고른 정렬 그대로
+  // 필수 출전 카드(아직 안 낸 카드)는 정렬과 상관없이 맨 앞 — 나머지는 고른 정렬 그대로
   const must = new Set(mustLeft().map(String)); if (!must.size) return out;
   return [...out.filter(c => must.has(String(c.id))), ...out.filter(c => !must.has(String(c.id)))];
 }

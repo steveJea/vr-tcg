@@ -1,17 +1,17 @@
 // ===== 훈련소 1단계 (서버: supabase/camp.sql) =====
-// 인재를 칸에 넣어 두면 시간이 지나며 EXP 가 쌓임 (칸당 시간당 20 + 플레이어 Lv × 1.5, 최대 24시간, 상한 min(등급 최대, 플레이어 Lv − 5))
+// 카드를 칸에 넣어 두면 시간이 지나며 EXP 가 쌓임 (칸당 시간당 20 + 플레이어 Lv × 1.5, 최대 24시간, 상한 min(등급 최대, 플레이어 Lv − 5))
 // 마이페이지 [🏋️ 훈련소] 버튼 · 받을 EXP 가 있으면 빨간 점. 시간·EXP 는 전부 서버가 계산 (화면은 보여주기만)
 (() => {
   const G = ['NORMAL', 'RARE', 'HIGH RARE', 'SUPER RARE', 'ULTRA RARE', 'MYTHIC RARE', 'LEGENDARY RARE'];
   const GS = ['N', 'R', 'HR', 'SR', 'UR', 'MR', 'LR'], GC = ['#9ca3af', '#22c55e', '#3b82f6', '#a855f7', '#f59e0b', '#ef4444', '#ef4444'];
   const GCAP = [20, 30, 40, 50, 60, 70, 70];
-  const ERR = { 'slot locked': '아직 열지 않은 칸이에요', 'slot busy': '이미 인재가 있는 칸이에요', 'already training': '이미 훈련 중인 인재예요', 'not owned': '보유하지 않은 인재예요',
+  const ERR = { 'slot locked': '아직 열지 않은 칸이에요', 'slot busy': '이미 카드가 있는 칸이에요', 'already training': '이미 훈련 중인 카드예요', 'not owned': '보유하지 않은 카드예요',
     'at cap': '훈련소에서 올릴 수 있는 최대 레벨이에요', 'already open': '이미 열린 칸이에요', 'open previous': '앞 칸부터 열어 주세요', 'need level': '플레이어 레벨이 부족해요',
     'not enough gold': '골드가 부족해요', 'not enough gem': '심연석이 부족해요', 'not enough dust': '장비 가루가 부족해요', 'not enough soul': '각성자의 혼이 부족해요',
     'max camp level': '훈련소가 최대 레벨이에요', 'forge locked': '🔒 Lv20', 'forge busy': '연마소에 이미 장비가 있어요', 'max plus': '이미 +5 장비예요',
     'dojo locked': '도장이 아직 안 열렸어요', 'dojo max': '도장에서는 스킬 Lv7까지만 올릴 수 있어요', 'skill locked': '아직 배우지 않은 스킬이에요', 'invalid skill': '올릴 수 없는 스킬이에요', 'not done': '아직 끝나지 않았어요' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const errText = e => { const m = e?.message || String(e); for (const k in ERR) if (m.includes(k)) return ERR[k]; return '⚠️ ' + m; };
+  const errText = e => { const m = (e?.message || String(e)).replaceAll('인재', '카드'); for (const k in ERR) if (m.includes(k)) return ERR[k]; return '⚠️ ' + m; };
   const toast = t => { const el = document.createElement('div'); el.className = 'gem-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
   const fmt = n => Number(n || 0).toLocaleString('ko-KR');
   let st = null, owned = [], off = false, tick = 0;
@@ -43,7 +43,7 @@
   const thumbImg = (id, name) => `<img class="camp-th" src="${(window.cardThumb || (x => 'img/thumb/' + x + '.webp'))(id)}" alt="${esc(name)}" loading="lazy" onerror="this.style.visibility='hidden'">`;
   const RCL = ['n', 'r', 'hr', 'sr', 'ur', 'mr', 'lr'];
   const skCount = id => (window.TCG?.skillsOf?.(id) || []).length;
-  // 내 인재 화면과 같은 타일 (story.css 의 story-grid · story-card)
+  // 내 카드 화면과 같은 타일 (story.css 의 story-grid · story-card)
   const tile = (c, attrs, lvTxt, extra = '') => `<div class="story-owned" ${attrs}><div class="story-card story-own-tile rar-${RCL[c.g]}"><div class="story-card-img">${thumbImg(c.id, c.name)}${extra}</div><div class="story-card-name">${esc(String(c.name).replace(/^\[EX\d+\] /, ''))}</div><div class="story-own-lv">${lvTxt}</div></div></div>`;
   const css = document.createElement('style');
   css.textContent = `
@@ -246,7 +246,7 @@
     listCards();
   }
 
-  // 인재 고르기 (내 인재 화면과 같은 썸네일 그리드): 훈련 중·최대 레벨 인재 제외, 레벨 낮은 순. 비용 없음
+  // 카드 고르기 (내 카드 화면과 같은 썸네일 그리드): 훈련 중·최대 레벨 카드 제외, 레벨 낮은 순. 비용 없음
   function pick(slot) {
     const busy = new Set(st.slots.map(s => s.uid).filter(Boolean));
     const pool = owned.filter(c => !busy.has(c.uid) && (c.level || 1) < capOf(c)).sort((a, b) => (a.level || 1) - (b.level || 1) || b.g - a.g);

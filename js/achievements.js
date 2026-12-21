@@ -29,7 +29,8 @@
     if (it.unit) return `${n(v)}${it.unit}`;
     return n(v);
   }
-  function set(s) { if (s?.ok) { cache = s; paint(); } return cache; }
+  const fixTerm = v => Array.isArray(v) ? v.map(fixTerm) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'string' && ['name', 'title', 'desc', 'label'].includes(k) ? x.replaceAll('인재', '카드') : fixTerm(x)])) : v;   // 서버 문구의 옛 용어 '인재' → '카드'
+  function set(s) { if (s?.ok) { cache = fixTerm(s); paint(); } return cache; }
   async function status() {
     if (off) return null;
     try { return set(await rpc('achievements_status')); } catch (e) { console.warn('[ach]', e?.message); return null; }

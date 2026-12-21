@@ -85,8 +85,8 @@
     const el = document.createElement('div'); el.id = 'unlock-intro'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
     el.setAttribute('aria-labelledby','unlock-title');
     const box = document.createElement('div'); box.className = 'ul-box';
-    const h = document.createElement('h2'); h.id = 'unlock-title'; h.textContent = e.title;
-    const text = document.createElement('p'); text.textContent = e.text;
+    const h = document.createElement('h2'); h.id = 'unlock-title'; h.textContent = String(e.title ?? '').replaceAll('인재', '카드');   // 서버 문구의 옛 용어 '인재' → '카드'
+    const text = document.createElement('p'); text.textContent = String(e.text ?? '').replaceAll('인재', '카드');
     const reward = document.createElement('p'); reward.className = 'ul-rewards';
     const labels = {gold:'골드', blood:'순수한 피', soul:'혼', tickets:'프리미엄 소환권', boxes:'희귀 장비상자',sigil_boxes:'증표조각 선택상자'};
     reward.textContent = Object.entries(e.reward).map(([k,n])=>`${labels[k] || k} ${n.toLocaleString('ko-KR')}`).join(' · ');
@@ -107,7 +107,7 @@
       } catch (err) { done.disabled=go.disabled=false; toast(/Lv\d|intro locked/.test(err.message || '') ? '다시 확인해 주세요' : '잠시 후 다시 시도해 주세요'); }
     };
     if (e.action_done === false) {
-      done.textContent=e.key === 'tower' ? '한 판 도전' : '인재 고르기';
+      done.textContent=e.key === 'tower' ? '한 판 도전' : '카드 고르기';
       done.onclick=()=>{deferred.add(e.key);dismiss();routes[e.route]?.();};
       go.textContent='나중에';go.onclick=()=>{deferred.add(e.key);dismiss();};
     } else {done.onclick=()=>finish(false); go.onclick=()=>finish(true);}
