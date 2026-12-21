@@ -488,7 +488,7 @@
   </nav>
   <div id="main-menu-pop" class="main-pop hidden" role="dialog" aria-modal="true" aria-label="게임설정">
     <div class="main-pop-card gm-card">
-      <div class="flex items-center justify-between mb-3"><h2 class="main-pop-title">게임설정</h2><button class="main-pop-x" type="button" data-close-menu aria-label="닫기">✕</button></div>
+      <div class="main-pop-head flex items-center justify-between"><h2 class="main-pop-title">게임설정</h2><button class="main-pop-x" type="button" data-close-menu aria-label="닫기">✕</button></div>
       <div class="gm-grid">
         <button id="main-settings-open" class="gm-btn" type="button"><img src="img/ui/v2/icon_settings.webp" alt=""><span>설정</span></button>
         <button id="main-help" class="gm-btn" type="button"><img src="img/ui/v2/icon_help.webp" alt=""><span>도움말</span></button>
@@ -501,18 +501,18 @@
         <button id="main-link-kakao" class="gm-btn" type="button" data-gm-nobattle hidden data-clarity-mask="true"><img src="img/ui/v2/icon_kakao.svg" alt=""><span>카카오 연결</span></button>
         <button id="main-link-x" class="gm-btn" type="button" data-gm-nobattle hidden data-clarity-mask="true"><img src="img/ui/v2/icon_x.svg" alt=""><span>X 연결</span></button>
         <button id="main-link-naver" class="gm-btn" type="button" data-gm-nobattle hidden data-clarity-mask="true"><img src="img/ui/v2/icon_naver.svg" alt=""><span>네이버 연결</span></button>
-        <button id="main-logout" class="gm-btn hidden" type="button" data-gm-nobattle data-clarity-mask="true"><img src="img/ui/login.webp" alt=""><span>로그아웃</span></button>
         <button id="main-coupon-open" class="gm-btn" type="button" aria-haspopup="dialog"><b class="gm-q" aria-hidden="true">🎁</b><span>쿠폰 입력</span></button>
         <button id="main-inquiry-open" class="gm-btn" type="button" aria-haspopup="dialog"><img src="img/ui/chat.webp" alt=""><span>문의하기</span></button>
         <button id="main-pwa-install" class="gm-btn" type="button" hidden><b class="gm-q" aria-hidden="true"><img src="img/ui/add_home.webp" alt="" class="ui-ic"></b><span>홈 화면에 추가</span></button>
       </div>
+      <div class="gm-danger-zone"><button id="main-logout" class="gm-btn hidden" type="button" data-gm-nobattle data-clarity-mask="true"><img src="img/ui/login.webp" alt=""><span>로그아웃</span></button></div>
       <nav id="settings-legal-links" class="legal-links" aria-label="서비스 정책"><a href="/terms.html" target="_blank" rel="noopener noreferrer">이용약관</a><a href="/privacy.html" target="_blank" rel="noopener noreferrer">개인정보처리방침</a><a href="/about.html" target="_blank" rel="noopener noreferrer">서비스 소개</a><a href="/shop-info.html" target="_blank" rel="noopener noreferrer">상품 안내</a><a href="/age.html" target="_blank" rel="noopener noreferrer">연령 확인 (19+)</a></nav>
       <div id="gm-foot" class="gm-foot"></div>
     </div>
   </div>
   <div id="main-settings-pop" class="main-pop hidden" role="dialog" aria-modal="true" aria-labelledby="main-settings-title">
     <div class="main-pop-card">
-      <div class="flex items-center justify-between mb-3"><h2 id="main-settings-title" class="main-pop-title">설정</h2><button class="main-pop-x" type="button" data-close-settings aria-label="닫기">✕</button></div>
+      <div class="main-pop-head flex items-center justify-between"><h2 id="main-settings-title" class="main-pop-title">설정</h2><button class="main-pop-x" type="button" data-close-settings aria-label="닫기">✕</button></div>
       <div class="set-row"><span class="set-label"><img src="img/ui/opening.webp" alt="" class="ui-ic"> 공격 연출 스킵</span><button id="main-skip" class="set-toggle" type="button" role="switch" aria-checked="false" aria-label="공격 연출 스킵">OFF</button></div>
       <div class="set-row"><span class="set-label"><img src="img/ui/sound_on.webp" alt="" class="ui-ic" id="main-sound-ic"> 배경음악</span><button id="main-sound" class="set-toggle" type="button" role="switch" aria-checked="true" aria-label="배경음악">ON</button></div>
       <div class="set-row"><span class="set-label">🔔 효과음</span><button id="main-se" class="set-toggle" type="button" role="switch" aria-checked="true" aria-label="효과음">ON</button></div>
@@ -527,7 +527,7 @@
       <div id="ga-consent-settings" data-clarity-mask="true"></div>
       <div id="consent-settings" class="hidden" data-clarity-mask="true"></div>
       <div id="withdraw-settings" data-clarity-mask="true"></div>
-      <button class="main-btn w-full" style="margin-top:36px" type="button" data-close-settings>닫기</button>
+      <div class="main-pop-foot"><button class="main-btn w-full" type="button" data-close-settings>닫기</button></div>
     </div>
   </div>
 </section>

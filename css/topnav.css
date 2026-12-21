@@ -9,7 +9,7 @@
      cur_abyss_48/128_v1 · cur_stamina_48/128_v1  심연석·행동력 아이콘 (JS)    · 못 읽으면 🔮 🔋
      lv_badge_frame_v1.webp (120x40)          Lv 배지 바탕 · profile_ring_v1.webp (128) 로비 프로필 테두리
    새 그림이 오면 _v2 로 올리고 이 파일·js/topnav.js ART 표의 이름만 바꾸면 됨 */
-:root { --tnb-r1: 48px; --tnb-r2: 30px; --tnb-h: calc(var(--tnb-r1) + var(--tnb-r2) + env(safe-area-inset-top)); --tnb-gold: #f5c96a; --tnb-ink: #170f0c;
+:root { --tnb-r1: 50px; --tnb-r2: 32px; --tnb-h: calc(var(--tnb-r1) + var(--tnb-r2) + env(safe-area-inset-top)); --tnb-gold: #f5c96a; --tnb-ink: #170f0c;
   --tnb-bg: linear-gradient(#22160f, #170f0c); --tnb-line: linear-gradient(90deg, transparent, #8a6a2f 12%, #f5c96a 50%, #8a6a2f 88%, transparent);
   --tnb-btn: radial-gradient(#2a1b12, #140c08); --tnb-chip: rgba(0, 0, 0, .55); }
 @media (min-width: 768px) { :root { --tnb-r1: 56px; --tnb-r2: 0px; } }
@@ -21,7 +21,7 @@
 .tnb-l { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tnb-r { display: flex; justify-content: flex-end; gap: 6px; }
 .tnb-t { margin: 0; font-size: 17px; font-weight: 800; color: var(--tnb-gold); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; text-shadow: 0 1px 0 #000; max-width: 52vw; }
-.tnb-btn { position: relative; width: 36px; height: 36px; flex: none; padding: 0; border-radius: 50%; border: 1.5px solid #8a6a2f; background: var(--tnb-btn); color: var(--tnb-gold);
+.tnb-btn { position: relative; width: 44px; height: 44px; flex: none; padding: 0; border-radius: 50%; border: 1.5px solid #8a6a2f; background: var(--tnb-btn); color: var(--tnb-gold);
   display: grid; place-items: center; font-size: 18px; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tnb-btn:active { transform: scale(.94); } .tnb-btn[hidden] { display: none; }
 .tnb-btn img { width: 24px; height: 24px; object-fit: contain; } .tnb-em { font-size: 18px; line-height: 1; }
@@ -32,8 +32,8 @@
 .tnb-acct { min-width: 0; } .tnb-acct[hidden] { display: none; }
 #vr-tnb .acct-box { min-width: 0; } #vr-tnb .acct-chip { max-width: 100%; }
 #vr-tnb .acct-login { padding: 4px 10px; font-size: 12px; min-height: 0; }
-.tnb-r2 { height: var(--tnb-r2); display: flex; align-items: center; gap: 5px; padding: 0 8px 4px; overflow: hidden; }
-.tnb-sp { flex: 1; }
+.tnb-r2 { height: var(--tnb-r2); max-width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 6px 4px; overflow: hidden; }
+.tnb-sp { flex: 1 1 0; min-width: 0; }
 .tnb-chip { height: 24px; flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 0 3px 0 5px; border-radius: 12px; background: var(--tnb-chip); border: 1px solid #5a4422;
   font-size: 12px; font-weight: 700; color: #f3e6c8; white-space: nowrap; line-height: 1; font-family: inherit; }
 .tnb-chip[hidden] { display: none; }
@@ -44,7 +44,14 @@ button.tnb-chip { cursor: pointer; }
 .tnb-lv { color: var(--tnb-gold); padding: 0 8px; }
 .tnb-st small { opacity: .6; font-weight: 600; } .tnb-st em { font-style: normal; font-size: 10px; color: #9cd3ff; margin-left: 3px; font-variant-numeric: tabular-nums; }   /* 390에서 줄바꿈 없이 한 줄 */
 .tnb-st.low b { color: #fca5a5; }
-@media (max-width: 374px) { .tnb-chip { padding: 0 2px 0 4px; gap: 2px; font-size: 11px; } .tnb-r2 { gap: 3px; padding: 0 5px 4px; } .tnb-st small { display: none; } .tnb-lv { padding: 0 6px; } }
+@media (max-width: 420px) {
+  .tnb-r2 { gap: 2px; padding: 0 4px 4px; }
+  .tnb-chip { padding: 0 1px 0 2px; gap: 2px; font-size: 11px; height: 26px; flex: 0 1 auto; min-width: 0; font-variant-numeric: tabular-nums; }
+  .tnb-chip img, .tnb-ici { width: 14px; height: 14px; }
+  .tnb-plus, .tnb-plus .tnb-ici { width: 16px; height: 16px; }
+  .tnb-st small { display: none; }
+  .tnb-lv { padding: 0 6px; height: 26px; font-size: 10.5px; }
+}
 @media (min-width: 768px) {
   #vr-tnb { display: flex; align-items: center; height: calc(var(--tnb-r1) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 12px 0; }
   .tnb-r1 { flex: 1; display: flex; padding: 0; min-width: 0; } .tnb-t { text-align: left; max-width: none; font-size: 19px; } .tnb-r { order: 3; margin-left: 8px; }
@@ -104,3 +111,12 @@ body.tnb-on.tnb-hidden.vr-story-focus .vr-page, body.tnb-on.tnb-hidden.vr-story-
 
 /* 행동력 + (드링크로 채우기) */
 .tnb-st-plus { display: inline-flex; align-items: center; margin-left: 3px; padding: 0; background: none; border: 0; cursor: pointer; line-height: 0; }
+
+/* 모바일 360px 4종 재화바 넘침 방지 + 행동력 칩 전체 터치 + TEST 배지 겹침 방지 */
+.tnb-st { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tnb-st-plus { background: none; border: 0; padding: 0; display: inline-grid; place-items: center; cursor: pointer; }
+@media (max-width: 420px) {
+  .tnb-chip { border-width: 0 6px; border-image-width: 0 6px; padding: 0 1px; }
+  .tnb-lv { padding: 0 6px; }
+}
+body:has(#vr-test-badge) .tnb-t { padding-top: 7px; font-size: 16px; }

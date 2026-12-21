@@ -77,7 +77,10 @@ function modal(id, html, cls = '') {
   old?.remove();
   const m = document.createElement('div'); m.id = id; m.className = `pvp-modal ${cls}`;
   m.innerHTML = `<div class="pvp-panel" role="dialog">${html}</div>`;
-  m.addEventListener('click', e => { if ((e.target === m && !m.classList.contains('vr-in-page')) || e.target.closest('[data-x]')) m.remove(); });
+  const kill = () => { document.removeEventListener('keydown', onKey); m.remove(); };
+  const onKey = e => { if (e.key === 'Escape' && m.isConnected && !m.classList.contains('vr-in-page')) { e.stopPropagation(); kill(); } };
+  document.addEventListener('keydown', onKey);
+  m.addEventListener('click', e => { if ((e.target === m && !m.classList.contains('vr-in-page')) || e.target.closest('[data-x]')) kill(); });
   document.body.appendChild(m);
   const pg = PAGES[id]; if (pg && window.VRPages && (id === 'pvp-modal' || inPvp())) window.VRPages.host(pg[0], pg[1], m, null, null, id === 'pvp-edit' ? () => !!editBack?.() : null);   // 실패하면 예전 팝업
   return m;
@@ -182,7 +185,7 @@ async function claimTier() {
   }
   if (!rewards.length) return;
   window.VRPlayer?.wallet?.(true);
-  modal('pvp-claim', rewards.map(r => `<div class="pvp-claim"><div class="pvp-claim-t">${r.tier ? (tierBy(r.tier) || TIERS[0]).label : `🏅 ${r.rank}위`}</div><small>지난 시즌</small><div class="pvp-rw big">${rwHtml(r.reward)}</div></div>`).join('') +
+  modal('pvp-claim', '<button class="pvp-x" data-x aria-label="닫기">✕</button>' + rewards.map(r => `<div class="pvp-claim"><div class="pvp-claim-t">${r.tier ? (tierBy(r.tier) || TIERS[0]).label : `🏅 ${r.rank}위`}</div><small>지난 시즌</small><div class="pvp-rw big">${rwHtml(r.reward)}</div></div>`).join('') +
     '<div class="pvp-acts"><button class="pvp-go" data-x>확인</button></div>', 'pvp-sub');
 }
 /** VS 연출 (~1.5초 · 탭하면 넘김 · 연출 끄기면 생략) */

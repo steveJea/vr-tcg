@@ -14,12 +14,11 @@
   if (typeof window !== 'undefined') window.VRCompany = COMPANY;
 
   var s=document.currentScript;
-  var css='#intro-foot{width:100%;font:10px/1.5 system-ui,"Malgun Gothic","Noto Sans KR",sans-serif;color:rgba(255,255,255,.7);text-align:center;padding:4px 10px calc(8px + env(safe-area-inset-bottom));word-break:keep-all;position:relative;z-index:2}'+
-  '#intro-foot .mf-biz{margin:0 0 2px}#intro-foot .mf-biz span{white-space:normal}'+
-  '#intro-foot .mf-biz span:not(:last-child)::after{content:" · ";white-space:pre;opacity:.7}'+
+  var css='#intro-foot{width:100%;font:11px/1.55 system-ui,"Malgun Gothic","Noto Sans KR",sans-serif;color:rgba(255,255,255,.7);text-align:center;padding:4px 10px calc(8px + env(safe-area-inset-bottom));word-break:keep-all;position:relative;z-index:2}'+
+  '#intro-foot .mf-biz{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 6px;margin:0 0 3px}#intro-foot .mf-biz span{white-space:nowrap}#intro-foot .mf-biz span.mf-addr{white-space:normal;word-break:keep-all}'+
   '#intro-foot .mf-legal{display:none}'+
   '#intro-foot a{color:rgba(255,232,180,.9);text-decoration:underline;text-underline-offset:2px}'+
-  '#intro-foot .mf-copy{margin:2px 0 0;font-size:9px;opacity:.75}'+
+  '#intro-foot .mf-copy{margin:2px 0 0;font-size:10px;opacity:.8}'+
   '@media (min-width:768px){#intro-foot .mf-biz span{white-space:nowrap}}';
   var st=document.createElement('style');st.textContent=css+(s&&s.getAttribute('data-css')||'');document.head.appendChild(st);
 
@@ -28,7 +27,7 @@
       '<span>상호 '+COMPANY.name+'</span>'+
       '<span>대표자 '+COMPANY.ceo+'</span>'+
       '<span>사업자등록번호 '+COMPANY.brn+'</span>'+
-      '<span>주소 '+COMPANY.address+'</span>'+
+      '<span class="mf-addr">주소 '+COMPANY.address+'</span>'+
       '<span>전화 <a href="tel:'+COMPANY.phone+'">'+COMPANY.phone+'</a></span>'+
       '<span>통신판매업신고번호 '+mailOrder+'</span></div>'+
       '<div class="mf-copy">Copyright © '+new Date().getFullYear()+' <a href="https://www.entincode.co.kr" target="_blank" rel="noopener noreferrer">Ent.INCODE</a> All Rights Reserved.</div>';

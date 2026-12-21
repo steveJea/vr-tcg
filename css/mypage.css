@@ -4,7 +4,7 @@
 .mp-panel{width:100%;max-width:560px;max-height:calc(100vh - 24px);overflow-y:auto;background:#120f1d;border:1px solid rgba(245,201,106,.45);border-radius:18px;color:#fde68a;padding:14px}
 .mp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .mp-title{font-weight:900;font-size:18px}
-.mp-x{background:none;border:0;color:#fde68a;font-size:20px;cursor:pointer}
+.mp-x{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:20px;cursor:pointer;flex:none}
 .mp-who{display:flex;align-items:center;gap:10px;margin-bottom:10px;color:#fff}
 .mp-av{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:top}
 .mp-sec{margin-top:14px}.mp-sec h3{font-weight:800;font-size:14px;margin-bottom:6px;color:#f5c96a}
@@ -63,8 +63,9 @@
 .mp-fav{position:absolute;right:3px;top:18px;color:#facc15;font-size:12px;text-shadow:0 0 3px #000;line-height:0}.mp-fav img,.mp-fav .ui-ic{width:14px;height:14px}
 
 /* 재화: 큰 아이콘 + 숫자만 */
-.mp-wallet{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}
-.mp-cur{flex-direction:column;justify-content:center;gap:4px;padding:10px 4px;text-align:center}
+.mp-wallet{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mp-cur{flex-direction:column;justify-content:center;gap:4px;padding:10px 6px;text-align:center;min-width:0}
+.mp-cur b{margin-left:0;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .mp-cur b{margin:0;font-size:14px}.mp-cur-ic{font-size:34px;line-height:1}.mp-cur-ic .ui-ic,.mp-cur-ic img{width:44px!important;height:44px!important}
 /* 스토리: 현재 챕터 · 페이즈 (스토리 화면 챕터 카드처럼) → 누르면 스토리 맵 */
 .mp-story{grid-column:1/-1;position:relative;display:block;aspect-ratio:16/7;border-radius:12px;overflow:hidden;border:1px solid rgba(245,201,106,.45);text-align:left;color:#fff}
@@ -84,3 +85,7 @@
 
 /* 전적 칸 = 버튼 (아케이드·탑·갤러리로 이동) */
 button.mp-stat{font:inherit;text-align:left;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}button.mp-stat:active{background:rgba(255,255,255,.12)}
+
+/* 마이페이지 상단 버튼(친구·꾸미기·닉네임 변경) 터치 영역 확보 */
+.mp-who{flex-wrap:wrap;gap:6px}
+.mp-cosmo,.mp-nick-edit,.mp-who button{min-height:40px;padding:6px 12px}

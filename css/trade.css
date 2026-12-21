@@ -3,7 +3,7 @@
 .tr-pop{position:relative;width:min(420px,100%);max-height:90vh;display:flex;flex-direction:column;background:#141418;border:1px solid #3f3f46;border-radius:16px;color:#fff}
 .tr-pop.wide{width:min(560px,100%)}.tr-pop.small{width:min(320px,100%)}
 .tr-in{overflow-y:auto;padding:14px 14px 12px}
-.tr-x{position:absolute;top:8px;right:10px;font-size:16px;opacity:.7;z-index:2}
+.tr-x{position:absolute;top:6px;right:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-size:18px;opacity:1;z-index:4}
 .tr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 28px 10px 0;font-size:15px}
 .tr-head.sm{margin:12px 0 6px;font-size:13px}.tr-head span{font-size:12px;opacity:.8;display:flex;gap:4px}
 .tr-tabs{display:flex;gap:6px;margin-bottom:10px}.tr-tabs button{flex:1;padding:7px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:700;font-size:13px}.tr-tabs .on{background:#f59e0b;color:#000}
@@ -214,3 +214,15 @@ body.vr-battle-on #gn-btn,body.vr-story-dlg #gn-btn{display:none}
 
 /* 마켓 카드: 올린 사람 닉네임 */
 .tr-gc-seller{display:block;margin-top:2px;font-size:10px;font-weight:700;color:#fde68a;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 거래소 모바일 UI/UX 개선: 헤더 버튼 줄바꿈 방지 · 접이식 필터 · 칩 터치 영역 */
+.tr-head{flex-wrap:wrap}
+.tr-head .tr-btn{white-space:nowrap;min-height:38px;padding:7px 10px}
+.tr-tabs button{min-height:40px}
+.tr-fbar{display:flex;gap:6px;align-items:center}
+.tr-fbar .tr-q{flex:1;min-width:0;min-height:40px}
+.tr-ftog-btn{flex:none;white-space:nowrap;min-height:40px;padding:0 12px}
+.tr-fbody{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+@media (max-width:639px){.tr-filter:not(.open) .tr-fbody{display:none}}
+@media (min-width:640px){.tr-ftog-btn{display:none}}
+.tr-fchips button,.tr-sort button{min-height:38px;padding:7px 11px}
