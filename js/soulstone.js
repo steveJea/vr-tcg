@@ -1,6 +1,6 @@
 // ===== 영혼석 (서버: supabase/soulstone_shop_staging.sql) =====
 // · 상점 안 '영혼석 상점' 탭: 영혼석으로 혼·재화 구매(soulstone_buy) + 혼 결합(soul_combine)
-// · 뽑기 결과: 최대 EX 인재가 또 나와 영혼석으로 바뀐 카드 밑에 "영혼석 +N" (soulstone_pulls)
+// · 뽑기 결과: 최대 EX 카드가 또 나와 영혼석으로 바뀐 카드 밑에 "영혼석 +N" (soulstone_pulls)
 // · 메인·스토리 허브 작은 배너 → 상점 영혼석 탭
 // SQL 실행 전(함수 없음)에는 탭·배너가 숨고 결과 화면도 그대로.
 (() => {
@@ -13,7 +13,7 @@
   const isMissing = e => /PGRST202|PGRST205|42883|42P01|Could not find|does not exist/i.test(`${e?.code} ${e?.message}`);
   const ERR = { 'not enough soulstone': '영혼석이 부족해요', 'not enough souls': '혼이 부족해요', 'weekly limit': '이번 주 구매 횟수를 다 썼어요', 'monthly limit': '이번 달 구매 횟수를 다 썼어요',
     'rate limited': '잠시 후 다시 시도해 주세요', 'invalid item': '없는 상품이에요', 'login required': '로그인이 필요해요' };
-  const errText = e => { const m = String(e?.message || e); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : m.slice(0, 80); };
+  const errText = e => { const m = String(e?.message || e).replaceAll('인재', '카드'); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : m.slice(0, 80); };
   const toast = t => window.VRGem?.toast?.(t) || 0;
   const ask = t => window.VRAsk ? window.VRAsk(t) : Promise.resolve(confirm(t));
   const req = () => (crypto?.randomUUID?.() || `${Date.now()}${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);

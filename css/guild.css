@@ -216,7 +216,7 @@ img.gi{position:static!important;inset:auto!important;display:inline-block;width
 .wr-mesign{margin-top:6px}.wr-mesign.on{background:linear-gradient(90deg,#166534,#15803d)}
 .gd-qt{all:unset;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;gap:4px;align-self:flex-start}.gd-qt i{font-style:normal;opacity:.7;font-size:15px;line-height:1}.gd-qt:hover,.gd-qt:active{color:#fcd34d}
 
-/* 인재 대여 */
+/* 카드 대여 */
 .gd-lrow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:4px 0 10px}
 .gd-lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;max-height:46vh;overflow-y:auto;margin:4px 0 10px}
 .gd-lc{position:relative;display:flex;flex-direction:column;align-items:center;width:74px;padding:3px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.25);font-size:11px}

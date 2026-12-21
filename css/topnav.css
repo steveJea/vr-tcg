@@ -58,7 +58,7 @@ button.tnb-chip { cursor: pointer; }
 body.tnb-on .vr-page-head { display: none; }
 body.tnb-on .vr-page { padding-top: var(--tnb-h); }
 body.tnb-on > #story-screen { padding-top: var(--tnb-h); }
-/* 스토리·탑·영입: 뒤로·제목·레벨 칸은 바로, 화면 전용 버튼(내 인재·인연·영입·덱·출석·우편)은 본문 맨 위 칩 줄로 */
+/* 스토리·탑·영입: 뒤로·제목·레벨 칸은 바로, 화면 전용 버튼(내 카드·인연·영입·덱·출석·우편)은 본문 맨 위 칩 줄로 */
 body.tnb-on #story-screen .story-top .story-back, body.tnb-on #story-screen .story-top #q-home, body.tnb-on #story-screen .story-top .story-top-title,
 body.tnb-on #story-screen .story-top .th-lv, body.tnb-on #story-screen .story-top [data-vr-player], body.tnb-on #story-screen .story-top [data-mailbtn] { display: none !important; }
 body.tnb-on #story-screen .story-top { justify-content: flex-start; gap: 6px; flex-wrap: wrap; min-height: 0; }

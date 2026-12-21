@@ -349,7 +349,7 @@ body:has(#ga-consent-banner) #intro .intro-body { padding-bottom: calc(76px + 17
 .ch-shortcuts-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
 .ch-shortcuts-label { font-weight: 800; font-size: .78rem; color: #fde7b0; letter-spacing: .06em; }
 #ch-shortcuts .main-story-hub { position: static; flex: none; }
-/* 소환(인재영입) 배너와 같은 한 장·화살표·0.3초 밀림 */
+/* 소환(카드 소환) 배너와 같은 한 장·화살표·0.3초 밀림 */
 .ch-shortcuts-wrap { position: relative; width: 100%; }
 .ch-shortcuts-vp { overflow: hidden; border-radius: 18px; touch-action: pan-y; }
 .ch-shortcuts-track { display: flex; gap: 0; will-change: transform; }

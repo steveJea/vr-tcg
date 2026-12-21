@@ -8,7 +8,7 @@
   const SEEN_KEY = u => `vrGnSeen:${u}`;
   const FOCUS_GAP = 60000, NAV_GAP = 2000;
   let last = null, off = false, list = [], unseen = false, uid = null, seen = 0, lastPollAt = 0, inFlight = false, homeHooked = false;
-  const cardName = id => (window.VRStory?.api?.card?.(id) || window.TCG?.cardById?.(id))?.name || '인재';
+  const cardName = id => (window.VRStory?.api?.card?.(id) || window.TCG?.cardById?.(id))?.name || '카드';
   const ago = t => { const s = Math.max(0, (Date.now() - new Date(t)) / 1000); return s < 60 ? '방금' : s < 3600 ? `${Math.floor(s / 60)}분 전` : s < 86400 ? `${Math.floor(s / 3600)}시간 전` : `${Math.floor(s / 86400)}일 전`; };
   const loadSeen = u => { try { return Math.max(0, +localStorage.getItem(SEEN_KEY(u)) || 0); } catch { return 0; } };
   const saveSeen = (u, id) => { try { if (u && id) localStorage.setItem(SEEN_KEY(u), String(id)); } catch {} };
