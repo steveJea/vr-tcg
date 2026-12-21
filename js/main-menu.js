@@ -47,7 +47,7 @@
         if (!src) { v.classList.add('hidden'); v.removeAttribute('src'); return; }
         if (v.getAttribute('src') !== src) {
           if (poster) { v.poster = poster; v.classList.remove('hidden'); }   // 포스터 먼저 → 영상. 실패하면 배경 이미지
-          v.preload = 'auto'; v.src = src; v.onerror = () => v.classList.add('hidden'); v.oncanplay = () => v.classList.remove('hidden'); v.play().catch(() => {}); } };
+          v.preload = 'metadata'; v.onerror = () => { v.classList.add('hidden'); v.removeAttribute('src'); }; v.oncanplay = () => v.classList.remove('hidden'); v.src = src; v.play().catch(() => {}); } };
       pick(); mq.addEventListener?.('change', pick);
     } catch {}
   }
@@ -152,7 +152,7 @@
   gear.addEventListener('click', e => { e.stopPropagation(); toggle(); });
   pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('[data-close-menu]')) return close(); if (e.target.closest('.gm-btn')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.classList.contains('hidden')) close(); });
-  $('main-settings-open').addEventListener('click', () => setTimeout(() => window.VRSettings?.open(), 0));
+  $('main-settings-open').addEventListener('click', () => setTimeout(() => window.VRSettings?.open({ fromMenu: true }), 0));
   $('main-tutorial').addEventListener('click', () => { const go = (n = 0) => window.TCG?.POOL?.length ? window.HowTo?.Tutorial.start() : n < 50 && setTimeout(() => go(n + 1), 200); go(); });
 
   // --- 튜토리얼: 계정 레벨 5 미만 ---

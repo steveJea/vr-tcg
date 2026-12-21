@@ -137,10 +137,12 @@
         L.innerHTML = `<div class="tr-filter"><input type="search" class="tr-input tr-q" placeholder="🔍 이름으로 찾기" value="${esc(mF.q)}" aria-label="이름 검색">
             <div class="tr-fchips" role="group" aria-label="종류">${[['all', '전체'], ['card', '카드'], ['gear', '장비']].map(([k, lb]) => `<button data-ftype="${k}" class="${mF.type === k ? 'on' : ''}">${lb}</button>`).join('')}</div>
             <div class="tr-fchips tr-fgr" role="group" aria-label="등급">${['N', 'R', 'HR', 'SR', 'UR', 'MR', 'LR'].map(g => `<button data-fgr="${g}" class="g-${g} ${mF.gr.has(g) ? 'on' : ''}">${g}</button>`).join('')}</div>
-            <div class="tr-fchips"><button data-fbuy class="tr-fbuy ${mF.buy ? 'on' : ''}">${I('buy_now')} 즉시 구매만</button><button data-fwant class="tr-fbuy ${mF.want ? 'on' : ''}">🎯 내 물건을 원하는 글</button></div></div>
+            <div class="tr-fchips"><button data-fbuy class="tr-fbuy ${mF.buy ? 'on' : ''}">${I('buy_now')} 즉시 구매만</button><button data-fwant class="tr-fbuy ${mF.want ? 'on' : ''}">🎯 내 물건을 원하는 글</button></div></div></div>
           <div class="tr-sort" role="group" aria-label="정렬">${Object.entries(SORT).map(([k, [lb]]) => `<button data-sort="${k}" class="${k === mSort ? 'on' : ''}">${lb}</button>`).join('')}</div>
           <div class="tr-grid">${'<div class="tr-gc ui-skel"></div>'.repeat(4)}</div><div class="tr-more-w"></div>`;
-        const G = L.querySelector('.tr-grid'), M = L.querySelector('.tr-more-w'); let mineSet = myIds();
+        const G = L.querySelector('.tr-grid'), M = L.querySelector('.tr-more-w');
+        const fWrap = L.querySelector('.tr-filter'), fBtn = L.querySelector('[data-ftog]');
+        if (fBtn && fWrap) fBtn.onclick = () => { const on = fWrap.classList.toggle('open'); fBtn.setAttribute('aria-expanded', String(on)); }; let mineSet = myIds();
         const gIdx = l => Math.max(0, ...(l.cards || []).map(c => GO.indexOf(gradeOf(c.id))), ...(l.gear || []).map(g => (defOf(g.def_id || g.def)?.tier || 0) - 2));
         const cardHTML = l => { const c0 = (l.cards || [])[0], g0 = !c0 && (l.gear || [])[0], d = g0 && defOf(g0.def_id || g0.def), m0 = c0 && cardOf(c0.id), cnt = (l.cards?.length || 0) + (l.gear?.length || 0);
           const secs = (new Date(l.expires_at) - Date.now()) / 1000, gr = GO[Math.min(GO.length - 1, gIdx(l))];
