@@ -9,7 +9,9 @@ import { OAUTH_PROVIDERS, profileSeed, hasIdentity, oauthRequest, discoverOAuthP
 const SUPABASE_URL = config.supabaseUrl;
 const SUPABASE_ANON = config.anonKey;
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
-const REDIRECT = location.hostname === 'tcg.mbbs.kr' ? 'https://tcg.mbbs.kr/' : location.origin + location.pathname;
+const REDIRECT_BASE = location.hostname === 'tcg.mbbs.kr' ? 'https://tcg.mbbs.kr/' : location.origin + location.pathname;
+// 원스토어 TWA 표시는 로그인 뒤에도 유지 (저장된 값은 ?market=onestore 로 들어왔을 때만 생김)
+const REDIRECT = (() => { try { return sessionStorage.getItem('vr_market') === 'onestore' ? REDIRECT_BASE + '?market=onestore' : REDIRECT_BASE; } catch { return REDIRECT_BASE; } })();
 
 // 클라우드에 동기화할 localStorage 키 (전적 + 설정)
 const STATS_KEY = 'vrTcgStats.v1';

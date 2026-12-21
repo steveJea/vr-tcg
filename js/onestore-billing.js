@@ -54,9 +54,13 @@ function detectMarket() {
   }
 }
 
-function isAvailable() {
-  if (window.VRPlayBilling?.available === true) return false;
+// 원스토어 앱 여부. 구글 플레이 결제 감지 결과와 무관하게 market=onestore 만 본다.
+function isOneStore() {
   return detectMarket();
+}
+
+function isAvailable() {
+  return isOneStore();
 }
 
 function buildPayIntentUrl(sku, nonce) {
@@ -253,6 +257,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
 
 window.VROneStoreBilling = {
   detect: detectMarket,
+  isOneStore,
   prepareOrders,
   checkout,
   recover,
