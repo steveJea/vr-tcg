@@ -19,7 +19,7 @@
     'no such player': '그런 닉네임이 없어요', 'rename cooldown': '이름은 30일에 한 번', 'boss active': '보스가 활동 중이에요', 'not heir': '승계 순서가 아니에요', 'too long': '글자 수가 너무 많아요', 'bad word': '쓸 수 없는 말이 있어요', expired: '만료된 요청이에요' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n = v => Number(v || 0).toLocaleString('ko-KR');
-  const errText = e => { const m = String(e?.message || e); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? (k === 'cooldown' ? `⏳ ${m.replace(/.*cooldown until/, '')} 이후 가입 가능` : ERR[k]) : m.slice(0, 60); };
+  const errText = e => { const m = String(e?.message || e).replaceAll('인재', '카드'); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? (k === 'cooldown' ? `⏳ ${m.replace(/.*cooldown until/, '')} 이후 가입 가능` : ERR[k]) : m.slice(0, 60); };
   async function rpc(name, args) {
     const m = window.__GUILD_MOCK; if (m) return m(name, args);
     const c = window.VRCloud, sb = c?.sb; if (!sb || !c?.user) throw new Error('login required');
@@ -166,8 +166,8 @@
     m.querySelector('[data-kick]')?.addEventListener('click', async () => { if (await window.VRAsk(`${x.name} 을(를) 추방할까요? 72시간 동안 다시 들어올 수 없어요`) && await act('guild_kick', { p_user: x.user_id }, '추방했어요')) m.remove(); });
   }
   const gearName = g => window.VRGear?.shopName?.(g) || (g?.sigil ? `증표 조각 ×${g.sigil.n}` : g?.gear_box ? `${['', '낡은', '일반', '고급', '희귀', '영웅'][g.gear_box.tier]} 장비 상자` : g?.dust ? `장비 가루 ×${g.dust}` : '');
-  // ---- 인재 대여 (guild_lend.sql): 내 인재 3명 등록 · 조직원 인재 하루 1명 12시간 (원주인 레벨) · 스토리·시련의 탑에서만 ----
-  const LERR = { 'already borrowed today': '오늘은 이미 빌렸어요 (내일 다시)', 'joined too recently': '조직에 들어온 지 24시간이 지나야 빌릴 수 있어요', 'level too low': '계정 Lv.10부터 빌릴 수 있어요', 'already own card': '이미 가진 인재는 빌릴 수 없어요', 'own card': '내 인재는 빌릴 수 없어요', 'not lendable': '지금은 빌릴 수 없는 인재예요', 'not guildmate': '같은 조직원만 빌릴 수 있어요', 'too many': '최대 3명까지 등록할 수 있어요', 'not owned': '내 인재만 등록할 수 있어요' };
+  // ---- 카드 대여 (guild_lend.sql): 내 카드 3명 등록 · 조직원 카드 하루 1명 12시간 (원주인 레벨) · 스토리·시련의 탑에서만 ----
+  const LERR = { 'already borrowed today': '오늘은 이미 빌렸어요 (내일 다시)', 'joined too recently': '조직에 들어온 지 24시간이 지나야 빌릴 수 있어요', 'level too low': '계정 Lv.10부터 빌릴 수 있어요', 'already own card': '이미 가진 카드는 빌릴 수 없어요', 'own card': '내 카드는 빌릴 수 없어요', 'not lendable': '지금은 빌릴 수 없는 카드예요', 'not guildmate': '같은 조직원만 빌릴 수 있어요', 'too many': '최대 3명까지 등록할 수 있어요', 'not owned': '내 카드만 등록할 수 있어요' };
   const lerr = e => { const m = String(e?.message || e); const k = Object.keys(LERR).find(x => m.includes(x)); return k ? LERR[k] : /function|does not exist/.test(m) ? '🔒 대여' : errText(e); };
   const left = t => { const ms = Math.max(0, new Date(t) - Date.now()), m = Math.ceil(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
   const lcard = (id, lv, sub = '', attr = '', cls = '') => `<button class="gd-lc ${cls}" ${attr}><img src="${cardThumb(id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>Lv.${lv | 0}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
@@ -181,11 +181,11 @@
   async function lendPop() {
     let L; try { L = await rpc('guild_lend_status'); } catch (e) { return toast(lerr(e)); }
     const nm = id => window.VRStory?.api?.card?.(id)?.name || '';
-    const m = subPop('lend', '🤝 인재 대여', `<div class="gd-h big">${gi('tile_lend', '🤝')} 인재 대여</div>
-      <div class="gd-h">📥 빌린 인재</div>${L.loan ? `<div class="gd-lrow">${lcard(L.loan.card_id, L.loan.snap?.level, `${esc(L.loan.lender_name)} · ${left(L.loan.expires_at)} 남음`)}<small class="gd-lnote">${esc(nm(L.loan.card_id))} · 스토리·시련의 탑 출전 고르기에서 [대여]로 써요</small></div>`
+    const m = subPop('lend', '🤝 카드 대여', `<div class="gd-h big">${gi('tile_lend', '🤝')} 카드 대여</div>
+      <div class="gd-h">📥 빌린 카드</div>${L.loan ? `<div class="gd-lrow">${lcard(L.loan.card_id, L.loan.snap?.level, `${esc(L.loan.lender_name)} · ${left(L.loan.expires_at)} 남음`)}<small class="gd-lnote">${esc(nm(L.loan.card_id))} · 스토리·시련의 탑 출전 고르기에서 [대여]로 써요</small></div>`
         : `<div class="gd-lnote">${L.borrowed_today ? '오늘 대여 완료' : `하루 1명 · ${L.hours}시간 동안 · 원주인 레벨 그대로`}</div>`}
-      <div class="gd-h">📤 내 대여 인재 <small>${L.mine.length}/${L.max} · 빌려줄 때마다 ${LOYI}${L.reward} (하루 3번)</small></div><div class="gd-lrow">${L.mine.map(x => lcard(x.id, x.level)).join('')}<button class="gd-lc add" data-lset>✏️<small>바꾸기</small></button></div>
-      <div class="gd-h">🤝 조직원 인재</div>${L.others.length ? '<div data-sb></div>' : ''}<div class="gd-lgrid" data-og></div>`, 'wide');
+      <div class="gd-h">📤 내 대여 카드 <small>${L.mine.length}/${L.max} · 빌려줄 때마다 ${LOYI}${L.reward} (하루 3번)</small></div><div class="gd-lrow">${L.mine.map(x => lcard(x.id, x.level)).join('')}<button class="gd-lc add" data-lset>✏️<small>바꾸기</small></button></div>
+      <div class="gd-h">🤝 조직원 카드</div>${L.others.length ? '<div data-sb></div>' : ''}<div class="gd-lgrid" data-og></div>`, 'wide');
     L.others.forEach((x, i) => { x._i = i; x.uid = x.uid || ''; });
     const drawO = () => { const g = m.querySelector('[data-og]'), y = g.scrollTop, T = window.VRStory?.sortTool;
       paintSort(m.querySelector('[data-sb]'), drawO);
@@ -203,7 +203,7 @@
     const T = window.VRStory?.sortTool;
     const draw = () => { m.querySelector('[data-cnt]').textContent = `${sel.length}/${L.max}`; const g = m.querySelector('[data-g]'), y = g.scrollTop;
       paintSort(m.querySelector('[data-sb]'), draw);
-      g.innerHTML = (T ? T.sort(list, lendSortSt) : list).map(o => lcard(o.id, o.level, sel.includes(o.uid) ? '✔ 등록' : '', `data-u="${o.uid}"`, sel.includes(o.uid) ? 'on' : '')).join('') || '<div class="gd-lnote">스토리 인재가 없어요</div>'; g.scrollTop = y;
+      g.innerHTML = (T ? T.sort(list, lendSortSt) : list).map(o => lcard(o.id, o.level, sel.includes(o.uid) ? '✔ 등록' : '', `data-u="${o.uid}"`, sel.includes(o.uid) ? 'on' : '')).join('') || '<div class="gd-lnote">스토리 카드가 없어요</div>'; g.scrollTop = y;
       g.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { const u = b.dataset.u; if (sel.includes(u)) sel = sel.filter(x => x !== u); else if (sel.length < L.max) sel.push(u); else return toast(`최대 ${L.max}명`); draw(); }); };
     draw();
     m.querySelector('[data-save]').onclick = async () => { try { await rpc('guild_lend_set', { p_uids: sel }); toast('📤 저장했어요'); m.remove(); lendPop(); } catch (e) { toast(lerr(e)); } };
@@ -254,7 +254,7 @@
     boss: () => window.VRStory?.openMap?.(),
     tower: () => window.VRQuest?.open?.(), draw: () => window.VRStory?.openShop?.(), levelup: () => window.VRStory?.openCards?.(),
     pvp_win: () => window.VRPvp?.open?.(), raid: () => window.VRRaid?.open?.(), checkin: 'rally' };
-  const qt = q => QGO[q.event] ? `<button class="gd-qt" data-go="${esc(q.event)}">${esc(q.label)}<i>›</i></button>` : `<b>${esc(q.label)}</b>`;
+  const qt = q => QGO[q.event] ? `<button class="gd-qt" data-go="${esc(q.event)}">${esc(String(q.label ?? '').replaceAll('인재', '카드'))}<i>›</i></button>` : `<b>${esc(String(q.label ?? '').replaceAll('인재', '카드'))}</b>`;
   // 스토리 화면(이어하기·소환·카드)은 페이지가 아니라 조직 페이지 밑에 깔림 → 하단 메뉴처럼 페이지를 다 닫고 연다 (예전: 조직 홈만 보였음)
   const QSTORY = new Set(['phase', 'stamina', 'boss', 'draw', 'levelup', 'tower']);   // 탑도 하단 메뉴처럼
   function qGo(m, ev) { const g = QGO[ev]; if (!g) return; m.remove(); if (g === 'rally') return rallyPop();
@@ -327,12 +327,12 @@
   document.addEventListener('click', e => { if (e.target.closest('[data-guild-open]')) { e.preventDefault(); window.VRMyPage?.close?.(); open(); } });
   const mount = () => { const b = document.getElementById('main-guild'); if (b) b.addEventListener('click', () => { if (window.VRCloud?.user || window.__GUILD_MOCK) open(); }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
-  // 대여 알림: 내 인재를 누가 빌렸으면 한 번 보여 줌 (게임 시작 로그인 후 · 조직 홈 열 때). SQL(guild_lend_notice.sql) 전이면 조용히 건너뜀
+  // 대여 알림: 내 카드를 누가 빌렸으면 한 번 보여 줌 (게임 시작 로그인 후 · 조직 홈 열 때). SQL(guild_lend_notice.sql) 전이면 조용히 건너뜀
   let noticeBusy = false;
   async function lendNotices() {
     if (noticeBusy || window.__GUILD_MOCK || !window.VRCloud?.user) return; noticeBusy = true;
     try { const L = await rpc('guild_lend_notices'); if (Array.isArray(L) && L.length) {
-      const nm = id => window.VRStory?.api?.card?.(id)?.name || '인재';
+      const nm = id => window.VRStory?.api?.card?.(id)?.name || '카드';
       const m = pop(`<div class="gd-h big">${gi('tile_lend', '🤝')} 대여 알림</div><div class="gd-lnl">${L.map(x => `<div class="gd-ln"><img src="${cardThumb(x.card_id)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span><b>${esc(x.borrower_name)}</b>님이 <b>${esc(nm(x.card_id))}</b>를 빌렸어요${x.reward ? ` · ${LOYI} 충성 +${n(x.reward)}` : ' · 오늘 대여 보상(3번)은 다 받았어요'}</span></div>`).join('')}</div>`);
       void m; } } catch {} finally { noticeBusy = false; }
   }

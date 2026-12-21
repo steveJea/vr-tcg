@@ -64,8 +64,8 @@
     player_xp: { src: 'player_xp.webp', alt: '플레이어 경험치' },
     level_up: { src: 'level_up.webp', alt: '레벨업' },
     ticket: { src: 'ticket.webp', alt: '프리미엄 소환권' },
-    gacha: { src: 'gacha.webp', alt: '인재영입' },
-    my_cards: { src: 'my_cards.webp', alt: '보유 인재' },
+    gacha: { src: 'gacha.webp', alt: '카드 소환' },
+    my_cards: { src: 'my_cards.webp', alt: '보유 카드' },
     sweep: { src: 'sweep.webp', alt: '소탕' },
     reward: { src: 'reward.webp', alt: '보상' },
     stat_point: { src: 'stat_point.webp', alt: '스탯 포인트' },
@@ -374,7 +374,7 @@
     "✦": "skill_mark"
   };
   const norm = s => s.replace(/\uFE0F/g, '');
-  // 자동 교체 표 = EMOJI(예전 표) + EMOJI2. 예전엔 EMOJI2 만 봐서 소환 제목 '🎴 인재 영입' 같은 글자가 이모지로 남았음 (2026-11-04)
+  // 자동 교체 표 = EMOJI(예전 표) + EMOJI2. 예전엔 EMOJI2 만 봐서 소환 제목 '🎴 카드 소환' 같은 글자가 이모지로 남았음 (2026-11-04)
   // 뜻이 여러 개라 일부러 이모지로 두는 것(⚡✨★⏩☆)은 빼고, 이름이 같으면 EMOJI2 우선
   // 📜 스토리/전투기록/조직기록, 💎 등급안내/다이아티어/심연석 폴백도 자동교체하지 않음 (호출부에서 icon/cur로 연결)
   // 🔥 불속성·🩸 출혈은 자동교체 유지. 각성자의 혼·순수한 피는 VRIcon.cur('soul'|'blood')

@@ -16,7 +16,7 @@ const RW = { loyalty: gi('cur_loyalty', '🩸'), gold: gi('cur_gold', '🪙'), g
 const rwTxt = rw => Object.entries(rw || {}).filter(([k, v]) => RW[k] && v).map(([k, v]) => `<span>${RW[k]}${n(v)}</span>`).join('');
 const ROLE_ORDER = ['def', 'atk', 'mid', 'boss', 'etc'];
 const ERR = { 'reward verification pending': '지급 보류', 'not in guild': '조직에 들어가야 해요', 'not allowed': '권한이 없어요', 'signup closed': '신청 기간이 아니에요', 'need members': '조직원 10명 이상 필요해요', 'not entered': '이번 시즌 참가 명단에 없어요 (조직 레벨 3부터 자동 참가)', 'roster locked': '시즌 중엔 아지트(14번)만 바꿀 수 있어요', 'battle hours': '전투 시간(09~23시)에는 배치를 바꿀 수 없어요',
-  'defense locked': '방어 덱은 시즌 중 못 바꿔요', 'same card': '1·2번 덱에 같은 인재는 안 돼요', 'card not owned': '덱 인재를 다시 골라 주세요', 'duplicate card': '같은 인재는 한 명만', 'deck size': '덱은 1~5장',
+  'defense locked': '방어 덱은 시즌 중 못 바꿔요', 'same card': '1·2번 덱에 같은 카드는 안 돼요', 'card not owned': '덱 카드를 다시 골라 주세요', 'duplicate card': '같은 카드는 한 장만', 'deck size': '덱은 1~5장',
   'not battle time': '전투 시간은 09:00~23:00', 'no match': '오늘 경기가 없어요', 'match ended': '오늘 경기는 끝났어요', 'not in roster': '전쟁 명단에 없어요', 'ajit destroyed': '내 아지트가 무너져 공격할 수 없어요',
   'no attacks': '오늘 공격 5회를 다 썼어요', 'already destroyed': '이미 무너진 아지트', 'target busy': '다른 조직원이 공격 중', 'defense first': '방어조 5곳을 먼저 무너뜨리세요', 'no attack deck': '공격 덱을 먼저 정하세요',
   'deck dead': '이 공격 덱은 모두 쓰러졌어요', 'bad slot': '없는 칸이에요', 'no battle': '전투 기록을 찾을 수 없어요', 'already finished': '이미 끝난 전투예요', 'not member': '우리 조직원이 아니에요 (탈퇴했을 수 있어요)', 'bad deck': '덱 종류가 잘못됐어요', 'not found': '전투 기록을 찾을 수 없어요',
@@ -39,7 +39,7 @@ function slotLockReason(s, slot) {
   return slot === 14 ? '' : '시즌 중엔 아지트(14번)만 바꿀 수 있어요 · 다음 경기부터 적용';
 }
 const canSlot = (s, slot) => !slotLockReason(s, slot);
-const errText = e => { const m = String(e?.message || e); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : m.slice(0, 60); };
+const errText = e => { const m = String(e?.message || e).replaceAll('인재', '카드'); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : m.slice(0, 60); };
 async function rpc(name, args) {
   const m = window.__WAR_MOCK; if (m) return m(name, args);
   const c = window.VRCloud, sb = c?.sb; if (!sb || !c?.user) throw new Error('login required');
@@ -86,7 +86,7 @@ const PH = { soon: '시즌 준비 (배치 가능)', signup: '배치 기간', liv
 const hpPct = cards => { let a = 0, b = 0; for (const o of cards || []) { const c = warCard({ ...snapshotOf(o), uid: 'x', hp: null }, card); if (!c) continue; b += c.HP; a += o.hp == null ? c.HP : Math.min(c.HP, +o.hp); } return b ? a / b * 100 : 0; };
 
 let S = null, M = null, tab = 'enemy', U = { signed: [], me_signed: false, cards: {} };
-/** 리더 얼굴 (war_ui · guild4_ui.sql). 없으면 덱 첫 인재 */
+/** 리더 얼굴 (war_ui · guild4_ui.sql). 없으면 덱 첫 카드 */
 const face = (uid, fb) => { const id = (uid && U.cards?.[uid]) || fb; return id ? `${IMG}${id}.webp` : ''; };
 let X = {};   // war_meta: 조직 레벨 · 내 전쟁 덱 비었는지
 async function readUi() {
@@ -220,7 +220,7 @@ async function deckPop(initial=null, resume=null) {
  let summary;
  try{summary=await window.VRStory?.summary?.();}catch(e){if(m.isConnected&&visiblePage(c))toast(errText(e));m.remove();return;}
  if(!m.isConnected||!visiblePage(c)){m.remove();return;}
- if(!summary?.ok){m.remove();toast('스토리 인재가 필요해요');return;}
+ if(!summary?.ok){m.remove();toast('스토리 카드가 필요해요');return;}
  const owned=summary.owned||[], byUid=new Map(owned.map(o=>[o.uid,o]));
  let kind=WAR_DECKS.includes(initial)?initial:null, selected=[], busy=false, query='',cap='',sort='power';
  const finish=()=>{m.remove();if(visiblePage(c))resume?.();};
@@ -229,7 +229,7 @@ async function deckPop(initial=null, resume=null) {
  async function save(uids,k=kind) {
   if(busy||!visiblePage(c)||!m.isConnected)return;
   const lock=deckLock(S,k,c.uid);if(lock)return toast(lock);
-  const problem=uids.length?draftProblem(uids,owned,S.decks?.[pairedDeck(k)]||[]):k.endsWith('1')?'기본 덱은 인재를 선택하세요':'';
+  const problem=uids.length?draftProblem(uids,owned,S.decks?.[pairedDeck(k)]||[]):k.endsWith('1')?'기본 덱은 카드를 선택하세요':'';
   if(problem)return toast(problem);
   busy=true;draw();
   try{const r=await rpc('war_set_deck',{p_kind:k,p_uids:uids});if(!samePage(c))return;S.decks=r.decks;
@@ -242,8 +242,8 @@ async function deckPop(initial=null, resume=null) {
   const grid=m.querySelector('.wr-owned');if(!grid)return;
   const paired=new Set((S.decks?.[pairedDeck(kind)]||[]).map(o=>String(o.id))), lock=deckLock(S,kind,c.uid);
   const list=pickPool(owned,selected,card,query,cap,sort);
-  grid.innerHTML=list.map(o=>{const on=selected.includes(o.uid), blocked=paired.has(String(o.id));return `<article class="wr-owned-card ${on?'on':''}"><button type="button" data-pick="${esc(o.uid)}" aria-pressed="${on}" ${lock||blocked||busy?'disabled':''} title="${esc(blocked?deckLabel(pairedDeck(kind))+' 사용 중':o.name||card(o.id)?.name||o.id)}"><img src="${cardThumb(o.id)}" alt="" loading="lazy"><b>${esc(o.name||card(o.id)?.name||o.id)}</b><span>Lv.${o.level||1} · COST ${+card(o.id)?.cost||0}</span>${on?`<i>${selected.indexOf(o.uid)+1}</i>`:blocked?'<i>🔒</i>':''}</button><button type="button" class="wr-card-info" data-own-info="${esc(o.uid)}" aria-label="${esc(o.name||o.id)} 상세">ⓘ</button></article>`;}).join('')||'<div class="rd-empty">인재 없음</div>';
-  grid.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(busy||deckLock(S,kind,c.uid))return;const uid=b.dataset.pick;if(selected.includes(uid))selected=selected.filter(u=>u!==uid);else if(selected.length<5)selected.push(uid);else return toast('최대 5명');drawPool();});
+  grid.innerHTML=list.map(o=>{const on=selected.includes(o.uid), blocked=paired.has(String(o.id));return `<article class="wr-owned-card ${on?'on':''}"><button type="button" data-pick="${esc(o.uid)}" aria-pressed="${on}" ${lock||blocked||busy?'disabled':''} title="${esc(blocked?deckLabel(pairedDeck(kind))+' 사용 중':o.name||card(o.id)?.name||o.id)}"><img src="${cardThumb(o.id)}" alt="" loading="lazy"><b>${esc(o.name||card(o.id)?.name||o.id)}</b><span>Lv.${o.level||1} · COST ${+card(o.id)?.cost||0}</span>${on?`<i>${selected.indexOf(o.uid)+1}</i>`:blocked?'<i>🔒</i>':''}</button><button type="button" class="wr-card-info" data-own-info="${esc(o.uid)}" aria-label="${esc(o.name||o.id)} 상세">ⓘ</button></article>`;}).join('')||'<div class="rd-empty">카드 없음</div>';
+  grid.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{if(busy||deckLock(S,kind,c.uid))return;const uid=b.dataset.pick;if(selected.includes(uid))selected=selected.filter(u=>u!==uid);else if(selected.length<5)selected.push(uid);else return toast('최대 5장');drawPool();});
   grid.querySelectorAll('[data-own-info]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(!visiblePage(c))return;const o=byUid.get(b.dataset.ownInfo),raw=window.VRStory?.save?.owned?.find(x=>x.uid===o?.uid);if(raw){const view=window.VRStory.api?.statsOf?.(raw);if(view){const geared=window.VRGearCore&&window.VRGear?.ready?window.VRGearCore.applyGear(view,window.VRGear.forCard(raw.id),'war'):view;window.TCG?.showCardInfo?.(geared,{power:true,level:raw.level});detailOwner=c.root;return;}}if(o)inspectCard(o);});
   const count=m.querySelector('[data-count]');if(count)count.textContent=`${selected.length}/5`;
   const ok=m.querySelector('[data-save]');if(ok)ok.disabled=busy||!!lock||!!draftProblem(selected,owned,S.decks?.[pairedDeck(kind)]||[]);
@@ -258,7 +258,7 @@ async function deckPop(initial=null, resume=null) {
    panel.querySelectorAll('[data-release]').forEach(b=>b.onclick=async()=>{const k=b.dataset.release;if(busy)return;if(!await window.VRAsk(`${deckLabel(k)}을 해제할까요?`))return;if(m.isConnected&&visiblePage(c))await save([],k);});
   }else{
    const lock=deckLock(S,kind,c.uid);
-   panel.innerHTML=`<button class="gd-x" data-x aria-label="닫기">${gi('ic_close','✕')}</button><div class="rd-pt">${deckLabel(kind)} <b data-count></b></div><div class="wr-deck-tools"><input data-search type="search" placeholder="이름 검색" aria-label="인재 이름 검색"><input data-cap type="number" min="0" step="1" placeholder="COST 이하" aria-label="최대 COST"><select data-sort aria-label="인재 정렬"><option value="power">전투력순</option><option value="cost">COST순</option><option value="level">레벨순</option><option value="name">이름순</option></select></div><div class="wr-deck-presets"><button type="button" data-top ${lock||busy?'disabled':''}>전투력 상위 5명</button><select data-preset aria-label="저장 덱 가져오기" ${lock||busy?'disabled':''}><option value="">저장 덱 가져오기</option>${(summary.decks||[]).map((d,i)=>`<option value="${i}">${esc(d.name)}</option>`).join('')}</select></div><div class="wr-owned"></div><div class="wr-deck-actions"><button type="button" data-reset ${lock||busy?'disabled':''}>선택 해제</button><button type="button" data-cancel ${busy?'disabled':''}>취소</button><button type="button" data-save>저장</button></div>`;
+   panel.innerHTML=`<button class="gd-x" data-x aria-label="닫기">${gi('ic_close','✕')}</button><div class="rd-pt">${deckLabel(kind)} <b data-count></b></div><div class="wr-deck-tools"><input data-search type="search" placeholder="이름 검색" aria-label="카드 이름 검색"><input data-cap type="number" min="0" step="1" placeholder="COST 이하" aria-label="최대 COST"><select data-sort aria-label="카드 정렬"><option value="power">전투력순</option><option value="cost">COST순</option><option value="level">레벨순</option><option value="name">이름순</option></select></div><div class="wr-deck-presets"><button type="button" data-top ${lock||busy?'disabled':''}>전투력 상위 5장</button><select data-preset aria-label="저장 덱 가져오기" ${lock||busy?'disabled':''}><option value="">저장 덱 가져오기</option>${(summary.decks||[]).map((d,i)=>`<option value="${i}">${esc(d.name)}</option>`).join('')}</select></div><div class="wr-owned"></div><div class="wr-deck-actions"><button type="button" data-reset ${lock||busy?'disabled':''}>선택 해제</button><button type="button" data-cancel ${busy?'disabled':''}>취소</button><button type="button" data-save>저장</button></div>`;
    const input=panel.querySelector('[data-search]');input.value=query;const apply=()=>{query=input.value;drawPool();};input.oninput=e=>{if(!e.isComposing)apply();};input.oncompositionend=apply;
    const max=panel.querySelector('[data-cap]');max.value=cap;max.oninput=()=>{cap=max.value;drawPool();};
    const order=panel.querySelector('[data-sort]');order.value=sort;order.onchange=()=>{sort=order.value;drawPool();};

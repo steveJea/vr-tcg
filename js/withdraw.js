@@ -92,7 +92,7 @@ function openOv(html, { lock = true } = {}) {
   return ov;
 }
 
-const LOSS = `<ul class="wd-lost"><li>보유 인재·카드·덱·장비·훈련소 기록</li><li>골드·심연석·소환권 등 재화</li><li>스토리·아케이드·PvP·조직 진행과 전적</li><li>유료 구매 상품은 환불되지 않아요</li></ul>`;
+const LOSS = `<ul class="wd-lost"><li>보유 카드·덱·장비·훈련소 기록</li><li>골드·심연석·소환권 등 재화</li><li>스토리·아케이드·PvP·조직 진행과 전적</li><li>유료 구매 상품은 환불되지 않아요</li></ul>`;
 
 function accountIntro(st) {
   if (st?.scheduled) {

@@ -1,5 +1,5 @@
 // ===== 거래 게시판 💱 (화면) — 서버: supabase/trade_board.sql =====
-// 게시판 목록 · 글 상세 · 판매 글 올리기 · 제안(인재·장비·드링크·골드) · 내 글(수락·거절·조건 거절·내리기) · 내 제안(취소)
+// 게시판 목록 · 글 상세 · 판매 글 올리기 · 제안(카드·장비·드링크·골드) · 내 글(수락·거절·조건 거절·내리기) · 내 제안(취소)
 // 팝업은 바깥 누르면 닫힘, 돈·물건이 움직이는 동작은 모두 확인 후. SQL 없으면 "준비 중"
 (() => {
   const IMG = '/img/bt_img/';
@@ -12,21 +12,21 @@
   const ERR = {
     'no buy price': '즉시 구매가가 없는 글이에요', 'price changed': '가격이 바뀌었어요. 글을 다시 열어 주세요', 'buy one currency': '즉시 구매가는 드링크나 골드 중 하나만 정할 수 있어요',
     'login required': '로그인이 필요해요', 'trade level': '계정 Lv.15부터 거래할 수 있어요', 'trade account age': '가입 7일 뒤부터 거래할 수 있어요',
-    'nothing to trade': '올릴 인재나 장비를 골라 주세요', 'nothing to offer': '제안할 것을 하나 이상 넣어 주세요', 'too many items': '한쪽에 최대 5개까지예요',
+    'nothing to trade': '올릴 카드나 장비를 골라 주세요', 'nothing to offer': '제안할 것을 하나 이상 넣어 주세요', 'too many items': '한쪽에 최대 5개까지예요',
     'too many listings': '열린 판매 글이 너무 많아요 (최대 5개)', 'too many offers': '대기 중인 제안이 너무 많아요', 'listing full': '이 글은 제안이 꽉 찼어요',
     'already offered': '이 글에는 이미 제안했어요. 고치려면 취소 후 다시', 'reoffer cooldown': '거절된 글에는 24시간 뒤에 다시 제안할 수 있어요',
     'own listing': '내 글에는 제안할 수 없어요', 'listing closed': '이미 끝난 글이에요', 'listing not found': '글을 찾을 수 없어요',
-    'offer closed': '이미 끝난 제안이에요', 'offer not found': '제안을 찾을 수 없어요', 'gold not allowed': '🪙 SR 이상 인재·영웅 장비가 끼면 골드는 쓸 수 없어요',
+    'offer closed': '이미 끝난 제안이에요', 'offer not found': '제안을 찾을 수 없어요', 'gold not allowed': '🪙 SR 이상 카드·영웅 장비가 끼면 골드는 쓸 수 없어요',
     'price too high': '가격 범위보다 많아요', 'price too low': '가격 범위보다 적어요', 'escrow limit': '보관 한도를 넘어요',
     'not enough drink': '🥤 거래 가능한 드링크가 부족해요 (귀속 드링크는 못 써요)', 'not enough gold': '🪙 골드가 부족해요',
-    'card bound': '🔗 귀속 인재는 거래할 수 없어요', 'card locked': '🔒 잠긴 인재예요', 'cannot trade leader': '👑 리더는 올릴 수 없어요',
-    'card not owned': '이 인재가 없어요', 'gear not owned': '이 장비가 없어요', 'gear locked': '🔒 잠긴 장비예요', 'gear equipped': '장착 중인 장비는 먼저 해제해 주세요',
+    'card bound': '🔗 귀속 카드는 거래할 수 없어요', 'card locked': '🔒 잠긴 카드예요', 'cannot trade leader': '👑 리더는 올릴 수 없어요',
+    'card not owned': '이 카드가 없어요', 'gear not owned': '이 장비가 없어요', 'gear locked': '🔒 잠긴 장비예요', 'gear equipped': '장착 중인 장비는 먼저 해제해 주세요',
     'gear not tradable': '전설·심연 장비는 거래할 수 없어요', 'resale cooldown': '거래로 받은 물건은 72시간 뒤에 다시 올릴 수 있어요',
     'daily trade limit': '오늘 거래 한도를 다 썼어요', 'same partner limit': '같은 상대와는 7일에 3번까지예요', 'no condition': '거절 조건을 넣어 주세요',
-    'nothing to reject': '거절할 제안을 골라 주세요', 'duplicate card': '같은 인재를 두 번 골랐어요', 'duplicate gear': '같은 장비를 두 번 골랐어요', 'invalid amount': '수량을 확인해 주세요', 'too many wants': '원하는 물건은 5개까지예요', 'direct only': '🤝 지정 거래는 받는 사람만 응할 수 있어요', 'target cannot trade': '상대가 아직 거래할 수 없어요 (Lv.15 · 가입 7일)', 'invalid target': '거래 상대를 다시 골라 주세요', 'too many direct': '같은 상대에게 열린 지정 거래는 3개까지예요', 'want required': '드링크만 보낼 땐 받을 물건을 하나 이상 골라 주세요', 'want not met': '받을 물건을 전부 내야 해요', 'drink too low': '드링크가 너무 적어요 (받을 물건 등급별 최소 이상)', 'grade gap': '등급 차이가 너무 커요 (1단계까지)', 'invalid want': '원하는 물건을 다시 골라 주세요',
+    'nothing to reject': '거절할 제안을 골라 주세요', 'duplicate card': '같은 카드를 두 번 골랐어요', 'duplicate gear': '같은 장비를 두 번 골랐어요', 'invalid amount': '수량을 확인해 주세요', 'too many wants': '원하는 물건은 5개까지예요', 'direct only': '🤝 지정 거래는 받는 사람만 응할 수 있어요', 'target cannot trade': '상대가 아직 거래할 수 없어요 (Lv.15 · 가입 7일)', 'invalid target': '거래 상대를 다시 골라 주세요', 'too many direct': '같은 상대에게 열린 지정 거래는 3개까지예요', 'want required': '드링크만 보낼 땐 받을 물건을 하나 이상 골라 주세요', 'want not met': '받을 물건을 전부 내야 해요', 'drink too low': '드링크가 너무 적어요 (받을 물건 등급별 최소 이상)', 'grade gap': '등급 차이가 너무 커요 (1단계까지)', 'invalid want': '원하는 물건을 다시 골라 주세요',
     'cancel limit': '오늘 제안 취소가 너무 많아요. 내일 다시 제안할 수 있어요', 'drink send limit': '🥤 오늘 보낼 수 있는 드링크 양을 넘어요', 'drink recv limit': '🥤 오늘 받을 수 있는 드링크 양을 넘어요'
   };
-  const errText = m => { m = String(m || ''); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : /trade_|schema cache|Could not find/.test(m) ? '🔒 거래소' : `⚠️ ${m.slice(0, 60)}`; };
+  const errText = m => { m = String(m || '').replaceAll('인재', '카드'); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : /trade_|schema cache|Could not find/.test(m) ? '🔒 거래소' : `⚠️ ${m.slice(0, 60)}`; };
   const MISSING = /schema cache|Could not find the function|does not exist|PGRST202/;
   async function rpc(fn, args, quiet) {   // quiet: 서버에 함수가 없으면(SQL 실행 전) 토스트 없이 'missing'
     const mk = window.__TRADE_MOCK; if (mk) { try { return await mk(fn, args); } catch (e) { if (quiet && MISSING.test(e.message)) return 'missing'; toast(errText(e.message)); return null; } }
@@ -84,9 +84,9 @@
   const cardOf = id => S()?.card?.(id) || window.TCG?.cardById?.(id) || null;
   const gradeOf = id => GRADE[cardOf(id)?.grade] || '?';
   const defOf = id => window.VRGear?._defs?.()?.[id] || null;
-  // 인재 등급 1단계 규칙 (서버 _trade_check_grade_gap 과 같음): 인재를 주는 쪽은 받는 인재 중 가장 높은 등급보다 1단계 아래까지. 한쪽이라도 인재가 없으면 검사 안 함
+  // 카드 등급 1단계 규칙 (서버 _trade_check_grade_gap 과 같음): 카드를 주는 쪽은 받는 카드 중 가장 높은 등급보다 1단계 아래까지. 한쪽이라도 카드가 없으면 검사 안 함
   const GRANK = { N: 0, R: 1, HR: 2, SR: 3, UR: 4, MR: 5, LR: 6 };
-  // 장비 등급 → 인재 등급 대응 (서버 _trade_gear_rank 와 같음): 낡은·일반·고급 = N·R(0) · 희귀 = HR(2) · 영웅 = SR(3)
+  // 장비 등급 → 카드 등급 대응 (서버 _trade_gear_rank 와 같음): 낡은·일반·고급 = N·R(0) · 희귀 = HR(2) · 영웅 = SR(3)
   const gearRank = t => t == null ? null : t <= 3 ? 0 : t === 4 ? 2 : t === 5 ? 3 : null;
   const maxR = rs => { const r = (rs || []).filter(v => v != null); return r.length ? Math.max(...r) : null; };
   const gapR = (give, recv) => { const g = maxR(give), r = maxR(recv); return g != null && r != null && g < r - 1; };
@@ -96,9 +96,10 @@
   const gearIcon = d => d ? `img/gear/${d.slot === 'acc' ? 'accessory' : d.slot}_${d.tier}_${d.id.split('_')[2]}.webp` : '';
   const cardKey = id => ({ N: 'card_nr', R: 'card_nr', HR: 'card_hr', SR: 'card_sr', UR: 'card_ur' })[gradeOf(id)] || 'card_mlr';
   const gearKey = t => t <= 3 ? 'gear_low' : t === 4 ? 'gear_rare' : t === 5 ? 'gear_hero' : null;
-  async function loadCfg() { if (cfg) return true; const r = await rpc('trade_my'); if (!r) return false; cfg = r.config || {}; bands = Object.fromEntries((r.bands || []).map(b => [b.gkey, b])); return r; }
+  async function loadCfg() { if (cfg) return true; const r = await rpc('trade_my'); if (!r) return false; cfg = r.config || {}; bands = Object.fromEntries((r.bands || []).map(b => [b.gkey, b && b.label ? { ...b, label: String(b.label).replaceAll('인재', '카드') } : b]));   // 서버 라벨의 옛 용어 '인재' → '카드'
+    return r; }
 
-  // 물건 타일 (인재: 그림·등급·레벨 / 장비: 아이콘·등급·+강화)
+  // 물건 타일 (카드: 그림·등급·레벨 / 장비: 아이콘·등급·+강화)
   const cardTile = (c, extra = '') => { const m = cardOf(c.id); return `<div class="tr-it card g-${gradeOf(c.id)}" ${extra}><img src="${cardThumb(c.id)}" alt="" loading="lazy"><b>${esc(m?.name || c.id)}</b><small>${gradeOf(c.id)} · Lv.${c.level || 1}</small></div>`; };
   const gearTile = (g, extra = '') => { const d = defOf(g.def_id || g.def); return `<div class="tr-it gear t-${d?.tier || 0}" ${extra}><img src="${gearIcon(d)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><b>${esc(d?.name || '장비')}${g.plus ? ` +${g.plus}` : ''}</b><small>${TIER[d?.tier] || ''}</small></div>`; };
   const itemsHTML = (cards, gear) => (cards || []).map(x => cardTile(x.card || x)).join('') + (gear || []).map(x => gearTile(x.row || x)).join('');
@@ -134,7 +135,7 @@
         let all = [], more = true, busy = false, qT = 0;   // srvSearch: 서버 검색(trade_search) 쓸 수 있으면 true, SQL 전이면 false → 불러온 글 안에서 거름
         L.className = 'tr-list tr-market';
         L.innerHTML = `<div class="tr-filter"><input type="search" class="tr-input tr-q" placeholder="🔍 이름으로 찾기" value="${esc(mF.q)}" aria-label="이름 검색">
-            <div class="tr-fchips" role="group" aria-label="종류">${[['all', '전체'], ['card', '인재'], ['gear', '장비']].map(([k, lb]) => `<button data-ftype="${k}" class="${mF.type === k ? 'on' : ''}">${lb}</button>`).join('')}</div>
+            <div class="tr-fchips" role="group" aria-label="종류">${[['all', '전체'], ['card', '카드'], ['gear', '장비']].map(([k, lb]) => `<button data-ftype="${k}" class="${mF.type === k ? 'on' : ''}">${lb}</button>`).join('')}</div>
             <div class="tr-fchips tr-fgr" role="group" aria-label="등급">${['N', 'R', 'HR', 'SR', 'UR', 'MR', 'LR'].map(g => `<button data-fgr="${g}" class="g-${g} ${mF.gr.has(g) ? 'on' : ''}">${g}</button>`).join('')}</div>
             <div class="tr-fchips"><button data-fbuy class="tr-fbuy ${mF.buy ? 'on' : ''}">${I('buy_now')} 즉시 구매만</button><button data-fwant class="tr-fbuy ${mF.want ? 'on' : ''}">🎯 내 물건을 원하는 글</button></div></div>
           <div class="tr-sort" role="group" aria-label="정렬">${Object.entries(SORT).map(([k, [lb]]) => `<button data-sort="${k}" class="${k === mSort ? 'on' : ''}">${lb}</button>`).join('')}</div>
@@ -147,7 +148,7 @@
             <i class="tr-gc-gr">${c0 ? gradeOf(c0.id) : d ? TIER[d.tier] : ''}</i>${cnt > 1 ? `<i class="tr-gc-n">+${cnt - 1}</i>` : ''}${l.to_me ? '<i class="tr-gc-tag dir">🤝 나에게</i>' : l.mine ? `<i class="tr-gc-tag">${l.direct ? `🤝 ${esc(l.target_name || '지정')}` : '내 글'}</i>` : l.my_offer ? '<i class="tr-gc-tag">제안함</i>' : ''}</span>
             <b>${esc(m0?.name || d?.name || '판매 글')}${c0?.level ? ` <small>Lv.${c0.level}</small>` : ''}</b><span class="tr-gc-seller">${esc(l.seller_name || '플레이어')}</span>${(l.want_ids || []).length ? `<span class="tr-gc-wid ${l.want_ids.some(w => mineSet.has(String(w.id))) ? 'have' : ''}">🎯 ${esc(itemName(l.want_ids[0].k, l.want_ids[0].id))}${l.want_ids.length > 1 ? ` 외 ${l.want_ids.length - 1}` : ''}</span>` : ''}${l.want ? `<span class="tr-gc-want" data-clarity-mask="true">${esc(l.want)}</span>` : (l.want_ids || []).length ? '' : '<span class="tr-gc-want dim">희망 조건 없음</span>'}
             ${buyTxt(l) ? `<span class="tr-gc-buy">${I('buy_now')} ${buyTxt(l)}</span>` : ''}<span class="tr-gc-meta"><span class="${secs < 3 * 3600 ? 'soon' : ''}">${I('timer')}${left(l.expires_at)}</span><span>${I('trade_offer')}${l.offers}</span></span></button>`; };
-        // 필터 (PR4): 불러온 글 안에서만 — 종류(인재/장비 포함)·등급(글 안 물건 중 하나라도)·이름(물건 이름 일부)
+        // 필터 (PR4): 불러온 글 안에서만 — 종류(카드/장비 포함)·등급(글 안 물건 중 하나라도)·이름(물건 이름 일부)
         const itemGr = l => [...(l.cards || []).map(c => gradeOf(c.id)), ...(l.gear || []).map(g => GO[Math.max(0, Math.min(6, (defOf(g.def_id || g.def)?.tier || 0) - 2))])];
         const names = l => [...(l.cards || []).map(c => cardOf(c.id)?.name || ''), ...(l.gear || []).map(g => defOf(g.def_id || g.def)?.name || '')].join(' ').toLowerCase();
         const pass = l => srvSearch ? true : (!mF.buy || bp(l) != null) && (mF.type === 'all' || (mF.type === 'card' ? l.cards?.length : l.gear?.length)) && (!mF.gr.size || itemGr(l).some(g => mF.gr.has(g))) && (!mF.q || names(l).includes(mF.q.trim().toLowerCase())) && (!mF.want || (l.want_ids || []).some(w => mineSet.has(String(w.id))));
@@ -160,7 +161,7 @@
           G.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const l = all.find(x => x.id === +b.dataset.l); l.mine ? manage(l.id, () => draw(tab)) : detail(l, () => draw(tab)); });
           M.innerHTML = more && all.length ? '<button class="tr-btn tr-more">더 보기</button>' : all.length ? '<div class="tr-end">마지막 글이에요</div>' : '';
           M.querySelector('.tr-more')?.addEventListener('click', load); };
-        // 서버 검색 인자: 인재 이름 → id (이름은 화면 데이터에만 있음), 등급 칩 → trade_band 키 (장비: N·R=낮은, HR=희귀, SR=영웅)
+        // 서버 검색 인자: 카드 이름 → id (이름은 화면 데이터에만 있음), 등급 칩 → trade_band 키 (장비: N·R=낮은, HR=희귀, SR=영웅)
         const GK = { N: ['card_nr', 'gear_low'], R: ['card_nr', 'gear_low'], HR: ['card_hr', 'gear_rare'], SR: ['card_sr', 'gear_hero'], UR: ['card_ur'], MR: ['card_mlr'], LR: ['card_mlr'] };
         const searchArgs = () => { const q = mF.q.trim(), pool = window.TCG?.POOL || [];
           const ids = q ? [...new Set(pool.filter(c => (c.name || '').toLowerCase().includes(q.toLowerCase())).map(c => String(c.id)))].slice(0, 200) : null;
@@ -200,7 +201,7 @@
         L.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => { myView = b.dataset.mv; draw(tab); });
         L.querySelectorAll('[data-ml]').forEach(b => b.onclick = () => manage(+b.dataset.ml, () => draw(tab)));
         L.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => detail(inbox.find(x => x.id === +b.dataset.dl), () => draw(tab)));
-        L.querySelectorAll('[data-oc]').forEach(b => b.onclick = async () => { if (!await ask('제안을 취소할까요?<br><small>보관된 인재·장비·재화가 바로 돌아와요</small>')) return;
+        L.querySelectorAll('[data-oc]').forEach(b => b.onclick = async () => { if (!await ask('제안을 취소할까요?<br><small>보관된 카드·장비·재화가 바로 돌아와요</small>')) return;
           if (await rpc('trade_offer_cancel', { p_offer: +b.dataset.oc })) { toast('제안을 취소했어요'); refreshMine(); draw(tab); } });
       }
     };
@@ -210,7 +211,7 @@
 
   // ---- 📈 시세 (PR6): trade_price_board / trade_price_history — 한 가지 물건을 재화로만 판 거래만, 판매자·구매자 정보 없음
   let pDays = 7, pKind = 'all';
-  const itemName = (k, id) => k === 'card' ? (cardOf(id)?.name || '인재') : (defOf(id)?.name || '장비');
+  const itemName = (k, id) => k === 'card' ? (cardOf(id)?.name || '카드') : (defOf(id)?.name || '장비');
   const itemImg = (k, id) => k === 'card' ? `<img src="${cardThumb(id)}" alt="" loading="lazy">` : defOf(id) ? `<img class="gear" src="${gearIcon(defOf(id))}" alt="" loading="lazy">` : '';
   const statTxt = st => [st?.drink && `${I('cur_drink')}${n(st.drink.median)}`, st?.gold && `${I('cur_gold')}${n(st.gold.median)}`].filter(Boolean).join(' · ');
   const PSOON = '<div class="tr-empty"><b>📈 🔒 준비 중</b></div>';
@@ -220,7 +221,7 @@
   async function priceTab(L) {
     L.className = 'tr-list tr-prices';
     L.innerHTML = `<div class="tr-filter"><div class="tr-fchips" role="group" aria-label="기간">${[7, 30].map(d => `<button data-pd="${d}" class="${pDays === d ? 'on' : ''}">${d}일</button>`).join('')}</div>
-      <div class="tr-fchips" role="group" aria-label="종류">${[['all', '전체'], ['card', '인재'], ['gear', '장비']].map(([k, lb]) => `<button data-pk="${k}" class="${pKind === k ? 'on' : ''}">${lb}</button>`).join('')}</div></div>
+      <div class="tr-fchips" role="group" aria-label="종류">${[['all', '전체'], ['card', '카드'], ['gear', '장비']].map(([k, lb]) => `<button data-pk="${k}" class="${pKind === k ? 'on' : ''}">${lb}</button>`).join('')}</div></div>
       <details class="vr-tip"><summary>ⓘ 중앙값</summary><p>한 가지 물건을 드링크나 골드로만 판 거래의 중앙값이에요. 누가 사고팔았는지는 보이지 않아요.</p></details><div class="tr-plist">${'<div class="tr-prow ui-skel"></div>'.repeat(3)}</div>`;
     L.querySelectorAll('[data-pd]').forEach(b => b.onclick = () => { pDays = +b.dataset.pd; priceTab(L); });
     L.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { pKind = b.dataset.pk; priceTab(L); });
@@ -255,13 +256,13 @@
   function help() {
     const c = cfg || {}, B = bands || {}, rng = k => B[k] ? `${I('cur_drink')}${n(B[k].d_min)}~${n(B[k].d_max)}${B[k].g_max != null ? ` · ${I('cur_gold')}${n(B[k].g_min)}~${n(B[k].g_max)}` : ` · ${I('cur_gold')}불가`}` : '-';
     pop(`<div class="tr-head"><b>${I('help')}거래 도움말</b></div><div class="tr-help">
-      <p><b>흐름</b><br>판매 글(최대 ${c.max_items || 5}개) → 제안(인재·장비·드링크·골드) → 1개 수락 시 교환, 나머지 자동 반환</p>
+      <p><b>흐름</b><br>판매 글(최대 ${c.max_items || 5}개) → 제안(카드·장비·드링크·골드) → 1개 수락 시 교환, 나머지 자동 반환</p>
       <p><b>보관 · 만료</b><br>등록·제안 중 사용 불가 · 거절/취소/만료(${c.listing_hours || 72}h) 시 즉시 반환 (가방 가득 시 우편함)</p>
-      <p><b>수수료 · 골드</b><br>재화 ${c.fee_pct || 10}% · 물물교환은 등급별 골드 수수료 · SR↑ 인재/영웅 장비 포함 시 드링크만 가능</p>
+      <p><b>수수료 · 골드</b><br>재화 ${c.fee_pct || 10}% · 물물교환은 등급별 골드 수수료 · SR↑ 카드/영웅 장비 포함 시 드링크만 가능</p>
       <p><b>거래 불가</b><br>스토리 보상 · 리더 · 잠금 · 장착 장비 · 전설/심연 장비 · 무료 드링크</p>
-      <p><b>이전 항목</b><br>인재 레벨·성장(마지막 사본이면 증표 포함) · 장착 장비는 해제 후 보관</p>
+      <p><b>이전 항목</b><br>카드 레벨·성장(마지막 사본이면 증표 포함) · 장착 장비는 해제 후 보관</p>
       <p><b>한도</b><br>· 조건: Lv.${c.min_level || 10} · 가입 ${c.min_account_days || 7}일↑<br>· 동시: 열린 글 ${c.max_open_listings || 5}개 · 대기 제안 ${c.max_open_offers || 10}개<br>· 횟수: 하루 ${c.daily_trades || 5}회 · 같은 상대 7일 ${c.same_partner_7d || 3}회<br>· 재등록: 거절 글 ${c.reoffer_cooldown_hours || 24}h 후 · 받은 물건 ${c.resale_hours || 72}h 후</p>
-      <p><b>1개당 가격 범위</b><br>인재 N·R ${rng('card_nr')}<br>인재 HR ${rng('card_hr')}<br>인재 SR ${rng('card_sr')}<br>인재 UR ${rng('card_ur')}<br>인재 MR·LR ${rng('card_mlr')}<br>장비 낡은~고급 ${rng('gear_low')}<br>장비 희귀 ${rng('gear_rare')}<br>장비 영웅 ${rng('gear_hero')}</p>
+      <p><b>1개당 가격 범위</b><br>카드 N·R ${rng('card_nr')}<br>카드 HR ${rng('card_hr')}<br>카드 SR ${rng('card_sr')}<br>카드 UR ${rng('card_ur')}<br>카드 MR·LR ${rng('card_mlr')}<br>장비 낡은~고급 ${rng('gear_low')}<br>장비 희귀 ${rng('gear_rare')}<br>장비 영웅 ${rng('gear_hero')}</p>
       <p class="tr-note">이상한 거래는 운영자가 확인할 수 있어요.</p></div>`, '', ['exchange-help', '❓ 거래 도움말']);
   }
 
@@ -285,7 +286,7 @@
         if (!chips.includes(gr)) gr = chips[0];
         B.innerHTML = `<div class="tr-head"><b>🎯 원하는 물건 고르기</b><span>${sel.length} / ${max}</span></div>
           <div class="tr-wsel">${sel.length ? sel.map((w, i) => `<button class="tr-wchip on" data-rm="${i}">${itemImg(w.k, w.id)}<b>${esc(itemName(w.k, w.id))}</b><i>✕</i></button>`).join('') : '<small class="tr-cf-none">없음</small>'}</div>
-          <div class="tr-tabs tr-subtabs"><button data-wt="card" class="${tab === 'card' ? 'on' : ''}">인재</button><button data-wt="gear" class="${tab === 'gear' ? 'on' : ''}">장비</button></div>
+          <div class="tr-tabs tr-subtabs"><button data-wt="card" class="${tab === 'card' ? 'on' : ''}">카드</button><button data-wt="gear" class="${tab === 'gear' ? 'on' : ''}">장비</button></div>
           <input type="search" class="tr-input tr-wq" placeholder="🔍 이름으로 찾기" value="${esc(q)}">
           <div class="tr-fchips">${chips.map(g => `<button data-wg="${g}" class="${tab === 'card' ? `g-${g}` : ''} ${gr === g && !ql ? 'on' : ''}">${tab === 'card' ? g : TIER[g]}</button>`).join('')}</div>
           <div class="tr-wgrid">${list.map(w => `<button class="tr-wit ${has(w.k, w.id) ? 'on' : ''}" data-wk="${w.k}" data-wid="${esc(w.id)}">${itemImg(w.k, w.id)}<b>${esc(itemName(w.k, w.id))}</b></button>`).join('') || '<div class="tr-empty">없어요</div>'}</div>
@@ -304,7 +305,7 @@
     });
   }
 
-  // ---- 글 상세: 물건마다 강화·능력치·옵션을 한 줄씩 (서버가 보관한 그대로: 인재 level·ex, 장비 plus·opts)
+  // ---- 글 상세: 물건마다 강화·능력치·옵션을 한 줄씩 (서버가 보관한 그대로: 카드 level·ex, 장비 plus·opts)
   const PMUL = [1, 1.10, 1.20, 1.35, 1.50, 1.70];   // gear-core.js PLUS_MULT 와 같음
   const exStars = (ex, max) => max ? `<span class="tr-ex">${'★'.repeat(Math.min(ex, max))}<i>${'☆'.repeat(Math.max(0, max - ex))}</i></span>` : '';
   function cardRow(c) {
@@ -360,9 +361,9 @@
     if (!x) return '이 물건은 올릴 수 없어요';
     if (isCard) {
       if (x.uid === save?.leader) return '👑 리더는 올릴 수 없어요. 마이에서 리더를 바꾸면 올릴 수 있어요';
-      if (x.bound !== false) return '🔗 스토리 보상으로 받은 인재는 거래할 수 없어요';
-      if (x.locked && !x.dlk) return '🔒 잠긴 인재예요. 잠금을 풀면 올릴 수 있어요';
-      if (x.traded_at) { const h = Math.ceil((x.traded_at * 1000 + (cfg.resale_hours || 72) * 3600e3 - Date.now()) / 3600e3); if (h > 0) return `⏳ 거래로 받은 인재는 ${cfg.resale_hours || 72}시간 뒤에 다시 올릴 수 있어요 (약 ${h}시간 남음)`; }
+      if (x.bound !== false) return '🔗 스토리 보상으로 받은 카드는 거래할 수 없어요';
+      if (x.locked && !x.dlk) return '🔒 잠긴 카드예요. 잠금을 풀면 올릴 수 있어요';
+      if (x.traded_at) { const h = Math.ceil((x.traded_at * 1000 + (cfg.resale_hours || 72) * 3600e3 - Date.now()) / 3600e3); if (h > 0) return `⏳ 거래로 받은 카드는 ${cfg.resale_hours || 72}시간 뒤에 다시 올릴 수 있어요 (약 ${h}시간 남음)`; }
     } else {
       if (x.card) return '장착 중인 장비예요. 먼저 해제해 주세요';
       if (x.locked) return '🔒 잠긴 장비예요. 잠금을 풀면 올릴 수 있어요';
@@ -371,7 +372,7 @@
     }
     return '이 물건은 올릴 수 없어요';
   }
-  // ---- 정렬 (인재: 등급·레벨·이름·획득 / 장비: 등급·강화·이름). 같은 버튼 다시 누르면 ▼▲ 전환, 기억함. 못 올리는 것도 제자리(흐리게)
+  // ---- 정렬 (카드: 등급·레벨·이름·획득 / 장비: 등급·강화·이름). 같은 버튼 다시 누르면 ▼▲ 전환, 기억함. 못 올리는 것도 제자리(흐리게)
   const G_ORD = ['N', 'R', 'HR', 'SR', 'UR', 'MR', 'LR'];
   const CSORT = { grade: '등급', level: '레벨', name: '이름', new: '획득' }, GSORT = { tier: '등급', plus: '강화', name: '이름' };
   const SK = 'vr-trade-sort';
@@ -402,7 +403,7 @@
     const gear = gs.map(g => ({ g, why: gearBlock(g) }));
     const count = () => sel.cards.size + sel.gear.size;
     const draw = () => {
-      host.innerHTML = `<div class="tr-sec-row"><div class="tr-sec">인재</div>${sortBar('c', CSORT)}</div><div class="tr-pick">${sortCards(cards).map(({ o, why }) => `<div class="tr-pk ${why ? 'no' : ''} ${sel.cards.has(o.uid) ? 'on' : ''}" data-pc="${esc(o.uid)}">${cardTile(o)}${why ? `<i>${why}</i>` : inDeck.has(o.uid) ? '<i class="soft">덱에서 빠짐</i>' : ''}</div>`).join('') || '<div class="tr-empty">인재가 없어요</div>'}</div>
+      host.innerHTML = `<div class="tr-sec-row"><div class="tr-sec">카드</div>${sortBar('c', CSORT)}</div><div class="tr-pick">${sortCards(cards).map(({ o, why }) => `<div class="tr-pk ${why ? 'no' : ''} ${sel.cards.has(o.uid) ? 'on' : ''}" data-pc="${esc(o.uid)}">${cardTile(o)}${why ? `<i>${why}</i>` : inDeck.has(o.uid) ? '<i class="soft">덱에서 빠짐</i>' : ''}</div>`).join('') || '<div class="tr-empty">카드가 없어요</div>'}</div>
         <div class="tr-sec-row"><div class="tr-sec">장비</div>${gear.length > 1 ? sortBar('g', GSORT) : ''}</div><div class="tr-pick">${sortGear(gear).map(({ g, why }) => `<div class="tr-pk ${why ? 'no' : ''} ${sel.gear.has(g.id) ? 'on' : ''}" data-pg="${g.id}">${gearTile(g)}${why ? `<i>${why}</i>` : ''}</div>`).join('') || '<div class="tr-empty">장비가 없어요</div>'}</div>`;
       host.querySelectorAll('[data-srt]').forEach(b => b.onclick = () => { const [w, k] = b.dataset.srt.split(':'); setSrt(w, k); draw(); });
       host.querySelectorAll('[data-pc],[data-pg]').forEach(el => el.onclick = () => {
@@ -415,8 +416,8 @@
     draw();
     const keys = () => [...[...sel.cards].map(u => cardKey(save.owned.find(o => o.uid === u)?.id)), ...[...sel.gear].map(id => gearKey(defOf(gs.find(g => g.id === id)?.def)?.tier || 1))];
     const tiles = () => [...sel.cards].map(u => save.owned.find(o => o.uid === u)).filter(Boolean).map(cardTile).join('') + [...sel.gear].map(id => gs.find(g => g.id === id)).filter(Boolean).map(gearTile).join('');
-    const ids = () => new Set([...[...sel.cards].map(u => String(save.owned.find(o => o.uid === u)?.id)), ...[...sel.gear].map(id => String(gs.find(g => g.id === id)?.def))]);   // 고른 인재 id · 장비 def id (지정 거래 '받을 물건' 확인용)
-    const ranks = () => [...[...sel.cards].map(u => GRANK[gradeOf(save.owned.find(o => o.uid === u)?.id)]), ...[...sel.gear].map(id => gearRank(defOf(gs.find(g => g.id === id)?.def)?.tier))];   // 고른 인재·장비 등급 (등급 규칙 확인용)
+    const ids = () => new Set([...[...sel.cards].map(u => String(save.owned.find(o => o.uid === u)?.id)), ...[...sel.gear].map(id => String(gs.find(g => g.id === id)?.def))]);   // 고른 카드 id · 장비 def id (지정 거래 '받을 물건' 확인용)
+    const ranks = () => [...[...sel.cards].map(u => GRANK[gradeOf(save.owned.find(o => o.uid === u)?.id)]), ...[...sel.gear].map(id => gearRank(defOf(gs.find(g => g.id === id)?.def)?.tier))];   // 고른 카드·장비 등급 (등급 규칙 확인용)
     return { sel, count, keys, tiles, ids, ranks, defOf: id => gs.find(g => g.id === id)?.def };
   }
 
@@ -436,7 +437,7 @@
     return `<table class="tr-band"><thead><tr><th>물건</th><th>드링크</th><th>골드</th></tr></thead><tbody>${rows}</tbody>
       <tfoot><tr><td>합계</td><td>${I('cur_drink')}${n(sum('d_min'))}~${n(sum('d_max'))}</td><td>${goldOk ? `${I('cur_gold')}${n(sum('g_min'))}~${n(sum('g_max'))}` : '<span class="dim">골드 불가</span>'}</td></tr></tfoot></table>
       <div class="tr-fee"><b>예상 수수료</b><ul><li>재화(드링크·골드)를 받으면 받는 양의 ${pct}%가 사라져요 (올림). 예: ${I('cur_drink')}${n(sum('d_max'))} → 실제 ${n(sum('d_max') - Math.ceil(sum('d_max') * pct / 100))}</li>
-      <li>물건만 받고 바꾸면 받는 물건 등급별로 고정 골드 수수료를 내요</li>${goldOk ? '' : '<li>SR 이상 인재·영웅 장비가 있어 골드 제안은 받을 수 없어요 (드링크만)</li>'}</ul></div>`;
+      <li>물건만 받고 바꾸면 받는 물건 등급별로 고정 골드 수수료를 내요</li>${goldOk ? '' : '<li>SR 이상 카드·영웅 장비가 있어 골드 제안은 받을 수 없어요 (드링크만)</li>'}</ul></div>`;
   }
   async function createListing(after) {
     const max = cfg.max_items || 5, H = cfg.listing_hours || 72;
@@ -447,9 +448,9 @@
     const B = body(m);
     B.innerHTML = `<div class="tr-steps">${['물건 고르기', '희망 조건', '확인'].map((t, i) => `<span data-st="${i + 1}"><i>${i + 1}</i>${t}</span>`).join('')}</div>
       ${gates.length ? `<div class="tr-gate">${gates.map(g => `<p>⛔ ${esc(g)}</p>`).join('')}</div>` : ''}
-      <section data-step="1"><div class="tr-note">팔 인재·장비를 골라 주세요 (최대 ${max}개).</div><div class="tr-pickwrap"></div></section>
+      <section data-step="1"><div class="tr-note">팔 카드·장비를 골라 주세요 (최대 ${max}개).</div><div class="tr-pickwrap"></div></section>
       <section data-step="2" hidden><div class="tr-note">원하는 조건을 적어 주세요 (선택, 100자).</div>
-        <div class="tr-items tr-sel2"></div><div class="tr-wbox"><button type="button" class="tr-btn" data-wpick>🎯 원하는 물건 고르기 <small>(선택 · 최대 5)</small></button><div class="tr-wcur"></div></div><textarea class="tr-input tr-want-in" data-clarity-mask="true" maxlength="100" rows="3" placeholder="예: 드링크 2,000 이상 · SR 인재와 교환"></textarea><small class="tr-wc">0 / 100</small></section>
+        <div class="tr-items tr-sel2"></div><div class="tr-wbox"><button type="button" class="tr-btn" data-wpick>🎯 원하는 물건 고르기 <small>(선택 · 최대 5)</small></button><div class="tr-wcur"></div></div><textarea class="tr-input tr-want-in" data-clarity-mask="true" maxlength="100" rows="3" placeholder="예: 드링크 2,000 이상 · SR 카드와 교환"></textarea><small class="tr-wc">0 / 100</small></section>
       <section data-step="3" hidden><div class="tr-cf"></div></section>
       <div class="tr-acts tr-step-acts"><button class="tr-btn" data-prev>이전</button><span class="tr-cnt">0 / ${max}</span><button class="tr-btn main" data-next disabled>다음</button></div>`;
     const next = B.querySelector('[data-next]'), prev = B.querySelector('[data-prev]'), cnt = B.querySelector('.tr-cnt'), ta = B.querySelector('.tr-want-in');
@@ -465,7 +466,7 @@
           <div class="tr-buyset"><label class="tr-buy-on"><input type="checkbox" data-buyon ${buy.on ? 'checked' : ''}> ${I('buy_now')} 즉시 구매가 정하기 <small>(선택)</small></label>
             <div class="tr-buy-in" ${buy.on ? '' : 'hidden'}>${goldOk() ? `<div class="tr-fchips"><button type="button" data-bcur="d" class="${buy.cur === 'd' ? 'on' : ''}">🥤 드링크</button><button type="button" data-bcur="g" class="${buy.cur === 'g' ? 'on' : ''}">🪙 골드</button></div>` : ''}
             <input type="number" inputmode="numeric" min="1" step="1" class="tr-input" data-bamt value="${buy.amt || ''}" placeholder="가격"><small class="tr-buy-hint"></small></div></div>
-          <div class="tr-note">올리는 순간 보관돼 게임에서 쓸 수 없고, ${H}시간 뒤 팔리지 않으면 돌아와요.${deckN() ? ` 덱에 든 인재 ${deckN()}명은 덱에서 빠져요.` : ''}${p.sel.cards.size ? ' 마지막 같은 인재면 장착 장비는 해제돼 내 가방에 남아요.' : ''}</div>
+          <div class="tr-note">올리는 순간 보관돼 게임에서 쓸 수 없고, ${H}시간 뒤 팔리지 않으면 돌아와요.${deckN() ? ` 덱에 든 카드 ${deckN()}장은 덱에서 빠져요.` : ''}${p.sel.cards.size ? ' 마지막 같은 카드면 장착 장비는 해제돼 내 가방에 남아요.' : ''}</div>
           ${gates.length ? `<div class="tr-gate">${gates.map(g => `<p>⛔ ${esc(g)}</p>`).join('')}</div>` : ''}`; }
       if (k === 3) { bindBuy(); if (p.count() === 1) { const u = [...p.sel.cards][0], g = [...p.sel.gear][0]; trendLine(B.querySelector('[data-step="3"] .tr-trend-w'), u ? 'card' : 'gear', u ? S()?.save?.owned?.find(o => o.uid === u)?.id : p.defOf(g)); } }
       B.closest('.vr-page-body, .tr-pop')?.scrollTo?.(0, 0);
@@ -517,7 +518,7 @@
     else if (!oKeys.length && onlyItems) err = ERR['nothing to offer'];
     const fix = onlyItems ? lKeys.reduce((a, k) => a + (+B(k).fix_fee || 0), 0) : 0;
     const html = `<div class="tr-rule"><div>${I('cur_drink')}드링크 ${oKeys.length ? `최대 ${n(dmax)}` : `${n(dmin)} ~ ${n(dmax)}`}</div>
-      <div>${I('cur_gold')}골드 ${goldOk ? (oKeys.length ? `최대 ${n(gmax)}` : `${n(gmin)} ~ ${n(gmax)}`) : '<b class="no">불가</b> (SR 이상 인재·영웅 장비 포함)'}</div>
+      <div>${I('cur_gold')}골드 ${goldOk ? (oKeys.length ? `최대 ${n(gmax)}` : `${n(gmin)} ~ ${n(gmax)}`) : '<b class="no">불가</b> (SR 이상 카드·영웅 장비 포함)'}</div>
       <div>${I('fee_burn')}${onlyItems ? `물건끼리: 수수료 골드 ${n(fix)} (제안할 때 보관)` : `판매자는 ${pct}% 수수료 뒤 ${curTxt(drinks - Math.ceil(drinks * pct / 100), gold - Math.ceil(gold * pct / 100))} 받아요`}</div>
       ${err ? `<div class="tr-err">${err}</div>` : ''}</div>`;
     return { html, err, fix };
@@ -529,7 +530,7 @@
     const dr = await window.VRDrink?.status?.(), gold = window.VRPlayer?.walletNow?.gold;
     const dw = !!direct && (l.want_ids || []).length > 0;   // 지정 거래 + 받을 물건 있음: 그 물건을 전부 골라야 수락 (재화 입력 없음)
     const m = pop(`<div class="tr-head"><b>${direct ? '🤝 지정 거래 수락' : '제안하기'}</b></div><div class="tr-items">${itemsHTML(l.cards, l.gear)}${l.give_drinks ? `<div class="tr-cur">${curTxt(l.give_drinks, 0)}</div>` : ''}</div><div class="tr-dwants"></div>
-      <div class="tr-sec">내가 줄 것${dw ? '' : ' (인재·장비는 선택)'}</div>
+      <div class="tr-sec">내가 줄 것${dw ? '' : ' (카드·장비는 선택)'}</div>
       <div class="tr-cur-in" ${dw ? 'style="display:none"' : ''}><label>🥤 드링크 <input type="number" min="0" step="1" value="0" data-d><small>거래 가능 ${n((dr?.tradable || 0) - (dr?.locked || 0))}</small></label>
         <label>${I('cur_gold')}골드 <input type="number" min="0" step="100" value="0" data-g>${gold != null ? `<small>보유 ${n(gold)}</small>` : ''}</label></div>
       <div class="tr-info"></div><div class="tr-pickwrap"></div>
@@ -575,7 +576,7 @@
     const m = pop('', 'wide', ['exchange-direct', '🤝 지정 거래']); const B = body(m);
     B.innerHTML = `<div class="tr-head"><b>🤝 지정 거래 보내기</b></div>
       <div class="tr-sec">1. 받는 사람</div><div class="tr-dwho" data-clarity-mask="true"></div>
-      <div class="tr-sec">2. 내가 줄 것 <small>(인재·장비 최대 ${max}개 · 드링크)</small></div>
+      <div class="tr-sec">2. 내가 줄 것 <small>(카드·장비 최대 ${max}개 · 드링크)</small></div>
       <div class="tr-cur-in"><label>🥤 드링크 <input type="number" min="0" step="1" value="0" data-d><small>거래 가능 ${n((dr?.tradable || 0) - (dr?.locked || 0))}</small></label></div>
       <div class="tr-pickwrap"></div>
       <div class="tr-sec">3. 받을 것 <small>(상대가 전부 내면 바로 완료)</small></div><div class="tr-wbox"><button type="button" class="tr-btn" data-wpick>🎯 받을 물건 고르기 <small>(최대 5)</small></button><div class="tr-wcur"></div></div>

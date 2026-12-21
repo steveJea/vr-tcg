@@ -1,7 +1,7 @@
 // 범용 증표 아이콘 (화면 전용 · 엔진 sigil-v2.js 는 그대로 두어 해시 불변): gsNN → img/gear/sigil_gen/gsNN.webp
 window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!src.__gi) { for (const k of Object.keys(src)) if (/^gs\d\d$/.test(k) && src[k]) src[k].icon = `img/gear/sigil_gen/${k}.webp`; Object.defineProperty(src, '__gi', { value: 1 }); } return src; });
 // ===== 장비 (PR2: 화면) — supabase/gear_v1.sql 의 gear_status / gear_equip / gear_unequip / gear_lock / gear_expand 사용 =====
-// 인재 정보에 2×2 칸(무기·방어구·액세서리·증표). 증표 칸은 SR 이상만. 가방(100~200칸). 팝업은 바깥 누르면 닫힘
+// 카드 정보에 2×2 칸(무기·방어구·액세서리·증표). 증표 칸은 SR 이상만. 가방(100~200칸). 팝업은 바깥 누르면 닫힘
 // 아이콘: img/gear/{weapon|armor|accessory}_{tier}_{n}.webp (1~7등급 전부 있음, 심연 방어구는 armor_7_1·7_2만), 없으면 {slot}_0_1 실루엣. 증표: sigil_1_1~3, 없으면 sigil_0_1
 (() => {
   const SLOTS = [['weapon', '무기'], ['armor', '방어구'], ['acc', '액세서리']];
@@ -16,7 +16,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   const img = (src, slot, cls = '') => `<img class="${cls}" src="${src || sil(slot)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${sil(slot)}'">`;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sb = () => window.VRCloud?.sb;
-  let sigCtx = null, sigDirty = false;   // 인재 화면의 증표 칸으로 연 팝업: 증표가 바뀌고 팝업이 다 닫히면 그 인재 화면을 다시 그림 (칸이 예전 상태로 남던 것)
+  let sigCtx = null, sigDirty = false;   // 카드 화면의 증표 칸으로 연 팝업: 증표가 바뀌고 팝업이 다 닫히면 그 카드 화면을 다시 그림 (칸이 예전 상태로 남던 것)
   let st = null, defs = null, sigils = null, off = false, cost = { enh: {}, salv: {}, rr: {}, sig: {}, src: [], xr: 3, storyOn: false };
 
   async function load(force) {
@@ -65,13 +65,13 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   }
   async function rpc(fn, args) {
     const { data, error } = await sb().rpc(fn, args);
-    if (error) { const m = error.message || ''; toast(/not enough gold/.test(m) ? '🪙 골드가 부족해요' : /not enough dust/.test(m) ? '✨ 장비 가루가 부족해요' : `⚠️ ${m}`); return null; }
-    if (data && data.ok === false) { toast(`⚠️ ${({ 'card not owned': '서버에 없는 인재예요', exclusive: '전용 증표 장착 중', 'not crafted': '미제작', 'not enough': '재료가 부족해요', 'no dup': '완제가 더 필요해요', 'max level': '최대 레벨', gem: `보석이 부족해요 (${data.need})`, max: '가방이 최대예요', 'not found': '장비를 찾을 수 없어요', 'bag full': '🎒 가방이 꽉 찼어요. 정리한 뒤 받아 주세요', 'locked or equipped': '🔒 잠금·장착 중인 장비는 팔거나 분해할 수 없어요', 'max plus': '이미 LV6예요', 'not enough frags': '조각이 부족해요', 'already crafted': '이미 만든 증표예요', 'not crafted': '먼저 증표를 만들어 주세요', 'not selectable': '이 인재는 고를 수 없어요', 'no exchange': '교환할 수 없는 인재예요', 'no options': '부옵션이 없는 장비예요', 'event only': '이벤트 전용이에요', unsupported: '아직 받을 수 없는 우편이에요' })[data.reason] || data.reason}`); return null; }
+    if (error) { const m = error.message || ''; toast(/not enough gold/.test(m) ? '🪙 골드가 부족해요' : /not enough dust/.test(m) ? '✨ 장비 가루가 부족해요' : `⚠️ ${String(m).replaceAll('인재', '카드')}`); return null; }
+    if (data && data.ok === false) { toast(`⚠️ ${({ 'card not owned': '서버에 없는 카드예요', exclusive: '전용 증표 장착 중', 'not crafted': '미제작', 'not enough': '재료가 부족해요', 'no dup': '완제가 더 필요해요', 'max level': '최대 레벨', gem: `보석이 부족해요 (${data.need})`, max: '가방이 최대예요', 'not found': '장비를 찾을 수 없어요', 'bag full': '🎒 가방이 꽉 찼어요. 정리한 뒤 받아 주세요', 'locked or equipped': '🔒 잠금·장착 중인 장비는 팔거나 분해할 수 없어요', 'max plus': '이미 LV6예요', 'not enough frags': '조각이 부족해요', 'already crafted': '이미 만든 증표예요', 'not crafted': '먼저 증표를 만들어 주세요', 'not selectable': '이 카드는 고를 수 없어요', 'no exchange': '교환할 수 없는 카드예요', 'no options': '부옵션이 없는 장비예요', 'event only': '이벤트 전용이에요', unsupported: '아직 받을 수 없는 우편이에요' })[data.reason] || data.reason}`); return null; }
     if (/sigil/.test(fn)) sigDirty = true;
     await load(true); return data || {};
   }
 
-  // 인재 정보의 4칸
+  // 카드 정보의 4칸
   function slotsHTML(cardId, grade) {
     if (!st) return '';
     const eq = mine(cardId), sr = true;   // 증표 칸: 모든 등급
@@ -90,7 +90,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
       cur ? itemPop(cur, { cardId, reopen }) : bag({ slot: s, cardId, reopen }); });
   }
 
-  // 증표: 조각 → 제작(+0) → 강화(+1~+5). 교환: 다른 인재 조각 3개 → 1개
+  // 증표: 조각 → 제작(+0) → 강화(+1~+5). 교환: 다른 카드 조각 3개 → 1개
   const CHAR = new Proxy({}, { get: (_, c) => V2()[String(c)]?.char || '' });
   const SRC_TXT = { story_boss: '스토리 보스 소탕', raid_select: '조직 토벌 순위', guild_shop: '조직 상점', pvp_shop: 'PvP 상점', event: '이벤트', exchange: '조각 교환', gacha: '증표 뽑기' };
   const sigIcon = c => V2()[String(c)]?.icon || '';
@@ -206,7 +206,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   function genList(cardId, tab) {
     const G = GEN(), mineG = id => (st.gsigils || []).find(x => x.gid === id), ORD = ['N', 'R', 'HR', 'SR', 'UR'];
     const rars = [...ORD.filter(r => Object.values(G).some(d => d.rarity === r)), ...new Set(Object.values(G).map(d => d.rarity).filter(r => !ORD.includes(r)))];
-    const here = Object.entries(G).find(([id]) => mineG(id)?.equipped_card === cardId)?.[1]?.rarity;   // 이 인재가 낀 것의 등급 탭이 먼저 열림
+    const here = Object.entries(G).find(([id]) => mineG(id)?.equipped_card === cardId)?.[1]?.rarity;   // 이 카드가 낀 것의 등급 탭이 먼저 열림
     let cur = rars.includes(tab) ? tab : rars.includes(here) ? here : rars.at(-1);
     const m = pop(`<b>범용 증표</b><div class="sig-tabs gl-tabs" role="tablist">${rars.map(r => `<button type="button" role="tab" data-r="${r}">${esc(r)}</button>`).join('')}</div><div class="gl-scroll"><div class="gear-drops"></div></div><div class="gear-acts"><button class="gear-btn" data-s="gacha">뽑기</button></div>`, 'item gl');
     const draw = () => {
@@ -224,7 +224,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
     if (!GEN()[id]) return;
     return GR() ? genPopNew(id, cardId) : genPopOld(id, cardId);
   }
-  /** 범용 증표 팝업: 전용과 같은 고정 틀. 이 인재가 전용 증표를 끼고 있으면 장착 버튼이 회색 (전용을 먼저 해제) */
+  /** 범용 증표 팝업: 전용과 같은 고정 틀. 이 카드가 전용 증표를 끼고 있으면 장착 버튼이 회색 (전용을 먼저 해제) */
   function genPopNew(id, cardId) {
     const d = GEN()[id], dups = GR().dups?.['gen:' + id] || 0;
     const o = (st.gsigils || []).find(x => x.gid === id), cur = o?.plus ?? null, fr = o?.frags || 0, nx = cur == null ? 0 : cur + 1, need = craftNeed(d.rarity, nx), max = cur === 5;
@@ -286,12 +286,12 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   const gemI = '<img class="ui-ic" src="img/ui/guild/cur_gem.webp" alt="">';
   async function gstatus() {
     const { data, error } = await sb().rpc('sgacha_status');
-    if (error) { toast(/sgacha|schema cache|Could not find|does not exist/.test(error.message) ? '🔒 증표 뽑기' : `⚠️ ${error.message}`); return null; }
+    if (error) { toast(/sgacha|schema cache|Could not find|does not exist/.test(error.message) ? '🔒 증표 뽑기' : `⚠️ ${String(error.message || '').replaceAll('인재', '카드')}`); return null; }
     return data;
   }
   async function grpc(fn, args) {
     const { data, error } = await sb().rpc(fn, args);
-    if (error) { const m = error.message || ''; toast(/not enough gem/.test(m) ? '🔮 심연석이 부족해요' : /not enough ticket/.test(m) ? '뽑기권이 부족해요' : /already claimed|not done|not ready/.test(m) ? '지금은 받을 수 없어요' : `⚠️ ${m}`); return null; }
+    if (error) { const m = error.message || ''; toast(/not enough gem/.test(m) ? '🔮 심연석이 부족해요' : /not enough ticket/.test(m) ? '뽑기권이 부족해요' : /already claimed|not done|not ready/.test(m) ? '지금은 받을 수 없어요' : `⚠️ ${String(m).replaceAll('인재', '카드')}`); return null; }
     await load(true); window.VRGem?.status?.(true); return data;
   }
   const PUZZLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4.5a2.5 2.5 0 1 1 5 0H18v4.5a2.5 2.5 0 1 1 0 5V22H4z" fill="currentColor"/></svg>';   // 조각 표시 (직소 퍼즐)
@@ -299,14 +299,14 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   function gachaRates(S) {
     const pc = x => `${+(+x).toFixed(4)}%`, cfg = S.cfg || {};
     const rows = S.rates.map(c => { const per = c.pct / c.items.length;
-      return `<div class="sg-rate"><b>${esc(c.label)} ${pc(c.pct)}</b><small>${c.items.length}종 · 각 ${pc(per)}${c.cat === 'ex' || c.cat === 'mr_ex' ? ' (보유 인재 우선)' : ''}</small></div>`; }).join('');
+      return `<div class="sg-rate"><b>${esc(c.label)} ${pc(c.pct)}</b><small>${c.items.length}종 · 각 ${pc(per)}${c.cat === 'ex' || c.cat === 'mr_ex' ? ' (보유 카드 우선)' : ''}</small></div>`; }).join('');
     const sum = S.rates.filter(c => c.forced_w > 0).reduce((a, c) => a + +c.forced_w, 0);
     pop(`<b>증표 뽑기 확률</b><div class="gear-dim">1회 조각 ${cfg.frags}개 · ${gemI}${fmt(cfg.price_1)} · 10회 ${gemI}${fmt(cfg.price_10)}</div>${rows}
       <div class="gear-dim">천장 ${cfg.pity_ur}회 UR 이상 확정: ${S.rates.filter(c => c.forced_w > 0).map(c => `${esc(c.label)} ${pc(c.forced_w / sum * 100)}`).join(' · ')}</div>
       <div class="gear-dim">누적 ${cfg.pity_pick}회마다 전용 증표 선택 조각 ${cfg.pick_frags}개</div>`, 'item');
   }
   async function sigilGacha() {
-    if (window.VRStory?.openShop && window.VRSigilSummon) { document.querySelectorAll('.gear-pop-bg:not(.vr-in-page)').forEach(x => x.remove()); return window.VRStory.openShop('sigil'); }   // 12/5 증표 소환 개편: 인재영입 화면의 '증표 소환'으로
+    if (window.VRStory?.openShop && window.VRSigilSummon) { document.querySelectorAll('.gear-pop-bg:not(.vr-in-page)').forEach(x => x.remove()); return window.VRStory.openShop('sigil'); }   // 12/5 증표 소환 개편: 카드 소환 화면의 '증표 소환'으로
     if (window.VRUnlocks && !window.VRUnlocks.guard('sigil')) return;
     if (!sb() || !window.VRCloud?.user) return toast('로그인이 필요해요');
     await load(); let S = await gstatus(); if (!S) return;
@@ -360,12 +360,12 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   const sigTxt = s => !s ? '' : ['a', 'b', 'also', null].map(k => { const o = k ? s[k] : s; if (!o) return ''; const t = modTxt(o); return t ? `<div>${o.skill ? `<b>${esc(o.skill)}</b> ` : ''}${t}</div>` : ''; }).join('');
 
   // 장비 상세
-  // 장착한 인재: 작은 썸네일만 (테두리 = 그 인재 등급 색, 이름은 title/alt)
+  // 장착한 카드: 작은 썸네일만 (테두리 = 그 카드 등급 색, 이름은 title/alt)
   const RSHORT = { 'NORMAL': 'n', 'RARE': 'r', 'HIGH RARE': 'hr', 'SUPER RARE': 'sr', 'ULTRA RARE': 'ur', 'MYTHIC RARE': 'mr', 'LEGENDARY RARE': 'lr' };
   function whoHTML(cardId) {
     if (!cardId) return ''; const c = window.TCG?.cardById?.(cardId);
     const src = window.cardThumb ? window.cardThumb(cardId) : `/img/bt_img/${cardId}.webp`;
-    return `<span class="gear-who rar-${RSHORT[c?.grade] || 'n'}" title="장착: ${esc(c?.name || '')}"><img src="${src}" alt="${esc(c?.name || '장착한 인재')}" loading="lazy"></span>`;
+    return `<span class="gear-who rar-${RSHORT[c?.grade] || 'n'}" title="장착: ${esc(c?.name || '')}"><img src="${src}" alt="${esc(c?.name || '장착한 카드')}" loading="lazy"></span>`;
   }
   function itemPop(g, ctx = {}) {
     const d = defs?.[g?.def]; if (!d) return; const slot = slotOf(g);
@@ -409,7 +409,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
     if (!await load()) return toast('장비를 불러오지 못했어요');
     let filt = ctx.slot || 'all', pick = null;   // pick: 여러 개 선택 모드 (Set)
     const m = pop('', 'bag');
-    if (!ctx.cardId) window.VRPages?.host?.('gearbag', '🎒 장비 가방', m);   // 가방 메뉴 = 페이지 (인재 장착 칸에서 열 땐 예전처럼 작은 창)
+    if (!ctx.cardId) window.VRPages?.host?.('gearbag', '🎒 장비 가방', m);   // 가방 메뉴 = 페이지 (카드 장착 칸에서 열 땐 예전처럼 작은 창)
     const draw = () => {
       const list = (st.gear || []).filter(g => filt === 'all' || slotOf(g) === filt).sort((a, b) => (defs[b.def]?.tier || 0) - (defs[a.def]?.tier || 0) || b.plus - a.plus);
       const nx = st.next_expand;
@@ -485,7 +485,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   const hasAtt = p => !!p && Object.keys(p).length > 0;
   const attTxt = p => { p = p || {}; const a = [];
     if (p.gem) a.push(`${window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮'} 심연석 ${fmt(p.gem)}`); if (p.gem_paid) a.push(`${window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮'} 유료 심연석 ${fmt(p.gem_paid)}`); if (p.tickets) a.push(`<img class="ui-ic tk-ic prem" src="img/ui/ticket.webp" alt="프리미엄 소환권"><span class="tk-name prem">프리미엄 소환권</span> ${p.tickets}`); if (p.special_tickets) a.push(`<img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권"><span class="tk-name sp">스페셜 소환권</span> ${p.special_tickets}`); if (p.sigil_tickets) a.push(`<img class="ui-ic tk-ic tk-sig" src="img/ui/ticket.webp" alt="">프리미엄 증표 소환권 ${p.sigil_tickets}`); if (p.sigil_sp_tickets) a.push(`<img class="ui-ic tk-ic tk-sig sp" src="img/ui/ticket_special.webp" alt="">스페셜 증표 소환권 ${p.sigil_sp_tickets}`); if (p.ur_tickets) a.push(`🎫 UR 확정권 ${p.ur_tickets}장`); if (p.stamina) a.push(`${window.VRIcon?.cur?.('stamina') || '⚡'} 행동력 ${fmt(p.stamina)}`);
-    if (p.drink) a.push(`<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크"><span class="drk-name paid">유료 드링크</span> ${fmt(p.drink)}`); if (p.drink_bound) a.push(`<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크"><span class="drk-name free">무료 드링크</span> ${fmt(p.drink_bound)}`); if (p.card) a.push(`🎴 ${esc((window.VRStory?.api?.card?.(p.card) || window.TCG?.cardById?.(p.card))?.name || '인재')} 1장`); if (typeof p.cards === 'number') a.push(`🎴 인재 ${p.cards}장`);
+    if (p.drink) a.push(`<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크"><span class="drk-name paid">유료 드링크</span> ${fmt(p.drink)}`); if (p.drink_bound) a.push(`<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크"><span class="drk-name free">무료 드링크</span> ${fmt(p.drink_bound)}`); if (p.card) a.push(`🎴 ${esc((window.VRStory?.api?.card?.(p.card) || window.TCG?.cardById?.(p.card))?.name || '카드')} 1장`); if (typeof p.cards === 'number') a.push(`🎴 카드 ${p.cards}장`);
     Object.entries(p.cur || {}).forEach(([k, v]) => a.push(`${CURN[k] || k} ${fmt(v)}`)); if (p.gear) a.push(`🛡️ ${esc(defs[p.gear]?.name || '장비')}`); return a.join(' · '); };
   const forever = t => !t || /infinity/i.test(String(t)) || !Number.isFinite(new Date(t).getTime()) || new Date(t).getFullYear() > 9000;
   const fmtExp = t => { if (forever(t)) return '기한 없음'; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -526,7 +526,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
       m.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const ml = list.find(x => String(x.id) === b.dataset.m), p = ml.payload || {};
         if (ml.kind === 'sigil_frag') {
           const ok = p.pick === 'gen' ? Object.keys(GEN()) : cost.src.filter(x => x.source === (p.pick || 'raid_select')).map(x => x.card_id);
-          const q = pop(`<div class="gear-big">${img('', 'sigil')}</div><b>${p.pick === 'gen' ? '범용 ' : ''}증표 조각 ×${p.n}</b><div class="gear-dim">${p.pick === 'gen' ? '받을 증표를 고르세요' : '받을 인재를 고르세요'}</div>
+          const q = pop(`<div class="gear-big">${img('', 'sigil')}</div><b>${p.pick === 'gen' ? '범용 ' : ''}증표 조각 ×${p.n}</b><div class="gear-dim">${p.pick === 'gen' ? '받을 증표를 고르세요' : '받을 카드를 고르세요'}</div>
             <div class="gear-drops">${ok.map(c => `<button class="gear-drop" data-c="${c}">${img(icn(c), 'sigil')}<span>${esc(lbl(c))}</span></button>`).join('')}</div>`, 'item');
           q.querySelectorAll('[data-c]').forEach(x => x.onclick = async () => { const c = x.dataset.c;
             if (!await ask(`<div class="gear-big">${img(icn(c), 'sigil')}</div><div>${esc(lbl(c))} 조각 ${p.n}개를 받을까요?</div>`)) return;
@@ -587,7 +587,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
     draw();
   }
 
-  /** 전투용: 이 인재에 낀 장비·증표 단계 (gear-core.js applyGear 입력) */
+  /** 전투용: 이 카드에 낀 장비·증표 단계 (gear-core.js applyGear 입력) */
   function forCard(cardId) {
     const gear = mine(cardId).map(g => { const d = defs?.[g.def]; return d && { stat: d.main_stat, pct: +d.main_pct, plus: g.plus | 0, opts: g.opts || [] }; }).filter(Boolean);
     const sg0 = (st?.sigils || []).find(s => s.card === String(cardId)), sg = sg0 && !sg0.off ? sg0 : null;   // 해제(off)한 전용 증표는 없는 것으로
@@ -598,10 +598,10 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   // 장비 바뀜 → PvP 방어 덱·구역 전쟁 덱은 저장할 때 서버가 장비를 담아 둠 (supabase/gear_snap.sql) → 다시 저장 안내
   let lastNote = 0;
   const deckNote = () => { const n = Date.now(); if (n - lastNote < 2500) return; lastNote = n; toast('⚠️ PvP 방어·구역 전쟁 덱 재저장'); };
-  // 증표 팝업이 다 닫히면 (바뀐 게 있을 때만) 인재 화면을 다시 그려서 증표 칸에 지금 상태가 보이게 함
+  // 증표 팝업이 다 닫히면 (바뀐 게 있을 때만) 카드 화면을 다시 그려서 증표 칸에 지금 상태가 보이게 함
   new MutationObserver(() => { if (sigDirty && sigCtx && !document.querySelector('.gear-pop-bg')) { const f = sigCtx.reopen; sigDirty = false; sigCtx = null; setTimeout(() => { try { f?.(); } catch (e) { console.warn('[gear]', e?.message); } }, 0); } })
     .observe(document.body, { childList: true });
-  // 로그인하면 장비 미리 불러오기 (전투·인재 화면에 바로 장비 반영)
+  // 로그인하면 장비 미리 불러오기 (전투·카드 화면에 바로 장비 반영)
   const pre = () => { if (window.VRCloud?.user) load().catch(() => {}); };
   let lastU = null; window.addEventListener('vr:user', () => { const u = window.VRCloud?.user?.id || null; if (u !== lastU) { lastU = u; st = null; pre(); } }); setTimeout(pre, 1500);
   window.VRGear = { myGear: () => st?.gear || [], inspect: g => itemPop(g, { readOnly: true }), iconHTML: g => img(iconOf(defs?.[g?.def]), slotOf(g)), txt: { main: d => d ? mainTxt(d) : '', opt: o => `${OPT[o.opt] || o.opt} +${o.v}${o.opt === 'cooldown' ? '' : '%'}`, tier: t => TIER[t] || '' }, deckNote, sigilGacha, sigilPop, genPop, unread: force => refreshUnread(force === true), load, forCard, slotsHTML, bind, bag, mailbox, showDrops, pvpShop, ask, shopIcon, shopName, get ready() { return !!st; }, get off() { return off; }, _defs: () => defs };

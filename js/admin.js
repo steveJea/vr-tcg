@@ -175,7 +175,7 @@
       <div class="ad-sec"><h3>🔮 심연석 <b id="ad-gem">${gm ? Number(gm.gem).toLocaleString('ko-KR') : '-'}</b> <small>${gm ? `무료 ${gm.free} · 유료 ${gm.paid}` : ''}</small></h3>${gm ? `<div class="ad-grant"><input type="number" id="ad-gamt" min="-1000000" max="1000000" value="100"><input type="text" id="ad-greason" maxlength="200" placeholder="사유 (필수, 기록됨 · 음수 = 회수 · 무료분)"><button class="ad-btn" id="ad-ggive">적용</button></div><div id="ad-gmsg2" style="margin-top:4px"></div>
         <div class="ad-cards" style="max-height:180px;overflow:auto;display:block">${gm.log.map(x => `<div style="font-size:12px">${esc(fmt(x.at))} · ${esc(x.reason)} · <b>${x.d_free + x.d_paid > 0 ? '+' : ''}${x.d_free + x.d_paid}</b>${x.d_paid ? ` (유료 ${x.d_paid})` : ''} → ${x.free_after + x.paid_after} <small style="opacity:.6">${esc(x.ref)}</small></div>`).join('') || '기록 없음'}</div>` : '<div class="ad-msg">supabase/gem.sql 을 실행하면 사용할 수 있어요</div>'}</div>
       <div class="ad-sec"><h3>📮 우편 보내기</h3>${mailForm('u')}</div>
-      <div class="ad-sec ad-danger"><h3>⚠️ 계정 초기화</h3><div style="font-size:13px;opacity:.8;margin-bottom:6px">인재·스토리 진행·재화·장비·퀘스트·PvP·탑 기록을 새 계정 상태로 되돌려요. 아케이드 기록·도감도 지워지고, 닉네임·프로필 사진은 가입 때(구글 이름·사진)로 돌아가요. 로그인, 유료 심연석·유료 드링크, 소환권은 유지돼요. 열린 거래는 취소·환불되고 조직은 탈퇴(보스면 승계/해산)돼요.</div><button class="ad-btn ad-del" id="ad-reset">계정 초기화</button><div id="ad-rmsg"></div></div>
+      <div class="ad-sec ad-danger"><h3>⚠️ 계정 초기화</h3><div style="font-size:13px;opacity:.8;margin-bottom:6px">카드·스토리 진행·재화·장비·퀘스트·PvP·탑 기록을 새 계정 상태로 되돌려요. 아케이드 기록·도감도 지워지고, 닉네임·프로필 사진은 가입 때(구글 이름·사진)로 돌아가요. 로그인, 유료 심연석·유료 드링크, 소환권은 유지돼요. 열린 거래는 취소·환불되고 조직은 탈퇴(보스면 승계/해산)돼요.</div><button class="ad-btn ad-del" id="ad-reset">계정 초기화</button><div id="ad-rmsg"></div></div>
       <div class="ad-sec"><h3>보유 카드 (${owned.length}장)</h3><div class="ad-cards">${ownedSorted.map(o => `<span class="ad-chip ${o.uid === d.leader ? 'lead' : ''}">${o.uid === d.leader ? '👑 ' : ''}${esc(SHORT[names.get(String(o.id))?.grade] || '')} ${esc(cname(o.id))} Lv.${o.level | 0}${o.ex ? ` EX${o.ex}` : ''}</span>`).join('') || '없음'}</div></div>
       <div class="ad-sec"><h3>최근 아케이드 판</h3><div class="ad-wrap"><table class="ad-table"><thead><tr><th>시각</th><th>결과</th><th>턴</th><th>피해</th><th>MVP</th></tr></thead><tbody>${(d.recent || []).map(x => `<tr><td>${fmt(x.created_at)}</td><td>${({ win: '승', lose: '패', draw: '무' })[x.result] || esc(x.result)}</td><td>${x.turns ?? ''}</td><td>${x.damage ?? ''}</td><td>${esc(x.mvp_name)}</td></tr>`).join('') || '<tr><td colspan="5">기록 없음</td></tr>'}</tbody></table></div></div>
       <div class="ad-sec"><h3>뽑기 기록 (${(log || []).length})</h3><div class="ad-wrap"><table class="ad-table"><thead><tr><th>시각</th><th>종류</th><th>등급</th><th>카드</th></tr></thead><tbody>${(log || []).map(x => `<tr><td>${fmt(x.created_at)}</td><td>${x.kind === 'ticket' ? '프리미엄 소환권' : x.kind === 'daily' ? '매일 뽑기' : esc(x.kind)}</td><td>${esc(SHORT[x.grade] || x.grade)}</td><td>${esc(cname(x.card_id))}</td></tr>`).join('') || '<tr><td colspan="4">기록 없음</td></tr>'}</tbody></table></div></div>`;
@@ -195,7 +195,7 @@
   function mailForm(px) {
     return `<div class="ad-grant" style="flex-wrap:wrap"><input type="text" id="ad-${px}mt" maxlength="60" placeholder="제목 (필수)" style="flex:1 1 100%"></div>
       <textarea id="ad-${px}mb" maxlength="1000" rows="3" placeholder="메시지 (선택)" style="width:100%;box-sizing:border-box;margin:4px 0"></textarea>
-      <div class="ad-grant" style="flex-wrap:wrap">🔮<input type="number" id="ad-${px}m-gem" min="0" max="1000000" value="0" title="심연석(무료)">🎟️<input type="number" id="ad-${px}m-tk" min="0" max="1000" value="0" title="프리미엄 소환권">🎫<input type="number" id="ad-${px}m-ur" min="0" max="10" value="0" title="UR 확정권 (고급 소환 UR 11명 중 1명)">
+      <div class="ad-grant" style="flex-wrap:wrap">🔮<input type="number" id="ad-${px}m-gem" min="0" max="1000000" value="0" title="심연석(무료)">🎟️<input type="number" id="ad-${px}m-tk" min="0" max="1000" value="0" title="프리미엄 소환권">🎫<input type="number" id="ad-${px}m-ur" min="0" max="10" value="0" title="UR 확정권 (고급 소환 UR 11장 중 1장)">
         ${CUR.map(([k, ic, nm]) => `${ic}<input type="number" id="ad-${px}m-${k}" min="0" max="1000000" value="0" title="${nm}">`).join('')}
         <input type="text" id="ad-${px}m-gear" placeholder="장비 def_id (선택, 영웅 이하)"> 기한<input type="number" id="ad-${px}m-days" min="1" max="30" value="7">일
         ${px === 'b' ? `<label title="보낸 시각 이후에 가입한 계정은 받지 못해요"><input type="checkbox" id="ad-bm-old" checked> 기존 가입자만</label>` : ''}
@@ -240,7 +240,7 @@
     if (p.gear) a.push(`🛡️ 장비 ${p.gear}`); return a.join(' · ') || '-'; };
   const cpErr = m => /admin_coupon|PGRST202|Could not find/.test(m) ? '서버에 쿠폰 함수(supabase/coupon_staging.sql)가 아직 없어요.' : /forbidden/.test(m) ? '접근 거부 (Access denied)'
     : /duplicate code/.test(m) ? '이미 있는 코드예요. 다른 코드를 써 주세요.' : /invalid code/.test(m) ? '코드는 4~30자 · 영문/숫자/한글/_ 만 쓸 수 있어요 (공백·하이픈은 자동으로 빠져요).'
-    : /empty reward/.test(m) ? '보상을 하나 이상 넣어 주세요.' : /invalid card/.test(m) ? '없는 인재 ID 예요.' : /invalid gear/.test(m) ? '장비는 영웅 이하 일반 장비 def_id 만 돼요.'
+    : /empty reward/.test(m) ? '보상을 하나 이상 넣어 주세요.' : /invalid card/.test(m) ? '없는 카드 ID 예요.' : /invalid gear/.test(m) ? '장비는 영웅 이하 일반 장비 def_id 만 돼요.'
     : /expires_at must be future/.test(m) ? '만료 시각은 지금보다 뒤여야 해요.' : /title/.test(m) ? '우편 제목은 1~60자예요.' : m;
   async function renderCoupons() {
     const v = $('ad-view');
@@ -251,7 +251,7 @@
       <div class="ad-grant" style="flex-wrap:wrap">🔮<input type="number" id="ad-cp-gem" min="0" max="1000000" value="0" title="심연석(무료)">🎟️<input type="number" id="ad-cp-tk" min="0" max="1000" value="0" title="프리미엄 소환권">✨<input type="number" id="ad-cp-sp" min="0" max="1000" value="0" title="스페셜 소환권">🎫<input type="number" id="ad-cp-ur" min="0" max="10" value="0" title="UR 확정권">
         ⚡<input type="number" id="ad-cp-st" min="0" max="10000" value="0" title="행동력">🥤<input type="number" id="ad-cp-dr" min="0" max="1000" value="0" title="무료 드링크(귀속)">
         ${CUR.map(([k, ic, nm]) => `${ic}<input type="number" id="ad-cp-${k}" min="0" max="1000000" value="0" title="${nm}">`).join('')}</div>
-      <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px"><input type="text" id="ad-cp-card" placeholder="인재 ID 1장 (선택, 예: 10118)" style="max-width:220px"><span id="ad-cp-cardname" style="align-self:center;font-size:12px;opacity:.85"></span><input type="text" id="ad-cp-gear" placeholder="장비 def_id (선택, 영웅 이하)"></div>
+      <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px"><input type="text" id="ad-cp-card" placeholder="카드 ID 1장 (선택, 예: 10118)" style="max-width:220px"><span id="ad-cp-cardname" style="align-self:center;font-size:12px;opacity:.85"></span><input type="text" id="ad-cp-gear" placeholder="장비 def_id (선택, 영웅 이하)"></div>
       <div class="ad-grant" style="flex-wrap:wrap;margin-top:4px;align-items:center">총 사용 횟수<input type="number" id="ad-cp-max" min="1" max="1000000" placeholder="무제한" title="비우면 무제한">
         만료<input type="datetime-local" id="ad-cp-exp" style="color-scheme:dark" title="비우면 기한 없음 (KST)"><input type="text" id="ad-cp-memo" maxlength="200" placeholder="관리자 메모 (유저에게 안 보임)">
         <button class="ad-btn" id="ad-cp-go">발급</button></div><div id="ad-cp-msg" style="margin-top:6px"></div></div>
@@ -324,14 +324,14 @@
     };
   }
   // --- 계정 초기화 (supabase/admin_reset.sql). 닉네임을 그대로 입력해야 실행. 바깥 클릭 = 닫기 ---
-  const RK = { gem_paid_kept: '유료 심연석 유지', drink_paid_kept: '유료 드링크 유지', trade_listings_cancelled: '거래 글 취소', trade_offers_refunded: '거래 제안 환불', war_roster_cleared: '구역 전쟁 명단 제외', story_progress: '스토리·보유 인재', player_gear: '장비', story_gacha_log: '뽑기 기록', tickets_kept: '소환권 유지', old_nickname: '이전 닉네임', profile_reset: '닉네임·아바타 초기화', player_state: '레벨·행동력' };
+  const RK = { gem_paid_kept: '유료 심연석 유지', drink_paid_kept: '유료 드링크 유지', trade_listings_cancelled: '거래 글 취소', trade_offers_refunded: '거래 제안 환불', war_roster_cleared: '구역 전쟁 명단 제외', story_progress: '스토리·보유 카드', player_gear: '장비', story_gacha_log: '뽑기 기록', tickets_kept: '소환권 유지', old_nickname: '이전 닉네임', profile_reset: '닉네임·아바타 초기화', player_state: '레벨·행동력' };
   function bindReset(id, d) {
     const btn = $('ad-reset'); if (!btn) return;
     btn.onclick = () => {
       const key = d.nickname || d.email;
       const ov = document.createElement('div'); ov.className = 'ad-modal'; ov.style.zIndex = 1001;
       ov.innerHTML = `<div class="ad-panel" style="max-width:420px" role="dialog" aria-label="계정 초기화 확인"><h3 style="margin:0 0 8px">⚠️ 정말 초기화할까요?</h3>
-        <div style="font-size:13px;margin-bottom:8px"><b>${esc(key)}</b> (${esc(d.email)}) 계정의 인재·진행·재화가 전부 지워지고 되돌릴 수 없어요.</div>
+        <div style="font-size:13px;margin-bottom:8px"><b>${esc(key)}</b> (${esc(d.email)}) 계정의 카드·진행·재화가 전부 지워지고 되돌릴 수 없어요.</div>
         <div style="font-size:13px;margin-bottom:4px">확인을 위해 <b>${esc(key)}</b> 를 그대로 입력하세요</div>
         <input id="ad-rc" class="ad-in" style="width:100%;box-sizing:border-box" autocomplete="off" placeholder="${esc(key)}">
         <input id="ad-rr" class="ad-in" style="width:100%;box-sizing:border-box;margin-top:6px" maxlength="200" placeholder="사유 (필수, 기록됨)">

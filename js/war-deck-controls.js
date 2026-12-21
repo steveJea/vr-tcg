@@ -18,8 +18,8 @@ export function pickPool(owned, selected, byId, query='', cap='', sort='power') 
  return [...reps.values()].filter(o=>name(o).toLocaleLowerCase('ko-KR').includes(q)&&cost(o)<=max).sort((a,b)=>(sort==='cost'?cost(a)-cost(b):sort==='level'?(+b.level||0)-(+a.level||0):sort==='name'?name(a).localeCompare(name(b),'ko'):(+b.power||0)-(+a.power||0))||name(a).localeCompare(name(b),'ko')||String(a.uid).localeCompare(String(b.uid)));
 }
 export function draftProblem(uids, owned, other=[]) {
- if(!uids.length || uids.length>5) return '인재 1~5명을 선택하세요';
+ if(!uids.length || uids.length>5) return '카드 1~5장을 선택하세요';
  const by=new Map(owned.map(o=>[o.uid,o])), seen=new Set(), banned=new Set(other.map(o=>String(o.id)));
- for(const uid of uids) {const o=by.get(uid);if(!o)return '보유 인재를 다시 골라 주세요';const id=String(o.id);if(seen.has(id))return '같은 인재는 한 명만';if(banned.has(id))return '다른 덱에 사용 중인 인재예요';seen.add(id);}
+ for(const uid of uids) {const o=by.get(uid);if(!o)return '보유 카드를 다시 골라 주세요';const id=String(o.id);if(seen.has(id))return '같은 카드는 한 장만';if(banned.has(id))return '다른 덱에 사용 중인 카드예요';seen.add(id);}
  return '';
 }

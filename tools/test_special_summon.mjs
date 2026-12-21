@@ -210,7 +210,7 @@ const POOL = [...N.map(id => ({ id, name: `n${id}`, grade: 'NORMAL' })), ...R.ma
 const w2 = { STORY_DATA: { gacha: { rates: [0.7, 0.2, 0.065, 0.03, 0.005], special: [0.5, 0.3, 0.16, 0.032, 0.008] } }, TCG: { POOL, cardById: id => ({ id, name: `u${id}` }) } };
 vm.runInNewContext(js, { window: w2, document: {}, console });
 const html = w2.VRSpecial.ratesHtml();
-for (const t of ['스페셜 소환', '프리미엄 소환', '일반 소환', 'UR 픽업 하지혜', '50회째 소환은 UR 확정', '어떤 UR이든 나오면 초기화', '픽업 아닌 UR이 2번 나오면 다음 UR은', '1명당 12.5%', '1명당 1%', `${SPU.length}명 · 1명당 ${+(1 / SPU.length).toFixed(4)}%`]) assert.ok(html.includes(t), `popup has ${t}`);
+for (const t of ['스페셜 소환', '프리미엄 소환', '일반 소환', 'UR 픽업 하지혜', '50회째 소환은 UR 확정', '어떤 UR이든 나오면 초기화', '픽업 아닌 UR이 2번 나오면 다음 UR은', '1종당 12.5%', '1종당 1%', `${SPU.length}종 · 1종당 ${+(1 / SPU.length).toFixed(4)}%`]) assert.ok(html.includes(t), `popup has ${t}`);
 assert.equal(+(1 / SPU.length).toFixed(4), 0.0455, '1/22 = 0.0455%');
-assert.ok(html.includes('22명 · 1명당 0.0455%'), 'special other UR per-person rate');
+assert.ok(html.includes('22종 · 1종당 0.0455%'), 'special other UR per-person rate');
 console.log(`Special summon: rates 100% (N50 R30 HR10 SR8 pickup1 UR1), UR pity 50 (any UR resets, pity UR 1:1), pickup after 2 other URs, v1→v2 rerun safe, per-user, pool = gacha=true UR + extra 6 − pickup (22, no MR/hidden/NPC), shop SKUs → special tickets, guards/idempotent/RLS, popup per-character OK`);
