@@ -24,7 +24,7 @@
     'gear not tradable': '전설·심연 장비는 거래할 수 없어요', 'resale cooldown': '거래로 받은 물건은 72시간 뒤에 다시 올릴 수 있어요',
     'daily trade limit': '오늘 거래 한도를 다 썼어요', 'same partner limit': '같은 상대와는 7일에 3번까지예요', 'no condition': '거절 조건을 넣어 주세요',
     'nothing to reject': '거절할 제안을 골라 주세요', 'duplicate card': '같은 카드를 두 번 골랐어요', 'duplicate gear': '같은 장비를 두 번 골랐어요', 'invalid amount': '수량을 확인해 주세요', 'too many wants': '원하는 물건은 5개까지예요', 'direct only': '🤝 지정 거래는 받는 사람만 응할 수 있어요', 'target cannot trade': '상대가 아직 거래할 수 없어요 (Lv.15 · 가입 7일)', 'invalid target': '거래 상대를 다시 골라 주세요', 'too many direct': '같은 상대에게 열린 지정 거래는 3개까지예요', 'want required': '드링크만 보낼 땐 받을 물건을 하나 이상 골라 주세요', 'want not met': '받을 물건을 전부 내야 해요', 'drink too low': '드링크가 너무 적어요 (받을 물건 등급별 최소 이상)', 'grade gap': '등급 차이가 너무 커요 (1단계까지)', 'invalid want': '원하는 물건을 다시 골라 주세요',
-    'cancel limit': '오늘 제안 취소가 너무 많아요. 내일 다시 제안할 수 있어요', 'drink send limit': '🥤 오늘 보낼 수 있는 드링크 양을 넘어요', 'drink recv limit': '🥤 오늘 받을 수 있는 드링크 양을 넘어요'
+    'cancel limit': '오늘 제안 취소가 너무 많아요. 내일 다시 제안할 수 있어요', 'drink send limit': '🥤 오늘 보낼 수 있는 드링크 양을 넘어요', 'drink recv limit': '🥤 오늘 받을 수 있는 드링크 양을 넘어요', '거래할 수 없는 대상이에요.': '거래할 수 없는 대상이에요.'
   };
   const errText = m => { m = String(m || '').replaceAll('인재', '카드'); const k = Object.keys(ERR).find(x => m.includes(x)); return k ? ERR[k] : /trade_|schema cache|Could not find/.test(m) ? '🔒 거래소' : `⚠️ ${m.slice(0, 60)}`; };
   const MISSING = /schema cache|Could not find the function|does not exist|PGRST202/;
