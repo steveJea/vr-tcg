@@ -195,7 +195,7 @@
   function mailForm(px) {
     return `<div class="ad-grant" style="flex-wrap:wrap"><input type="text" id="ad-${px}mt" maxlength="60" placeholder="제목 (필수)" style="flex:1 1 100%"></div>
       <textarea id="ad-${px}mb" maxlength="1000" rows="3" placeholder="메시지 (선택)" style="width:100%;box-sizing:border-box;margin:4px 0"></textarea>
-      <div class="ad-grant" style="flex-wrap:wrap">🔮<input type="number" id="ad-${px}m-gem" min="0" max="1000000" value="0" title="심연석(무료)">🎟️<input type="number" id="ad-${px}m-tk" min="0" max="1000" value="0" title="프리미엄 소환권">🎫<input type="number" id="ad-${px}m-ur" min="0" max="10" value="0" title="UR 확정권 (고급 소환 UR 11명 중 1명)">
+      <div class="ad-grant" style="flex-wrap:wrap">🔮<input type="number" id="ad-${px}m-gem" min="0" max="1000000" value="0" title="심연석(무료)">🎟️<input type="number" id="ad-${px}m-tk" min="0" max="1000" value="0" title="프리미엄 소환권">🎫<input type="number" id="ad-${px}m-ur" min="0" max="10" value="0" title="UR 확정권 (고급 소환 UR 11장 중 1장)">
         ${CUR.map(([k, ic, nm]) => `${ic}<input type="number" id="ad-${px}m-${k}" min="0" max="1000000" value="0" title="${nm}">`).join('')}
         <input type="text" id="ad-${px}m-gear" placeholder="장비 def_id (선택, 영웅 이하)"> 기한<input type="number" id="ad-${px}m-days" min="1" max="30" value="7">일
         ${px === 'b' ? `<label title="보낸 시각 이후에 가입한 계정은 받지 못해요"><input type="checkbox" id="ad-bm-old" checked> 기존 가입자만</label>` : ''}

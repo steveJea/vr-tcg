@@ -8,7 +8,7 @@
   const CLS_IC = { CHARGE: 'atk', CRUSH: 'critical', DEFENSE: 'def', SUPPORT: 'heal', DISTURB: 'st_disrupt', FASCINATION: 'dark_heart', OVERWHELMING: 'crown', FURIOUS: 'buff_up', PHENOMENAL: 'mr_star', EXTERMINATE: 'forbidden', BALANCE: 'balance', UNLIMITED: 'unlimited' };
   const CLS_ALT = { CHARGE: '돌격', CRUSH: '분쇄', DEFENSE: '방어', SUPPORT: '지원', DISTURB: '교란', FASCINATION: '매혹', OVERWHELMING: '압도', FURIOUS: '격노', PHENOMENAL: '경이', EXTERMINATE: '섬멸', BALANCE: '균형', UNLIMITED: '무한' };
   const HOURS = [1, 4, 8, 12];
-  const ERR = { 'slots full': '파견 슬롯이 꽉 찼어요', 'daily cap': '오늘 파견 횟수(12번)를 다 썼어요', busy: '이미 파견 중인 카드가 있어요', 'duplicate card': '같은 카드는 한 명만 보낼 수 있어요', 'need grade': '필수 등급을 채우지 못했어요', 'banned grade': 'MR·LR 카드는 아직 파견할 수 없어요', 'not owned': '보유하지 않은 카드예요', taken: '이미 보낸 의뢰예요', 'no offer': '의뢰가 바뀌었어요. 다시 열어 주세요', 'not enough gem': '심연석이 부족해요', 'nothing to claim': '받을 보상이 없어요', 'bad cards': '인원 수가 맞지 않아요' };
+  const ERR = { 'slots full': '파견 슬롯이 꽉 찼어요', 'daily cap': '오늘 파견 횟수(12번)를 다 썼어요', busy: '이미 파견 중인 카드가 있어요', 'duplicate card': '같은 카드는 한 장만 보낼 수 있어요', 'need grade': '필수 등급을 채우지 못했어요', 'banned grade': 'MR·LR 카드는 아직 파견할 수 없어요', 'not owned': '보유하지 않은 카드예요', taken: '이미 보낸 의뢰예요', 'no offer': '의뢰가 바뀌었어요. 다시 열어 주세요', 'not enough gem': '심연석이 부족해요', 'nothing to claim': '받을 보상이 없어요', 'bad cards': '인원 수가 맞지 않아요' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const errText = e => { const m = (e?.message || String(e)).replaceAll('인재', '카드'); for (const k in ERR) if (m.includes(k)) return ERR[k]; return '⚠️ ' + m; };
   const toast = t => { const el = document.createElement('div'); el.className = 'gem-toast'; (window.VRIcon?.setHtml || ((e,s)=>e.textContent=s))(el, t); document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
@@ -131,7 +131,7 @@
     box.querySelector('.dbody').innerHTML = `<h4>진행 중 (${st.runs.length}/${st.slots})</h4>${st.runs.map(runHTML).join('') || '<div class="dsp-empty">보낸 파견이 없어요</div>'}
       <h4>오늘의 의뢰</h4><div class="dsp-h">${HOURS.map(h => `<button data-h="${h}" class="${h === hours ? 'on' : ''}">${h}시간</button>`).join('')}</div><div style="height:6px"></div>
       ${st.offers.map(offHTML).join('')}
-      <details class="vr-tip"><summary>ⓘ 성공 확률</summary><p>필수: 등급(보낸 카드 중 1명 이상) · 속성·클래스가 맞는 카드 1명당 +15% (최대 60%) · 필수보다 높은 등급 +10% · 보너스 최대면 10% 확률 대성공(2배)</p></details>`;
+      <details class="vr-tip"><summary>ⓘ 성공 확률</summary><p>필수: 등급(보낸 카드 중 1장 이상) · 속성·클래스가 맞는 카드 1장당 +15% (최대 60%) · 필수보다 높은 등급 +10% · 보너스 최대면 10% 확률 대성공(2배)</p></details>`;
     box.insertAdjacentHTML('beforeend', `<div class="dsp-acts"><button data-auto ${st.runs.length >= st.slots || st.starts >= st.cap ? 'disabled' : ''}>🤖 자동 보내기</button><button class="go" data-all ${done ? '' : 'disabled'}>🎁 모두 받기${done ? ` (${done})` : ''}</button><button data-ref>🔄 새로고침<br><small>${free ? `무료 ${free}/${st.free}` : `🔮${st.refresh_cost}`}</small></button></div>`);
     box.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { hours = +b.dataset.h; localStorage.setItem('vr:dsp_h', hours); draw(); });
     box.querySelectorAll('[data-more]').forEach(b => b.onclick = e => { e.stopPropagation(); morePop(st.offers.find(o => o.slot === +b.dataset.more)); });

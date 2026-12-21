@@ -466,7 +466,7 @@
           <div class="tr-buyset"><label class="tr-buy-on"><input type="checkbox" data-buyon ${buy.on ? 'checked' : ''}> ${I('buy_now')} 즉시 구매가 정하기 <small>(선택)</small></label>
             <div class="tr-buy-in" ${buy.on ? '' : 'hidden'}>${goldOk() ? `<div class="tr-fchips"><button type="button" data-bcur="d" class="${buy.cur === 'd' ? 'on' : ''}">🥤 드링크</button><button type="button" data-bcur="g" class="${buy.cur === 'g' ? 'on' : ''}">🪙 골드</button></div>` : ''}
             <input type="number" inputmode="numeric" min="1" step="1" class="tr-input" data-bamt value="${buy.amt || ''}" placeholder="가격"><small class="tr-buy-hint"></small></div></div>
-          <div class="tr-note">올리는 순간 보관돼 게임에서 쓸 수 없고, ${H}시간 뒤 팔리지 않으면 돌아와요.${deckN() ? ` 덱에 든 카드 ${deckN()}명은 덱에서 빠져요.` : ''}${p.sel.cards.size ? ' 마지막 같은 카드면 장착 장비는 해제돼 내 가방에 남아요.' : ''}</div>
+          <div class="tr-note">올리는 순간 보관돼 게임에서 쓸 수 없고, ${H}시간 뒤 팔리지 않으면 돌아와요.${deckN() ? ` 덱에 든 카드 ${deckN()}장은 덱에서 빠져요.` : ''}${p.sel.cards.size ? ' 마지막 같은 카드면 장착 장비는 해제돼 내 가방에 남아요.' : ''}</div>
           ${gates.length ? `<div class="tr-gate">${gates.map(g => `<p>⛔ ${esc(g)}</p>`).join('')}</div>` : ''}`; }
       if (k === 3) { bindBuy(); if (p.count() === 1) { const u = [...p.sel.cards][0], g = [...p.sel.gear][0]; trendLine(B.querySelector('[data-step="3"] .tr-trend-w'), u ? 'card' : 'gear', u ? S()?.save?.owned?.find(o => o.uid === u)?.id : p.defOf(g)); } }
       B.closest('.vr-page-body, .tr-pop')?.scrollTo?.(0, 0);

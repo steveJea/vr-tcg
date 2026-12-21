@@ -201,7 +201,7 @@
     const c = tCls(); if (!c) return true;
     const n = myCls().length;
     if (!n) { A().popup(`<div class="text-lg font-black mb-2">${EL[c]} 속성 카드 필요</div><button data-close-pop class="w-full py-2 rounded-xl bg-zinc-700">닫기</button>`); return false; }
-    if (n <= 5) A().toast(`${EL[c]} 속성 카드 ${n}명이 모두 출전해요 (${esc(tName())}은 ${EL[c]} 속성만)`);
+    if (n <= 5) A().toast(`${EL[c]} 속성 카드 ${n}장이 모두 출전해요 (${esc(tName())}은 ${EL[c]} 속성만)`);
     return true;
   }
   function challenge(n) {
@@ -242,7 +242,7 @@
     const B = g.bossCard;
     window.TCG.startStory({ me, ai: g.enemies.map(c => ({ ...c })), leader: api.leaderFor(me), win: B ? 'ko' : 'wipe', bgKey: B ? 'tower_boss' : 'tower', aiHp: B ? towerBossHp(n) : undefined, bossId: B ? String(B.id) : undefined, heroGuard: B ? 5 : undefined, aiName: `${n}층`, quest: true, seed: towerSession?.seed,
       dailyMode: 'tower', onEnd: (win, reason, st) => result(n, win, reason, st) });
-    api.toast(B ? `👑 ${n}층 보스 ${B.name}: 적 진영을 무너뜨리세요!` : `🗼 ${n}층: 적 카드 5명을 모두 쓰러뜨리세요!`);
+    api.toast(B ? `👑 ${n}층 보스 ${B.name}: 적 진영을 무너뜨리세요!` : `🗼 ${n}층: 적 카드 5장을 모두 쓰러뜨리세요!`);
   }
   async function result(n, win, reason, st = {}) { cancelBattleWait();
     const api = A(); view = 'result';
