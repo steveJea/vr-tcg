@@ -27,7 +27,11 @@ const detailMap = new Map();
 
 function errMsg(code) {
   const s = String(code || '');
-  return ERR[s] || Object.entries(ERR).find(([k]) => s.includes(k))?.[1] || '결제를 완료하지 못했어요';
+  const known = ERR[s] || Object.entries(ERR).find(([k]) => s.includes(k))?.[1];
+  if (known) return known;
+  // 미확인 오류만 짧은 진단 태그를 붙인다 (영문·숫자·일부 기호, 최대 48자)
+  const tag = s.replace(/[^A-Za-z0-9:_\- ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 48).trim();
+  return tag ? '결제를 완료하지 못했어요 (' + tag + ')' : '결제를 완료하지 못했어요';
 }
 
 async function detect() {
@@ -108,7 +112,7 @@ async function verifyOnServer(purchaseToken, productId) {
   });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.ok) {
-    throw Error(body?.error || 'payment confirmation pending');
+    throw Error(body?.error || (body?.stage ? 'server:' + body.stage : 'payment confirmation pending'));
   }
   return body;
 }
@@ -118,32 +122,59 @@ async function consumeClientFallback(purchaseToken) {
   try { await service.consume(purchaseToken); } catch {}
 }
 
+const PRECHECK_BLOCK = ['login required', 'product unavailable', 'monthly limit', 'account limit', 'pass active'];
+
+function precheckBlocked(text) {
+  const s = String(text || '');
+  return PRECHECK_BLOCK.find(k => s.includes(k)) || '';
+}
+
+function describeError(e) {
+  if (e?.name) return e.name + (e.message ? ': ' + e.message : '');
+  return String(e);
+}
+
 async function checkout(sku) {
-  if (!await detect()) throw Error('play billing unavailable');
+  // 이미 확인된 환경이면 await 없이 바로 진행 (클릭 직후 결제 요청 준비)
+  if (detected) {
+    if (!service) throw Error('play billing unavailable');
+  } else if (!await detect()) {
+    throw Error('play billing unavailable');
+  }
   const c = window.VRCloud;
   if (!c?.sb || !c?.user) throw Error('login required');
 
-  // 사전 한도 확인 (RPC 미설치 시엔 건너뛰고 서버 정산에서 재확인)
+  let req;
   try {
-    const { error } = await c.sb.rpc('play_billing_check_v1', { p_product: sku });
-    if (error && !/PGRST202|42883|does not exist/i.test(`${error.code} ${error.message}`)) {
-      throw Error(error.message);
-    }
+    req = new PaymentRequest(
+      [{ supportedMethods: METHOD, data: { sku } }],
+      { total: { label: 'Total', amount: { currency: 'KRW', value: '0' } } },
+    );
   } catch (e) {
-    if (e?.message && !/PGRST202|42883|does not exist/i.test(e.message)) throw e;
+    throw Error(describeError(e));
   }
 
-  const req = new PaymentRequest(
-    [{ supportedMethods: METHOD, data: { sku } }],
-    { total: { label: 'Total', amount: { currency: 'KRW', value: '0' } } },
-  );
+  // 사전 한도 확인: 알려진 한도·상태 오류만 결제를 막고, 그 외 오류는 기록만 하고 결제 창으로 넘어간다.
+  // (한도는 결제 후 서버 play-billing-v1 정산에서 다시 검증한다.)
+  try {
+    const { error } = await c.sb.rpc('play_billing_check_v1', { p_product: sku });
+    if (error) {
+      const blocked = precheckBlocked(error.message);
+      if (blocked) throw Error(blocked);
+      console.warn('[play-billing] precheck skipped:', ((error.code || '') + ' ' + (error.message || '')).trim());
+    }
+  } catch (e) {
+    const blocked = precheckBlocked(e?.message);
+    if (blocked) throw Error(blocked);
+    console.warn('[play-billing] precheck skipped:', describeError(e));
+  }
 
   let resp;
   try {
     resp = await req.show();
   } catch (e) {
     if (e?.name === 'AbortError') throw Error('USER_CANCEL');
-    throw e;
+    throw Error(describeError(e));
   }
 
   const purchaseToken = resp?.details?.purchaseToken;
