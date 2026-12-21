@@ -242,4 +242,22 @@ assert.equal(isAlreadyConsumedError(500, { error: { code: 'InvalidConsumeState' 
   assert.equal(/인재|영입/.test(webJs), false, 'Forbidden terms must not appear in js/onestore-billing.js');
 }
 
-console.log('OneStore billing unit tests passed (9/9)');
+
+// 10) 원스토어 모드 우선: 구글 플레이 결제로 폴백하지 않음, 최초 진입 인라인 저장, 로그인 리다이렉트 유지
+{
+  const shop = await readFile(new URL('../js/shop.js', import.meta.url), 'utf8');
+  assert.ok(shop.includes('const playPay = () => !oneStoreMode() &&'), 'playPay must be disabled in onestore mode');
+  assert.ok(shop.includes('const oneStorePay = () => oneStoreMode() &&'), 'oneStorePay must not depend on play detection');
+  assert.ok(!/oneStorePay = \(\) => !playPay\(\)/.test(shop), 'old play-priority condition must be gone');
+  const one = await readFile(new URL('../js/onestore-billing.js', import.meta.url), 'utf8');
+  const avail = one.slice(one.indexOf('function isAvailable'), one.indexOf('function isAvailable') + 120);
+  assert.ok(!avail.includes('VRPlayBilling'), 'onestore availability must not depend on play billing');
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const at = html.indexOf("sessionStorage.setItem('vr_market','onestore')");
+  assert.ok(at > 0 && at < html.indexOf('js/onestore-billing.js'), 'early market capture must precede modules');
+  const cloud = await readFile(new URL('../js/cloud.js', import.meta.url), 'utf8');
+  assert.ok(cloud.includes("REDIRECT_BASE + '?market=onestore'"), 'OAuth redirect must keep market=onestore');
+  console.log('onestore market priority checks OK');
+}
+
+console.log('OneStore billing unit tests passed (9/9 + market priority)');

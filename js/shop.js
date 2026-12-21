@@ -19,9 +19,11 @@
   let reviewPay = false;
   const krwPay = () => reviewPay && !krwTest() && window.VRPayments?.production === true && typeof window.VRPayments?.checkout === 'function';
   // 구글 플레이 TWA 환경일 때만 Digital Goods API + Payment Request API 사용 (웹·원스토어는 기존 흐름 유지).
-  const playPay = () => window.VRPlayBilling?.available === true && typeof window.VRPlayBilling?.checkout === 'function';
+  // 원스토어 TWA(?market=onestore)에서는 구글 플레이 결제로 절대 넘어가지 않는다.
+  const oneStoreMode = () => window.VROneStoreBilling?.isOneStore?.() === true || (window.VROneStoreBilling?.isOneStore == null && window.VROneStoreBilling?.available === true);
+  const playPay = () => !oneStoreMode() && window.VRPlayBilling?.available === true && typeof window.VRPlayBilling?.checkout === 'function';
   // 원스토어 TWA 환경일 때만 원스토어 인앱결제 intent 브리지 사용 (구글 플레이 흐름과 분리).
-  const oneStorePay = () => !playPay() && window.VROneStoreBilling?.available === true && typeof window.VROneStoreBilling?.checkout === 'function';
+  const oneStorePay = () => oneStoreMode() && typeof window.VROneStoreBilling?.checkout === 'function';
   const GEM = '<img class="ui-ic" src="img/ui/guild/cur_gem.webp" alt="">', TK = '<img class="ui-ic" src="img/ui/ticket.webp" alt="">', SPT = '<img class="ui-ic" src="img/ui/ticket_special.webp" alt="" onerror="this.onerror=null;this.src=\'img/ui/ticket.webp\'">';
   const STK = '<img class="ui-ic tk-sig" src="img/ui/ticket.webp" alt="">', SSTK = '<img class="ui-ic tk-sig sp" src="img/ui/ticket_special.webp" alt="">';   // 증표 소환권 (색만 다르게)
   const DRK = '<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크">', DRF = '<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크">';   // 유료 = 금색 · 무료 = 초록
@@ -129,7 +131,7 @@
   async function loadDays() { try { const r = await rpc('shop_pass_days'); cal = r?.passes ? r : null; } catch { cal = null; } }
   async function refresh() {
     try { const r = await rpc('shop_status'); if (r?.ok) cache = r; } catch (e) { toast(errText(e)); }
-    if (window.VRPlayBilling?.detect) {
+    if (!oneStoreMode() && window.VRPlayBilling?.detect) {
       try {
         if (await window.VRPlayBilling.detect()) {
           const skus = (cache?.products || []).map(x => x.sku).filter(Boolean);
