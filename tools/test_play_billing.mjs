@@ -166,3 +166,61 @@ assert.equal(isAlreadyConsumedError(500, {}), false);
 }
 
 console.log('Play billing tests OK');
+
+// 8) Production compatibility: operating Supabase project + operating domains
+{
+  const { PRODUCTION } = await import('../supabase/functions/play-billing-v1/handler.mjs');
+  assert.equal(PRODUCTION, 'https://htarwisgkkphutxxnuak.supabase.co');
+  const prodEnv = { SUPABASE_URL: PRODUCTION, SUPABASE_ANON_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: 'service-key', GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: SA_JSON };
+  const fetcher = async (url, init) => {
+    if (url.endsWith('/auth/v1/user')) { assert.ok(url.startsWith(PRODUCTION + '/')); return jsonRes(200, { id: '00000000-0000-4000-8000-000000000002' }); }
+    if (url === 'https://oauth2.googleapis.com/token') return jsonRes(200, { access_token: 'ya29.prod', expires_in: 3600 });
+    // Real (non-license-test) purchase: purchaseType omitted
+    if (url.includes('/purchases/products/pass_1/tokens/') && !url.endsWith(':consume')) return jsonRes(200, { purchaseState: 0, consumptionState: 0, acknowledgementState: 0, orderId: 'GPA.9999' });
+    if (url.endsWith('/rest/v1/rpc/_play_billing_settle_v1')) {
+      assert.ok(url.startsWith(PRODUCTION + '/'));
+      const b = JSON.parse(init.body); assert.equal(b.p_purchase_type, null);
+      return jsonRes(200, { ok: true, granted: true, duplicate: false, consumed: false });
+    }
+    if (url.endsWith(':consume')) return new Response(null, { status: 204 });
+    if (url.endsWith('/rest/v1/rpc/_play_billing_mark_consumed_v1')) return jsonRes(200, { ok: true, consumed: true });
+    throw Error('unexpected fetch: ' + url);
+  };
+  for (const origin of ['https://ag.violenceroyale.com', 'https://tcg.mbbs.kr', 'https://vr-tcg-prod.notcold.workers.dev']) {
+    const h = createHandler(prodEnv, fetcher);
+    const pre = await h(new Request('https://fn.local/play-billing-v1', { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'POST' } }));
+    assert.equal(pre.status, 204);
+    assert.equal(pre.headers.get('access-control-allow-origin'), origin);
+    const res = await h(new Request('https://fn.local/play-billing-v1', { method: 'POST', headers: { origin, 'content-type': 'application/json', authorization: 'Bearer user-jwt' }, body: JSON.stringify({ purchaseToken: 'prod_tok_' + Math.random(), productId: 'pass_1' }) }));
+    assert.equal(res.status, 200, origin);
+    assert.equal(res.headers.get('access-control-allow-origin'), origin);
+    const d = await res.json(); assert.equal(d.granted, true); assert.equal(d.consumed, true);
+  }
+  const h = createHandler(prodEnv, fetcher);
+  const bad = await h(new Request('https://fn.local/play-billing-v1', { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/json', authorization: 'Bearer user-jwt' }, body: JSON.stringify({ purchaseToken: 'x', productId: 'pass_1' }) }));
+  assert.equal(bad.status, 403);
+  const hs = createHandler({ ...baseEnv, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: SA_JSON }, fetcher);
+  const bad2 = await hs(new Request('https://fn.local/play-billing-v1', { method: 'POST', headers: { origin: 'https://ag.violenceroyale.com', 'content-type': 'application/json', authorization: 'Bearer user-jwt' }, body: JSON.stringify({ purchaseToken: 'x', productId: 'pass_1' }) }));
+  assert.equal(bad2.status, 403);
+  const hm = createHandler({ ...prodEnv, GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: '' }, fetcher);
+  const miss = await hm(new Request('https://fn.local/play-billing-v1', { method: 'POST', headers: { origin: 'https://ag.violenceroyale.com', 'content-type': 'application/json', authorization: 'Bearer user-jwt' }, body: JSON.stringify({ purchaseToken: 'x', productId: 'pass_1' }) }));
+  assert.equal(miss.status, 503); assert.equal((await miss.json()).code, 'GOOGLE_PLAY_SERVICE_ACCOUNT_MISSING');
+}
+
+// 9) Production SQL mirrors staging except DB guard / prerequisite
+{
+  const prod = await readFile(new URL('../supabase/play_billing_production.sql', import.meta.url), 'utf8');
+  assert.match(prod, /PRODUCTION ONLY/);
+  assert.equal((prod.match(/'7692130048193495360'/g) || []).length, 2);
+  assert.doesNotMatch(prod, /7703759698107299042/);
+  assert.match(prod, /purchase_token text primary key/);
+  assert.match(prod, /revoke all on function[\s\S]*_play_billing_settle_v1[\s\S]*from public, anon, authenticated/i);
+  assert.match(prod, /grant execute on function[\s\S]*_play_billing_settle_v1[\s\S]*to service_role/i);
+  assert.match(prod, /coalesce\(p_purchase_type = 0, false\)/);
+  const stg = await readFile(new URL('../supabase/play_billing_staging.sql', import.meta.url), 'utf8');
+  assert.match(stg, /coalesce\(p_purchase_type = 0, false\)/);
+  assert.doesNotMatch(prod, /인재|영입/);
+}
+
+console.log('Play billing production tests OK');
+

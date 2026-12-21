@@ -155,7 +155,7 @@ declare
   k int;
   r jsonb;
   problem text;
-  is_test_flag boolean := (p_purchase_type = 0);
+  is_test_flag boolean := coalesce(p_purchase_type = 0, false);
   pkg text := coalesce(nullif(trim(p_package), ''), 'kr.co.entincode.abyssgate');
   play_oid text := nullif(trim(coalesce(p_play_order_id, '')), '');
 begin
