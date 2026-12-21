@@ -19,7 +19,11 @@
   let reviewPay = false;
   const krwPay = () => reviewPay && !krwTest() && window.VRPayments?.production === true && typeof window.VRPayments?.checkout === 'function';
   // 구글 플레이 TWA 환경일 때만 Digital Goods API + Payment Request API 사용 (웹·원스토어는 기존 흐름 유지).
-  const playPay = () => window.VRPlayBilling?.available === true && typeof window.VRPlayBilling?.checkout === 'function';
+  // 원스토어 TWA(?market=onestore)에서는 구글 플레이 결제로 절대 넘어가지 않는다.
+  const oneStoreMode = () => window.VROneStoreBilling?.isOneStore?.() === true || (window.VROneStoreBilling?.isOneStore == null && window.VROneStoreBilling?.available === true);
+  const playPay = () => !oneStoreMode() && window.VRPlayBilling?.available === true && typeof window.VRPlayBilling?.checkout === 'function';
+  // 원스토어 TWA 환경일 때만 원스토어 인앱결제 intent 브리지 사용 (구글 플레이 흐름과 분리).
+  const oneStorePay = () => oneStoreMode() && typeof window.VROneStoreBilling?.checkout === 'function';
   const GEM = '<img class="ui-ic" src="img/ui/guild/cur_gem.webp" alt="">', TK = '<img class="ui-ic" src="img/ui/ticket.webp" alt="">', SPT = '<img class="ui-ic" src="img/ui/ticket_special.webp" alt="" onerror="this.onerror=null;this.src=\'img/ui/ticket.webp\'">';
   const STK = '<img class="ui-ic tk-sig" src="img/ui/ticket.webp" alt="">', SSTK = '<img class="ui-ic tk-sig sp" src="img/ui/ticket_special.webp" alt="">';   // 증표 소환권 (색만 다르게)
   const DRK = '<img class="ui-ic drk-ic paid" src="img/ui/cur_drink_paid.webp" alt="유료 드링크">', DRF = '<img class="ui-ic drk-ic free" src="img/ui/cur_drink_free.webp" alt="무료 드링크">';   // 유료 = 금색 · 무료 = 초록
@@ -56,17 +60,17 @@
     return '';
   }
   function card(p) {
-    const done = soldOut(p), play = playPay(), test = !play && krwTest(), pay = !play && !test && krwPay();
+    const done = soldOut(p), play = playPay(), one = !play && oneStorePay(), test = !play && !one && krwTest(), pay = !play && !one && !test && krwPay();
     const playPrice = play ? window.VRPlayBilling?.priceOf?.(p.sku) : '';
     const priceLabel = playPrice || `${n(p.price_krw)}원`;
-    const label = done || (play ? `${priceLabel} 결제` : test ? `${n(p.price_krw)}원 · 테스트 지급` : pay ? `${n(p.price_krw)}원 결제` : '결제 준비 중');
+    const label = done || ((play || one) ? `${priceLabel} 결제` : test ? `${n(p.price_krw)}원 · 테스트 지급` : pay ? `${n(p.price_krw)}원 결제` : '결제 준비 중');
     const x2 = p.tab === 'charge' && p.first_open ? '<span class="shop-x2">첫 구매 ×2</span>' : '';
     const ui = f => `<img class="ui-ic" src="img/ui/${f}.webp" alt="">`;
     const ic = p.tab === 'charge' ? GEM : p.tab === 'pass' ? ui('star') : p.tab === 'popup' ? ui('reward') : p.grant?.sigil_sp_tickets ? SSTK : p.grant?.sigil_tickets ? STK : p.grant?.special_tickets ? SPT : p.grant?.tickets ? TK : ui('level_up');
     return `<article class="shop-card shop-${esc(p.tab)}">${x2}<div class="shop-card-h"><span class="shop-ic">${ic}</span><b${p.grant?.special_tickets ? ' class="tk-name sp"' : p.grant?.tickets && p.tab === 'pack' ? ' class="tk-name prem"' : ''}>${esc(p.name)}</b></div>
       ${p.tab === 'charge' ? `<p class="shop-bonus">${esc(gemText(p))}</p>` : `<p>${drk(esc(p.blurb))}</p>`}
       <p class="shop-price">${esc(priceLabel)}</p>${limitText(p)}
-      <button type="button" class="shop-go ${done || !test ? '' : 'test'}" data-sku="${esc(p.sku)}" ${done || !(play || test || pay) ? 'disabled' : ''}>${label}</button></article>`;
+      <button type="button" class="shop-go ${done || !test ? '' : 'test'}" data-sku="${esc(p.sku)}" ${done || !(play || one || test || pay) ? 'disabled' : ''}>${label}</button></article>`;
   }
   const STATE = { active: '진행 중', queued: '대기', ended: '종료' };
   const addDay = (d, k) => new Date(Date.parse(d + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10);
@@ -127,7 +131,7 @@
   async function loadDays() { try { const r = await rpc('shop_pass_days'); cal = r?.passes ? r : null; } catch { cal = null; } }
   async function refresh() {
     try { const r = await rpc('shop_status'); if (r?.ok) cache = r; } catch (e) { toast(errText(e)); }
-    if (window.VRPlayBilling?.detect) {
+    if (!oneStoreMode() && window.VRPlayBilling?.detect) {
       try {
         if (await window.VRPlayBilling.detect()) {
           const skus = (cache?.products || []).map(x => x.sku).filter(Boolean);
@@ -142,11 +146,41 @@
         }
       } catch {}
     }
-    if (!playPay() && !krwTest() && window.VRPayments?.production === true && window.VRPayments?.reviewAllowed) { try { reviewPay = (await window.VRPayments.reviewAllowed()) === true; } catch { reviewPay = false; } }
+    if (oneStorePay()) {
+      bindOneStoreResult();
+      const openSkus = (cache?.products || []).filter(x => x?.sku && !soldOut(x)).map(x => x.sku);
+      window.VROneStoreBilling.prepareOrders?.(openSkus);
+    }
+    if (!playPay() && !oneStorePay() && !krwTest() && window.VRPayments?.production === true && window.VRPayments?.reviewAllowed) { try { reviewPay = (await window.VRPayments.reviewAllowed()) === true; } catch { reviewPay = false; } }
     return cache;
   }
   const after = r => { if (r?.ok) cache = r; window.VRGem?.status?.(true); window.VRGear?.unread?.(true); };
   const MAILED = '📮 우편함으로 보냈어요';
+  let oneStoreBound = false;
+  function bindOneStoreResult() {
+    if (oneStoreBound || !window.VROneStoreBilling?.onResult) return;
+    oneStoreBound = true;
+    window.VROneStoreBilling.onResult(async ev => {
+      if (ev?.type === 'settled') {
+        try {
+          const st = await rpc('shop_status'); after(st);
+          const p = (cache?.products || []).find(x => x.sku === ev.sku);
+          if (p?.tab === 'pass') await loadDays();
+        } catch {}
+        const rec = ev.status;
+        if (rec?.status === 'paid' && rec?.granted) {
+          toast(rec?.firstBonus ? `첫 구매 2배 · ${MAILED}` : MAILED);
+        } else if (rec?.reason) {
+          toast(ERR[rec.reason] || '결제 확인이 필요해요');
+        } else {
+          toast('결제 확인이 필요해요');
+        }
+        paint();
+      } else if (ev?.type === 'pending') {
+        toast('결제 확인 중이에요. 잠시 후 우편함을 확인해 주세요');
+      }
+    });
+  }
   async function buy(sku) {
     const p = (cache?.products || []).find(x => x.sku === sku); if (!p || busy) return;
     if (playPay()) {
@@ -162,6 +196,20 @@
         toast(window.VRPlayBilling?.errMsg?.(e?.message) || errText(e));
       } finally { busy = false; }
       paint();
+      return;
+    }
+    if (oneStorePay()) {
+      if (soldOut(p)) return;
+      bindOneStoreResult();
+      try {
+        const res = window.VROneStoreBilling.checkout(p.sku);
+        if (res && typeof res.then === 'function') {
+          busy = true;
+          try { await res; } finally { busy = false; }
+        }
+      } catch (e) {
+        toast(window.VROneStoreBilling?.errMsg?.(e?.message) || errText(e));
+      }
       return;
     }
     if (!krwTest()) { if (krwPay() && !soldOut(p)) return window.VRPayments.checkout({ id: p.sku }); return toast(ERR['payment not ready']); }

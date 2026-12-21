@@ -40,6 +40,8 @@
   <link rel="stylesheet" href="css/legal.css">
   <link rel="stylesheet" href="css/payments.css">
   <link rel="stylesheet" href="css/howto.css">
+  <script>/* 원스토어 TWA 표시(?market=onestore)를 가장 먼저 저장. ?market=play 이면 지움. 다른 스크립트·로그인 이동보다 먼저 실행 */
+(function(){try{var m=(new URLSearchParams(location.search).get('market')||'').trim().toLowerCase();if(m==='onestore'){sessionStorage.setItem('vr_market','onestore');}else if(m){sessionStorage.removeItem('vr_market');}}catch(e){}})();</script>
   <script src="js/id-alias.js"></script>   <!-- 카드 ID 변경 대비: 옛 ID → 새 ID (가장 먼저) -->
   <script src="js/img-fallback.js"></script>
   <script src="js/client-errors.js"></script>
@@ -779,6 +781,7 @@
 <script src="js/gem.js"></script>
 <script type="module" src="js/payments.js"></script>
 <script type="module" src="js/play-billing.js"></script>
+<script type="module" src="js/onestore-billing.js"></script>
 <script src="js/daily.js"></script>
 <script src="js/achievements.js"></script>
 <script src="js/idle-box.js"></script>
