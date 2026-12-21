@@ -593,7 +593,7 @@
     window.VRTutorial?.finishIf?.('ch0_pull');
     window.VRTutorial?.start('ch0_pull', { force: true, def: { noSkip: true, anchor: '.gr-forced', steps: [
       { text: '챕터 0 클리어 보상으로 프리미엄 소환권 10장을 받았어. 바로 써 봐.', speaker: '임유리', face: 'card:10325', wait: 'tap' },
-      { target: '.gr-go10', text: '10회 프리미엄 영입! (HR 이상 1명 보장)', speaker: '임유리', face: 'card:10325', wait: 'tap_target' }] } });
+      { target: '.gr-go10', text: '10회 프리미엄 소환! (HR 이상 1장 보장)', speaker: '임유리', face: 'card:10325', wait: 'tap_target' }] } });
   }
   /** 📜 스토리 버튼인데 챕터 0이 안 끝났을 때: 챕터 목록은 챕터 0 클리어 뒤에 열린다고 알리고 「이어하기」로만 시작 */
   function ch0Ask() {
@@ -833,7 +833,7 @@
       <div class="story-top hub-top"><div class="hub-top-r1"><button class="story-back" data-go="home">← 처음으로</button><b class="hub-title">${ic('story_mode', { alt: '' })} 스토리</b><span data-vr-player></span></div><div class="hub-top-r2">${document.body.classList.contains('gnb-on') ? `<button class="hub-chip" data-go="cards" title="내 카드">🃏 내 카드</button><button class="hub-chip" data-go="bonds" title="인연 조합">🤝 인연</button>` : ''}<span data-dailybtn></span><span data-mailbtn></span></div></div>
       ${HUB_SECTIONS.map(f => { try { return f() || ''; } catch { return ''; } }).join('')}${sel}
       <button class="story-hub-go main-btn" id="story-continue" ${nx ? '' : 'disabled'}><b>▶ 이어하기</b><small>${nx ? `${esc(nx.base.title)} · Phase.${nx.ph.no}` : '열린 챕터를 모두 클리어했어요'}</small></button>
-      <button class="hub-gacha" data-go="gacha"><span class="hub-gacha-t"><b>🎴 카드 소환</b><small>${canDraw() ? '오늘의 일반 영입 가능!' : '프리미엄 영입'}</small></span><span class="story-hub-tk">${tickets ? `🎟️ ${tickets}` : ''}</span>${canDraw() ? '<i class="story-badge">1</i>' : ''}</button>
+      <button class="hub-gacha" data-go="gacha"><span class="hub-gacha-t"><b>🎴 카드 소환</b><small>${canDraw() ? '오늘의 일반 소환 가능!' : '프리미엄 소환'}</small></span><span class="story-hub-tk">${tickets ? `🎟️ ${tickets}` : ''}</span>${canDraw() ? '<i class="story-badge">1</i>' : ''}</button>
       <div class="hub-menu">
         <button data-go="cards" title="내 카드"><span>🃏</span>내 카드</button>
         <button data-go="bonds" title="인연 조합"><span>🤝</span>인연</button>
@@ -1626,7 +1626,7 @@
   function copiesPop(id) {
     const list = copiesOf(id).slice().sort((a, b) => isLeader(b) - isLeader(a) || exOf(b) - exOf(a) || b.level - a.level), c = card(id); if (!list.length || !c) return;
     const rep0 = repOf(id);
-    const p = popup(`<div class="story-cp-h"><b>${esc(c.name)}</b> <small>${list.length}명</small><button class="story-cp-x" data-close-pop aria-label="닫기">✕</button></div>
+    const p = popup(`<div class="story-cp-h"><b>${esc(c.name)}</b> <small>${list.length}장</small><button class="story-cp-x" data-close-pop aria-label="닫기">✕</button></div>
       <div class="story-cp-list">${list.map(x => `<div class="story-cp-row"><button class="story-cp-info" data-cd="${x.uid}"><span class="font-bold">${isLeader(x) ? ic('crown', { alt: '리더' }) + ' ' : x === rep0 ? '⚔️ ' : ''}${(x.locked || inDeck(x)) && !isLeader(x) ? '🔒 ' : ''}${isFav(x) ? ic('fav_on', { alt: '' }) + ' ' : ''}Lv.${x.level}${exOf(x) ? ` <i class="text-red-300 not-italic">EX${exOf(x)}</i>` : ''}</span><small class="text-amber-300">${ic('power', { alt: '전투력' })}${fmt(powerCalc(x))}</small></button>
         ${canMerge(x) ? `<button class="story-cp-merge" data-mg="${x.uid}" title="이 카드에 합성">${ic('merge', { alt: '' }) || ''}합성</button>` : ''}</div>`).join('')}</div>
       <button class="story-btn ghost w-full mt-3" data-close-pop>닫기</button>`);
@@ -1664,9 +1664,9 @@
     const cardTiles = gs => gs.map(gr => { const o = gr.rep, c = shown(o); if (!c) return ''; const b = o.boost || {}, n = gr.list.length;
         const up = STATS.filter(s => b[s]).map(s => `${s} +${ptGain(s, b[s])}`).join(' · ');
         const mergeable = gr.list.some(canMerge);
-        return `<div class="story-group"><div data-uid="${o.uid}" class="story-owned">${ownTile(o, c, `${gr.list.some(x => (x.locked || inDeck(x)) && !isLeader(x)) ? '<div class="story-lockbadge" title="잠금">🔒</div>' : ''}${gr.list.some(isFav) ? `<div class="story-favbadge">${ic('fav_on', { alt: '' })}</div>` : ''}`, `${mergeable ? `<button class="story-merge-mini" data-merge="${(gr.list.find(canMerge)).uid}" title="합성" aria-label="합성">${ic('merge', { alt: '합성' }) || '✦'}</button>` : ''}${n > 1 ? `<button class="story-expand" data-expand="${gr.id}" title="${n}명 보기" aria-label="같은 카드 ${n}명 보기">x${n}</button>` : ''}`)}</div>
+        return `<div class="story-group"><div data-uid="${o.uid}" class="story-owned">${ownTile(o, c, `${gr.list.some(x => (x.locked || inDeck(x)) && !isLeader(x)) ? '<div class="story-lockbadge" title="잠금">🔒</div>' : ''}${gr.list.some(isFav) ? `<div class="story-favbadge">${ic('fav_on', { alt: '' })}</div>` : ''}`, `${mergeable ? `<button class="story-merge-mini" data-merge="${(gr.list.find(canMerge)).uid}" title="합성" aria-label="합성">${ic('merge', { alt: '합성' }) || '✦'}</button>` : ''}${n > 1 ? `<button class="story-expand" data-expand="${gr.id}" title="${n}장 보기" aria-label="같은 카드 ${n}장 보기">x${n}</button>` : ''}`)}</div>
           </div>`; }).join('');
-    keepCardsScroll = true; try { show(`${ext ? `<button class="story-extback" data-pvpback>← ${esc(ext.label || '돌아가기')}</button>` : ''}${topBar('🃏 보유 카드', rosterFrom === 'mypage' ? 'mypage' : 'hub')}<div class="story-cards-meta">${all.length}종 · ${save.owned.length}명
+    keepCardsScroll = true; try { show(`${ext ? `<button class="story-extback" data-pvpback>← ${esc(ext.label || '돌아가기')}</button>` : ''}${topBar('🃏 보유 카드', rosterFrom === 'mypage' ? 'mypage' : 'hub')}<div class="story-cards-meta">${all.length}종 · ${save.owned.length}장
       <span class="story-cards-acts"><button class="story-mini" data-go="decks">🗂 덱</button>${serverMode && window.VRGear && !window.VRGear.off ? '<button class="story-mini" data-go="gearbag">🎒 장비</button>' : ''}${save.owned.length > 1 ? '<button class="story-mini story-mini-red" data-go="bulk">' + ic('discard', { alt: '' }) + ' 일괄 분해</button>' : ''}</span></div>
       ${(() => { const lo = byUid(save.leader), le = lo && leaderEff(lo.id); return le ? `<div class="story-leader-bar" title="${esc(le.text)}"><div class="min-w-0">${ic('crown', { alt: '' })} <b>${esc(exName(lo, card(lo.id)?.name))}</b> <small>${esc(le.label)}</small></div><button class="story-mini" data-go="leader" ${leaderUnlocked() ? '' : 'disabled title="챕터 1 클리어 후"'}>${leaderUnlocked() ? '변경' : '🔒 CH1'}</button></div>` : ''; })()}
       ${all.length > 1 ? sortBar() + filterBar() : ''}${gs.length ? '' : '<div class="story-empty">없음</div>'}<div class="story-grid">${cardTiles(gs)}</div>
@@ -1781,7 +1781,7 @@
         ${lvBar(o)}
         <div class="cd-stats" role="button" tabindex="0" title="눌러서 기본 + 레벨 보기"><div class="cd-power"><span>${ic('power', { alt: '전투력' })} POWER</span><b>${fmt(c.power)}</b>${gDelta(c.power, dl?.power)}<small class="cd-brk">기본 ${fmt(card(o.id).power)}${c.power !== c0.power ? ` <i class="text-sky-300">+${fmt(c.power - c0.power)} 장비</i>` : ''}</small></div>${STATS.map(s => { const base = card(o.id)[s], exB = Math.round(base * (1 + exbOf(o) / 100)) - base, lvB = Math.round(base * (1 + exbOf(o) / 100) * (1 + lvPct(o) / 100)) - base - exB, pt = ptGain(s, o.boost?.[s]);
           return `<div><span>${STAT_LABEL[s]}</span><b>${fmt(c[s])}</b>${gDelta(c[s], dl?.[s])}<small class="cd-brk">기본 ${fmt(base)}${exB ? ` <i class="text-red-300">+${fmt(exB)} EX</i>` : ''}${lvB ? ` <i class="text-amber-300">+${fmt(lvB)} 레벨</i>` : ''}${pt ? ` <i class="text-emerald-300">+${fmt(pt)} 포인트</i>` : ''}${c[s] !== c0[s] ? ` <i class="text-sky-300">+${fmt(c[s] - c0[s])} 장비</i>` : ''}</small></div>`; }).join('')}<div><span>💠 COST</span><b>${+c.cost || 0}</b></div>
-          <div class="cd-brk cd-more">최대 Lv.${cap} · 누적 EXP ${fmt(o.totalExp)}${exOf(o) ? ` · <span class="text-red-300">EX${exOf(o)} +${exbOf(o)}%</span> (${exOf(o)}/${maxEx(o)}${exOf(o) >= maxEx(o) ? ' 최대 합성' : ''})` : ''}${n > 1 ? `<br>같은 카드 ${n}명 중 1명${rep ? ' (⚔️ 전투 출전)' : ''} · 전투에는 1장만 나가요 (리더 · 없으면 레벨이 가장 높은 장)` : ''}</div></div>
+          <div class="cd-brk cd-more">최대 Lv.${cap} · 누적 EXP ${fmt(o.totalExp)}${exOf(o) ? ` · <span class="text-red-300">EX${exOf(o)} +${exbOf(o)}%</span> (${exOf(o)}/${maxEx(o)}${exOf(o) >= maxEx(o) ? ' 최대 합성' : ''})` : ''}${n > 1 ? `<br>같은 카드 ${n}장 중 1장${rep ? ' (⚔️ 전투 출전)' : ''} · 전투에는 1장만 나가요 (리더 · 없으면 레벨이 가장 높은 장)` : ''}</div></div>
         </div></div>
       <div id="story-d-lvwrap">${lvUpBox(o)}</div>
       <div id="story-d-gear">${window.VRGear?.slotsHTML?.(o.id, c.grade) || ''}</div>
@@ -2003,7 +2003,7 @@
         return `<div class="story-bulk-row ${lk ? 'lock' : ''} ${on ? 'on' : ''}" ${lk ? '' : `data-row="${o.uid}"`}><input type="checkbox" ${on ? 'checked' : ''} ${lk ? 'disabled' : ''}><img src="${cardThumb(o.id)}" alt=""><div class="flex-1 min-w-0"><div class="text-sm font-bold truncate">${esc(exName(o, c?.name))} <span class="text-[10px] text-zinc-400">${RAR[c?.grade] || 'N'} · Lv.${o.level}</span></div><div class="text-[10px] text-zinc-500">${lk ? (isLeader(o) ? '리더 · 분해 불가' : '🔒 잠금 · 분해 불가') : `${repOf(o.id) === o ? '⚔️ 출전 카드 · ' : ''}${curTxt(d)}`}</div></div></div>`; }).join('')}</div>
       <div class="story-bulk-sum">${f.n ? `<b>${f.n}장</b> 선택 · <span class="story-drops">${curTxt(f)}</span>${f.refund ? `<br><span class="text-emerald-300 text-[11px]">공용 포인트 ${f.refund} 돌려받음</span>` : ''}` : '<span class="text-zinc-500">분해할 카드를 골라 주세요</span>'}</div>
       
-      <div class="flex gap-2 mt-3"><button data-close-pop class="flex-1 py-2.5 rounded-xl bg-zinc-700 font-bold">취소</button><button id="bulk-ok" class="flex-1 py-2.5 rounded-xl bg-red-500 font-bold" ${f.n ? '' : 'disabled'}>${f.n ? `${f.n}명 분해` : '분해할 카드를 골라 주세요'}</button></div>`, renderCards);
+      <div class="flex gap-2 mt-3"><button data-close-pop class="flex-1 py-2.5 rounded-xl bg-zinc-700 font-bold">취소</button><button id="bulk-ok" class="flex-1 py-2.5 rounded-xl bg-red-500 font-bold" ${f.n ? '' : 'disabled'}>${f.n ? `${f.n}장 분해` : '분해할 카드를 골라 주세요'}</button></div>`, renderCards);
     const box = $('bulk-list'); box.scrollTop = st.scroll || 0;
     const re = () => bulkDiscard({ sel, scroll: box.scrollTop });
     p.el.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { const q = b.dataset.q;
@@ -2021,7 +2021,7 @@
       <div class="text-[11px] text-zinc-400 mt-1 max-h-24 overflow-y-auto">${names.join(', ')}</div>
       ${f.refund ? `<div class="text-xs text-emerald-300 mt-1">공용 포인트 ${f.refund} 돌려받음</div>` : ''}
       <div class="text-[11px] text-red-300 mt-2">분해한 카드는 되돌릴 수 없어요.</div>
-      <div class="flex gap-2 mt-4"><button id="bulk-no" class="flex-1 py-2.5 rounded-xl bg-zinc-700 font-bold">취소</button><button id="bulk-yes" class="flex-1 py-2.5 rounded-xl bg-red-500 font-bold">${f.n}명 분해</button></div>`, renderCards);
+      <div class="flex gap-2 mt-4"><button id="bulk-no" class="flex-1 py-2.5 rounded-xl bg-zinc-700 font-bold">취소</button><button id="bulk-yes" class="flex-1 py-2.5 rounded-xl bg-red-500 font-bold">${f.n}장 분해</button></div>`, renderCards);
     $('bulk-no').onclick = () => { p.close(true); bulkDiscard({ sel, scroll }); };
     $('bulk-yes').onclick = async () => { $('bulk-yes').disabled = true; p.close(true); await doDismantle(f.ids, f.n, renderCards); };
   }
@@ -2312,7 +2312,7 @@
     const k = GLOW[grade] || 'ur';
     const ov = document.createElement('div');
     ov.id = 'gr-ur-zoom'; ov.className = `gr-ur-zoom tone-${k}${cls ? ` ${cls}` : ''}${reduce ? ' reduce' : ''}`;
-    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${RAR[grade] || grade} 영입`);
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', `${RAR[grade] || grade} 소환`);
     const sk = document.createElement('button'); sk.type = 'button'; sk.className = 'gr-ur-zoom-skip'; sk.setAttribute('data-noemoji', ''); sk.textContent = 'SKIP ▶▶';
     const stage = document.createElement('div'); stage.className = 'gr-ur-zoom-stage';
     stage.innerHTML = `<div class="gr-ur-zoom-card g-${k}">${body}<span class="story-rar">${RAR[grade] || grade}</span></div><div class="gr-ur-zoom-meta">${meta}</div>`;
@@ -2538,7 +2538,7 @@
       <div class="gr-actions">${daily
         ? `${avail ? `<button id="gacha-go" class="gr-go">${ICN('gacha', '🎴')} 뽑기</button>` : ''}<div id="gacha-next" class="gr-next"></div>`
         : pickup ? `<button class="gr-go" data-draw="1" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">1</small></button><button class="gr-go gr-go10" data-draw="10" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 10 ? '' : 'disabled'}>10회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">10</small></button>`
-        : `<button class="gr-go" data-draw="1" ${(tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small>${ICN('ticket', '🎟️')}1</small></button><button class="gr-go gr-go10" data-draw="10" ${(tickets | 0) >= 10 ? '' : 'disabled'} title="HR 이상 1장 보장">10회 <small>${ICN('ticket', '🎟️')}10</small></button>${urTickets ? `<button class="gr-go gr-go-ur" data-draw="1" data-ur="1" title="고급 소환 UR 11명 중 1명 확정">UR 확정 <small>🎫1</small></button>` : ''}`}</div>
+        : `<button class="gr-go" data-draw="1" ${(tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small>${ICN('ticket', '🎟️')}1</small></button><button class="gr-go gr-go10" data-draw="10" ${(tickets | 0) >= 10 ? '' : 'disabled'} title="HR 이상 1장 보장">10회 <small>${ICN('ticket', '🎟️')}10</small></button>${urTickets ? `<button class="gr-go gr-go-ur" data-draw="1" data-ur="1" title="고급 소환 UR 11장 중 1장 확정">UR 확정 <small>🎫1</small></button>` : ''}`}</div>
       ${daily || pickup ? '' : `<div class="gr-gem" id="gr-gem">${gemRow()}</div>`}</div>`, 'gacha');
     gateLayout(); preloadRarityReveal(); syncGachaBgVideo($('gr-room'));
     if (forcedPullOn) root().querySelector('.story-shop')?.classList.add('gr-forced');   // 강제 영입: 나가기·탭·1회·젬 숨김
@@ -2585,7 +2585,7 @@
         spSync();
         { const ou = $('gr-own-ur'); if (ou) ou.textContent = urTickets | 0; }
         if (!pickup) { const ob = $('gr-own')?.querySelector('b'); if (ob) ob.textContent = tickets | 0; }
-        if (!r.ok && forcedPullOn && r.reason === 'tickets') { forcedPullOn = false; await markPullDone(); toast('프리미엄 소환권이 부족해 강제 영입을 건너뛰어요.'); return enter(); }   // 막힘 방지
+        if (!r.ok && forcedPullOn && r.reason === 'tickets') { forcedPullOn = false; await markPullDone(); toast('프리미엄 소환권이 부족해 강제 소환을 건너뛰어요.'); return enter(); }   // 막힘 방지
         if (!r.ok && forcedPullOn) root().querySelector('.story-shop')?.classList.remove('gr-forced');   // 다른 오류: 나가기 허용 (다음 접속 때 다시 안내)
         if (!r.ok) { $('gacha-msg').textContent = r.reason === 'tickets' ? '프리미엄 소환권이 부족해요.' : r.reason === 'ur_tickets' ? 'UR 확정권이 없어요.' : r.reason === 'special_tickets' ? '스페셜 소환권이 부족해요.' : r.reason === 'preparing' ? '스페셜 소환은 준비 중이에요.' : r.reason === 'closed' ? '스페셜 소환 기간이 아니에요.' : `뽑기에 실패했어요: ${r.msg || ''}`; root().querySelectorAll('[data-draw]').forEach(drawLabel); return; }
         const bestG = r.cards.reduce((a, c) => GORDER.indexOf(c.grade) > GORDER.indexOf(a) ? c.grade : a, 'NORMAL');
