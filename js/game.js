@@ -1946,6 +1946,10 @@ function checkEvents() {
     let ok = false;
     if (ev.type === 'encounter' && Array.isArray(ev.sides) && ev.sides.length === 2) {
       const [x, y] = ev.sides; ok = (has(A, x) && has(B, y)) || (has(A, y) && has(B, x));
+      if (ok && Array.isArray(ev.excludeSides) && ev.excludeSides.length === 2) {   // 더 구체적인 조우(m0078)가 우선: 제외 쌍이 대면하면 이 이벤트는 발동하지 않음
+        const [p, q] = ev.excludeSides;
+        if ((has(A, p) && has(B, q)) || (has(A, q) && has(B, p))) ok = false;
+      }
     } else if (ev.type === 'combo') {
       const c = combos().find(c => c.name === ev.combo); if (c) ok = c.cards.every(id => A.has(String(id))) || c.cards.every(id => B.has(String(id)));
     }
