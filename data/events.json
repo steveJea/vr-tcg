@@ -530,6 +530,20 @@
       ]
     },
     {
+      "id": "m0002",
+      "type": "encounter",
+      "sides": [
+        [
+          "10442"
+        ],
+        [
+          "10399"
+        ]
+      ],
+      "title": "한겨울 × 진하린",
+      "video": "data/event/m0002.mp4"
+    },
+    {
       "id": "m0003",
       "type": "encounter",
       "sides": [
@@ -542,6 +556,34 @@
       ],
       "title": "이지영 × 김성진",
       "video": "data/event/m0003.mp4"
+    },
+    {
+      "id": "m0004",
+      "type": "encounter",
+      "sides": [
+        [
+          "10415"
+        ],
+        [
+          "10413"
+        ]
+      ],
+      "title": "최윤희 × 최윤아",
+      "video": "data/event/m0004.mp4"
+    },
+    {
+      "id": "m0005",
+      "type": "encounter",
+      "sides": [
+        [
+          "10415"
+        ],
+        [
+          "10414"
+        ]
+      ],
+      "title": "최윤희 × 최윤정",
+      "video": "data/event/m0005.mp4"
     },
     {
       "id": "m0006",
@@ -558,6 +600,34 @@
       "video": "data/event/m0006.mp4"
     },
     {
+      "id": "m0007",
+      "type": "encounter",
+      "sides": [
+        [
+          "10442"
+        ],
+        [
+          "10360"
+        ]
+      ],
+      "title": "한겨울 × 정아영",
+      "video": "data/event/m0007.mp4"
+    },
+    {
+      "id": "m0008",
+      "type": "encounter",
+      "sides": [
+        [
+          "10012"
+        ],
+        [
+          "10013"
+        ]
+      ],
+      "title": "강재아 × 강준철",
+      "video": "data/event/m0008.mp4"
+    },
+    {
       "id": "m0009",
       "type": "encounter",
       "sides": [
@@ -570,6 +640,118 @@
       ],
       "title": "조윤이 × 조윤하",
       "video": "data/event/m0009.mp4"
+    },
+    {
+      "id": "m0010",
+      "type": "encounter",
+      "sides": [
+        [
+          "10002"
+        ],
+        [
+          "10126"
+        ]
+      ],
+      "title": "강나빛 × 박인아",
+      "video": "data/event/m0010.mp4"
+    },
+    {
+      "id": "m0011",
+      "type": "encounter",
+      "sides": [
+        [
+          "10097"
+        ],
+        [
+          "10126"
+        ]
+      ],
+      "title": "동지선 × 박인아",
+      "video": "data/event/m0011.mp4"
+    },
+    {
+      "id": "m0012",
+      "type": "encounter",
+      "sides": [
+        [
+          "10185"
+        ],
+        [
+          "10186"
+        ]
+      ],
+      "title": "선나영 × 선미영",
+      "video": "data/event/m0012.mp4"
+    },
+    {
+      "id": "m0013",
+      "type": "encounter",
+      "sides": [
+        [
+          "10084"
+        ],
+        [
+          "10085"
+        ]
+      ],
+      "title": "나윤아 × 나윤영",
+      "video": "data/event/m0013.mp4"
+    },
+    {
+      "id": "m0014",
+      "type": "encounter",
+      "sides": [
+        [
+          "10282"
+        ],
+        [
+          "10288"
+        ]
+      ],
+      "title": "윤샛별 × 윤은별",
+      "video": "data/event/m0014.mp4"
+    },
+    {
+      "id": "m0015",
+      "type": "encounter",
+      "sides": [
+        [
+          "10466"
+        ],
+        [
+          "10469"
+        ]
+      ],
+      "title": "황예은 × 황준태",
+      "video": "data/event/m0015.mp4"
+    },
+    {
+      "id": "m0016",
+      "type": "encounter",
+      "sides": [
+        [
+          "10264"
+        ],
+        [
+          "10438"
+        ]
+      ],
+      "title": "왕유영 × 하지연",
+      "video": "data/event/m0016.mp4"
+    },
+    {
+      "id": "m0017",
+      "type": "encounter",
+      "sides": [
+        [
+          "10367"
+        ],
+        [
+          "10355"
+        ]
+      ],
+      "title": "정지선 × 정미선",
+      "video": "data/event/m0017.mp4"
     },
     {
       "id": "m0018",
