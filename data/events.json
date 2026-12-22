@@ -1,5 +1,5 @@
 {
-  "_doc": "등장 컷인·아케이드 조우 영상 데이터. entry.fx: 등장 컷인 전용 이미지(data/fx/<id>_0.webp)가 있는 카드. 등장 보이스는 data/voice/<id>_0.mp3 가 있으면 자동 사용. events: type 'encounter' = 아케이드에서 한쪽 필드에 sides[0] 카드, 반대쪽 필드에 sides[1] 카드가 함께 있을 때(양방향) 6초 무음 조우 영상(data/event/<id>.mp4) 재생. 카드 보이스: data/voice/<id>_0 등장, _1~_6 스킬, _9 승리, _8 패배, _g 소환(SR·UR 뽑기).",
+  "_doc": "등장 컷인·아케이드 조우 영상 데이터. entry.fx: 등장 컷인 전용 이미지(data/fx/<id>_0.webp)가 있는 카드. 등장 보이스는 data/voice/<id>_0.mp3 가 있으면 자동 사용. events: type 'encounter' = 아케이드에서 한쪽 필드에 sides[0] 카드, 반대쪽 필드에 sides[1] 카드가 함께 있을 때(양방향) 6초 무음 조우 영상(data/event/<id>.mp4) 재생. excludeSides: 이 쌍(양방향)이 함께 있으면 해당 이벤트는 발동하지 않음 — m0001 은 [각성] 임유리(10326) × [각성] 임나리(10546) 대면이면 발동하지 않고 m0078 만 재생. 카드 보이스: data/voice/<id>_0 등장, _1~_6 스킬, _9 승리, _8 패배, _g 소환(SR·UR 뽑기).",
   "entry": {
     "fx": [
       "10115",
@@ -519,7 +519,15 @@
         ]
       ],
       "title": "임유리 × 임나리",
-      "video": "data/event/m0001.mp4"
+      "video": "data/event/m0001.mp4",
+      "excludeSides": [
+        [
+          "10326"
+        ],
+        [
+          "10546"
+        ]
+      ]
     },
     {
       "id": "m0003",
@@ -550,6 +558,20 @@
       "video": "data/event/m0006.mp4"
     },
     {
+      "id": "m0009",
+      "type": "encounter",
+      "sides": [
+        [
+          "10383"
+        ],
+        [
+          "10384"
+        ]
+      ],
+      "title": "조윤이 × 조윤하",
+      "video": "data/event/m0009.mp4"
+    },
+    {
       "id": "m0018",
       "type": "encounter",
       "sides": [
@@ -562,6 +584,34 @@
       ],
       "title": "하지혜 × 하지은",
       "video": "data/event/m0018.mp4"
+    },
+    {
+      "id": "m0028",
+      "type": "encounter",
+      "sides": [
+        [
+          "10208"
+        ],
+        [
+          "10362"
+        ]
+      ],
+      "title": "송지은 × 정연아",
+      "video": "data/event/m0028.mp4"
+    },
+    {
+      "id": "m0029",
+      "type": "encounter",
+      "sides": [
+        [
+          "10207"
+        ],
+        [
+          "10362"
+        ]
+      ],
+      "title": "송지아 × 정연아",
+      "video": "data/event/m0029.mp4"
     },
     {
       "id": "m0033",
@@ -634,6 +684,34 @@
       "video": "data/event/m0046.mp4"
     },
     {
+      "id": "m0047",
+      "type": "encounter",
+      "sides": [
+        [
+          "10176"
+        ],
+        [
+          "10304"
+        ]
+      ],
+      "title": "서성민 × 이성호",
+      "video": "data/event/m0047.mp4"
+    },
+    {
+      "id": "m0048",
+      "type": "encounter",
+      "sides": [
+        [
+          "10523"
+        ],
+        [
+          "10522"
+        ]
+      ],
+      "title": "천혜영 × 이수영",
+      "video": "data/event/m0048.mp4"
+    },
+    {
       "id": "m0049",
       "type": "encounter",
       "sides": [
@@ -702,6 +780,132 @@
       ],
       "title": "이진경 × 김대욱",
       "video": "data/event/m0075.mp4"
+    },
+    {
+      "id": "m0076",
+      "type": "encounter",
+      "sides": [
+        [
+          "10335"
+        ],
+        [
+          "10326"
+        ]
+      ],
+      "title": "장서현 × [각성] 임유리",
+      "video": "data/event/m0076.mp4"
+    },
+    {
+      "id": "m0077",
+      "type": "encounter",
+      "sides": [
+        [
+          "10053"
+        ],
+        [
+          "10054"
+        ]
+      ],
+      "title": "김대욱 × 김동욱",
+      "video": "data/event/m0077.mp4"
+    },
+    {
+      "id": "m0078",
+      "type": "encounter",
+      "sides": [
+        [
+          "10326"
+        ],
+        [
+          "10546"
+        ]
+      ],
+      "title": "[각성] 임유리 × [각성] 임나리",
+      "video": "data/event/m0078.mp4"
+    },
+    {
+      "id": "m0079",
+      "type": "encounter",
+      "sides": [
+        [
+          "10058"
+        ],
+        [
+          "10440"
+        ]
+      ],
+      "title": "김백중 × 하지혜",
+      "video": "data/event/m0079.mp4"
+    },
+    {
+      "id": "m0080",
+      "type": "encounter",
+      "sides": [
+        [
+          "10058"
+        ],
+        [
+          "10359"
+        ]
+      ],
+      "title": "김백중 × 정아람",
+      "video": "data/event/m0080.mp4"
+    },
+    {
+      "id": "m0081",
+      "type": "encounter",
+      "sides": [
+        [
+          "10325"
+        ],
+        [
+          "10324"
+        ]
+      ],
+      "title": "임유리 × 임예리",
+      "video": "data/event/m0081.mp4"
+    },
+    {
+      "id": "m0082",
+      "type": "encounter",
+      "sides": [
+        [
+          "10435"
+        ],
+        [
+          "10053"
+        ]
+      ],
+      "title": "하승진 × 김대욱",
+      "video": "data/event/m0082.mp4"
+    },
+    {
+      "id": "m0083",
+      "type": "encounter",
+      "sides": [
+        [
+          "10442"
+        ],
+        [
+          "10357"
+        ]
+      ],
+      "title": "한겨울 × 정서영",
+      "video": "data/event/m0083.mp4"
+    },
+    {
+      "id": "m0084",
+      "type": "encounter",
+      "sides": [
+        [
+          "10399"
+        ],
+        [
+          "10269"
+        ]
+      ],
+      "title": "진하린 × 유아리",
+      "video": "data/event/m0084.mp4"
     }
   ]
 }

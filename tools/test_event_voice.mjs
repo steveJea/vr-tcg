@@ -6,11 +6,11 @@ import vm from 'node:vm';
 const g = await readFile('js/game.js', 'utf8');
 const ev = JSON.parse(await readFile('data/events.json', 'utf8'));
 
-// 1) 데이터: 14개 조우 영상 파일 존재 · 정지 이미지/대사/음성 제거 · 고아 파일 없음
+// 1) 데이터: 28개 조우 영상 파일 존재 · 정지 이미지/대사/음성 제거 · 고아 파일 없음
 const files = (await readdir('data/event')).filter(f => !f.startsWith('.'));
 const mp4Set = new Set(files.filter(f => f.endsWith('.mp4')).map(f => `data/event/${f}`));
 assert.equal(files.length, mp4Set.size, 'data/event에는 mp4 조우 영상만 존재해야 함');
-assert.equal(ev.events.length, 14, '조우 영상 이벤트 14종');
+assert.equal(ev.events.length, 28, '조우 영상 이벤트 28종');
 const used = new Set();
 for (const e of ev.events) {
   assert.equal(e.type, 'encounter');
@@ -81,6 +81,53 @@ function makeCtx(fxOff = false) {
   const { f, createdVideos } = makeCtx(true);
   await f({ id: 'm0001', title: '임유리 × 임나리', video: 'data/event/m0001.mp4' });
   assert.equal(createdVideos.length, 0);
+}
+
+// 5) m0001 vs m0078 비충돌: [각성] 임유리(10326) × [각성] 임나리(10546) 대면은 m0078 만, 그 외 임유리 × 임나리 조합은 m0001
+{
+  const m1 = ev.events.find(e => e.id === 'm0001'), m78 = ev.events.find(e => e.id === 'm0078');
+  assert.deepEqual(m1.sides, [['10325', '10326'], ['10323', '10546']]);
+  assert.deepEqual(m1.excludeSides, [['10326'], ['10546']]);
+  assert.deepEqual(m78.sides, [['10326'], ['10546']]);
+  assert.equal(m78.title, '[각성] 임유리 × [각성] 임나리');
+  const ci = g.indexOf('const fieldIds = p =>'), cj = g.indexOf('/** 아케이드 조우 영상 연출', ci);
+  assert(ci > 0 && cj > ci);
+  const unit = id => ({ card: { id }, base: { id } });
+  function fired(me, ai, events = ev.events) {
+    const played = [];
+    const ctx = vm.createContext({
+      S: { me: { field: me.map(unit) }, ai: { field: ai.map(unit) }, over: false, story: null },
+      EVENTS: { events }, combos: () => [], log() {},
+      fxQueue: { push: job => played.push(job) }, runFxQueue() {}, showEvent: e => e.id
+    });
+    vm.runInContext(g.slice(ci, cj) + ';this.f=checkEvents', ctx);
+    ctx.f();
+    return played.map(job => job());
+  }
+  const cases = [
+    [['10326'], ['10546'], ['m0078'], '각성 유리 vs 각성 나리 → m0078'],
+    [['10546'], ['10326'], ['m0078'], '반대 방향도 m0078'],
+    [['10325'], ['10323'], ['m0001'], '기본 유리 vs 기본 나리 → m0001'],
+    [['10323'], ['10325'], ['m0001'], '기본 쌍 반대 방향 → m0001'],
+    [['10325'], ['10546'], ['m0001'], '기본 유리 vs 각성 나리 → m0001'],
+    [['10326'], ['10323'], ['m0001'], '각성 유리 vs 기본 나리 → m0001'],
+    [['10325', '10326'], ['10323', '10546'], ['m0078'], '양쪽 모두 있으면 각성 쌍 우선 → m0078 만'],
+    [['10326', '10546'], ['10325', '10323'], ['m0001'], '각성 쌍이 같은 편이면 m0001'],
+    [['10326'], ['10324'], [], '각성 유리 혼자 → 없음']
+  ];
+  for (const [me, ai, want, label] of cases) assert.deepEqual(fired(me, ai), want, label);
+  // 한 전투에서 각 이벤트는 1회: 각성 쌍으로 m0078 이 뜬 뒤 같은 전투에서 다시 확인해도 중복 없음
+  {
+    const played = [];
+    const ctx = vm.createContext({
+      S: { me: { field: [unit('10326')] }, ai: { field: [unit('10546')] }, over: false, story: null },
+      EVENTS: { events: ev.events }, combos: () => [], log() {},
+      fxQueue: { push: job => played.push(job) }, runFxQueue() {}, showEvent: e => e.id
+    });
+    vm.runInContext(g.slice(ci, cj) + ';this.f=checkEvents', ctx);
+    ctx.f(); ctx.f();
+    assert.deepEqual(played.map(job => job()), ['m0078']);
+  }
 }
 
 console.log(`encounter video OK: ${ev.events.length} videos`);
