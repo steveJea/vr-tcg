@@ -1955,34 +1955,57 @@ function checkEvents() {
     fxQueue.push(() => showEvent(ev)); runFxQueue();
   }
 }
-/** 이벤트 연출: 이미지 + 음성 + 짧은 대화. 탭하면 다음 대사, 마지막 대사 뒤 탭/자동으로 닫힘 */
+/** 아케이드 조우 영상 연출: 6초 무음 영상(ev.video). 재생 종료 시 자동 닫힘, 탭하면 즉시 건너뛰기 */
 function showEvent(ev) {
-  if (window.TCG_FAST) return Promise.resolve();
+  if (window.TCG_FAST || FX_OFF() || !ev?.video) return Promise.resolve();
   return new Promise(resolve => {
-    let el = $('event-layer'); if (!el) { el = document.createElement('div'); el.id = 'event-layer'; document.body.appendChild(el); }
-    const lines = Array.isArray(ev.lines) ? ev.lines : [];
-    let i = 0, done = false, timer = null, audio = null;
-    // 보이스 언어: 일본어를 고른 기기는 line.voiceJa(data/event/ja/…), 그 줄에 일본어가 없거나 못 받으면 기본(line.voice)으로
-    const say = (src, alt) => { try { audio?.pause(); } catch {} audio = null; if (!src || !voiceOn) return; try { if (voiceCur) voiceCur.pause(); const a = audio = new Audio(src); a.volume = voiceVol; trackVoice(a); voiceCur = a; if (alt && alt !== src) a.addEventListener('error', () => { if (audio !== a || a.dataset.alt) return; a.dataset.alt = '1'; a.src = alt; a.play().catch(() => {}); }); a.play().catch(() => {}); } catch {} };
-    const lineSrc = L => { const ja = window.VRVoice?.lang === 'ja' && L?.voiceJa; return ja ? [L.voiceJa, L.voice || ''] : [L?.voice || '', '']; };
-    if (ev.voice) say(ev.voice);   // 예전 형식: 이벤트 전체 음성 1개
-    const close = () => { if (done) return; done = true; clearTimeout(timer); el.className = 'hidden'; resetHScroll(); el.innerHTML = ''; try { audio?.pause(); } catch {} resolve(); };
-    const draw = () => {
-      const L = lines[i];
-      el.querySelector('.ev-line').innerHTML = L ? `${L.who && L.who !== 'NA' ? `<b>${escHtml(L.who)}</b>` : ''}<span class="${L.who === 'NA' ? 'ev-na' : ''}">${escHtml(L.text || '')}</span>` : '';
-      el.querySelector('.ev-step').textContent = lines.length ? `${i + 1}/${lines.length} ▼` : '▼';
-      clearTimeout(timer); timer = window.setTimeout(next, FX_OFF() ? 1600 : 2600);
-      const [vsrc, valt] = lineSrc(L);
-      if (vsrc) {   // 대사별 음성: 재생 길이만큼 다음 대사를 기다림
-        say(vsrc, valt); const a = audio, my = i;
-        a?.addEventListener('loadedmetadata', () => { if (done || i !== my || !isFinite(a.duration)) return; clearTimeout(timer); timer = window.setTimeout(next, Math.max(FX_OFF() ? 1600 : 2600, a.duration * 1000 / (a.playbackRate || 1) + 400)); }, { once: true });   // 보이스 속도(VRVoice.RATE) 반영
-      }
+    let el = $('event-layer');
+    if (!el) { el = document.createElement('div'); el.id = 'event-layer'; document.body.appendChild(el); }
+    let done = false, loadTimer = null, playTimer = null, hardTimer = null;
+    const v = document.createElement('video');
+    v.className = 'ev-vid';
+    v.muted = true;
+    v.defaultMuted = true;
+    v.autoplay = true;
+    v.playsInline = true;
+    v.setAttribute('muted', '');
+    v.setAttribute('autoplay', '');
+    v.setAttribute('playsinline', '');
+    v.preload = 'auto';
+    const close = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(loadTimer);
+      clearTimeout(playTimer);
+      clearTimeout(hardTimer);
+      try { v.pause(); v.removeAttribute('src'); v.load(); } catch {}
+      el.className = 'hidden';
+      el.onclick = null;
+      resetHScroll();
+      el.innerHTML = '';
+      resolve();
     };
-    const next = () => { if (++i >= lines.length) close(); else draw(); };
-    el.className = 'ev-layer';
-    el.innerHTML = `<div class="ev-panel"><div class="ev-title">🎬 ${escHtml(ev.title || '')}</div>${ev.image ? `<img class="ev-img" src="${ev.image}" alt="" onerror="this.remove()">` : ''}<div class="ev-line"></div><div class="ev-step"></div><button type="button" class="ev-skip">건너뛰기 ⏭</button></div>`;
-    el.onclick = e => { e.stopPropagation(); if (e.target.closest('.ev-skip')) close(); else next(); };
-    if (!lines.length) { timer = window.setTimeout(close, 4000); el.querySelector('.ev-step').textContent = '탭하여 닫기'; } else draw();
+    el.className = 'ev-layer ev-video-layer';
+    el.innerHTML = `<div class="ev-vid-wrap">${ev.title ? `<div class="ev-title">🎬 ${escHtml(ev.title)}</div>` : ''}<button type="button" class="ev-skip">건너뛰기 ⏭</button></div>`;
+    el.querySelector('.ev-vid-wrap')?.prepend(v);
+    el.onclick = e => { e.stopPropagation(); close(); };
+    v.onended = () => close();
+    v.onerror = () => close();
+    v.onplaying = () => {
+      if (done) return;
+      clearTimeout(loadTimer);
+      if (!playTimer) playTimer = window.setTimeout(close, 6800);
+    };
+    v.oncanplay = () => {
+      if (done) return;
+      clearTimeout(loadTimer);
+      const pr = v.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(() => close());
+    };
+    loadTimer = window.setTimeout(() => { if (!done && v.readyState < 2) close(); }, 3500);
+    hardTimer = window.setTimeout(close, 10000);
+    v.src = ev.video;
+    v.load();
   });
 }
 /** 전투 시작 때 미뤄 둔 0턴 패시브 컷인: 등장 컷인 대기열 뒤에 차례로 (연출 스킵이면 각 0.6초) */
