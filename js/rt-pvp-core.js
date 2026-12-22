@@ -60,7 +60,7 @@ export function createRtPvp({
   oppName = '상대',
   myDeck,
   oppDeck,
-  maxTurns = RULES.MAX_TURNS,
+  maxTurns = 40,
 }) {
   if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw Error('invalid rt-pvp seed');
   if (firstSeat !== 0 && firstSeat !== 1) throw Error('invalid firstSeat');
@@ -136,7 +136,7 @@ export function createRtPvp({
       totalTurns: 0,
       myTurns: 0,
       over: false,
-      maxTurns: maxTurns || RULES.MAX_TURNS,
+      maxTurns: Math.min(Math.max(2, Number(maxTurns) || 40), 40),
       guardMode: true,
       limitedAids: false,
       mercBought: 0,
@@ -167,6 +167,10 @@ export function createRtPvp({
       skills: s.log.skills,
       mvp_id: best ? String(best.id) : null,
       mvp_name: best?.name || null,
+      myHp: Math.max(0, Math.round(s.me.hp)),
+      oppHp: Math.max(0, Math.round(s.ai.hp)),
+      hp0: Math.max(0, Math.round(mySeat === 0 ? s.me.hp : s.ai.hp)),
+      hp1: Math.max(0, Math.round(mySeat === 1 ? s.me.hp : s.ai.hp)),
     };
     s.over = true;
   }
@@ -175,9 +179,9 @@ export function createRtPvp({
     if (s.ai.hp <= 0 || s.me.hp <= 0) {
       if (s.ai.hp <= 0 && s.me.hp <= 0) finish(null, 'ko');
       else finish(s.ai.hp <= 0, 'ko');
-    } else if (timeout && s.totalTurns >= Math.min(s.maxTurns, 400)) {
-      const j = judgeTimeout(s.me, s.ai);
-      finish(j.winner === null ? null : j.winner === s.me, j.reason);
+    } else if (timeout && s.totalTurns >= Math.min(s.maxTurns, 40)) {
+      if (s.me.hp !== s.ai.hp) finish(s.me.hp > s.ai.hp, 'hp');
+      else finish(null, 'draw');
     }
   }
 

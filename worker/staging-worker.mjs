@@ -1,7 +1,8 @@
 import mediaRange from './media-range.mjs';
 import { RtPvpRoom } from './rt-pvp-room.mjs';
+import { RtPvpLobby } from './rt-pvp-lobby.mjs';
 
-export { RtPvpRoom };
+export { RtPvpRoom, RtPvpLobby };
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -16,10 +17,21 @@ function randomRoomCode() {
   return String(100000 + (buf[0] % 900000));
 }
 
+function lobbyStub(env) {
+  return env.RT_PVP_LOBBY ? env.RT_PVP_LOBBY.get(env.RT_PVP_LOBBY.idFromName('global')) : null;
+}
+
 async function handleRtPvp(request, env) {
   if (!env.RT_PVP_ROOM) return json({ error: 'rt_pvp_not_bound' }, 503);
   const url = new URL(request.url);
   const path = url.pathname;
+
+  // GET /api/rt-pvp/lobby -> public waiting room list
+  if (request.method === 'GET' && path === '/api/rt-pvp/lobby') {
+    const lobby = lobbyStub(env);
+    if (!lobby) return json({ rooms: [], serverNow: Date.now() });
+    return lobby.fetch('https://rt-pvp.internal/internal/list');
+  }
 
   // POST /api/rt-pvp/rooms -> create room with 6-digit code
   if (request.method === 'POST' && path === '/api/rt-pvp/rooms') {
@@ -44,6 +56,18 @@ async function handleRtPvp(request, env) {
     const code = joinMatch[1];
     const stub = env.RT_PVP_ROOM.get(env.RT_PVP_ROOM.idFromName(code));
     return stub.fetch('https://rt-pvp.internal/internal/join', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: request.body,
+    });
+  }
+
+  // POST /api/rt-pvp/rooms/:code/challenge
+  const chalMatch = /^\/api\/rt-pvp\/rooms\/(\d{4,6})\/challenge$/.exec(path);
+  if (request.method === 'POST' && chalMatch) {
+    const code = chalMatch[1];
+    const stub = env.RT_PVP_ROOM.get(env.RT_PVP_ROOM.idFromName(code));
+    return stub.fetch('https://rt-pvp.internal/internal/challenge', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: request.body,

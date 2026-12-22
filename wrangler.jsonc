@@ -18,6 +18,10 @@
       {
         "name": "RT_PVP_ROOM",
         "class_name": "RtPvpRoom"
+      },
+      {
+        "name": "RT_PVP_LOBBY",
+        "class_name": "RtPvpLobby"
       }
     ]
   },
@@ -25,6 +29,10 @@
     {
       "tag": "v1",
       "new_sqlite_classes": ["RtPvpRoom"]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": ["RtPvpLobby"]
     }
   ],
   "observability": {
