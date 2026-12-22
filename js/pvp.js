@@ -137,14 +137,15 @@ function paint() {
       <span class="pvp-deck-no">${n > 1 ? i + 1 : '🛡'}</span><span class="pvp-deck-row">${d ? d.uids.map(u => { const o = byUid.get(u); return thumb(o && { ...card(o.id), level: o.level, leader: o.leader }); }).join('') : '<span class="pvp-plus">＋</span>'}</span>
       ${view.league === 'hr' && d ? `<small class="pvp-cost">${d.cost}/150</small>` : ''}</button>`).join('')}</div>
     <div class="pvp-bmode">${modeToggle()}</div>
-    <div class="pvp-acts"><button class="pvp-rank" data-rank title="랭킹">🏅</button><button class="pvp-rank" data-shop title="PvP 상점">🛒</button>${st.left <= 0 && window.VRGem?.item?.('pvp_try') ? `<button class="pvp-gemtry" data-gemtry ${window.VRGem.item('pvp_try').left === 0 ? 'disabled' : ''} title="추가 도전 (하루 3회)">🎫+1 <small>🔮${window.VRGem.item('pvp_try').price}</small></button>` : ''}<button class="pvp-go" data-go ${ready ? '' : 'disabled'}>${pendingStart() ? '매칭 다시 확인' : '⚔️ 매칭'}</button></div>
+    <div class="pvp-acts"><button class="pvp-rank" data-rank title="랭킹">🏅</button><button class="pvp-rank" data-shop title="PvP 상점">🛒</button>${window.VRCloud?.isStaging && window.VRRtPvp ? '<button class="pvp-rt-btn" data-rt title="실시간 대전 (TEST)">⚡ 실시간</button>' : ''}${st.left <= 0 && window.VRGem?.item?.('pvp_try') ? `<button class="pvp-gemtry" data-gemtry ${window.VRGem.item('pvp_try').left === 0 ? 'disabled' : ''} title="추가 도전 (하루 3회)">🎫+1 <small>🔮${window.VRGem.item('pvp_try').price}</small></button>` : ''}<button class="pvp-go" data-go ${ready ? '' : 'disabled'}>${pendingStart() ? '매칭 다시 확인' : '⚔️ 매칭'}</button></div>
     <div class="pvp-tabs pvp-tabs-more">${tabsMore}</div>
     <div class="pvp-top"><div class="pvp-top-h">🏅 TOP 10 <small class="pvp-top-tie">동점 시 승수 우선</small></div><div class="pvp-rk">${rkRows(top)}</div></div>`;
   window.VRUnlocks?.paint?.();
   m.querySelectorAll('[data-league]').forEach(b => b.onclick = () => { if (window.VRUnlocks && !window.VRUnlocks.guard(window.VRUnlocks.pvpKey(b.dataset.league,view.mode))) return; view.league = b.dataset.league; save(); open(); });
   m.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (window.VRUnlocks && !window.VRUnlocks.guard(window.VRUnlocks.pvpKey(view.league,b.dataset.mode))) return; view.mode = b.dataset.mode; save(); open(); });
   m.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editDeck(+b.dataset.edit));
-  m.querySelector('[data-rank]').onclick = rankings; bindWho(m);
+  m.querySelector('[data-rank]').onclick = rankings;
+  const rtBtn = m.querySelector('[data-rt]'); if (rtBtn) rtBtn.onclick = () => window.VRRtPvp?.open({ owned, myDecks, pvpDecks: st.decks }); bindWho(m);
   m.querySelector('[data-shop]').onclick = () => window.VRGear?.pvpShop?.();   // 장비 PR7
   m.querySelector('[data-tiers]').onclick = tierTable;
   if (st.pending || st.pending_rank) claimTier();
