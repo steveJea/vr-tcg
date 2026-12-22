@@ -63,7 +63,7 @@
 })();
 
 // ===== 캐릭터 보이스 한글 자막 (2026-12-07, 등급분류 한글화) =====
-// 보이스(data/voice/<id>_<slot>.mp3, 영어·일본어)가 재생되는 동안 한글 대사를 자막으로. 원문: data/voice/ko.json (내용은 그대로 복사한 ko-1222b.json 에서 읽음 — 아래 설명) { n: {id: 이름}, t: {key: 대사} }
+// 보이스(data/voice/<id>_<slot>.mp3, 영어·일본어)가 재생되는 동안 한글 대사를 자막으로. 원문: data/voice/ko.json (내용은 그대로 복사한 ko-1222c.json 에서 읽음 — 아래 설명) { n: {id: 이름}, t: {key: 대사} }
 // 위치: 승패 화면 = 「승리/패배」 제목 바로 아래, 뽑기 = 공개된 카드 이름 아래, 전투 = 컷인 그림 아래, 그 밖(도감 등) = 화면 아래.
 // 최대 2줄. 넘치면 음성 길이에 맞춰 나눠 보여 줌. 재생 시작에 나타나고 끝나면 사라짐. 음성·연출은 건드리지 않음.
 (() => {
@@ -71,7 +71,7 @@
   let map = null, mp = null, el = null, cur = null, parts = [], idx = -1;
   // 2026-12-17: ko.json 은 /data/voice/* 10분 캐시 + 서비스워커 기기 캐시 때문에, 자막을 고친 뒤에도 예전에 받아 둔 옛 ko.json 이 계속 쓰였음
   // (새 음성은 나오는데 자막은 옛 대사). 파일 이름을 바꿔 예전에 저장된 사본을 피함. 자막을 다시 고치면 ko.json 을 고치고 새 이름으로 복사한 뒤 여기 경로를 바꿀 것.
-  const load = () => mp || (mp = (typeof fetch === 'function' ? fetch('data/voice/ko-1222b.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null) : Promise.resolve(null)).then(d => { map = d && d.t ? d : { n: {}, t: {} }; }).catch(() => { map = { n: {}, t: {} }; }));
+  const load = () => mp || (mp = (typeof fetch === 'function' ? fetch('data/voice/ko-1222c.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null) : Promise.resolve(null)).then(d => { map = d && d.t ? d : { n: {}, t: {} }; }).catch(() => { map = { n: {}, t: {} }; }));
   const keyOf = a => { const m = String(a.currentSrc || a.src || '').match(/(?:^|\/)data\/voice\/(?:ja\/)?([0-9]+_[0-9g]+)\.mp3(?:$|\?)/); return m ? m[1] : null; };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const shown = n => !!n && n.isConnected && !n.classList.contains('hidden') && n.getClientRects().length > 0;
