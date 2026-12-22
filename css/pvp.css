@@ -166,3 +166,33 @@
 .pvp-round-boss .pvp-side .pvp-th{width:100%}
 /* PvP 랭킹 동점 기준 안내 (TOP 10 머리줄 · 랭킹 페이지 제목 옆) */
 .pvp-top-tie{margin-left:6px;font-size:11px;font-weight:600;color:#d6d3d1;opacity:.85;white-space:nowrap}
+
+/* 실시간 PvP 1단계 프로토타입 (테섭 전용) */
+.pvp-rt-btn{padding:0 12px;height:40px;border-radius:12px;border:1px solid rgba(56,189,248,.45);background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.rt-pvp-panel{max-width:400px}
+.rt-sec{margin-top:12px}
+.rt-label{font-size:12px;font-weight:700;color:#a1a1aa;margin-bottom:6px}
+.rt-deck-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.rt-chip{padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e4e4e7;font-size:12px;font-weight:700;cursor:pointer}
+.rt-chip.on{border-color:#38bdf8;background:rgba(56,189,248,.2);color:#fff}
+.rt-deck-preview{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:42px}
+.rt-more{font-size:12px;font-weight:800;color:#a1a1aa;padding:0 4px}
+.rt-actions{display:flex;flex-direction:column;gap:10px}
+.rt-create-btn{width:100%}
+.rt-join-row{display:flex;gap:8px}
+.rt-code-in{flex:1;height:42px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:16px;font-weight:800;letter-spacing:.18em;text-align:center}
+.rt-join-btn{min-width:84px}
+.rt-wait-box{text-align:center;padding:18px 8px 8px}
+.rt-code-label{font-size:12px;color:#a1a1aa;font-weight:700}
+.rt-code-val{font-size:34px;font-weight:900;letter-spacing:.22em;color:#38bdf8;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.rt-wait-acts{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.rt-wait-dot{font-size:13px;color:#d4d4d8;font-weight:700}
+.rt-hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;background:rgba(9,9,11,.88);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);font-size:12px;font-weight:800;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+.rt-hud-turn.mine{color:#34d399}
+.rt-hud-turn.opp{color:#f87171}
+.rt-hud-timer{min-width:30px;text-align:center;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
+.rt-hud-timer.warn{background:rgba(245,158,11,.35);color:#fde68a}
+.rt-hud-timer.crit{background:rgba(239,68,68,.55);color:#fecaca}
+.rt-hud-dc{padding:2px 8px;border-radius:999px;background:rgba(234,179,8,.25);color:#fef08a;font-size:11px}
+.rt-hud-dc.hidden{display:none}
+.rt-hud-ff{padding:2px 8px;border-radius:999px;border:1px solid rgba(248,113,113,.45);background:rgba(239,68,68,.18);color:#fca5a5;font-size:11px;font-weight:800;cursor:pointer}

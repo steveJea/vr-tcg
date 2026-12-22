@@ -1,4 +1,5 @@
 import {createArcade,arcadePool} from './arcade-core.js';
+import {createRtPvp} from './rt-pvp-core.js';
 import {startArcadeVerified,finishArcadeVerified,arcadeUserError} from './arcade-session.js';
 import { fieldCount, GUARD_GRADES, GUARD_SWAP_TURNS, guardOf, levelUpOnce, RULES, calcPower, skillLvPowerMult, skillCountMult, ELEMENTS, elementMultiplier, calcDamage, canSummon, buildDeck, parseCSV, aiSummonOrder, aiPickTarget, recallCost, canRecall, aiShouldRecall, makeUnit, resolveAttack, refillMana, ACTIONS, canAction, doAction, clearBuff, aiWantShuffle, aiWantBuff, aiWantHeal, aiWantFieldHeal, aiPickItem, endTurnXp, ITEMS, canEquip, equip, attackTargets, canTarget, autoTarget, heroLocked, xpToNext, SKILLS, gainXp, setCardPool, canSacrifice, sacrifice, aiPickSacrifice, aiWantAccel, judgeTimeout, JUDGE_LABEL, genderMult, GRADES, GRADE_SHORT, allowedGrades, baseEvade, swapField } from './rules.js';
 import { autoNext, noteUsed } from './auto-ai.js';
@@ -369,7 +370,7 @@ function awakenPlayerControl() {
   render();
 }
 function startTurn(who) {
-  if (S?.arcade) { turnScroll(who); for(const e of S.arcade.begin(who)) if(e.type!=='dealt')onEngine(e); render(); if(checkEnd())return; if(who==='ai')aiTurn(); else { S.meActed=false; if(autoActive())setTimeout(autoTurn,AI_DELAY()); } return; }
+  if (S?.arcade) { turnScroll(who); for(const e of S.arcade.begin(who)) if(e.type!=='dealt')onEngine(e); render(); if(checkEnd())return; if(S.rt) { S.rt.updateHud(); if(who==='ai') S.rt.drainQueue(); else S.meActed=false; return; } if(who==='ai')aiTurn(); else { S.meActed=false; if(autoActive())setTimeout(autoTurn,AI_DELAY()); } return; }
   if (S.awakenPause) { awakenPlayerControl(); return; }
   turnScroll(who);
   const p = S[who];
@@ -393,7 +394,7 @@ function startTurn(who) {
 }
 
 function arcadeRun(who,a) {
-  const r=S.arcade.act(a,who); for(const e of r.events||[])if(e.type!=='dealt')onEngine(e); return r;
+  const r=S.arcade.act(a,who); if(S?.rt && who==='me' && !S.rt.replaying) S.rt.sendAction(a); for(const e of r.events||[])if(e.type!=='dealt')onEngine(e); return r;
 }
 function arcadeSimple(who,a) {
   const held=!S.holdPassive&&['summon','guard'].includes(a.k);if(held)S.holdPassive=[];
@@ -1247,7 +1248,7 @@ function finish(win, reason) {
   $('share-btn').disabled=false;$('restart-btn').disabled=false;$('end-screen').setAttribute('aria-busy','false');
   S.over = true; hideModal('detail'); TUT('battle_end', { win: !!win });
   const fxWait = finishFx(win);
-  try { window.dispatchEvent(new CustomEvent('vr:daily', { detail: { k: 'battle', win: !!win, mode: S.at ? null : S.story ? (S.story.tutorial || S.story.view ? null : S.story.dailyMode || 'story') : 'arcade' } })); } catch {}   // 📅 일일 미션 (js/daily.js)
+  if (!S.rt) try { window.dispatchEvent(new CustomEvent('vr:daily', { detail: { k: 'battle', win: !!win, mode: S.at ? null : S.story ? (S.story.tutorial || S.story.view ? null : S.story.dailyMode || 'story') : 'arcade' } })); } catch {}   // 📅 일일 미션 (js/daily.js)
   try { window.VRSound?.jingle?.(win === null ? 'draw' : win ? 'victory' : 'defeat'); } catch {}   // 전투 종료 징글 (전 모드, 1회)
   if (S.at) {   // 아케이드 튜토리얼: 전적·랭킹·갤러리 기록 없이 결과만 넘김
     rngOn(true); render();
@@ -1261,6 +1262,21 @@ function finish(win, reason) {
     setTimeout(() => { dockStoryBuff(false); $('game').classList.add('hidden'); try { cb?.(win, reason, { turns: S.turnNo, totalTurns: S.totalTurns, skills: S.log.skills, myTurns: S.myTurns, mana: S.me.manaPool ? S.me.mana : null, maxMana: S.me.manaPool ? S.me.maxMana : null, damage: S.log.total, played: [...S.log.played], kills: { ...S.log.kills }, blocks: { ...(S.log.blocks || {}) }, actions: S.directLog || [] }); } catch (err) { reportError('storyEnd', err); } }, FX_OFF() ? 0 : 900);
     return true;
   }
+  if (S.rt) {
+    S.rt.stopTimer();
+    if (!S.rt.serverFinished) S.rt.session.onFinish?.(win, reason);
+    $('end-text').innerHTML = '';
+    try { showEnding(win, reason); } catch (err) { reportError('rtEnding', err); }
+    $('share-btn').classList.add('hidden');
+    $('restart-btn').classList.add('hidden');
+    $('home-btn').textContent = '로비로';
+    const battle = S, view = battleViewEpoch;
+    const showEnd = () => { if (S !== battle || view !== battleViewEpoch || !S.over || $('game').classList.contains('hidden')) return; $('end-screen').classList.remove('hidden'); countUp($('end-screen')); };
+    if (fxWait) setTimeout(showEnd, fxWait); else showEnd();
+    render();
+    return true;
+  }
+  $('share-btn').classList.remove('hidden'); $('restart-btn').classList.remove('hidden'); $('home-btn').textContent = '처음으로';
   if(!window.VRCloud?.user) Stats.record(win);
   $('end-text').innerHTML = '';
   try { showEnding(win, reason); } catch (err) {
@@ -2419,8 +2435,12 @@ function render() {
     btn.querySelector('.reason').textContent = !myTurn ? '' : (c.ok ? '' : c.reason);
   }
   { const btn = $('act-merc'), done = S.mercBought >= Merc.MAX_PER_BATTLE;
-    btn.disabled = !myTurn || done || !!S.limitedAids;
-    btn.querySelector('.reason').textContent = S.limitedAids ? '일반대전 전용' : myTurn && done ? '이번 판 고용 완료' : ''; }
+    btn.disabled = !myTurn || done || !!S.limitedAids || !!S.rt;
+    btn.querySelector('.reason').textContent = S.rt ? '실시간 대전' : S.limitedAids ? '일반대전 전용' : myTurn && done ? '이번 판 고용 완료' : ''; }
+  if (S.rt) {
+    $('auto-btn')?.classList.add('hidden');
+    if (!S.me.deck.length) { const b = $('act-shuffle'); b.disabled = true; b.querySelector('.reason').textContent = '덱 없음'; }
+  }
   if (S.story) { const b = $('act-shuffle'); b.disabled = true; b.querySelector('.reason').textContent = '스토리 불가'; }
   $('attack-all').disabled = !myTurn || (S.view ? !batchAttackReady(S.me, S.ai) : !S.me.field.some(u => u.canAttack));
   { const rb = $('reserve-btn'), r = S.reserve?.[0]; if (rb) { rb.classList.toggle('hidden', !r || !!S.view); if (r) { rb.querySelector('img').src = `${cardThumb(r.card.id)}`; rb.disabled = !myTurn || (r.cost || 0) > S.me.mana; } } }
@@ -2994,7 +3014,7 @@ function giveUp() {
 }
 $('story-giveup')?.addEventListener('click', giveUp);
 function startStory(cfg) { hideModal('detail'); startGame(cfg); }
-$('home-btn').onclick = () => { leaveBattleVoices(); try { window.VRSound?.setTrack?.('audio/main.mp3'); } catch {} $('end-screen').classList.add('hidden'); $('game').classList.add('hidden'); $('start-screen').classList.remove('hidden'); renderStats(); };
+$('home-btn').onclick = () => { if (S?.rt) { const rt = S.rt; leaveBattleVoices(); rt.cleanup(); return; } leaveBattleVoices(); try { window.VRSound?.setTrack?.('audio/main.mp3'); } catch {} $('end-screen').classList.add('hidden'); $('game').classList.add('hidden'); $('start-screen').classList.remove('hidden'); renderStats(); };
 renderStats();
 // ===== 아케이드 설정 팝업 =====
 function renderArcadeOptsBtn() {
@@ -3224,7 +3244,235 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
     S = null; selected = null;
   }
 }
-window.TCG = { get fxOff() { return FX_OFF(); }, kickoff: () => S?.kickGo?.(), viewBattle, get NPC() { return NPC; }, cardById: id => { id = window.cardIdNew ? window.cardIdNew(id) : id; return POOL.find(c => String(c.id) === String(id)) || NPC.find(c => String(c.id) === String(id)) || arcadeCardById(id); }, isNpc, cardTitle, cardTags, cardStats, regionShort, playStinger, showCardInfo, skillsOf, combos, arcadeOpts: ArcadeOpts, openArcadeOpts, playSe, onEnter, checkEvents, showEvent, mvpVoice, gachaVoice(id) { return !!playVoiceKey(`${id}_g`); }, hasVoice: k => !!voiceSet?.has(k), get events() { return EVENTS; }, get seOn() { return seOn; }, skillListHTML: (c, lv, opt) => skillListHTML(c, null, false, lv, opt), voiceTest(k) { if (!voiceSet?.has(k)) return false; const a = voiceAudio(k); a.volume = voiceVol; a.currentTime = 0; voiceCur = a; a.play().catch(() => {}); return true; }, get voiceActive() { return voiceActive.size; }, get voice() { return { on: voiceOn, vol: voiceVol, cur: voiceCur && { src: voiceCur.src, paused: voiceCur.paused, t: voiceCur.currentTime }, set: voiceSet && voiceSet.size }; }, openZoom, closeZoom, dupCheck, get errors() { return window.TCG_ERRORS || []; }, cutIn, passiveCutIn, sortedHand, get handSort() { return handSort; }, put: debugPut, castSkill, skillState, get S() { return S; }, RULES, calcPower: c => calcPower(c, skillsOf(c?.id)), skillLvPowerMult: (id, lvMap) => skillLvPowerMult(skillsOf(id), lvMap), elementMultiplier, calcDamage, canSummon, buildDeck, summon, attack, recall, attackAll, endTurn, canRecall, recallCost, undoSummon, closeDetail: () => { if (!$('detail').classList.contains('hidden')) hideModal('detail'); }, startArcadeTut: at => startGame(null, { ...at, arcadeTut: true }), canUndoSummon, makeUnit, resolveAttack, useAction, canAction, startGame, startStory, cardHTML, get ready() { return POOL.length > 0; }, equipItem, doSacrifice, finish, attackTargets, get POOL() { return POOL; }, render, Stats };
+
+// ===== 실시간 PvP 1단계 프로토타입 전투 화면 (아케이드 엔진·UI 재사용) =====
+function startRtPvp(rtSession) {
+  const LAYERS = '.pvp-modal, .pvp-vsx, .gd-ov, .gd-pop, .mp-modal, .gal-modal, .ad-modal, #start-screen, #story-screen';
+  const hid = [...document.querySelectorAll(LAYERS)].filter(e => !e.classList.contains('hidden') && e.style.display !== 'none');
+  hid.forEach(e => { e.dataset.rtHide = e.style.display; e.style.display = 'none'; });
+  const hubWasOn = !$('start-screen').classList.contains('hidden');
+  const snd = window.VRSound, prevTrack = snd?.track;
+  try { snd?.setTrack?.('audio/pvp_battle.mp3'); } catch {}
+
+  const makeCore = () => createRtPvp({
+    seed: rtSession.seed,
+    firstSeat: rtSession.firstSeat,
+    mySeat: rtSession.mySeat,
+    myName: rtSession.myName || '나',
+    oppName: rtSession.oppName || '상대',
+    myDeck: rtSession.myDeck,
+    oppDeck: rtSession.oppDeck,
+  });
+
+  const core = makeCore();
+  const rt = {
+    session: rtSession,
+    queue: [],
+    draining: false,
+    replaying: false,
+    serverFinished: false,
+    appliedSeq: 0,
+    deadlineMs: rtSession.turnDeadlineMs || (Date.now() + 15000),
+    clockOffsetMs: rtSession.clockOffsetMs || 0,
+    oppDisconnectUntil: null,
+    connected: true,
+    timerId: null,
+    hudEl: null,
+    sendAction(a) {
+      rtSession.sendAction?.(a);
+    },
+    stopTimer() {
+      if (rt.timerId) { clearInterval(rt.timerId); rt.timerId = null; }
+      rt.hudEl?.remove(); rt.hudEl = null;
+    },
+    ensureHud() {
+      if (rt.hudEl && rt.hudEl.isConnected) return rt.hudEl;
+      const el = document.createElement('div');
+      el.id = 'rt-pvp-hud';
+      el.className = 'rt-hud';
+      el.innerHTML = '<span class="rt-hud-turn" data-rt-turn></span><span class="rt-hud-timer" data-rt-timer>15s</span><span class="rt-hud-dc hidden" data-rt-dc></span><button type="button" class="rt-hud-ff" data-rt-ff>기권</button>';
+      document.body.appendChild(el);
+      el.querySelector('[data-rt-ff]').onclick = () => {
+        if (!S || S.over) return;
+        if (confirm('기권하고 나갈까요?')) {
+          rtSession.onForfeit?.();
+        }
+      };
+      rt.hudEl = el;
+      return el;
+    },
+    updateHud() {
+      if (!S || S.over) return;
+      const el = rt.ensureHud();
+      const now = Date.now() + rt.clockOffsetMs;
+      const left = Math.max(0, Math.ceil((rt.deadlineMs - now) / 1000));
+      const tEl = el.querySelector('[data-rt-turn]');
+      const sEl = el.querySelector('[data-rt-timer]');
+      const dEl = el.querySelector('[data-rt-dc]');
+      const mine = S.turn === 'me';
+      tEl.textContent = mine ? '내 턴' : '상대 턴';
+      tEl.className = 'rt-hud-turn ' + (mine ? 'mine' : 'opp');
+      sEl.textContent = left + 's';
+      sEl.className = 'rt-hud-timer' + (left <= 3 ? ' crit' : left <= 5 ? ' warn' : '');
+      if (!rt.connected) {
+        dEl.textContent = '재연결 중…';
+        dEl.classList.remove('hidden');
+      } else if (rt.oppDisconnectUntil) {
+        const dLeft = Math.max(0, Math.ceil((rt.oppDisconnectUntil - now) / 1000));
+        dEl.textContent = '상대 재접속 대기 ' + dLeft + 's';
+        dEl.classList.remove('hidden');
+      } else {
+        dEl.classList.add('hidden');
+      }
+    },
+    async drainQueue() {
+      if (rt.draining || !S || S.over || S.turn !== 'ai') return;
+      rt.draining = true;
+      const battle = S;
+      try {
+        while (rt.queue.length && S === battle && !S.over && S.turn === 'ai') {
+          const msg = rt.queue.shift();
+          if (msg.seq <= rt.appliedSeq) continue;
+          rt.appliedSeq = msg.seq;
+          if (msg.turnDeadlineMs) rt.deadlineMs = msg.turnDeadlineMs;
+          const a = msg.action;
+          await (typeof cutsceneWait === 'function' ? cutsceneWait() : vidWait());
+          if (S !== battle || S.over) break;
+          if (a.k === 'atk') {
+            const u = S.ai.field[a.i];
+            if (u) await attack('ai', u, a.t < 0 ? null : S.me.field[a.t]);
+          } else if (a.k === 'skill') {
+            const u = S.ai.field[a.i];
+            const sk = u?.sk?.find(x => x.name === a.s);
+            if (u && sk) await castSkill('ai', u, sk);
+          } else {
+            arcadeSimple('ai', a);
+          }
+          if (S.over || checkEnd()) break;
+          if (S.arcade.nextWho) {
+            startTurn(S.arcade.nextWho);
+            break;
+          }
+        }
+      } catch (e) {
+        reportError('rtDrain', e);
+      } finally {
+        rt.draining = false;
+        rt.updateHud();
+        if (S === battle && !S.over && S.turn === 'ai' && rt.queue.length) {
+          setTimeout(() => rt.drainQueue(), 30);
+        }
+      }
+    },
+    onLocalAck(msg, offset) {
+      if (offset != null) rt.clockOffsetMs = offset;
+      if (msg.seq > rt.appliedSeq) rt.appliedSeq = msg.seq;
+      if (msg.turnDeadlineMs) rt.deadlineMs = msg.turnDeadlineMs;
+      rt.updateHud();
+    },
+    onRemoteAction(msg, offset) {
+      if (offset != null) rt.clockOffsetMs = offset;
+      if (msg.seq <= rt.appliedSeq) return;
+      if (msg.turnDeadlineMs) rt.deadlineMs = msg.turnDeadlineMs;
+      rt.queue.push(msg);
+      rt.drainQueue();
+    },
+    onLocalTimeout(msg, offset) {
+      if (offset != null) rt.clockOffsetMs = offset;
+      if (msg.seq <= rt.appliedSeq) return;
+      rt.appliedSeq = msg.seq;
+      if (msg.turnDeadlineMs) rt.deadlineMs = msg.turnDeadlineMs;
+      if (!S || S.over || S.turn !== 'me') return;
+      selected = null;
+      rt.replaying = true;
+      try { arcadeRun('me', { k: 'end' }); } catch {}
+      finally { rt.replaying = false; }
+      floatText('⏱ 시간 초과 · 턴 종료', 'text-amber-300 text-sm', 'me');
+      render();
+      if (!checkEnd() && S.arcade.nextWho) startTurn(S.arcade.nextWho);
+      rt.updateHud();
+    },
+    onResync(syncMsg, offset) {
+      if (offset != null) rt.clockOffsetMs = offset;
+      if (!S) return;
+      const fresh = makeCore();
+      rt.replaying = true;
+      rt.queue.length = 0;
+      try {
+        fresh.begin(fresh.nextWho);
+        for (const h of syncMsg.history || []) {
+          const who = h.seat === rtSession.mySeat ? 'me' : 'ai';
+          if (fresh.result) break;
+          if (fresh.nextWho) fresh.begin(fresh.nextWho);
+          if (fresh.state.turn === who) fresh.act(h.action, who);
+          if (!fresh.result && fresh.nextWho) fresh.begin(fresh.nextWho);
+        }
+      } catch (e) {
+        reportError('rtResync', e);
+      } finally {
+        rt.replaying = false;
+      }
+      S = Object.assign(fresh.state, { arcade: fresh, rt, story: null, at: null, busy: false, fxSeen: S.fxSeen || new Set(), account: S.account });
+      rt.appliedSeq = syncMsg.seq || 0;
+      if (syncMsg.turnDeadlineMs) rt.deadlineMs = syncMsg.turnDeadlineMs;
+      selected = null;
+      render();
+      rt.updateHud();
+      if (fresh.result && !S.over) {
+        finish(fresh.result.result === 'draw' ? null : fresh.result.result === 'win', fresh.result.reason);
+      }
+    },
+    onMatchOver(msg) {
+      rt.serverFinished = true;
+      if (!S || S.over) return;
+      const win = msg.winnerSeat === null ? null : msg.winnerSeat === rtSession.mySeat;
+      finish(win, msg.reason || 'ended');
+    },
+    onDisconnectStatus(untilMs, offset) {
+      if (offset != null) rt.clockOffsetMs = offset;
+      rt.oppDisconnectUntil = untilMs || null;
+      rt.updateHud();
+    },
+    onConnStatus(ok) {
+      rt.connected = !!ok;
+      rt.updateHud();
+    },
+    cleanup() {
+      rt.stopTimer();
+      mrCancel?.();
+      $('end-screen').classList.add('hidden');
+      $('game').classList.add('hidden');
+      $('share-btn').classList.remove('hidden');
+      $('restart-btn').classList.remove('hidden');
+      $('home-btn').textContent = '처음으로';
+      hid.forEach(e => { e.style.display = e.dataset.rtHide || ''; delete e.dataset.rtHide; });
+      if (hubWasOn) $('start-screen').classList.remove('hidden');
+      if (prevTrack) try { snd?.setTrack?.(prevTrack); } catch {}
+      S = null; selected = null;
+      rtSession.onExit?.();
+    },
+  };
+
+  S = Object.assign(core.state, { arcade: core, rt, story: null, at: null, busy: false, fxSeen: new Set(), account: window.VRCloud?.user?.id || null });
+  selected = null; $('log').innerHTML = ''; fxQueue.length = 0; mrCancel?.(); vidGate = Promise.resolve(); hpPrev.clear();
+  $('end-screen').classList.add('hidden'); $('start-screen').classList.add('hidden');
+  $('game').classList.remove('hidden', 'bfx-final', 'bfx-lose', 'story-field', 'view-battle', 'view-raid', 'view-boss');
+  for (const w of ['me', 'ai']) { $(w + '-hp').classList.remove('hidden'); $(w + '-hpbar').parentElement.classList.remove('hidden'); }
+  dockStoryBuff(false);
+  setBattleBg('pvp');
+  fitBoardSoon();
+  rt.ensureHud();
+  rt.timerId = setInterval(() => rt.updateHud(), 200);
+
+  if (rtSession.history?.length) {
+    rt.onResync({ history: rtSession.history, seq: rtSession.seq || rtSession.history.length, turnDeadlineMs: rtSession.turnDeadlineMs }, rt.clockOffsetMs);
+  } else {
+    startTurn(S.first);
+  }
+  return rt;
+}
+
+window.TCG = { get fxOff() { return FX_OFF(); }, kickoff: () => S?.kickGo?.(), viewBattle, startRtPvp, get NPC() { return NPC; }, cardById: id => { id = window.cardIdNew ? window.cardIdNew(id) : id; return POOL.find(c => String(c.id) === String(id)) || NPC.find(c => String(c.id) === String(id)) || arcadeCardById(id); }, isNpc, cardTitle, cardTags, cardStats, regionShort, playStinger, showCardInfo, skillsOf, combos, arcadeOpts: ArcadeOpts, openArcadeOpts, playSe, onEnter, checkEvents, showEvent, mvpVoice, gachaVoice(id) { return !!playVoiceKey(`${id}_g`); }, hasVoice: k => !!voiceSet?.has(k), get events() { return EVENTS; }, get seOn() { return seOn; }, skillListHTML: (c, lv, opt) => skillListHTML(c, null, false, lv, opt), voiceTest(k) { if (!voiceSet?.has(k)) return false; const a = voiceAudio(k); a.volume = voiceVol; a.currentTime = 0; voiceCur = a; a.play().catch(() => {}); return true; }, get voiceActive() { return voiceActive.size; }, get voice() { return { on: voiceOn, vol: voiceVol, cur: voiceCur && { src: voiceCur.src, paused: voiceCur.paused, t: voiceCur.currentTime }, set: voiceSet && voiceSet.size }; }, openZoom, closeZoom, dupCheck, get errors() { return window.TCG_ERRORS || []; }, cutIn, passiveCutIn, sortedHand, get handSort() { return handSort; }, put: debugPut, castSkill, skillState, get S() { return S; }, RULES, calcPower: c => calcPower(c, skillsOf(c?.id)), skillLvPowerMult: (id, lvMap) => skillLvPowerMult(skillsOf(id), lvMap), elementMultiplier, calcDamage, canSummon, buildDeck, summon, attack, recall, attackAll, endTurn, canRecall, recallCost, undoSummon, closeDetail: () => { if (!$('detail').classList.contains('hidden')) hideModal('detail'); }, startArcadeTut: at => startGame(null, { ...at, arcadeTut: true }), canUndoSummon, makeUnit, resolveAttack, useAction, canAction, startGame, startStory, cardHTML, get ready() { return POOL.length > 0; }, equipItem, doSacrifice, finish, attackTargets, get POOL() { return POOL; }, render, Stats };
 
 
 // ===== 손패 좌우: 스크롤바 대신 양쪽 화살표 + 휠/길게 눌러 도르륵 이동 =====
