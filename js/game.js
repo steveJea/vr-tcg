@@ -1264,7 +1264,11 @@ function finish(win, reason) {
   }
   if (S.rt) {
     S.rt.stopTimer();
-    if (!S.rt.serverFinished) S.rt.session.onFinish?.(win, reason);
+    if (!S.rt.serverFinished) {
+      const hp0 = Math.max(0, Math.round(S.rt.session.mySeat === 0 ? S.me.hp : S.ai.hp));
+      const hp1 = Math.max(0, Math.round(S.rt.session.mySeat === 1 ? S.me.hp : S.ai.hp));
+      S.rt.session.onFinish?.(win, reason, { hp0, hp1 });
+    }
     $('end-text').innerHTML = '';
     try { showEnding(win, reason); } catch (err) { reportError('rtEnding', err); }
     $('share-btn').classList.add('hidden');
@@ -3290,11 +3294,11 @@ function startRtPvp(rtSession) {
       const el = document.createElement('div');
       el.id = 'rt-pvp-hud';
       el.className = 'rt-hud';
-      el.innerHTML = '<span class="rt-hud-turn" data-rt-turn></span><span class="rt-hud-timer" data-rt-timer>15s</span><span class="rt-hud-dc hidden" data-rt-dc></span><button type="button" class="rt-hud-ff" data-rt-ff>기권</button>';
+      el.innerHTML = '<span class="rt-hud-round" data-rt-round>턴 1 / 20</span><span class="rt-hud-turn" data-rt-turn></span><span class="rt-hud-timer" data-rt-timer>15s</span><span class="rt-hud-dc hidden" data-rt-dc></span><button type="button" class="rt-hud-ff" data-rt-ff>기권</button>';
       document.body.appendChild(el);
       el.querySelector('[data-rt-ff]').onclick = () => {
         if (!S || S.over) return;
-        if (confirm('기권하고 나갈까요?')) {
+        if (confirm('정말 기권하시겠습니까?')) {
           rtSession.onForfeit?.();
         }
       };
@@ -3306,6 +3310,8 @@ function startRtPvp(rtSession) {
       const el = rt.ensureHud();
       const now = Date.now() + rt.clockOffsetMs;
       const left = Math.max(0, Math.ceil((rt.deadlineMs - now) / 1000));
+      const rEl = el.querySelector('[data-rt-round]');
+      if (rEl) rEl.textContent = '턴 ' + Math.min(20, Math.max(1, S.turnNo || 1)) + ' / 20';
       const tEl = el.querySelector('[data-rt-turn]');
       const sEl = el.querySelector('[data-rt-timer]');
       const dEl = el.querySelector('[data-rt-dc]');
