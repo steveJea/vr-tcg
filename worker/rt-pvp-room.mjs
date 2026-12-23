@@ -61,12 +61,15 @@ function validateDeck(rawDeck) {
     return { ok: false, error: 'deck_too_large', maxCards: DECK_MAX_CARDS };
   }
   const out = [];
+  const seenIds = new Set();
   let totalCost = 0;
   for (const c of rawDeck) {
     if (!c || typeof c !== 'object') return { ok: false, error: 'invalid_deck' };
     const id = String(c.id ?? '').trim().slice(0, 32);
     const meta = RT_PVP_CARD_MAP.get(id);
     if (!meta) return { ok: false, error: 'invalid_card' };
+    if (seenIds.has(id)) return { ok: false, error: 'duplicate_card' };   // 같은 카드는 덱에 1장만
+    seenIds.add(id);
     totalCost += meta.cost;
     const item = {
       id,
