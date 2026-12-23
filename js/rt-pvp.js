@@ -14,7 +14,7 @@ const DECK_MAX_CARDS = 15;
 const DECK_MAX_COST = 400;
 const GRADE_ORDER = { 'MYTHIC RARE': 6, 'LEGENDARY RARE': 6, 'ULTRA RARE': 5, 'SUPER RARE': 4, 'HIGH RARE': 3, 'RARE': 2, 'NORMAL': 1 };
 const GRADE_SHORT = { 'MYTHIC RARE': 'MR', 'LEGENDARY RARE': 'LR', 'ULTRA RARE': 'UR', 'SUPER RARE': 'SR', 'HIGH RARE': 'HR', 'RARE': 'R', 'NORMAL': 'N' };
-const GRADE_CLS = { 'MYTHIC RARE': 'mr', 'ULTRA RARE': 'ur', 'SUPER RARE': 'sr', 'HIGH RARE': 'hr', 'RARE': 'r', 'NORMAL': 'n' };
+const GRADE_CLS = { 'MYTHIC RARE': 'mr', 'LEGENDARY RARE': 'lr', 'ULTRA RARE': 'ur', 'SUPER RARE': 'sr', 'HIGH RARE': 'hr', 'RARE': 'r', 'NORMAL': 'n' };
 
 let state = {
   owned: [],
@@ -815,7 +815,7 @@ function renderDraft() {
     const c = cardById(e.cardId);
     const gs = GRADE_SHORT[e.grade] || '';
     const gc = GRADE_CLS[e.grade] || 'n';
-    return `<button type="button" class="rt-dr-card ${picked ? (mine ? 'picked-me' : 'picked-opp') : ''} ${canPick ? 'pickable' : ''}" data-dr-idx="${e.index}" ${canPick ? '' : 'disabled'}>
+    return `<button type="button" class="rt-dr-card g-${gc} ${picked ? (mine ? 'picked-me' : 'picked-opp') : ''} ${canPick ? 'pickable' : ''}" data-dr-idx="${e.index}" ${canPick ? '' : 'disabled'}>
       <img src="${thumbUrl(e.cardId)}" alt="${esc(c?.name || e.cardId)}" loading="lazy">
       <span class="rt-dr-g g-${gc}">${gs}</span>
       <span class="rt-dr-cost">${e.cost}</span>
