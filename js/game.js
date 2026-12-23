@@ -394,7 +394,8 @@ function startTurn(who) {
 }
 
 function arcadeRun(who,a) {
-  const r=S.arcade.act(a,who); if(S?.rt && who==='me' && !S.rt.replaying) S.rt.sendAction(a); for(const e of r.events||[])if(e.type!=='dealt')onEngine(e); return r;
+  const r=S.arcade.act(a,who); if(S?.rt && who==='me' && !S.rt.replaying) { if (a.k==='skill' && S.rt.sentSkill) S.rt.sentSkill=null; else S.rt.sendAction(a); }   // 실시간: 스킬은 연출(MR 영상) 전에 이미 서버로 보냄 → 여기서 다시 보내지 않음
+  for(const e of r.events||[])if(e.type!=='dealt')onEngine(e); return r;
 }
 function arcadeSimple(who,a) {
   const held=!S.holdPassive&&['summon','guard'].includes(a.k);if(held)S.holdPassive=[];
@@ -2123,6 +2124,8 @@ async function castSkill(who, u, s, force = false) {
     if (typeof cutsceneWait === 'function') await cutsceneWait();
     if (S.over || !p.field.includes(u)) return;
     render();
+    // 실시간 PvP: 스킬 발동 즉시 서버로 전송 → 상대(피격자) 화면에도 MR 영상·컷인이 곧바로 같이 시작 (예전엔 내 영상이 끝난 뒤 arcadeRun 에서 보내서 상대가 늦게 봤음)
+    if (S?.rt && who === 'me' && !S.rt.replaying && S.arcade) { S.rt.sentSkill = { i: p.field.indexOf(u), s: s.name }; S.rt.sendAction({ k: 'skill', i: p.field.indexOf(u), s: s.name }); }
     if (!(await mrVideo(u, s))) await withTimeout(cutIn(u, s.name, s.fx), 3000);
     const targetWho = who === 'me' ? 'ai' : 'me';
     await peekBefore(!$(`${targetWho}-boss`).classList.contains('hidden') ? $(`${targetWho}-boss`) : $(`${targetWho}-field`));   // 상대 쪽 먼저 보이고 타격
@@ -2138,6 +2141,7 @@ async function castSkill(who, u, s, force = false) {
   } catch (err) {
     reportError('skill', err);
   } finally {
+    if (S?.rt) S.rt.sentSkill = null;   // 연출 전에 보낸 스킬이 중간에 취소돼도 다음 행동 전송이 막히지 않게
     endSkillKill();
     $('cutin').className = 'hidden'; resetAnim();
     S.busy = prevBusy;
@@ -3315,19 +3319,39 @@ function startRtPvp(rtSession) {
     stopTimer() {
       if (rt.timerId) { clearInterval(rt.timerId); rt.timerId = null; }
       rt.hudEl?.remove(); rt.hudEl = null;
+      rt.ffEl?.remove(); rt.ffEl = null;
+      document.getElementById('rt-surrender-confirm')?.remove();
+    },
+    forfeitSent: false,
+    askSurrender() {
+      if (!S || S.over || rt.forfeitSent) return;
+      let ov = document.getElementById('rt-surrender-confirm');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'rt-surrender-confirm'; ov.className = 'fixed inset-0 z-[60] bg-black/70 flex items-center justify-center p-4'; document.body.appendChild(ov); }
+      ov.classList.remove('hidden');
+      ov.innerHTML = `<div class="giveup-box bg-zinc-900 border border-white/15 rounded-2xl p-5 max-w-xs w-full text-center"><div class="text-lg font-black mb-4">정말 대전을 포기하시겠습니까?</div><div class="flex gap-2"><button type="button" class="flex-1 py-2.5 rounded-xl bg-zinc-700 font-bold" data-rt-gu="no">계속하기</button><button type="button" class="flex-1 py-2.5 rounded-xl bg-red-600 font-bold" data-rt-gu="yes">대전 포기</button></div></div>`;
+      ov.onclick = e => {
+        const b = e.target.closest('[data-rt-gu]');
+        if (!b && e.target.closest('.giveup-box')) return;
+        ov.classList.add('hidden');
+        if (b?.dataset.rtGu !== 'yes' || !S || S.over || rt.forfeitSent) return;
+        rt.forfeitSent = true;
+        if (rt.ffEl) rt.ffEl.disabled = true;
+        rtSession.onForfeit?.();
+      };
     },
     ensureHud() {
       if (rt.hudEl && rt.hudEl.isConnected) return rt.hudEl;
       const el = document.createElement('div');
       el.id = 'rt-pvp-hud';
       el.className = 'rt-hud';
-      el.innerHTML = '<span class="rt-hud-round" data-rt-round>턴 1 / 20</span><span class="rt-hud-turn" data-rt-turn></span><span class="rt-hud-timer" data-rt-timer>15s</span><span class="rt-hud-dc hidden" data-rt-dc></span><button type="button" class="rt-hud-ff" data-rt-ff>기권</button>';
+      el.innerHTML = '<span class="rt-hud-round" data-rt-round>턴 1 / 20</span><span class="rt-hud-turn" data-rt-turn></span><span class="rt-hud-timer" data-rt-timer>15s</span><span class="rt-hud-dc hidden" data-rt-dc></span>';
       document.body.appendChild(el);
-      el.querySelector('[data-rt-ff]').onclick = () => {
-        if (!S || S.over) return;
-        if (confirm('정말 기권하시겠습니까?')) {
-          rtSession.onForfeit?.();
-        }
+      // 대전 포기: 상단 HUD 안 '기권'은 모바일에서 우측 상단 등급 표시(청소년이용불가 배지)에 가려 안 보였음 → 좌측 상단에 따로 크게 표시
+      const ff = document.createElement('button'); ff.type = 'button'; ff.id = 'rt-pvp-surrender'; ff.className = 'rt-surrender'; ff.textContent = '대전 포기'; ff.setAttribute('aria-label', '대전 포기');
+      document.body.appendChild(ff); rt.ffEl = ff;
+      ff.onclick = () => {
+        if (!S || S.over || rt.forfeitSent) return;
+        rt.askSurrender();
       };
       rt.hudEl = el;
       return el;
