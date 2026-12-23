@@ -1,5 +1,6 @@
 // ===== 실시간 PvP 그랜드오픈 (전용 덱 15장·400코스트 · 30장 ? 드래프트 · 공개 방 로비 · VS 인트로) =====
 import { snapCard } from './pvp-core.js';
+import { canonCardId, dedupeOwned, dedupeDeckUids, deckHasCard } from './rt-pvp-deck.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -61,16 +62,13 @@ function loadRtDeck() {
     if (!Array.isArray(arr)) return [];
     const byUid = new Map(state.owned.map(o => [o.uid, o]));
     const clean = [];
-    const seen = new Set();
     let cost = 0;
-    for (const u of arr) {
-      if (seen.has(u)) continue;
+    for (const u of dedupeDeckUids(arr, state.owned)) {   // 같은 카드 중복 제거 (가장 좋은 장 유지)
       const o = byUid.get(u);
       const c = o && cardById(o.id);
       if (!o || !c) continue;
       const cc = Number(c.cost) || 0;
       if (clean.length >= DECK_MAX_CARDS || cost + cc > DECK_MAX_COST) continue;
-      seen.add(u);
       clean.push(u);
       cost += cc;
     }
@@ -81,18 +79,22 @@ function loadRtDeck() {
 }
 
 function saveRtDeck(uids) {
-  state.rtDeckUids = [...uids];
+  state.rtDeckUids = dedupeDeckUids([...uids], state.owned);
   try { localStorage.setItem(userKey(), JSON.stringify(state.rtDeckUids)); } catch {}
 }
 
 function getRtDeckSummary(uids = state.rtDeckUids) {
   const byUid = new Map(state.owned.map(o => [o.uid, o]));
   const cards = [];
+  const seenIds = new Set();
   let totalCost = 0;
   for (const u of uids) {
     const o = byUid.get(u);
     const c = o && cardById(o.id);
     if (!o || !c) continue;
+    const key = canonCardId(o.id);
+    if (seenIds.has(key)) continue;
+    seenIds.add(key);
     cards.push(o);
     totalCost += Number(c.cost) || 0;
   }
@@ -867,17 +869,23 @@ function renderDraft() {
 // ===== 4. 실시간 전용 덱 편성 모달 (15장 · 400코스트) =====
 function renderDeckEditor(draftUids = null) {
   stopLobbyPoll();
-  const working = new Set(draftUids || state.rtDeckUids);
+  const working = new Set(dedupeDeckUids(draftUids || state.rtDeckUids, state.owned));
+  const pickedIds = () => new Set([...working].map(u => state.owned.find(x => x.uid === u)).filter(Boolean).map(o => canonCardId(o.id)));
   const m = modal();
   const panel = m.querySelector('.pvp-panel');
   panel.classList.remove('rt-draft-panel');
   panel.classList.add('rt-deck-panel');
 
-  const draw = () => {
+  const draw = (opts = {}) => {
+    // 카드 선택/해제 때만 보유 카드 목록 스크롤 위치 유지 (필터·정렬·새로 열 때는 맨 위)
+    const prevGrid = opts.keepScroll ? panel.querySelector('.rt-own-grid') : null;
+    const keepTop = prevGrid ? prevGrid.scrollTop : 0;
+    const keepPanelTop = opts.keepScroll ? panel.scrollTop : 0;
+    const selected = pickedIds();
     const selectedList = [...working];
     const sum = getRtDeckSummary(selectedList);
     const filters = ['ALL', 'MYTHIC RARE', 'ULTRA RARE', 'SUPER RARE', 'HIGH RARE', 'RARE', 'NORMAL'];
-    const filtered = state.owned.filter(o => {
+    const filtered = dedupeOwned(state.owned).filter(o => {   // 같은 카드는 가장 좋은 1장만
       const c = cardById(o.id);
       if (!c) return false;
       return state.deckFilter === 'ALL' || c.grade === state.deckFilter;
@@ -901,7 +909,7 @@ function renderDeckEditor(draftUids = null) {
 
     const gridHtml = filtered.map(o => {
       const c = cardById(o.id);
-      const picked = working.has(o.uid);
+      const picked = selected.has(canonCardId(o.id));
       const cc = Number(c.cost) || 0;
       const blocked = !picked && (sum.count >= DECK_MAX_CARDS || sum.totalCost + cc > DECK_MAX_COST);
       const gc = GRADE_CLS[c.grade] || 'n';
@@ -940,7 +948,7 @@ function renderDeckEditor(draftUids = null) {
       </div>`;
 
     panel.querySelector('[data-ed-back]').onclick = () => { panel.classList.remove('rt-deck-panel'); renderLobby(); };
-    panel.querySelector('[data-ed-clear]').onclick = () => { working.clear(); draw(); };
+    panel.querySelector('[data-ed-clear]').onclick = () => { working.clear(); draw({ keepScroll: true }); };
     panel.querySelector('[data-ed-save]').onclick = () => {
       const check = getRtDeckSummary([...working]);
       if (!check.valid) { toast('1~15장, 400코스트 이하로 맞춰 주세요.'); return; }
@@ -954,22 +962,31 @@ function renderDeckEditor(draftUids = null) {
     });
     panel.querySelector('[data-ed-sort]').onchange = e => { state.deckSort = e.target.value; draw(); };
     panel.querySelectorAll('[data-rm-uid]').forEach(b => {
-      b.onclick = () => { working.delete(b.dataset.rmUid); draw(); };
+      b.onclick = () => { working.delete(b.dataset.rmUid); draw({ keepScroll: true }); };
     });
     panel.querySelectorAll('[data-tog-uid]').forEach(b => {
       b.onclick = () => {
         const uid = b.dataset.togUid;
-        if (working.has(uid)) { working.delete(uid); draw(); return; }
         const o = state.owned.find(x => x.uid === uid);
         const c = o && cardById(o.id);
         if (!c) return;
+        const key = canonCardId(o.id);
+        const sameInDeck = [...working].filter(u => { const x = state.owned.find(y => y.uid === u); return x && canonCardId(x.id) === key; });
+        if (sameInDeck.length) { sameInDeck.forEach(u => working.delete(u)); draw({ keepScroll: true }); return; }
+        if (deckHasCard([...working], state.owned, o.id)) { draw({ keepScroll: true }); return; }
         const cur = getRtDeckSummary([...working]);
         if (cur.count >= DECK_MAX_CARDS) { toast('최대 15장까지 넣을 수 있어요.'); return; }
         if (cur.totalCost + (Number(c.cost) || 0) > DECK_MAX_COST) { toast('400코스트를 초과해요.'); return; }
-        working.add(uid);
-        draw();
+        const best = dedupeOwned(state.owned).find(x => canonCardId(x.id) === key);
+        working.add(best ? best.uid : uid);
+        draw({ keepScroll: true });
       };
     });
+    if (opts.keepScroll) {
+      const grid = panel.querySelector('.rt-own-grid');
+      if (grid) grid.scrollTop = keepTop;
+      panel.scrollTop = keepPanelTop;
+    }
   };
   draw();
 }
