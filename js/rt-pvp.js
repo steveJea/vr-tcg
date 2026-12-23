@@ -900,7 +900,7 @@ function renderDeckEditor(draftUids = null) {
     const selHtml = sum.cards.length
       ? sum.cards.map(o => {
           const c = cardById(o.id);
-          return `<button type="button" class="rt-sel-th" data-rm-uid="${esc(o.uid)}" title="${esc(c.name)} (${c.cost})">
+          return `<button type="button" class="rt-sel-th g-${GRADE_CLS[c.grade] || 'n'}" data-rm-uid="${esc(o.uid)}" title="${esc(c.name)} (${c.cost})">
             <img src="${thumbUrl(c.id)}" alt="${esc(c.name)}">
             <span>${c.cost}</span>
           </button>`;
@@ -913,7 +913,7 @@ function renderDeckEditor(draftUids = null) {
       const cc = Number(c.cost) || 0;
       const blocked = !picked && (sum.count >= DECK_MAX_CARDS || sum.totalCost + cc > DECK_MAX_COST);
       const gc = GRADE_CLS[c.grade] || 'n';
-      return `<button type="button" class="rt-own-card ${picked ? 'on' : ''} ${blocked ? 'dim' : ''}" data-tog-uid="${esc(o.uid)}">
+      return `<button type="button" class="rt-own-card g-${gc} ${picked ? 'on' : ''} ${blocked ? 'dim' : ''}" data-tog-uid="${esc(o.uid)}">
         <img src="${thumbUrl(c.id)}" alt="${esc(c.name)}" loading="lazy">
         <span class="rt-dr-g g-${gc}">${GRADE_SHORT[c.grade] || ''}</span>
         <span class="rt-dr-cost">${cc}</span>
