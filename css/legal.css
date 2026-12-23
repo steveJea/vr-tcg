@@ -86,3 +86,6 @@
   .legal-page section{padding:18px 0}
   .legal-page section:first-of-type{margin-top:14px}
 }
+
+/* 모바일 당겨서 새로고침(pull-to-refresh) 방지: 화면 맨 위에서 아래로 당겨도 새로고침되지 않게. 일반 세로 스크롤은 그대로 */
+html, body { overscroll-behavior-y: none; overscroll-behavior: none; }

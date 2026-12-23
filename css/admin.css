@@ -53,3 +53,6 @@ select.ad-in,.ad-in{padding:7px 10px;border-radius:8px;border:1px solid #3b2f63;
 .ad-cpcode{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#fde68a}
 .ad-cptable td{white-space:normal}.ad-cptable td:first-child{white-space:nowrap}
 .ad-cptable .ad-btn.sub[data-cpcopy]{padding:2px 6px;font-size:12px}
+
+/* 모바일 당겨서 새로고침(pull-to-refresh) 방지: 화면 맨 위에서 아래로 당겨도 새로고침되지 않게. 일반 세로 스크롤은 그대로 */
+html, body { overscroll-behavior-y: none; overscroll-behavior: none; }
