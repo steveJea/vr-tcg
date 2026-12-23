@@ -305,3 +305,8 @@
   .rt-dr-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
   .rt-own-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* 실시간 PvP 대전 포기 버튼: 좌측 상단 (우측 상단 등급 표시 배지와 겹치지 않게) */
+.rt-surrender{position:fixed;left:8px;top:8px;z-index:46;padding:5px 11px;border-radius:999px;border:1.5px solid rgba(248,113,113,.7);background:rgba(127,29,29,.88);color:#fecaca;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.rt-surrender:active{transform:scale(.95)}
+.rt-surrender:disabled{opacity:.5;cursor:default}
+#rt-surrender-confirm{z-index:60}
