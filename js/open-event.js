@@ -10,13 +10,14 @@
   const ROUTE = 'open-event';
 
   // --- 배경 (일러스트 기본 · 영상 교체 가능) ---
-  const BG = { img: 'img/npc/10601.webp', video: '' };   // video: 'video/xxx.mp4' 를 넣으면 배경 영상
+  const ART = 'img/open-event/';
+  const BG = { img: ART + 'bg_event_main.webp', video: '' };   // video: 'video/xxx.mp4' 를 넣으면 배경 영상
 
   // --- 데이터 (확정안) ---
   const CHAPTERS = [
-    { id: 'SP1', title: '균열의 그릇', openDay: 0, shards: [10, 12, 15], art: 'img/npc/10599.webp', pos: '50% 18%', boss: 'img/story/portraits/mephisto_sealed_base.webp' },
-    { id: 'SP2', title: '붉은 연회와 추적자', openDay: 10, shards: [18, 21, 25], art: 'img/npc/10600.webp', pos: '50% 15%', boss: 'img/story/portraits/mephisto_base.webp' },
-    { id: 'SP3', title: '배척지의 제물', openDay: 20, shards: [28, 33, 40], art: 'img/npc/10601.webp', pos: '50% 15%', boss: 'img/story/portraits/mephisto_core_base.webp' },
+    { id: 'SP1', title: '균열의 그릇', openDay: 0, shards: [10, 12, 15], art: ART + 'banner_sp1.webp', bg: ART + 'bg_sp1.webp', pos: 'center', boss: 'img/story/portraits/mephisto_sealed_base.webp' },
+    { id: 'SP2', title: '붉은 연회와 추적자', openDay: 10, shards: [18, 21, 25], art: ART + 'banner_sp2.webp', bg: ART + 'bg_sp2.webp', pos: 'center', boss: 'img/story/portraits/mephisto_base.webp' },
+    { id: 'SP3', title: '배척지의 제물', openDay: 20, shards: [28, 33, 40], art: ART + 'banner_sp3.webp', bg: ART + 'bg_sp3.webp', pos: 'center', boss: 'img/story/portraits/mephisto_core_base.webp' },
   ];
   const PHASES = 15, GOLD = 1000;
   const shardOf = (ch, p) => ch.shards[p <= 5 ? 0 : p <= 10 ? 1 : 2];
@@ -138,11 +139,13 @@
   }
 
   // --- 스토리 재생 (전체 화면 오버레이, 스토리 대사 화면과 같은 모양) ---
-  function playStory(lines, done) {
+  function playStory(lines, done, chId = state.chapter) {
     lines = (lines || []).filter(l => l && (String(l.text || '').trim() || l.image));
     if (!lines.length) return done?.();
     const ov = document.createElement('div'); ov.className = 'oe-story-ov';
     ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip">건너뛰기 ⏭</button><button type="button" class="oe-story-x" aria-label="나가기">✕</button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
+    const chBg = CHAPTERS.find(c => c.id === chId)?.bg;   // 챕터 기본 스토리 배경 (삽입 일러스트가 뜨면 그 위에 그림)
+    if (chBg) { ov.classList.add('has-bg'); ov.style.backgroundImage = `url("${chBg}")`; }
     document.body.appendChild(ov);
     let i = 0, cur = null, ended = false;
     const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img');
@@ -281,11 +284,13 @@
   function mountBg() {
     const page = document.getElementById('vr-page'); if (!page) return;
     page.classList.add('oe-page');
-    if (page.querySelector(':scope > .oe-bg')) return;
+    const wantBg = (state.tab === 'story' && CHAPTERS.find(c => c.id === state.chapter)?.bg) || BG.img;   // 챕터 세로 맵이면 그 챕터 배경, 나머지는 이벤트 메인 배경
+    const cur = page.querySelector(':scope > .oe-bg');
+    if (cur) { const im = cur.querySelector('.oe-bg-media img'); if (im && im.getAttribute('src') !== wantBg) im.src = wantBg; return; }
     const bg = document.createElement('div'); bg.className = 'oe-bg'; bg.setAttribute('aria-hidden', 'true');
     const media = BG.video
       ? `<video src="${BG.video}" poster="${BG.img}" muted loop playsinline autoplay></video>`
-      : `<img src="${BG.img}" alt="">`;
+      : `<img src="${wantBg}" alt="">`;
     const dots = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i * 0.9) % 9}s;animation-duration:${8 + (i % 5) * 1.6}s"></i>`).join('');
     bg.innerHTML = `<div class="oe-bg-media">${media}</div><div class="oe-bg-veil"></div><div class="oe-bg-fx">${dots}</div>`;
     page.insertBefore(bg, page.firstChild);
@@ -448,7 +453,7 @@
   });
 
   // --- 유입 배너 ---
-  const bannerHtml = where => `<button type="button" class="oe-banner oe-banner-${where}" data-oe-open aria-label="그랜드 오픈 이벤트 파우스트"><img class="oe-banner-art" src="img/npc/10601.webp" alt=""><span class="oe-banner-t"><small>그랜드 오픈 이벤트</small><b>파우스트</b></span><span class="oe-banner-go">›</span></button>`;
+  const bannerHtml = where => `<button type="button" class="oe-banner oe-banner-${where}" data-oe-open aria-label="그랜드 오픈 이벤트 파우스트"><img class="oe-banner-art" src="img/open-event/ribbon_banner.webp" alt=""><span class="oe-banner-t"><small>그랜드 오픈 이벤트</small><b>파우스트</b></span><span class="oe-banner-go">›</span></button>`;
   function mainBanner() {
     const grid = document.querySelector('#start-screen .main-grid'); if (!grid) return;
     let b = document.getElementById('main-oe-banner');
