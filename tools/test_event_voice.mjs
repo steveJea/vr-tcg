@@ -1,4 +1,4 @@
-// 아케이드 조우 영상(data/event/*.mp4 · 무음 6초) 검사
+// 아케이드 조우 영상(data/event/*.mp4 · 무음, 보통 6초 · m0085는 10초) 검사
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import vm from 'node:vm';
@@ -6,11 +6,11 @@ import vm from 'node:vm';
 const g = await readFile('js/game.js', 'utf8');
 const ev = JSON.parse(await readFile('data/events.json', 'utf8'));
 
-// 1) 데이터: 84개 조우 영상 파일 존재 · 정지 이미지/대사/음성 제거 · 고아 파일 없음
+// 1) 데이터: 85개 조우 영상 파일 존재 · 정지 이미지/대사/음성 제거 · 고아 파일 없음
 const files = (await readdir('data/event')).filter(f => !f.startsWith('.'));
 const mp4Set = new Set(files.filter(f => f.endsWith('.mp4')).map(f => `data/event/${f}`));
 assert.equal(files.length, mp4Set.size, 'data/event에는 mp4 조우 영상만 존재해야 함');
-assert.equal(ev.events.length, 84, '조우 영상 이벤트 84종');
+assert.equal(ev.events.length, 85, '조우 영상 이벤트 85종');
 const used = new Set();
 for (const e of ev.events) {
   assert.equal(e.type, 'encounter');
@@ -74,6 +74,78 @@ function makeCtx(fxOff = false) {
   await p;
   assert.equal(resolved, true);
   assert.equal(layer.className, 'hidden');
+}
+
+// 안전 종료 시간: 영상 실제 길이(v.duration)에 맞춤 — 6초 영상은 기존처럼, 10초 영상(m0085)은 끝까지 재생 후 닫힘
+{
+  const src = g.slice(i, j);
+  assert(!/setTimeout\(close, 6800\)/.test(src), 'playTimer 6800ms 고정 제거');
+  assert(!/setTimeout\(close, 10000\)/.test(src), 'hardTimer 10000ms 고정 제거');
+  assert(/v\.duration/.test(src), 'showEvent 가 v.duration 사용');
+
+  function timedCtx() {
+    const scheduled = [];
+    let seq = 0;
+    const setT = (fn, ms) => { const id = ++seq; scheduled.push({ id, fn, ms, cleared: false }); return id; };
+    const clearT = id => { const t = scheduled.find(t => t.id === id); if (t) t.cleared = true; };
+    const createdVideos = [];
+    const mkEl = (tag = 'div') => {
+      const el = { tag, innerHTML: '', className: '', onclick: null, attrs: {},
+        setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; },
+        prepend() {}, querySelector() { return { prepend() {} }; }, play() { return Promise.resolve(); }, pause() {}, load() {} };
+      if (tag === 'video') createdVideos.push(el);
+      return el;
+    };
+    const layer = mkEl('div');
+    const ctx = vm.createContext({
+      window: { TCG_FAST: false, setTimeout: setT },
+      document: { createElement: tag => mkEl(tag), body: { appendChild() {} } },
+      $: () => layer, escHtml: s => s, resetHScroll() {}, FX_OFF: () => false,
+      setTimeout: setT, clearTimeout: clearT, Promise, Number, Math
+    });
+    vm.runInContext(g.slice(i, j) + ';this.f=showEvent', ctx);
+    const active = () => scheduled.filter(t => !t.cleared);
+    return { f: ctx.f, layer, createdVideos, scheduled, active };
+  }
+  const cases = [
+    [6.041667, 7242, '6초 영상'],
+    [10.041667, 11242, '10초 영상(m0085)'],
+    [undefined, 12000, '길이 모름'],
+    [Infinity, 12000, '길이 무한대'],
+    [2, 6800, '아주 짧은 영상은 최소 6.8초']
+  ];
+  for (const [dur, wantPlay, label] of cases) {
+    const c = timedCtx();
+    let resolved = false;
+    const p = c.f({ id: 'x', video: 'data/event/x.mp4' }).then(() => { resolved = true; });
+    const v = c.createdVideos[0];
+    const hard0 = c.scheduled.find(t => t.ms === 20000);
+    assert(hard0, label + ': 초기 전체 제한 20초');
+    if (dur !== undefined) {
+      v.duration = dur; v.onloadedmetadata();
+      assert(hard0.cleared, label + ': 메타데이터 후 전체 제한 재설정');
+      const wantHard = Number.isFinite(dur) ? Math.min(24000, Math.max(10000, Math.ceil(dur * 1000) + 6000)) : 20000;
+      assert(c.active().some(t => t.ms === wantHard), label + ': 전체 제한 ' + wantHard + 'ms');
+    }
+    v.readyState = 4;
+    v.onplaying();
+    assert.equal(c.active().filter(t => t.ms === wantPlay).length, 1, label + ': 재생 안전 종료 ' + wantPlay + 'ms');
+    assert.equal(resolved, false);
+    v.onended();
+    await p;
+    assert.equal(resolved, true, label + ': ended 시 닫힘');
+    assert(c.scheduled.every(t => t.cleared), label + ': 닫힐 때 타이머 정리');
+  }
+  // 10초 영상: 안전 종료 타이머가 울려도 닫히고, 탭하면 즉시 닫힘
+  {
+    const c = timedCtx();
+    let resolved = false;
+    const p = c.f({ id: 'm0085', video: 'data/event/m0085.mp4' }).then(() => { resolved = true; });
+    c.layer.onclick({ stopPropagation() {} });
+    await p;
+    assert.equal(resolved, true, '탭하면 즉시 닫힘');
+    assert.equal(c.layer.className, 'hidden');
+  }
 }
 
 // FX_OFF 시 즉시 스킵

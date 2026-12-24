@@ -1960,7 +1960,7 @@ function checkEvents() {
     fxQueue.push(() => showEvent(ev)); runFxQueue();
   }
 }
-/** 아케이드 조우 영상 연출: 6초 무음 영상(ev.video). 재생 종료 시 자동 닫힘, 탭하면 즉시 건너뛰기 */
+/** 아케이드 조우 영상 연출: 무음 영상(ev.video, 보통 6초 · 일부 10초). 재생 종료 시 자동 닫힘, 탭하면 즉시 건너뛰기 */
 function showEvent(ev) {
   if (window.TCG_FAST || FX_OFF() || !ev?.video) return Promise.resolve();
   return new Promise(resolve => {
@@ -1996,10 +1996,27 @@ function showEvent(ev) {
     el.onclick = e => { e.stopPropagation(); close(); };
     v.onended = () => close();
     v.onerror = () => close();
+    // 안전 종료 시간: 영상 실제 길이(v.duration) + 여유 1.2초 (최소 6.8초 · 최대 20초), 길이를 모르면 12초
+    const playLimitMs = () => {
+      const dur = Number(v.duration);
+      if (!Number.isFinite(dur) || dur <= 0) return 12000;
+      return Math.min(20000, Math.max(6800, Math.ceil(dur * 1000) + 1200));
+    };
+    // 전체 제한 시간: 불러오는 시간까지 감안해 영상 길이 + 6초 (최소 10초 · 최대 24초)
+    const hardLimitMs = () => {
+      const dur = Number(v.duration);
+      if (!Number.isFinite(dur) || dur <= 0) return 20000;
+      return Math.min(24000, Math.max(10000, Math.ceil(dur * 1000) + 6000));
+    };
+    v.onloadedmetadata = () => {
+      if (done) return;
+      clearTimeout(hardTimer);
+      hardTimer = window.setTimeout(close, hardLimitMs());
+    };
     v.onplaying = () => {
       if (done) return;
       clearTimeout(loadTimer);
-      if (!playTimer) playTimer = window.setTimeout(close, 6800);
+      if (!playTimer) playTimer = window.setTimeout(close, playLimitMs());
     };
     v.oncanplay = () => {
       if (done) return;
@@ -2008,7 +2025,7 @@ function showEvent(ev) {
       if (pr && typeof pr.catch === 'function') pr.catch(() => close());
     };
     loadTimer = window.setTimeout(() => { if (!done && v.readyState < 2) close(); }, 3500);
-    hardTimer = window.setTimeout(close, 10000);
+    hardTimer = window.setTimeout(close, 20000);   // 메타데이터를 읽으면 영상 길이에 맞춰 다시 설정
     v.src = ev.video;
     v.load();
   });
