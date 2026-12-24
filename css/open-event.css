@@ -196,11 +196,31 @@
 .oe-under { visibility: hidden !important; }
 .oe-story-ov { position: fixed; inset: 0; z-index: 9500; overflow-y: auto; background: radial-gradient(ellipse at top, #3b1d0e 0%, #0c0a09 60%); color: #fef3c7; }
 .oe-story-ov .story-dlg { min-height: 100vh; min-height: 100dvh; padding: 12px; box-sizing: border-box; }
-.oe-story-ov .story-dlg-skip { top: calc(8px + env(safe-area-inset-top)); right: 52px; z-index: 2; }
-.oe-story-x { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 10px; z-index: 2; width: 32px; height: 32px; border-radius: 999px; background: rgba(0,0,0,.5); color: #fef3c7; font-size: 15px; }
-.oe-story-media { position: fixed; left: 0; right: 0; top: 0; height: 55vh; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .4s; background: #0c0a09; }
+/* 상단 버튼: 왼쪽 ✕ → 건너뛰기, 오른쪽 🔍 (서로 겹치지 않게 간격 확보) */
+.oe-story-ov .story-dlg-skip { top: calc(12px + env(safe-area-inset-top)); left: 60px; right: auto; z-index: 4; }
+.oe-story-ov.media-on .story-dlg-skip { left: 60px; right: auto; }
+.oe-story-x { position: absolute; top: calc(8px + env(safe-area-inset-top)); left: 10px; right: auto; z-index: 4; width: 40px; height: 40px; border-radius: 999px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.35); color: #fef3c7; font-size: 17px; padding: 0; }
+.oe-story-media { position: fixed; left: 0; right: 0; top: 0; height: 70vh; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .4s; background: #000; }
 .oe-story-media.on { opacity: 1; }
-.oe-story-media img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.oe-story-media img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+/* 모바일 세로: 메인 스토리와 동일 — 세로 일러스트는 꽉 채워 아래쪽을 검은 대사 영역으로 부드럽게 페이드, 가로 일러스트는 위·아래 페이드 */
+@media (orientation: portrait), (max-aspect-ratio: 4/5) {
+  .oe-story-media:not([data-orient="portrait"]) { display: flex; align-items: center; justify-content: center; }
+  .oe-story-media:not([data-orient="portrait"]) img {
+    width: 100%; height: auto; max-height: 100%; object-fit: contain; object-position: center;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.55) 5%, #000 13%, #000 87%, rgba(0,0,0,.55) 95%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.55) 5%, #000 13%, #000 87%, rgba(0,0,0,.55) 95%, transparent 100%);
+  }
+  .oe-story-media[data-orient="portrait"] img {
+    width: 100%; height: 100%; object-fit: cover; object-position: center 20%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0,0,0,.6) 92%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 80%, rgba(0,0,0,.6) 92%, transparent 100%);
+  }
+}
+/* 우측 상단 이용등급 배지(#vr-rating-badge, 높이 약 66px)에 가리지 않게 그 아래에 배치 */
+.oe-story-zoom { position: fixed; top: calc(84px + env(safe-area-inset-top)); right: 10px; z-index: 4; width: 40px; height: 40px; border-radius: 999px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.35); font-size: 18px; line-height: 38px; text-align: center; padding: 0; }
+.oe-story-zoom[hidden] { display: none; }
+.oe-story-zoom-ov { z-index: 9600; }
 .oe-story-ov .story-dlg-stage, .oe-story-ov .story-dlg-box { position: relative; z-index: 2; }
 .oe-story-ov.media-on .story-portrait { max-height: 22vh; max-width: 40%; margin-bottom: -20px; }
 .oe-story-ov.media-on .story-dlg-stage { align-items: flex-end; }
