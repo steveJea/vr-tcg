@@ -82,7 +82,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "쇳소리. 칠판을 긁는 소리. 유리가 깨지는 소리. 그 모든 것보다 날카로운 소리가 머릿속을 찢었다."
+      "text": "쇳소리. 칠판을 긁는 소리. 유리가 깨지는 소리. 그 모든 것보다 날카로운 소리가 머릿속을 찢었다.",
+      "image": "img/story/ch16-014.webp"
      },
      {
       "speaker": "최국선",
@@ -151,7 +152,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "국선의 입가에, 희미한 미소가 번졌다. 누나는 그 미소를 보고 더 세게 동생을 안았다."
+     "text": "국선의 입가에, 희미한 미소가 번졌다. 누나는 그 미소를 보고 더 세게 동생을 안았다.",
+     "image": "img/story/ch16-024.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -218,7 +220,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "소문은 꼬리에 꼬리를 물었다. 그 지역의 노란머리. 미친개. 이제 그 지역에서 국선을 모르는 사람은 없었다."
+      "text": "소문은 꼬리에 꼬리를 물었다. 그 지역의 노란머리. 미친개. 이제 그 지역에서 국선을 모르는 사람은 없었다.",
+      "image": "img/story/ch16-026.webp"
      },
      {
       "speaker": "내레이션",
@@ -359,7 +362,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "국선은 담벼락 위에서 뛰어내렸다."
+      "text": "국선은 담벼락 위에서 뛰어내렸다.",
+      "image": "img/story/ch16-041.webp"
      },
      {
       "speaker": "최국선",
@@ -430,7 +434,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "머릿속을 긁던 쇳소리가, 사르르 녹아내렸다. 5년 만에 처음으로, 머리가 맑았다."
+     "text": "머릿속을 긁던 쇳소리가, 사르르 녹아내렸다. 5년 만에 처음으로, 머리가 맑았다.",
+     "image": "img/story/ch16-052.webp"
     },
     {
      "speaker": "최국선",
@@ -554,7 +559,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "진아는 방긋 웃었다. 국선은 마음이 녹을 것 같았다."
+      "text": "진아는 방긋 웃었다. 국선은 마음이 녹을 것 같았다.",
+      "image": "img/story/ch16-066.webp"
      },
      {
       "speaker": "최국선",
@@ -699,7 +705,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "국선은 그 착하고 귀여운 누나들과 어울리며, 점점 나아졌다. 언제 머리가 깨질 듯 아팠는지도 잊어 갔다."
+      "text": "국선은 그 착하고 귀여운 누나들과 어울리며, 점점 나아졌다. 언제 머리가 깨질 듯 아팠는지도 잊어 갔다.",
+      "image": "img/story/ch16-080.webp"
      },
      {
       "speaker": "최국선",
@@ -708,7 +715,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "노래방에서 나오던 밤. 골목에서 술 취한 여자 무리가 누나들 앞을 막았다."
+      "text": "노래방에서 나오던 밤. 골목에서 술 취한 여자 무리가 누나들 앞을 막았다.",
+      "image": "img/story/ch16-082.webp"
      },
      {
       "speaker": "불량배-P",
@@ -826,7 +834,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "영정 속 윤이는 웃고 있었다. 김밥 남은 거 있는데 먹을래, 하던 그 얼굴로."
+      "text": "영정 속 윤이는 웃고 있었다. 김밥 남은 거 있는데 먹을래, 하던 그 얼굴로.",
+      "image": "img/story/ch16-091.webp"
      },
      {
       "speaker": "윤진아",
@@ -854,7 +863,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "국선은 처음으로, 자신의 가슴을 움켜쥐었다. 아프다는 게 무엇인지, 처음으로 알 것 같았다."
+      "text": "국선은 처음으로, 자신의 가슴을 움켜쥐었다. 아프다는 게 무엇인지, 처음으로 알 것 같았다.",
+      "image": "img/story/ch16-097.webp"
      }
    ],
    "afterTitle": "전투 후",
@@ -951,7 +961,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "조금 걱정스러웠다. 하지만 국선은 진아를 진심으로 사랑하고 응원했다. 그래서 그녀의 행복을 기도했다."
+      "text": "조금 걱정스러웠다. 하지만 국선은 진아를 진심으로 사랑하고 응원했다. 그래서 그녀의 행복을 기도했다.",
+      "image": "img/story/ch16-105.webp"
      },
      {
       "speaker": "내레이션",
@@ -1000,7 +1011,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "남자들은 바닥에 쓰러진 채 아무것도 말하지 않았다. 아니, 말할 수 있는 상태가 아니었다."
+     "text": "남자들은 바닥에 쓰러진 채 아무것도 말하지 않았다. 아니, 말할 수 있는 상태가 아니었다.",
+     "image": "img/story/ch16-111.webp"
     },
     {
      "speaker": "최국선",
@@ -1086,7 +1098,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "배척지 끝자락 단칸방. 할머니는 식은 밥상 앞에 앉아 있었다."
+      "text": "배척지 끝자락 단칸방. 할머니는 식은 밥상 앞에 앉아 있었다.",
+      "image": "img/story/ch16-117.webp"
      },
      {
       "speaker": "할머니",
@@ -1105,7 +1118,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "국선은 며칠을 찾아 헤맸다. 잠도 자지 않았다. 고통을 모르는 몸은, 쓰러질 때까지 걸었다."
+      "text": "국선은 며칠을 찾아 헤맸다. 잠도 자지 않았다. 고통을 모르는 몸은, 쓰러질 때까지 걸었다.",
+      "image": "img/story/ch16-121.webp"
      },
      {
       "speaker": "불량배-S",
@@ -1278,7 +1292,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "국선은 대답하지 않고 걸어 나갔다. 피가 흘렀다. 아프지 않았다."
+     "text": "국선은 대답하지 않고 걸어 나갔다. 피가 흘렀다. 아프지 않았다.",
+     "image": "img/story/ch16-137.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1348,7 +1363,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "배척지 4구역 끝, 녹슨 폐공장. 철문 앞에 사내들이 서 있었다."
+      "text": "배척지 4구역 끝, 녹슨 폐공장. 철문 앞에 사내들이 서 있었다.",
+      "image": "img/story/ch16-138.webp"
      },
      {
       "speaker": "고정태",
@@ -1406,7 +1422,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "고정태가 무릎을 꿇었다. 하지만 그는 웃고 있었다."
+     "text": "고정태가 무릎을 꿇었다. 하지만 그는 웃고 있었다.",
+     "image": "img/story/ch16-145.webp"
     },
     {
      "speaker": "고정태",
@@ -1486,7 +1503,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "하얀 셔츠, 단정한 코트. 공장 한가운데 의자에 앉은 남자가 천천히 박수를 쳤다."
+      "text": "하얀 셔츠, 단정한 코트. 공장 한가운데 의자에 앉은 남자가 천천히 박수를 쳤다.",
+      "image": "img/story/ch16-148.webp"
      },
      {
       "speaker": "소민섭",
@@ -1564,7 +1582,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "국선은 정신을 잃고 쓰러졌다. 폐공장 바닥에 국선의 피가 흥건하게 번졌다. 그는 끝까지 아프지 않았다."
+     "text": "국선은 정신을 잃고 쓰러졌다. 폐공장 바닥에 국선의 피가 흥건하게 번졌다. 그는 끝까지 아프지 않았다.",
+     "image": "img/story/ch16-160.webp"
     },
     {
      "speaker": "고정태",
@@ -1627,7 +1646,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "국선의 누나 최수아는 사라진 동생을 찾아 거리를 헤맸다. 낮에도, 밤에도."
+      "text": "국선의 누나 최수아는 사라진 동생을 찾아 거리를 헤맸다. 낮에도, 밤에도.",
+      "image": "img/story/ch16-169.webp"
      },
      {
       "speaker": "최수아",
@@ -1641,7 +1661,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "국선의 방 책상 위에는, 빈 바나나우유 통 2개가 나란히 놓여 있었다. 그는 그것을 버리지 않았다."
+      "text": "국선의 방 책상 위에는, 빈 바나나우유 통 2개가 나란히 놓여 있었다. 그는 그것을 버리지 않았다.",
+      "image": "img/story/ch16-172.webp"
      },
      {
       "speaker": "최수아",
@@ -1665,7 +1686,8 @@ window.STORY_DATA.chapters.push({
  "start": [
   {
    "speaker": "내레이션",
-   "text": "B급 안전지대 골목, 밤 11시. 담배를 문 채 걷는 학생 하나."
+   "text": "B급 안전지대 골목, 밤 11시. 담배를 문 채 걷는 학생 하나.",
+   "image": "img/story/ch16-002.webp"
   },
   {
    "speaker": "내레이션",
@@ -1686,7 +1708,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "대신 하나가 남았다. 비속어를 들으면, 그 소리가 쇳소리보다 날카롭게 머릿속을 긁었다."
+   "text": "대신 하나가 남았다. 비속어를 들으면, 그 소리가 쇳소리보다 날카롭게 머릿속을 긁었다.",
+   "image": "img/story/ch16-007.webp"
   },
   {
    "speaker": "최국선",

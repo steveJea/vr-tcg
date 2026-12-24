@@ -108,7 +108,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "불량배들은 바닥에서 신음했다. 혜경은 무표정하게 마지막 한 명의 멱살을 들어 올렸다."
+     "text": "불량배들은 바닥에서 신음했다. 혜경은 무표정하게 마지막 한 명의 멱살을 들어 올렸다.",
+     "image": "img/story/ch20-015.webp"
     },
     {
      "speaker": "문유선",
@@ -117,7 +118,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "주먹이 허공에서 멈췄다. 혜경은 멱살을 놓고, 순한 양처럼 고개를 숙였다."
+     "text": "주먹이 허공에서 멈췄다. 혜경은 멱살을 놓고, 순한 양처럼 고개를 숙였다.",
+     "image": "img/story/ch20-017.webp"
     },
     {
      "speaker": "이혜경",
@@ -197,7 +199,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "유선을 보면 마음이 따뜻해졌다. 모든 근심이 사라지는 것 같았다. 본능인지, 학습인지. 혜경은 세상 누구보다 유선을 아꼈다."
+      "text": "유선을 보면 마음이 따뜻해졌다. 모든 근심이 사라지는 것 같았다. 본능인지, 학습인지. 혜경은 세상 누구보다 유선을 아꼈다.",
+      "image": "img/story/ch20-032.webp"
      }
     ]
    },
@@ -247,7 +250,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "초등학교 때부터 수학 올림피아드 연속 수상. 천재 소녀. 하지만 그 결과는 전부, 누구보다 가혹한 노력이었다."
+      "text": "초등학교 때부터 수학 올림피아드 연속 수상. 천재 소녀. 하지만 그 결과는 전부, 누구보다 가혹한 노력이었다.",
+      "image": "img/story/ch20-034.webp"
      },
      {
       "speaker": "문유선",
@@ -322,7 +326,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "혜경은 담배를 피우다가도 유선이 한마디 하면, 혜경은 급히 불을 껐다."
+     "text": "혜경은 담배를 피우다가도 유선이 한마디 하면, 혜경은 급히 불을 껐다.",
+     "image": "img/story/ch20-045.webp"
     },
     {
      "speaker": "문유선",
@@ -383,7 +388,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "혜경의 집으로 향하던 길. 요즘 소문이 자자한 악당 정치환과 그 패거리가 앞을 막아섰다."
+      "text": "혜경의 집으로 향하던 길. 요즘 소문이 자자한 악당 정치환과 그 패거리가 앞을 막아섰다.",
+      "image": "img/story/ch20-051.webp"
      },
      {
       "speaker": "정치환",
@@ -454,7 +460,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "패거리가 쓰러지자 혜경은 그대로 정치환을 찾아가려 했다. 유선이 그 팔을 붙잡았다."
+     "text": "패거리가 쓰러지자 혜경은 그대로 정치환을 찾아가려 했다. 유선이 그 팔을 붙잡았다.",
+     "image": "img/story/ch20-062.webp"
     },
     {
      "speaker": "문유선",
@@ -541,7 +548,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "유선은 안도의 한숨을 쉬며 우산을 폈다. 봄비가 부슬부슬 내렸다. 날이 싸늘했다."
+      "text": "유선은 안도의 한숨을 쉬며 우산을 폈다. 봄비가 부슬부슬 내렸다. 날이 싸늘했다.",
+      "image": "img/story/ch20-073.webp"
      },
      {
       "speaker": "내레이션",
@@ -590,7 +598,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "우산이 빗물 고인 바닥을 굴렀다. 유선은 그대로 정신을 잃었다."
+     "text": "우산이 빗물 고인 바닥을 굴렀다. 유선은 그대로 정신을 잃었다.",
+     "image": "img/story/ch20-079.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -628,7 +637,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "차가운 콘크리트 바닥. 손목을 묶은 케이블타이. 머리가 깨질 듯 아팠고, 입 안에서 피 맛이 났다."
+      "text": "차가운 콘크리트 바닥. 손목을 묶은 케이블타이. 머리가 깨질 듯 아팠고, 입 안에서 피 맛이 났다.",
+      "image": "img/story/ch20-081.webp"
      },
      {
       "speaker": "내레이션",
@@ -677,7 +687,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "얼굴은 역광에 가려 보이지 않았다. 하지만 차갑고 강렬한 눈빛만은 또렷했다. 유선은 그를 마주한 순간, 모든 고통을 잊을 만큼 공포에 질렸다."
+     "text": "얼굴은 역광에 가려 보이지 않았다. 하지만 차갑고 강렬한 눈빛만은 또렷했다. 유선은 그를 마주한 순간, 모든 고통을 잊을 만큼 공포에 질렸다.",
+     "image": "img/story/ch20-087.webp"
     },
     {
      "speaker": "김대욱",
@@ -743,7 +754,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "혜경은 모든 것을 내려놓았다. 학교도, 잠도, 밥도. 붉은 눈이 더 붉게 충혈되었다."
+      "text": "혜경은 모든 것을 내려놓았다. 학교도, 잠도, 밥도. 붉은 눈이 더 붉게 충혈되었다.",
+      "image": "img/story/ch20-099.webp"
      },
      {
       "speaker": "이혜경",
@@ -810,7 +822,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그날 밤. 삼형제의 구역으로 들어가는 골목. 망을 보던 놈들이 혜경을 막아섰다."
+      "text": "그날 밤. 삼형제의 구역으로 들어가는 골목. 망을 보던 놈들이 혜경을 막아섰다.",
+      "image": "img/story/ch20-106.webp"
      },
      {
       "speaker": "불량배-I",
@@ -942,7 +955,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "정치환은 바닥을 기었다. 은발의 소녀는 아무 표정 없이 그를 내려다봤다."
+     "text": "정치환은 바닥을 기었다. 은발의 소녀는 아무 표정 없이 그를 내려다봤다.",
+     "image": "img/story/ch20-116.webp"
     },
     {
      "speaker": "정치환",
@@ -998,7 +1012,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "치환이 쓰러졌다는 소식에, 둘째 정치성이 패거리를 이끌고 나타났다."
+      "text": "치환이 쓰러졌다는 소식에, 둘째 정치성이 패거리를 이끌고 나타났다.",
+      "image": "img/story/ch20-119.webp"
      },
      {
       "speaker": "정치성",
@@ -1138,7 +1153,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "목숨을 건 사투였다. 혜경의 은발이 비에 젖어 칼날처럼 휘날렸다."
+     "text": "목숨을 건 사투였다. 혜경의 은발이 비에 젖어 칼날처럼 휘날렸다.",
+     "image": "img/story/ch20-127.webp"
     },
     {
      "speaker": "내레이션",
@@ -1165,7 +1181,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "[김대욱]. 이 비극의 끝에는, 그가 있었다."
+     "text": "[김대욱]. 이 비극의 끝에는, 그가 있었다.",
+     "image": "img/story/ch20-133.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1254,7 +1271,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "그날 밤, 또 그 꿈을 꾸었다. 한쪽 눈이 붉은 작은 여자아이가 울고 있었다."
+     "text": "그날 밤, 또 그 꿈을 꾸었다. 한쪽 눈이 붉은 작은 여자아이가 울고 있었다.",
+     "image": "img/story/ch20-140.webp"
     },
     {
      "speaker": "이진경",
@@ -1381,7 +1399,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "사람들은 그를 이렇게 불렀다. 신을 저버리더라도, 김대욱만은 반드시 잡아야 하는 신부라고."
+     "text": "사람들은 그를 이렇게 불렀다. 신을 저버리더라도, 김대욱만은 반드시 잡아야 하는 신부라고.",
+     "image": "img/story/ch20-152.webp"
     },
     {
      "speaker": "금어진",
@@ -1405,7 +1424,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "차가운 봄비가 내렸다. 유선이 사라진 그날처럼."
+     "text": "차가운 봄비가 내렸다. 유선이 사라진 그날처럼.",
+     "image": "img/story/ch20-157.webp"
     },
     {
      "speaker": "이혜경",
@@ -1431,7 +1451,8 @@ window.STORY_DATA.chapters.push({
  "start": [
   {
    "speaker": "내레이션",
-   "text": "꿈속. 무너진 판잣집. 장롱 문틈으로, 작은 여자아이 하나가 이쪽을 보고 있었다."
+   "text": "꿈속. 무너진 판잣집. 장롱 문틈으로, 작은 여자아이 하나가 이쪽을 보고 있었다.",
+   "image": "img/story/ch20-002.webp"
   },
   {
    "speaker": "내레이션",
@@ -1448,7 +1469,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "눈을 뜨면, 베개가 젖어 있었다. 그녀가 우는 건 그때뿐이었다."
+   "text": "눈을 뜨면, 베개가 젖어 있었다. 그녀가 우는 건 그때뿐이었다.",
+   "image": "img/story/ch20-006.webp"
   },
   {
    "speaker": "이혜경",
