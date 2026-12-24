@@ -90,8 +90,192 @@
   }
   const pending = () => toast('오픈 이벤트 준비 중이에요');
   const piece = (cls = '') => `<i class="oe-piece ${cls}" aria-hidden="true"></i>`;
-  const chapterOpen = ch => state.day > ch.openDay;
+  const chapterOpen = ch => isTester() || state.day > ch.openDay;
   const clearedOf = id => Array.isArray(state.cleared?.[id]) ? state.cleared[id] : [];
+
+  // ===== stevejean77 테섭 테스트 플레이 (2026-12-24 형님 요청) =====
+  // 테섭에서 stevejean77 계정만: SP1~SP3 · Phase 1~15 전부 개방, 스토리(시트 대사 + 삽입 일러스트) → 실제 전투 엔진(서버 기록 없음) → 클리어·조각(테스트 지갑) → 소탕.
+  // 진행·조각은 이 기기 localStorage 에만 저장. 서버 RPC 는 호출하지 않음. 다른 계정·실서버는 기존 동작 그대로.
+  const TEST_EMAIL = 'stevejean77@gmail.com';
+  const isTester = () => {
+    try {
+      if (window.VRCloud?.isStaging !== true) return false;
+      const u = window.VRCloud.user; if (!u) return false;
+      const em = String(u.email || '').trim().toLowerCase();
+      const nick = String(window.VRCloud.profile?.nickname || '').trim().toLowerCase();
+      return em === TEST_EMAIL || em.split('@')[0] === 'stevejean77' || nick === 'stevejean77';
+    } catch { return false; }
+  };
+  const tkey = () => 'vrOeTest:' + (window.VRCloud?.user?.id || 'anon');
+  let TS = null, tsKey = '';
+  function ts() {
+    const k = tkey();
+    if (!TS || tsKey !== k) { tsKey = k; try { TS = JSON.parse(localStorage.getItem(k) || 'null'); } catch { TS = null; } if (!TS || typeof TS !== 'object') TS = {}; TS.cleared ||= {}; TS.shards |= 0; TS.bought ||= {}; TS.intro ||= {}; }
+    return TS;
+  }
+  function tsSave() { try { localStorage.setItem(tsKey, JSON.stringify(TS)); } catch {} }
+  const tCleared = id => { const a = ts().cleared[id]; return Array.isArray(a) ? a : []; };
+  const SPD = () => window.VROpenEventData || {};
+
+  // --- 초상화 ---
+  const PARENT = { '아버지': 'ha_father', '어머니': 'ha_mother' };
+  function portraitOf(speaker, expr) {
+    const D = window.STORY_DATA || {};
+    let nm = String(speaker || '').replace(/\s*\((목소리|회상)\)\s*$/, '').trim();
+    if (!nm || nm === '내레이션' || nm === '??') return null;
+    const slug = PARENT[nm] || D.portraits?.[nm];
+    if (!slug) { const c = [...(window.TCG?.POOL || []), ...(window.TCG?.NPC || [])].find(x => norm(x.name) === norm(nm)); return c ? 'img/npc/' + c.id + '.webp' : null; }
+    const ex = D.exprSlug?.[String(expr || '').trim()] || 'base';
+    const alt = D.exprAlt?.[ex];
+    return { src: 'img/story/portraits/' + slug + '_' + ex + '.webp', alt: alt ? 'img/story/portraits/' + slug + '_' + alt + '.webp' : '', base: 'img/story/portraits/' + slug + '_base.webp' };
+  }
+  const norm = s => String(s || '').replace(/[\s\-]/g, '').toLowerCase();
+  function cardOf(idOrName) {
+    const T = window.TCG; if (!T) return null;
+    if (/^\d+$/.test(String(idOrName))) return T.cardById?.(String(idOrName)) || null;
+    const k = norm(idOrName);
+    return [...(T.POOL || []), ...(T.NPC || [])].find(c => norm(c.name) === k) || null;
+  }
+
+  // --- 스토리 재생 (전체 화면 오버레이, 스토리 대사 화면과 같은 모양) ---
+  function playStory(lines, done) {
+    lines = (lines || []).filter(l => l && (String(l.text || '').trim() || l.image));
+    if (!lines.length) return done?.();
+    const ov = document.createElement('div'); ov.className = 'oe-story-ov';
+    ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip">건너뛰기 ⏭</button><button type="button" class="oe-story-x" aria-label="나가기">✕</button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
+    document.body.appendChild(ov);
+    let i = 0, cur = null, ended = false;
+    const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img');
+    const finish = () => { if (ended) return; ended = true; ov.remove(); done?.(); };
+    const step = () => {
+      while (i < lines.length && lines[i].image && !String(lines[i].text || '').trim()) { cur = lines[i].image; i++; }
+      if (i >= lines.length) return finish();
+      const L = lines[i];
+      if (L.image) cur = L.image;
+      if (cur) { if (mimg.getAttribute('src') !== cur) mimg.src = cur; media.classList.add('on'); ov.classList.add('media-on'); }
+      const nx = lines[i + 1]; if (nx?.image) { const im = new Image(); im.src = nx.image; }
+      const stage = ov.querySelector('.story-dlg-stage'); stage.innerHTML = '';
+      const pt = portraitOf(L.speaker, L.expr);
+      if (pt) {
+        const im = document.createElement('img'); im.className = 'story-portrait sp ' + (pt.left === false ? 'right' : 'left'); im.alt = L.speaker || '';
+        if (typeof pt === 'string') im.src = pt; else { im.src = pt.src; im.onerror = () => { if (pt.alt && im.getAttribute('src') !== pt.alt) { im.src = pt.alt; return; } im.onerror = () => { im.onerror = null; im.src = pt.base; im.addEventListener('error', () => { im.style.visibility = 'hidden'; }, { once: true }); }; }; }
+        stage.appendChild(im);
+      }
+      const nameEl = ov.querySelector('.story-dlg-name'), sp = String(L.speaker || '').trim();
+      nameEl.hidden = !sp || sp === '내레이션'; nameEl.textContent = sp;
+      ov.querySelector('.story-dlg-text').textContent = L.text || '';
+      ov.querySelector('.story-dlg-next').textContent = '▼ ' + (i + 1) + '/' + lines.length;
+    };
+    ov.querySelector('#oe-dlg').onclick = e => { if (e.target.closest('.oe-story-skip')) i = lines.length; else if (e.target.closest('.oe-story-x')) return finish(); else i++; step(); };
+    step();
+  }
+
+  // --- 전투 ---
+  const LV_RATE = { 'NORMAL': 0.01, 'RARE': 0.02, 'HIGH RARE': 0.03, 'SUPER RARE': 0.04, 'ULTRA RARE': 0.05, 'MYTHIC RARE': 0.06, 'LEGENDARY RARE': 0.05 };
+  const scaled = (c, lv) => { const m = 1 + (LV_RATE[c.grade] || 0.01) * (Math.max(1, lv) - 1); const o = { ...c, HP: Math.round(c.HP * m), ATK: Math.round(c.ATK * m), DEF: Math.round(c.DEF * m), storyLv: lv }; try { if (window.TCG?.calcPower) o.power = window.TCG.calcPower(o); } catch {} return o; };
+  const GRADE_RANK = { 'NORMAL': 0, 'RARE': 1, 'HIGH RARE': 2, 'SUPER RARE': 3, 'ULTRA RARE': 4, 'LEGENDARY RARE': 5, 'MYTHIC RARE': 6 };
+  function myParty(ph) {
+    const req = (ph.req || []).map(id => cardOf(id)).filter(Boolean).map((c, k) => ({ ...scaled(c, Math.max(ph.lv, 30)), uid: 'oe-req:' + c.id + ':' + k }));
+    const party = [...req];
+    if (ph.ban !== '추가 편성 금지') {
+      const owned = window.VRStory?.save?.owned || [];
+      const used = new Set(req.map(c => String(c.id)));
+      const cands = owned.map(o => ({ o, c: cardOf(o.id) })).filter(x => x.c && !used.has(String(x.c.id)) && !(window.TCG?.isNpc?.(x.c)))
+        .filter(x => ph.ban === 'R 이하' ? (GRADE_RANK[x.c.grade] ?? 9) <= 1 : ph.ban === 'SR이상' ? (GRADE_RANK[x.c.grade] ?? 0) >= 3 : true)
+        .sort((a, b) => (window.TCG?.calcPower?.(b.c) || 0) - (window.TCG?.calcPower?.(a.c) || 0));
+      for (const { o, c } of cands) { if (party.length >= 5) break; if (used.has(String(c.id))) continue; used.add(String(c.id)); party.push({ ...scaled(c, Math.max(o.level | 0, ph.lv)), uid: o.uid }); }
+    }
+    return party;
+  }
+  function runBattle(ch, p, ph, done) {
+    const T = window.TCG; if (!T?.startStory) { toast('전투를 불러오지 못했어요'); return done(false); }
+    const boss = !!ph.boss || p === PHASES;
+    let ai = (ph.foes || []).map(id => cardOf(id)).filter(Boolean).map(c => scaled(c, ph.lv));
+    let bossId;
+    if (boss) {
+      const bi = ai.findIndex(c => String(c.id) === String(ph.boss));
+      if (bi > 0) ai = [ai[bi], ...ai.filter((_, k) => k !== bi)];
+      if (bi < 0 && ph.boss && cardOf(ph.boss)) ai = [scaled(cardOf(ph.boss), ph.lv), ...ai.slice(1)];
+      bossId = ai[0] && String(ai[0].id);
+    }
+    const me = myParty(ph);
+    if (!me.length || !ai.length) { toast('전투 데이터를 불러오지 못했어요'); return done(false); }
+    const page = document.getElementById('vr-page'), game = document.getElementById('game');
+    page?.classList.add('oe-under');
+    T.startStory({
+      chapter: ch.id, me, ai, win: boss ? 'ko' : 'wipe', bossId, kickoff: true, manaPool: ph.mana || 200,
+      onEnd: (win, reason) => {
+        game?.classList.add('hidden'); page?.classList.remove('oe-under');
+        done(!!win, reason);
+      },
+    });
+  }
+
+  // --- 결과 창 ---
+  function resultPop(ch, p, win, gained, replay) {
+    const s = document.createElement('div'); s.className = 'oe-sheet-bg oe-result-bg';
+    s.innerHTML = '<div class="oe-sheet oe-result" role="dialog"><div class="oe-res-big ' + (win ? 'win' : 'lose') + '">' + (win ? 'VICTORY' : 'DEFEAT') + '</div><div class="oe-sheet-h"><div><small>' + ch.id + '. ' + esc(ch.title) + '</small><b>Phase ' + p + (p === PHASES ? ' · BOSS' : '') + '</b></div></div>'
+      + (win && gained ? '<div class="oe-sheet-rw"><span>' + piece() + '메피스토 조각 +' + gained + '</span></div>' : '')
+      + '<div class="oe-sheet-acts">' + (win ? '' : '<button type="button" class="oe-btn oe-go" data-r="retry">⚔ 다시 도전</button>') + '<button type="button" class="oe-btn" data-r="map">확인</button></div></div>';
+    s.onclick = e => { const b = e.target.closest('[data-r]'); if (!b && e.target !== s) return; s.remove(); if (b?.dataset.r === 'retry') replay(); else { redraw(); } };
+    document.body.appendChild(s);
+  }
+
+  function markClear(ch, p) {
+    const t = ts(), a = tCleared(ch.id); let gained = 0;
+    if (!a.includes(p)) { t.cleared[ch.id] = [...a, p].sort((x, y) => x - y); gained = shardOf(ch, p); t.shards += gained; }
+    tsSave(); return gained;
+  }
+
+  // 도전: (Phase 1 이면 챕터 시작 스토리 먼저) → 전투 전 스토리 → 전투 → 승리 시 전투 후 스토리 → 결과
+  function testChallenge(ch, p) {
+    const d = SPD()[ch.id], ph = d?.phases?.[p - 1];
+    closeSheet();
+    if (!ph) { toast('스토리 데이터를 불러오지 못했어요'); return; }
+    const t = ts();
+    const intro = p === 1 && !t.intro[ch.id] ? (d.intro || []) : [];
+    playStory([...intro, ...(ph.pre || [])], () => {
+      if (intro.length) { t.intro[ch.id] = 1; tsSave(); }
+      runBattle(ch, p, ph, (win) => {
+        if (!win) return resultPop(ch, p, false, 0, () => testChallenge(ch, p));
+        const gained = markClear(ch, p);
+        playStory(ph.post || [], () => resultPop(ch, p, true, gained));
+      });
+    });
+  }
+  function testStoryOnly(ch, p) {
+    const d = SPD()[ch.id], ph = d?.phases?.[p - 1]; closeSheet();
+    if (!ph) { toast('스토리 데이터를 불러오지 못했어요'); return; }
+    playStory([...(p === 1 ? d.intro || [] : []), ...(ph.pre || []), ...(ph.post || [])], () => redraw());
+  }
+  function testSweep(ch, p) {
+    const t = ts(); if (!tCleared(ch.id).includes(p)) return;
+    const g = shardOf(ch, p); t.shards += g; tsSave(); closeSheet();
+    toast('메피스토 조각 +' + g); redraw();
+  }
+  function testBuy(id) {
+    const it = [...SHOP_LIMITED, ...SHOP_UNLIMITED].find(x => x.id === id); if (!it) return;
+    const t = ts(), unlimited = SHOP_UNLIMITED.includes(it), b = t.bought[id] | 0;
+    if (!unlimited && b >= it.limit) return;
+    if (t.shards < it.price) { toast('메피스토 조각이 부족해요'); return; }
+    t.shards -= it.price; t.bought[id] = b + 1; tsSave(); redraw();
+  }
+  function testAct(b) {
+    const act = b.dataset.oeAct, ch = CHAPTERS.find(c => c.id === (b.dataset.ch || state.chapter)), p = +b.dataset.p;
+    if (act === 'challenge' && ch) return testChallenge(ch, p);
+    if (act === 'story' && ch) return testStoryOnly(ch, p);
+    if (act === 'sweep' && ch) return testSweep(ch, p);
+    if (act === 'buy') return testBuy(b.dataset.id);
+    pending();
+  }
+  // 테스터 화면에서는 테스트 진행·조각을 보여 줌
+  function syncTester() {
+    if (!isTester()) { if (state._t0) { Object.assign(state, state._t0); state._t0 = null; } return; }
+    state._t0 ||= { cleared: state.cleared, shards: state.shards, bought: state.bought };
+    const t = ts(); state.cleared = t.cleared; state.shards = t.shards; state.bought = t.bought;
+  }
+  window.addEventListener('vr:user', () => { TS = null; redraw(); });
+
 
   // --- 배경 레이어 ---
   function mountBg() {
@@ -146,7 +330,7 @@
     let path = `M ${pts[0].x} ${pts[0].y}`;
     for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2; path += ` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`; }
     const nodes = pts.map((pt, i) => { const p = i + 1, boss = p === PHASES, clr = done.includes(p);
-      const st = !open ? 'lock' : clr ? 'done' : p === nextNo ? 'next' : 'lock';
+      const st = !open ? 'lock' : clr ? 'done' : (p === nextNo || isTester()) ? 'next' : 'lock';
       const inner = boss ? `<img class="oe-nd-boss" src="${ch.boss}" alt=""><img class="oe-nd-crown" src="img/ui/crown_yellow.webp" alt="">` : clr ? '✔' : st === 'lock' ? '🔒' : p;
       return `<button type="button" class="oe-nd ${st} ${boss ? 'boss' : ''}" data-oe-node="${p}" style="left:${pt.x}%;top:${pt.y}px" aria-label="Phase ${p}${boss ? ' 보스' : ''}">
         <span class="oe-nd-dot">${inner}</span><span class="oe-nd-lb">${boss ? 'BOSS' : `P${p}`}</span>${boss ? '<em class="oe-nd-bb">BOSS</em>' : ''}</button>`; }).join('');
@@ -163,19 +347,21 @@
     closeSheet();
     const page = document.getElementById('vr-page'); if (!page) return;
     const open = chapterOpen(ch), done = clearedOf(ch.id), clr = done.includes(p), boss = p === PHASES;
-    const can = open && (p === 1 || done.includes(p - 1));
+    const tester = isTester();
+    const can = open && (tester || p === 1 || done.includes(p - 1));
     const s = document.createElement('div'); s.className = 'oe-sheet-bg';
     s.innerHTML = `<div class="oe-sheet" role="dialog" aria-label="${ch.id} Phase ${p}">
       <button type="button" class="oe-sheet-x" data-oe-sheet-x aria-label="닫기">✕</button>
       <div class="oe-sheet-h">${boss ? `<img class="oe-sheet-boss" src="${ch.boss}" alt="">` : `<span class="oe-sheet-no">${p}</span>`}<div><small>${ch.id}. ${esc(ch.title)}</small><b>Phase ${p}${boss ? ' · BOSS' : ''}${clr ? ' ✔' : ''}</b></div></div>
       <div class="oe-sheet-rw"><span><img src="${IC.gold}" alt="">골드 ${n(GOLD)}</span><span>${piece()}메피스토 조각 ${shardOf(ch, p)}</span></div>
       <div class="oe-sheet-acts">
-        <button type="button" class="oe-btn oe-go" data-oe-act="challenge" ${can ? '' : 'disabled'}>${can ? '⚔ 도전' : open ? '🔒' : `🔒 ${openLabel(ch)}`}</button>
-        ${clr ? `<button type="button" class="oe-btn oe-sweep" data-oe-act="sweep"><img src="img/ui/sweep.webp" alt="">소탕</button>` : ''}
+        ${tester && can ? `<button type="button" class="oe-btn" data-oe-act="story" data-ch="${ch.id}" data-p="${p}">📖 스토리</button>` : ''}
+        <button type="button" class="oe-btn oe-go" data-oe-act="challenge" data-ch="${ch.id}" data-p="${p}" ${can ? '' : 'disabled'}>${can ? '⚔ 도전' : open ? '🔒' : `🔒 ${openLabel(ch)}`}</button>
+        ${clr ? `<button type="button" class="oe-btn oe-sweep" data-oe-act="sweep" data-ch="${ch.id}" data-p="${p}"><img src="img/ui/sweep.webp" alt="">소탕</button>` : ''}
       </div></div>`;
     s.addEventListener('click', e => {
       if (e.target === s || e.target.closest('[data-oe-sheet-x]')) return closeSheet();
-      if (e.target.closest('[data-oe-act]')) pending();
+      const b = e.target.closest('[data-oe-act]'); if (!b || b.disabled) return; isTester() ? testAct(b) : pending();
     });
     page.appendChild(s); ui.sheet = s;
   }
@@ -220,7 +406,7 @@
   // --- 4. 스페셜 미션 (1~10일차 누적 해금) ---
   function missionHtml() {
     const d = Math.min(10, Math.max(1, state.missionDay | 0)), m = MISSIONS[d - 1];
-    const days = MISSIONS.map((_, i) => { const k = i + 1, locked = k > state.day;
+    const days = MISSIONS.map((_, i) => { const k = i + 1, locked = k > state.day && !isTester();
       return `<button type="button" class="oe-day ${k === d ? 'on' : ''} ${locked ? 'locked' : ''}" data-oe-day="${k}">${locked ? '🔒' : k}</button>`; }).join('');
     const prog = Array.isArray(state.missions?.[d]) ? state.missions[d] : [];
     const chip = v => `<span class="oe-chip">${piece()}${n(v)}</span>`;
@@ -237,6 +423,7 @@
   function render(body, params = {}) {
     if (params && TABS.some(([k]) => k === params.tab)) state.tab = params.tab;
     if (params && 'chapter' in params) state.chapter = params.chapter;
+    syncTester();
     ui.host = body; closeSheet(); mountBg();
     const inner = state.tab === 'shop' ? shopHtml() : state.tab === 'attend' ? attendHtml() : state.tab === 'mission' ? missionHtml() : storyHtml();
     body.innerHTML = `<div class="oe">${headHtml()}<div class="oe-body">${inner}</div></div>`;
@@ -250,7 +437,7 @@
     body.querySelectorAll('[data-oe-back]').forEach(b => b.onclick = () => { state.chapter = null; render(body); body.scrollTop = 0; });
     body.querySelectorAll('[data-oe-node]').forEach(b => b.onclick = () => { const ch = CHAPTERS.find(c => c.id === state.chapter); if (ch) openSheet(ch, +b.dataset.oeNode); });
     body.querySelectorAll('[data-oe-day]').forEach(b => b.onclick = () => { state.missionDay = +b.dataset.oeDay; redraw(); });
-    body.querySelectorAll('[data-oe-act]').forEach(b => b.onclick = () => pending());   // 서버 RPC·스토리 본문 연결 전
+    body.querySelectorAll('[data-oe-act]').forEach(b => b.onclick = () => isTester() ? testAct(b) : pending());   // 서버 RPC·스토리 본문 연결 전
   }
 
   function open(tab) { if (tab && TABS.some(([k]) => k === tab)) state.tab = tab; state.chapter = null; return window.VRPages?.open ? window.VRPages.open(ROUTE, tab ? { tab } : {}) : false; }
