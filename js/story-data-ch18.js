@@ -109,7 +109,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "사내들은 1분도 버티지 못했다. 골목에는 신음 소리만 남았다."
+     "text": "사내들은 1분도 버티지 못했다. 골목에는 신음 소리만 남았다.",
+     "image": "img/story/ch18-016.webp"
     },
     {
      "speaker": "장초롱",
@@ -154,7 +155,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "어머니는 웬만한 연예인보다 아름다운, 진짜 미인이었다. 그리고 지극정성으로 예리를 돌보다, 아주 젊은 나이에 불치병에 걸렸다."
+      "text": "어머니는 웬만한 연예인보다 아름다운, 진짜 미인이었다. 그리고 지극정성으로 예리를 돌보다, 아주 젊은 나이에 불치병에 걸렸다.",
+      "image": "img/story/ch18-023.webp"
      },
      {
       "speaker": "이예지",
@@ -192,7 +194,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "밤하늘처럼 짙은 남색 머리칼의 어린 소녀는, 차가워진 손을 밤새 놓지 않았다."
+      "text": "밤하늘처럼 짙은 남색 머리칼의 어린 소녀는, 차가워진 손을 밤새 놓지 않았다.",
+      "image": "img/story/ch18-031.webp"
      }
     ]
    },
@@ -250,7 +253,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그리고 소송에서 이겼다. 아파트를 되찾았을 뿐 아니라, 외삼촌의 모든 자산까지 손에 넣었다."
+      "text": "그리고 소송에서 이겼다. 아파트를 되찾았을 뿐 아니라, 외삼촌의 모든 자산까지 손에 넣었다.",
+      "image": "img/story/ch18-037.webp"
      },
      {
       "speaker": "외삼촌",
@@ -300,7 +304,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "그날 이후, 예리의 외가는 그녀와 연을 끊었다. 예리는 울지 않았다. 대신 그날 처음으로, 자신에게 힘이 있다는 걸 알았다."
+     "text": "그날 이후, 예리의 외가는 그녀와 연을 끊었다. 예리는 울지 않았다. 대신 그날 처음으로, 자신에게 힘이 있다는 걸 알았다.",
+     "image": "img/story/ch18-043.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -350,7 +355,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "비 오는 고물상 뒤편. 하얀 머리의 소녀 하나가 넝마주이들에게 둘러싸여 있었다."
+      "text": "비 오는 고물상 뒤편. 하얀 머리의 소녀 하나가 넝마주이들에게 둘러싸여 있었다.",
+      "image": "img/story/ch18-046.webp"
      },
      {
       "speaker": "불량배-H",
@@ -431,7 +437,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "민지은. 세상이 무너지던 날, 눈앞에서 부모를 잃은 아이. 셋 중 가장 빼어난 미모를 지닌 소녀였다."
+     "text": "민지은. 세상이 무너지던 날, 눈앞에서 부모를 잃은 아이. 셋 중 가장 빼어난 미모를 지닌 소녀였다.",
+     "image": "img/story/ch18-058.webp"
     },
     {
      "speaker": "내레이션",
@@ -483,7 +490,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "SS급 지대에서도 가장 높고 화려한 빌딩. SDK홀딩스 본사. 예리는 홀로 그 앞에 섰다."
+      "text": "SS급 지대에서도 가장 높고 화려한 빌딩. SDK홀딩스 본사. 예리는 홀로 그 앞에 섰다.",
+      "image": "img/story/ch18-062.webp"
      },
      {
       "speaker": "어린 임예리",
@@ -504,7 +512,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "하지만 그것은 10년 만에 딸을 보는 아버지의 눈이 아니었다. 사냥감을 고르는 듯한, 잔인하고 냉정한 눈빛이었다."
+      "text": "하지만 그것은 10년 만에 딸을 보는 아버지의 눈이 아니었다. 사냥감을 고르는 듯한, 잔인하고 냉정한 눈빛이었다.",
+      "image": "img/story/ch18-067.webp"
      }
     ]
    },
@@ -628,7 +637,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "거울 속, 금빛 머리칼의 소녀가 웃고 있었다. 아쉽게도 붉은 눈동자만은 바꿀 수 없었다."
+      "text": "거울 속, 금빛 머리칼의 소녀가 웃고 있었다. 아쉽게도 붉은 눈동자만은 바꿀 수 없었다.",
+      "image": "img/story/ch18-080.webp"
      },
      {
       "speaker": "어린 임예리",
@@ -685,7 +695,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "세력이 강건해지자, 배척지 사람들은 세 소녀를 이렇게 불렀다. [세 명의 여신]."
+     "text": "세력이 강건해지자, 배척지 사람들은 세 소녀를 이렇게 불렀다. [세 명의 여신].",
+     "image": "img/story/ch18-086.webp"
     },
     {
      "speaker": "내레이션",
@@ -786,7 +797,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "지은은 참았다. 하지만 조롱은 끝없이 이어졌다. 머리채를 잡아채고, 쇼핑백을 짓밟았다. 마침내 지은이 소리를 질렀다."
+      "text": "지은은 참았다. 하지만 조롱은 끝없이 이어졌다. 머리채를 잡아채고, 쇼핑백을 짓밟았다. 마침내 지은이 소리를 질렀다.",
+      "image": "img/story/ch18-098.webp"
      },
      {
       "speaker": "민지은",
@@ -903,7 +915,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "바지직...스턴건에 스파크가 튀었다."
+      "text": "바지직...스턴건에 스파크가 튀었다.",
+      "image": "img/story/ch18-111.webp"
      }
     ]
    },
@@ -933,7 +946,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "어떤 실마리도 나오지 않았다. 그날 밤, 초롱은 예리의 방문 앞에 쪼그려 앉아 있었다."
+     "text": "어떤 실마리도 나오지 않았다. 그날 밤, 초롱은 예리의 방문 앞에 쪼그려 앉아 있었다.",
+     "image": "img/story/ch18-112.webp"
     },
     {
      "speaker": "장초롱",
@@ -1043,7 +1057,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "하얀 원피스. 둘이 똑같이 사 입었던 옷. 둘은 서로의 손을 꼭 잡은 채, 다시는 눈을 뜨지 않았다."
+     "text": "하얀 원피스. 둘이 똑같이 사 입었던 옷. 둘은 서로의 손을 꼭 잡은 채, 다시는 눈을 뜨지 않았다.",
+     "image": "img/story/ch18-123.webp"
     },
     {
      "speaker": "임예리",
@@ -1062,7 +1077,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "친자매보다 가까운 친구 둘을, 한꺼번에 잃었다."
+     "text": "친자매보다 가까운 친구 둘을, 한꺼번에 잃었다.",
+     "image": "img/story/ch18-127.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1131,7 +1147,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "예리는 고요했다. 그리고 그 붉은 눈에서, 붉은 눈물이 주르륵 흘러내려 하얀 뺨을 적셨다."
+      "text": "예리는 고요했다. 그리고 그 붉은 눈에서, 붉은 눈물이 주르륵 흘러내려 하얀 뺨을 적셨다.",
+      "image": "img/story/ch18-139.webp"
      },
      {
       "speaker": "임예리",
@@ -1161,7 +1178,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "법도 질서도 없는 시대. 그녀의 막대한 자산은 가장 좋은 무기였다. 백화점은 그녀의 성이 되었다."
+      "text": "법도 질서도 없는 시대. 그녀의 막대한 자산은 가장 좋은 무기였다. 백화점은 그녀의 성이 되었다.",
+      "image": "img/story/ch18-143.webp"
      },
      {
       "speaker": "임예리",
@@ -1236,7 +1254,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "예리는 아무 표정 없이, 단검을 꺼냈다."
+      "text": "예리는 아무 표정 없이, 단검을 꺼냈다.",
+      "image": "img/story/ch18-152.webp"
      },
      {
       "speaker": "임예리",
@@ -1317,7 +1336,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "바닥에 떨어진 쇼핑백에서, 하얀 원피스 한 벌이 흘러나왔다."
+     "text": "바닥에 떨어진 쇼핑백에서, 하얀 원피스 한 벌이 흘러나왔다.",
+     "image": "img/story/ch18-165.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1356,7 +1376,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "SS급 지대 꼭대기. 붉은 머리칼의 남자가 와인 잔을 내려놓았다."
+      "text": "SS급 지대 꼭대기. 붉은 머리칼의 남자가 와인 잔을 내려놓았다.",
+      "image": "img/story/ch18-167.webp"
      },
      {
       "speaker": "김성진",
@@ -1439,7 +1460,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "절대 가벼이 움직이지 않는 그가 몸을 일으켰다."
+      "text": "절대 가벼이 움직이지 않는 그가 몸을 일으켰다.",
+      "image": "img/story/ch18-178.webp"
      }
     ]
    },
@@ -1498,7 +1520,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그때, 그녀의 앞에 어두운 그림자가 드리워졌다."
+      "text": "그때, 그녀의 앞에 어두운 그림자가 드리워졌다.",
+      "image": "img/story/ch18-182.webp"
      },
      {
       "speaker": "임예리",
@@ -1552,7 +1575,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "단 3초. 예리는 그의 발 아래 무릎을 꿇었다."
+     "text": "단 3초. 예리는 그의 발 아래 무릎을 꿇었다.",
+     "image": "img/story/ch18-189.webp"
     },
     {
      "speaker": "임예리",
@@ -1637,7 +1661,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "풀 한포기도 남지 않은 이 황량한 배척지의 무너진 성에서 작은 숨소리가 들렸다."
+      "text": "풀 한포기도 남지 않은 이 황량한 배척지의 무너진 성에서 작은 숨소리가 들렸다.",
+      "image": "img/story/ch18-195.webp"
      },
      {
       "speaker": "임예리",
@@ -1730,7 +1755,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "유리는 부상당한 예리를 데리고 어딘가로 갔다."
+     "text": "유리는 부상당한 예리를 데리고 어딘가로 갔다.",
+     "image": "img/story/ch18-210.webp"
     },
     {
      "speaker": "내레이션",
@@ -1761,7 +1787,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "그 괴담은 사실이었다. 그리고 그 여신은, 임예리를 의미했다."
+   "text": "그 괴담은 사실이었다. 그리고 그 여신은, 임예리를 의미했다.",
+   "image": "img/story/ch18-005.webp"
   },
   {
    "speaker": "내레이션",
@@ -1769,7 +1796,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "그녀들의 외모에 속으면 안 된다. 섣불리 다가간 자들은...흔적도 없이 사라졌다."
+   "text": "그녀들의 외모에 속으면 안 된다. 섣불리 다가간 자들은...흔적도 없이 사라졌다.",
+   "image": "img/story/ch18-007.webp"
   }
  ],
  "ending": [],
