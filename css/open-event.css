@@ -190,3 +190,21 @@
 .oe-ms-done { border-color: rgba(245,201,106,.65); background: linear-gradient(90deg, rgba(110,16,26,.8), rgba(40,6,10,.88)); }
 .oe-ms-done .oe-ms-t { color: #ffe08a; font-weight: 900; }
 .oe-ms.claimed { opacity: .55; }
+
+/* stevejean77 테섭 테스트 플레이: 스토리 재생 오버레이 · 결과 창 */
+.oe-under { visibility: hidden !important; }
+.oe-story-ov { position: fixed; inset: 0; z-index: 9500; overflow-y: auto; background: radial-gradient(ellipse at top, #3b1d0e 0%, #0c0a09 60%); color: #fef3c7; }
+.oe-story-ov .story-dlg { min-height: 100vh; min-height: 100dvh; padding: 12px; box-sizing: border-box; }
+.oe-story-ov .story-dlg-skip { top: calc(8px + env(safe-area-inset-top)); right: 52px; z-index: 2; }
+.oe-story-x { position: absolute; top: calc(6px + env(safe-area-inset-top)); right: 10px; z-index: 2; width: 32px; height: 32px; border-radius: 999px; background: rgba(0,0,0,.5); color: #fef3c7; font-size: 15px; }
+.oe-story-media { position: fixed; left: 0; right: 0; top: 0; height: 55vh; z-index: 1; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .4s; background: #0c0a09; }
+.oe-story-media.on { opacity: 1; }
+.oe-story-media img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.oe-story-ov .story-dlg-stage, .oe-story-ov .story-dlg-box { position: relative; z-index: 2; }
+.oe-story-ov.media-on .story-portrait { max-height: 22vh; max-width: 40%; margin-bottom: -20px; }
+.oe-story-ov.media-on .story-dlg-stage { align-items: flex-end; }
+.oe-result-bg { z-index: 9400; }
+.oe-res-big { text-align: center; font-size: 30px; font-weight: 900; letter-spacing: 2px; margin: 4px 0 10px; }
+.oe-res-big.win { color: #34d399; }
+.oe-res-big.lose { color: #f87171; }
+.oe-result-bg { position: fixed; z-index: 9400; }
