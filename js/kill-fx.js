@@ -106,6 +106,14 @@ export const KILL_FX_SKILL = {
   10588: ['freeze', null],   // 김현지
   10592: ['slash', 'slash', 'slash'],   // 김희원
   10594: ['explode', 'explode'],   // 이미애
+  // 12/24 오픈 이벤트(파우스트) 신규 NPC (10599~10617) 스킬 시트 피니시 스타일
+  10601: ['shatter', null, 'bubble'],   // 메피스토
+  10609: ['shatter'],                   // 배척지 약탈자 G
+  10610: ['slash'],                     // 망령 A
+  10611: ['slash'],                     // 망령 B
+  10615: ['shotgun'],                   // 정찰병 A
+  10616: ['shotgun'],                   // 정찰병 B
+  10617: ['slash'],                     // ESPP 대원 A
 };
 export const KILL_FX_SE = { slash: 8, shatter: 9, freeze: 10, burn: 11, shock: 12, pistol: 3, shotgun: 3, explode: 3 };   // 독·기포는 효과음 없음
 /** 연출 길이(ms). 효과음 길이에 맞추되 1.2~1.7초 안팎. */
