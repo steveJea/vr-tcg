@@ -663,9 +663,8 @@
     });
   }
   // PC(901px+)는 화면 폭에 맞춰 한 줄 칸 수를 늘림. 노드+연결선 ≈ 120px
-  const mapCols = () => innerWidth < 901 ? 5 : Math.max(5, Math.floor((innerWidth - 80) / 120));
-  let mapColsNow = 0, mapPcNow = false, mapRsT;
-  addEventListener('resize', () => { clearTimeout(mapRsT); mapRsT = setTimeout(() => { if (document.querySelector('.story-map-screen') && (mapCols() !== mapColsNow || mapPc() !== mapPcNow)) renderMap(); }, 200); });
+  let mapPcNow = false, mapRsT;
+  addEventListener('resize', () => { clearTimeout(mapRsT); mapRsT = setTimeout(() => { if (document.querySelector('.story-map-screen') && mapPc() !== mapPcNow) renderMap(); }, 200); });
   // 📮 우편 버튼 (가방과 분리) — 안 받은 우편 수 뱃지
   function mailBtn() {
     const ws = document.querySelectorAll('[data-mailbtn]'); if (!ws.length) return;   // 우편 유무와 상관없이 항상 표시 (메인 상단·허브·챕터 맵)
@@ -691,11 +690,39 @@
     const nextNo = ch.phases.find(p => !done.includes(p.no))?.no;
     const hero = ch.hero && card(ch.hero);
     const swOn = serverMode && done.length, swP = window.VRPlayer?.now?.(), swNeed = swP?.unlocks?.sweep ?? SWEEP_LV, swLock = !!swP && (swP.level | 0) < swNeed;
-    const node = (p, i) => { const st = done.includes(p.no) ? 'done' : p.no === nextNo ? 'next' : 'lock', boss = p.type === 'boss';
-      const dot = boss ? ic('crown', { alt: '보스', cls: 'story-node-ic' }) : st === 'done' ? '✔' : st === 'lock' ? '🔒' : p.no;
-      return `${i ? `<div class="story-path ${st !== 'lock' ? 'on' : ''}"></div>` : ''}<span class="story-node-wrap"><button class="story-node ${st} ${p.type}" data-phase="${p.no}" ${st === 'lock' ? 'disabled' : ''} aria-label="Phase ${p.no}${boss ? ' 보스' : ''}${st === 'done' ? ' 다시 하기' : ''}"><span class="story-node-dot">${dot}${boss && st === 'done' ? '<i class="story-node-ok">✔</i>' : ''}</span><span class="story-node-label">${boss ? `BOSS · ${p.no}` : p.no}</span>${st === 'done' ? starHtml(starsOf(ch.id, p.no), 'node') : ''}</button></span>`; };
     const orderedPhases = [...ch.phases].sort((a, b) => (a.no | 0) - (b.no | 0));
-    const per = mapColsNow = mapCols(); mapPcNow = mapPc(); const rows = []; for (let k = 0; k < orderedPhases.length; k += per) rows.push(orderedPhases.slice(k, k + per));   // 모바일 5칸, PC는 화면 폭만큼
+    mapPcNow = mapPc();
+    // 위에서 아래로 구불구불 내려가는 세로 S자 맵 좌표 계산 (5~21+ 페이즈 모두 자연스럽게 대응)
+    const nPh = orderedPhases.length, MAP_TOP = 54, MAP_GAP = 104, BOSS_PRE = 32, BOSS_POST = 26;
+    const pts = []; let curY = MAP_TOP;
+    for (let i = 0; i < nPh; i++) {
+      const p = orderedPhases[i], isBoss = p.type === 'boss';
+      if (i > 0) curY += MAP_GAP + (isBoss ? BOSS_PRE : 0) + (orderedPhases[i - 1].type === 'boss' ? BOSS_POST : 0);
+      else if (isBoss) curY += 20;
+      const x = (i === 0 || i === nPh - 1) ? 50 : Math.round(50 + (nPh <= 6 ? 25 * Math.sin(i * Math.PI / 2) : 27 * Math.sin(i * 0.78)));
+      pts.push({ x, y: curY, p });
+    }
+    const lastBoss = nPh > 0 && orderedPhases[nPh - 1].type === 'boss';
+    const mapH = (pts.length ? pts[pts.length - 1].y : MAP_TOP) + (lastBoss ? 128 : 96);
+    const segPath = (a, b) => { const my = (a.y + b.y) / 2; return ` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`; };
+    let fullPath = pts.length ? `M ${pts[0].x} ${pts[0].y}` : '', progPath = '';
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], seg = segPath(a, b);
+      fullPath += seg;
+      if (done.includes(b.p.no) || b.p.no === nextNo) progPath += ` M ${a.x} ${a.y}${seg}`;
+    }
+    const bossImgOf = p => { const bid = p.bossCard || p.enemies?.boss || p.enemies?.ids?.[0]; return bid ? `${IMG}${bid}.webp` : ''; };
+    const nodesHtml = pts.map(pt => {
+      const p = pt.p, st = done.includes(p.no) ? 'done' : p.no === nextNo ? 'next' : 'lock', boss = p.type === 'boss';
+      const bImg = boss ? bossImgOf(p) : '';
+      const dot = boss
+        ? (bImg
+            ? `<img class="story-node-boss-img" src="${bImg}" alt="" loading="lazy" onerror="this.remove()"><img class="story-node-crown" src="img/ui/crown_yellow.webp" alt="">`
+            : `${ic('crown', { alt: '보스', cls: 'story-node-ic' })}<img class="story-node-crown" src="img/ui/crown_yellow.webp" alt="">`)
+        : st === 'done' ? '✔' : st === 'lock' ? '🔒' : p.no;
+      const stars = st === 'done' ? starHtml(starsOf(ch.id, p.no), 'node') : '';
+      return `<button type="button" class="story-node ${st} ${p.type}" data-phase="${p.no}" style="left:${pt.x}%;top:${pt.y}px" ${st === 'lock' ? 'disabled' : ''} aria-label="Phase ${p.no}${boss ? ' 보스' : ''}${st === 'done' ? ' 다시 하기' : ''}"><span class="story-node-dot">${dot}${boss && st === 'done' ? '<i class="story-node-ok">✔</i>' : ''}</span>${boss ? `<em class="story-node-bb">BOSS · ${p.no}</em>` : `<span class="story-node-label">P${p.no}</span>`}${stars}</button>`;
+    }).join('');
     // 챕터 탭 대신 제목 옆 ‹ › : 방향으로 가장 가까운 열린 챕터로 이동, 없으면 흐리게
     const seekCh = d => { for (let i = curCh + d; i >= 0 && i < D.chapters.length; i += d) if (chapterOpen(i)) return i; return -1; };
     const prevI = seekCh(-1), nextI = seekCh(1);
@@ -704,10 +731,13 @@
     const mapSrc = mapBgSrc(base);
     show(`<div class="story-map-bg${mapPcNow ? ' pc' : ''}" aria-hidden="true"${mapSrc ? ` style="background-image:url(${mapSrc})"` : ''}></div>
       <div class="story-map-screen"><div class="story-map-top">${topBar('', 'hub')}<div class="story-map-status"><div class="story-player-row" data-vr-player></div><div class="story-starbox-wrap" data-starbox></div><span data-mailbtn></span></div></div>
-      <div class="story-map-dock">
-      <div class="text-center"><div class="story-chtitle">${arr(prevI, 'l', '이전 챕터', '‹')}<div class="story-chapter-big text-3xl md:text-5xl">${esc(ch.title)}</div>${arr(nextI, 'r', '다음 챕터', '›')}</div><div class="story-chapter-name">${esc(ch.subtitle)}</div>
+      <div class="story-map-head text-center"><div class="story-chtitle">${arr(prevI, 'l', '이전 챕터', '‹')}<div class="story-chapter-big text-3xl md:text-5xl">${esc(ch.title)}</div>${arr(nextI, 'r', '다음 챕터', '›')}</div><div class="story-chapter-name">${esc(ch.subtitle)}</div>
         ${hero && ch.route ? `<div class="story-route-tag">루트 <b>${esc(hero.name)}</b>${clearedOf(ch).length ? '' : ' <button class="story-mini" data-go="route">루트 바꾸기</button>'}</div>` : ''}</div>
-      ${rows.map(r => `<div class="story-map ${rows.length > 1 ? 'story-map-row' : ''}">${r.map(node).join('')}</div>`).join('')}
+      <div class="story-map story-vmap" style="height:${mapH}px">
+        <svg class="story-vmap-svg" viewBox="0 0 100 ${mapH}" preserveAspectRatio="none" aria-hidden="true">${fullPath ? `<path d="${fullPath}" class="story-vmap-road"/><path d="${fullPath}" class="story-vmap-line"/>` : ''}${progPath ? `<path d="${progPath}" class="story-vmap-line-on"/>` : ''}</svg>
+        ${nodesHtml}
+      </div>
+      <div class="story-map-foot">
       ${!serverMode && !window.__STORY_MOCK_USER ? '<div class="text-[11px] text-amber-400 text-center">⚠️ 서버 저장 준비 중이라 이 브라우저에만 저장돼요</div>' : ''}
       ${nextNo ? '' : `<div class="story-clear">✔ CLEAR ${nextOpen ? `<button class="story-btn" data-ch="${curCh + 1}">${esc(nextCh.title)} →</button>` : '<small>🔒</small>'}</div>`}
       <div class="text-center mt-2 flex flex-wrap gap-2 justify-center">${chapterDone(base) && videoOf(base) ? `<button class="story-back story-vid-btn" data-go="endvideo" title="엔딩 영상 다시 보기">🎬 엔딩</button>` : ''}${chapterDone(base) ? `<button class="story-back story-replay-btn" data-go="replay" title="P1부터 마지막 페이즈까지 대사만 다시 보기 (전투 없음)">📖 스토리 다시보기</button>` : ''}${base.id <= 1 ? `<button class="story-back" data-go="opening" title="오프닝 다시 보기">${ic('opening', { alt: '' }) || '🎬'} 오프닝</button>` : ''}</div>
@@ -727,6 +757,11 @@
         const P = window.VRPlayer?.now?.(), need = P?.unlocks?.sweep ?? SWEEP_LV;
         if (P && (P.level | 0) < need) return toast(`${SW()} 소탕은 플레이어 Lv.${need}부터 (현재 Lv.${P.level | 0})`);
         pp.close(true); sweepPop(ch, ph); });
+    });
+    requestAnimationFrame(() => {
+      const target = nextNo && nextNo > 1 ? root().querySelector('.story-node.next') : null;
+      if (target && typeof target.scrollIntoView === 'function') target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      else { const scr = document.getElementById('story-screen'); if (scr) scr.scrollTop = 0; }
     });
     if (needStart) routeStart(ch);
   }
