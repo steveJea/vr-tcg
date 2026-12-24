@@ -1465,3 +1465,38 @@ body.story-media-on .story-dlg-exit { top: calc(40px + env(safe-area-inset-top))
     mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%);
   }
 }
+
+/* ===== 메인 스토리 세로 S자 곡선 맵 (파우스트 이벤트 맵 통일) ===== */
+.story-map-head { margin: 10px auto 4px; max-width: 480px; text-shadow: 0 2px 6px rgba(0,0,0,.75); }
+.story-map-head .story-chapter-name { text-shadow: 0 1px 4px rgba(0,0,0,.85); }
+.story-vmap { position: relative; display: block; width: 100%; max-width: 460px; margin: 12px auto 8px; }
+.story-vmap-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.story-vmap-road { fill: none; stroke: rgba(12, 8, 10, .74); stroke-width: 16px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.story-vmap-line { fill: none; stroke: rgba(245, 201, 106, .48); stroke-width: 4px; stroke-linecap: round; stroke-dasharray: 2 10; vector-effect: non-scaling-stroke; }
+.story-vmap-line-on { fill: none; stroke: #fbbf24; stroke-width: 4.5px; stroke-linecap: round; stroke-dasharray: 2 10; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 5px rgba(251, 191, 36, .75)); }
+.story-vmap .story-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; border: 0; background: none; cursor: pointer; color: #fff; z-index: 2; }
+.story-vmap .story-node:disabled { cursor: default; }
+.story-vmap .story-node-dot { position: relative; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 20px; overflow: visible;
+  border: 3px solid #f5c96a; background: radial-gradient(circle at 35% 30%, #b45309, #451a03 75%); color: #fff3cf; text-shadow: 0 1px 2px #000;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .6), inset 0 2px 0 rgba(255, 255, 255, .25), inset 0 -3px 0 rgba(0, 0, 0, .35); transition: transform .12s; }
+.story-vmap .story-node.next .story-node-dot { border-color: #fff0b8; background: radial-gradient(circle at 35% 30%, #f59e0b, #92400e 75%); animation: storyVmapPulse 1.5s ease-in-out infinite; }
+@keyframes storyVmapPulse { 0%, 100% { box-shadow: 0 6px 14px rgba(0, 0, 0, .6), 0 0 0 0 rgba(255, 224, 138, .75); } 50% { box-shadow: 0 6px 14px rgba(0, 0, 0, .6), 0 0 0 10px rgba(255, 224, 138, 0); } }
+.story-vmap .story-node.done .story-node-dot { background: radial-gradient(circle at 35% 30%, #34d399, #065f46 75%); border-color: #a7f3d0; color: #ecfdf5; }
+.story-vmap .story-node.lock .story-node-dot { background: radial-gradient(circle at 35% 30%, #52525b, #1f1f23 75%); border-color: #a1a1aa; color: #d4d4d8; font-size: 16px; }
+.story-vmap .story-node:not(:disabled):active .story-node-dot { transform: scale(.94); }
+.story-vmap .story-node-label { font-size: 11px; font-weight: 900; color: #ffe9b0; padding: 1px 8px; border-radius: 999px; background: rgba(10, 6, 8, .74); text-shadow: 0 1px 2px #000; white-space: nowrap; }
+.story-vmap .story-node.boss .story-node-dot { width: 92px; height: 92px; border-width: 4px; border-color: #ffd36b; overflow: visible; background: radial-gradient(circle at 35% 30%, #7f1d1d, #2a0509 75%);
+  box-shadow: 0 0 0 4px rgba(185, 28, 28, .55), 0 0 26px rgba(239, 68, 68, .65), 0 8px 18px rgba(0, 0, 0, .6); }
+.story-vmap .story-node.boss.lock .story-node-dot { border-color: #a1a1aa; box-shadow: 0 6px 14px rgba(0, 0, 0, .6); filter: grayscale(.65) brightness(.78); }
+.story-vmap .story-node.boss.done .story-node-dot { border-color: #6ee7b7; box-shadow: 0 0 0 3px rgba(16, 185, 129, .45), 0 0 20px rgba(52, 211, 153, .45), 0 8px 18px rgba(0, 0, 0, .6); }
+.story-node-boss-img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; border-radius: 50%; display: block; }
+.story-node-crown { position: absolute; top: -28px; left: 50%; transform: translateX(-50%); width: 36px; height: 36px; object-fit: contain; filter: drop-shadow(0 2px 3px #000); z-index: 3; pointer-events: none; }
+.story-node-bb { margin-top: -12px; position: relative; z-index: 3; font-style: normal; font-size: 11px; font-weight: 900; letter-spacing: .06em; color: #fff; padding: 2px 10px; white-space: nowrap; border-radius: 999px; background: linear-gradient(#ef4444, #991b1b); border: 1.5px solid #fecaca; box-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+.story-vmap .story-node-ok { bottom: 2px; right: 2px; width: 22px; height: 22px; font-size: 12px; z-index: 4; }
+.story-vmap .story-stars.node { margin-top: 2px; padding: 1px 6px; border-radius: 999px; background: rgba(10, 6, 8, .7); }
+.story-map-foot { width: 100%; max-width: 480px; margin: 0 auto; padding: 8px 0 calc(96px + var(--gnb-pad, 0px) + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .story-map-top { display: block; }
+  .story-vmap .story-node-dot { width: 52px; height: 52px; }
+  .story-vmap .story-node.boss .story-node-dot { width: 84px; height: 84px; }
+}
