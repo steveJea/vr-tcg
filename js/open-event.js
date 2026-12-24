@@ -143,19 +143,51 @@
     lines = (lines || []).filter(l => l && (String(l.text || '').trim() || l.image));
     if (!lines.length) return done?.();
     const ov = document.createElement('div'); ov.className = 'oe-story-ov';
-    ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip">건너뛰기 ⏭</button><button type="button" class="oe-story-x" aria-label="나가기">✕</button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
+    ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><button type="button" class="story-media-zoom oe-story-zoom" aria-label="크게 보기" hidden>🔍</button><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip">건너뛰기 ⏭</button><button type="button" class="oe-story-x" aria-label="나가기">✕</button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
     const chBg = CHAPTERS.find(c => c.id === chId)?.bg;   // 챕터 기본 스토리 배경 (삽입 일러스트가 뜨면 그 위에 그림)
     if (chBg) { ov.classList.add('has-bg'); ov.style.backgroundImage = `url("${chBg}")`; }
     document.body.appendChild(ov);
-    let i = 0, cur = null, ended = false;
-    const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img');
-    const finish = () => { if (ended) return; ended = true; ov.remove(); done?.(); };
+    let i = 0, carry = null, ended = false;
+    const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img'), zoomBtn = ov.querySelector('.oe-story-zoom');
+    const finish = () => { if (ended) return; ended = true; closeZoom(); ov.remove(); removeEventListener('resize', fitMedia); window.visualViewport?.removeEventListener?.('resize', fitMedia); done?.(); };
+    // 메인 스토리(js/story.js storyMedia)와 같은 방식: 일러스트는 대사 상자 바로 위까지 꽉 채우고, 그 대사 한 줄에서만 표시
+    function fitMedia() {
+      if (!media.classList.contains('on')) return;
+      const box = ov.querySelector('.story-dlg-box');
+      const height = window.visualViewport?.height || innerHeight;
+      const top = box ? box.getBoundingClientRect().top : height * 0.6;
+      media.style.height = Math.max(0, Math.min(height, top) - 12) + 'px';
+    }
+    const markOrient = () => { if (mimg.naturalWidth && mimg.naturalHeight) media.dataset.orient = mimg.naturalWidth > mimg.naturalHeight ? 'landscape' : 'portrait'; };
+    mimg.addEventListener('load', markOrient);
+    let zoomEl = null;
+    function closeZoom() { if (!zoomEl) return; zoomEl.remove(); zoomEl = null; removeEventListener('keydown', zoomKey, true); }
+    const zoomKey = e => { e.stopPropagation(); e.preventDefault(); if (e.key === 'Escape') closeZoom(); };
+    function openZoom(src) {
+      closeZoom();
+      const z = document.createElement('div'); z.className = 'story-zoom oe-story-zoom-ov';
+      z.innerHTML = `<img src="${esc(src)}" alt=""><button type="button" class="story-zoom-x" aria-label="닫기">✕</button>`;
+      const zi = z.querySelector('img');
+      const zfit = () => { const nw = zi.naturalWidth, nh = zi.naturalHeight; if (!nw || !nh) return; const vw = window.visualViewport?.width || innerWidth, vh = window.visualViewport?.height || innerHeight; const k = Math.min(vw * 0.98 / nw, vh * 0.98 / nh); zi.style.width = `${Math.round(nw * k)}px`; zi.style.height = `${Math.round(nh * k)}px`; zi.style.maxWidth = 'none'; zi.style.maxHeight = 'none'; };
+      zi.onload = zfit; if (zi.complete) zfit();
+      z.onclick = e => { e.stopPropagation(); if (e.target.tagName !== 'IMG') closeZoom(); };
+      addEventListener('keydown', zoomKey, true); document.body.appendChild(z); zoomEl = z;
+    }
+    zoomBtn.onclick = e => { e.stopPropagation(); const src = mimg.getAttribute('src'); if (src && media.classList.contains('on')) openZoom(src); };
+    addEventListener('resize', fitMedia); window.visualViewport?.addEventListener?.('resize', fitMedia);
     const step = () => {
-      while (i < lines.length && lines[i].image && !String(lines[i].text || '').trim()) { cur = lines[i].image; i++; }
+      // 글 없는 이미지 줄은 바로 다음 대사 한 줄에 붙임 (메인 스토리와 동일)
+      while (i < lines.length && lines[i].image && !String(lines[i].text || '').trim()) { carry = lines[i].image; i++; }
       if (i >= lines.length) return finish();
       const L = lines[i];
-      if (L.image) cur = L.image;
-      if (cur) { if (mimg.getAttribute('src') !== cur) mimg.src = cur; media.classList.add('on'); ov.classList.add('media-on'); }
+      const cur = L.image || carry; carry = null;   // 이미지가 지정된 그 줄에서만 표시, 다음 줄은 챕터 배경 + 초상화로 복귀
+      if (cur) {
+        if (mimg.getAttribute('src') !== cur) { delete media.dataset.orient; mimg.src = cur; }
+        markOrient(); media.classList.add('on'); ov.classList.add('media-on'); zoomBtn.hidden = false;
+      } else {
+        media.classList.remove('on'); ov.classList.remove('media-on'); zoomBtn.hidden = true; closeZoom();
+      }
+      fitMedia();
       const nx = lines[i + 1]; if (nx?.image) { const im = new Image(); im.src = nx.image; }
       const stage = ov.querySelector('.story-dlg-stage'); stage.innerHTML = '';
       const pt = portraitOf(L.speaker, L.expr);
@@ -168,6 +200,7 @@
       nameEl.hidden = !sp || sp === '내레이션'; nameEl.textContent = sp;
       ov.querySelector('.story-dlg-text').textContent = L.text || '';
       ov.querySelector('.story-dlg-next').textContent = '▼ ' + (i + 1) + '/' + lines.length;
+      requestAnimationFrame(fitMedia);
     };
     ov.querySelector('#oe-dlg').onclick = e => { if (e.target.closest('.oe-story-skip')) i = lines.length; else if (e.target.closest('.oe-story-x')) return finish(); else i++; step(); };
     step();
