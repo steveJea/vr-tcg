@@ -1056,7 +1056,10 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   '폭도A': 'pokdo_a', '폭도B': 'pokdo_b',
   '하급 몽마': 'mongma_low', '상급 몽마': 'mongma_high',
   '소녀1': 'sonyeo_1', '소녀2': 'sonyeo_2', '소녀3': 'sonyeo_3', '소녀4': 'sonyeo_4',
-  '윤희 아버지': 'yunhee_father', '[염원] 이민채': 'yeomwon_lee_minchae', '평가관': 'pyeonggagwan' };
+  '윤희 아버지': 'yunhee_father', '[염원] 이민채': 'yeomwon_lee_minchae', '평가관': 'pyeonggagwan',
+  // 12/24 그림순이: 그랜드 오픈 이벤트 「파우스트」 1·2순위 10명 6표정 (형님 승인)
+  '하지혜(과거)': 'ha_jihye_past', '하지혜': 'ha_jihye', '박인영': 'park_inyoung', '김백중': 'kim_baekjung', '하지은': 'ha_jieun',
+  '정지선': 'jeong_jiseon', '정미선': 'jeong_miseon', '봉인된 메피스토': 'mephisto_sealed', '메피스토': 'mephisto', '메피스토의 핵': 'mephisto_core' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
