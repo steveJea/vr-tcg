@@ -1064,6 +1064,8 @@
     if (pt?.only) { const only = new Set(pt.only.map(String)); rules.push({ ok: c => only.has(String(c.id)), note: '정해진 카드만 출전 가능' }); }   // party.only: 이 카드들만 (챕터 0 P3: 오유나·황보예)
     if (pt?.onlyClass) rules.push({ ok: c => c.class === pt.onlyClass, note: `${EL[pt.onlyClass] || pt.onlyClass} 속성만 출전 가능` });   // 속성 탑
     if (gi >= 0) rules.push({ ok: c => { const i = GO.indexOf(c.grade); return i >= 0 && i <= gi; }, note: `${RAR[GO[gi + 1]] || ''} 이상 출전 불가` });
+    const gmin = pt?.minGrade ? GO.indexOf(pt.minGrade) : -1;
+    if (gmin > 0) rules.push({ ok: c => GO.indexOf(c.grade) >= gmin, note: `${RAR[pt.minGrade] || ''} 이상만 출전 가능` });   // party.minGrade: 이 등급 이상만 (스페셜 스테이지 'SR이상')
     const allow = o => { const c = card(o.id); return !!c && rules.every(r => r.ok(c)); };
     if (pt?.noExtra) rules.push({ ok: () => false, note: '추가 편성 불가' });
     // party.solo: 필수 카드만 단독 출전 (CH8~11 공용) · party.exclude: 특정 인물 출전 금지 (조건 창에도 표시)
@@ -1100,7 +1102,7 @@
   function pickDeck(ch, ph, enemies, opts = null) {
     if (!opts?.noLend && serverMode && Date.now() - lendAt >= 30000) return loadLend().then(() => pickDeck(ch, ph, enemies, opts));
     const pickMode = opts?.mode || 'story';
-    const { forced, guests = [], exclude, allow, notes, max } = partyOf(ch, ph), pm = opts ? MAX_PICK() : pickMax(ch, ph), slots = Math.max(0, Math.min(pm, max || pm) - forced.length);   // party.max: 필수 포함 최대 장수
+    const { forced, guests = [], exclude, allow, notes, max } = partyOf(ch, ph), pm = opts?.pickMax ? Math.max(1, opts.pickMax | 0) : opts ? MAX_PICK() : pickMax(ch, ph), slots = Math.max(0, Math.min(pm, max || pm) - forced.length);   // party.max: 필수 포함 최대 장수
     const ln = opts?.noLend ? null : lendInst(), lend = ln && !exclude.has(ln.id) && allow(ln) && !guests.some(g => g.id === ln.id) ? [ln] : [];
     const all = [...new Map([...deckInstances().filter(o => !exclude.has(o.id) && allow(o)), ...lend, ...guests.filter(o => !exclude.has(o.id) && (!o.loan || allow(o)))].map(o => [o.uid, o])).values()];   // 같은 uid면 뒤(대여 카드의 시트 레벨 사본)가 이김
     const go = opts?.onGo || (list => battle(ch, ph, enemies, list));

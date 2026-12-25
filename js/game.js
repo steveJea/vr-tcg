@@ -1373,6 +1373,15 @@ function storyTurnRules(who) {
   }
   return false;
 }
+/** 스페셜 스테이지 rules.mustLiveAll: [카드 id] 내 필수 카드가 '모두' 쓰러졌으면 true (한 장이라도 필드·손패·덱에 살아 있으면 false) */
+function storyMustLiveAllDown() {
+  const ids = [...new Set((S.story?.rules?.mustLiveAll || []).map(String))];
+  if (!ids.length) return false;
+  const me = S.me, alive = id => me.field.some(u => String(u.card?.id) === id && u.hp > 0) || [...me.hand, ...me.deck].some(c => String(c.id) === id);
+  if (!ids.every(id => !alive(id))) return false;
+  if (!S.mustLiveDown) { S.mustLiveDown = ids.map(id => [...me.grave, ...(me.dead || [])].find(c => String(c.id ?? c.card?.id) === id)?.name).filter(Boolean).join('·'); log(`💔 필수 카드가 모두 쓰러졌다!`, 'text-red-400'); }
+  return true;
+}
 function checkEnd() {
   if(S?.arcade?.result&&!S.arcadeShown){S.arcadeShown=true;const r=S.arcade.result;return finish(r.result==='draw'?null:r.result==='win',r.reason);}
   if (S.over) return true;
@@ -1382,6 +1391,7 @@ function checkEnd() {
   if (S.story) {   // 스토리: 내 필드 카드 전멸 시 패배 / 일반전은 상대 카드 전멸 시 승리 (보스전은 진영 HP 0)
     const gone = p => !p.field.length && !p.hand.length && !p.deck.length;
     if (S.mustLiveDown) return finish(false, 'mustlive');
+    if (storyMustLiveAllDown()) return finish(false, 'mustlive');   // 스페셜 스테이지: 필수 카드가 모두 쓰러지면 패배
     awakenCheck();
     if (S.mustKillDown) return finish(true, 'mustkill');
     if (S.story.win === 'wipe' && gone(S.ai)) return finish(true, 'wipe');   // 그 순간 적 카드가 모두 쓰러져 있으면 승리 (부활 대기 중이어도)
