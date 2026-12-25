@@ -17,7 +17,7 @@ export function checkArcadeAction(a){
 const PRICE={'HIGH RARE':1.2,'SUPER RARE':1.5,'ULTRA RARE':1.8};
 export const mercPrice=c=>Math.ceil(c.cost*PRICE[c.grade]);
 export const arcadePool = pool => pool.filter(c=>!/^(1|true|npc|y)$/i.test(String(c.npc||'').trim()));
-export function createArcade(seed,opts,pool) {
+export function createArcade(seed,opts,pool,hiddenForce=null) {
  pool=arcadePool(pool);
  if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('invalid arcade seed');
  opts=arcadeOptions(opts);const r=rngOf(seed),choiceR=rngOf(seed^0xa5a5a5a5),actions=[],events=[];let s,result=null,nextWho;
@@ -27,6 +27,9 @@ export function createArcade(seed,opts,pool) {
   const player=(name,second)=>{const deck=buildDeck(pool,r,grades),n=RULES.OPENING_HAND+(second?RULES.SECOND_PLAYER_BONUS_CARDS:0);return{name,hp:RULES.HERO_HP,maxHp:RULES.HERO_HP,deck,hand:deck.splice(0,n),field:[],mana:0,maxMana:0,second,pool:gp,clearFirst:opts.clearFirst,limitedAids:!!opts.grades||opts.turns!==40||opts.clearFirst};};
   s={me:player('나',first!=='me'),ai:player('적군',first!=='ai'),opts,first,turn:'wait',turnNo:0,totalTurns:0,myTurns:0,over:false,maxTurns:opts.turns||Infinity,guardMode:true,limitedAids:!!opts.grades||opts.turns!==40||opts.clearFirst,mercBought:0,mercHired:null,mercOffer:[],undo:null,log:{dmg:new Map(),total:0,skills:0,merc:null,played:new Set(),kills:{},blocks:{}}};
   if(!s.limitedAids){const owned=new Set([...s.me.deck,...s.me.hand].map(c=>String(c.id))),eligible=gp.filter(c=>!owned.has(String(c.id)));for(const g of Object.keys(PRICE)){const a=eligible.filter(c=>c.grade===g&&!s.mercOffer.includes(c));if(a.length)s.mercOffer.push(a[Math.floor(r()*a.length)]);}const rest=eligible.filter(c=>c.grade in PRICE&&!s.mercOffer.includes(c));while(s.mercOffer.length<3&&rest.length)s.mercOffer.push(rest.splice(Math.floor(r()*rest.length),1)[0]);}
+  // 아케이드 히든 카드 (도시전설): 장서아(10334, 0.05%) · 장서현(10335, 0.1%). 한 판 최대 1장, 내 시작 손패에 합류.
+  // 전투 RNG 와 분리된 시드 난수(seed^0x5bd1e995)를 써서 당첨되지 않은 판은 기존과 완전히 같은 진행. 원본 정의는 복사해서 코스트만 바꿈.
+  {const hid=hiddenArcadeCard(seed,hiddenForce);if(hid){s.me.hand.push(hid);s.hidden=String(hid.id);}}
   initPlayers(s.me,s.ai,s[first]);nextWho=first;
  });
  const other=who=>who==='me'?'ai':'me';
@@ -77,6 +80,20 @@ export function createArcade(seed,opts,pool) {
  }
  function drain(){return events.splice(0);}
  return{state:s,actions,begin,act,plan,canUndo,get result(){return result;},get nextWho(){return nextWho;},drain};
+}
+// 아케이드 히든 카드 정의 (data/npc_cards.csv 원본 스탯 그대로, 아케이드 합류 코스트만 변경). 갤러리·도감·소환·덱에는 쓰이지 않음.
+export const ARCADE_HIDDEN_CARDS=Object.freeze({
+ '10334':Object.freeze({id:'10334',name:'장서아',gender:'FEMALE',age:18,region:'성북구',grade:'LEGENDARY RARE',class:'VOID',attribute:'UNLIMITED',power:1883130,HP:7850,ATK:855,DEF:855,PHY:100,MEN:100,MOR:100,cost:185,npc:'1',base_id:''}),
+ '10335':Object.freeze({id:'10335',name:'장서현',gender:'FEMALE',age:18,region:'성북구',grade:'MYTHIC RARE',class:'ABYSS',attribute:'BALANCE',power:641231,HP:2850,ATK:485,DEF:485,PHY:99,MEN:99,MOR:99,cost:100,npc:'1',base_id:''}),
+});
+export const ARCADE_HIDDEN_COST=Object.freeze({'10334':100,'10335':80});
+export const ARCADE_HIDDEN_RATE=Object.freeze({seoah:0.0005,seohyun:0.0015});
+export function hiddenArcadeCard(seed,force=null){
+ let id=null;
+ if(force!=null&&ARCADE_HIDDEN_CARDS[String(force)])id=String(force);
+ else{const x=rngOf((seed>>>0)^0x5bd1e995)();id=x<ARCADE_HIDDEN_RATE.seoah?'10334':x<ARCADE_HIDDEN_RATE.seohyun?'10335':null;}
+ if(!id)return null;
+ return {...ARCADE_HIDDEN_CARDS[id],cost:ARCADE_HIDDEN_COST[id]};
 }
 export function replayArcade(seed,options,actions,pool){
  if(!Array.isArray(actions)||actions.length>20000)throw Error('invalid arcade transcript');

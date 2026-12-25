@@ -20,7 +20,7 @@ c.location.search = '?egg=0'; assert.equal(c.forced(), false);
 // 고용 불가·엔진 무관: 버튼 disabled, data-merc 없음, 엔진(arcade-core)에 이스터에그 흔적 없음
 const html = g.slice(g.indexOf('function mercEggHTML'), g.indexOf('function renderMerc'));
 assert.match(html, /<button type="button" disabled/); assert.doesNotMatch(html, /data-merc/);
-assert.doesNotMatch(core, /MERC_EGG|10334|10335/);
+assert.doesNotMatch(core, /MERC_EGG/); // 히든 합류(10334·10335)는 엔진에 따로 있음 — 이스터에그 코드만 없어야 함
 assert.match(g, /\}\)\.join\(''\) \+ \(egg \? mercEggHTML\(egg\) : ''\)/, 'ghost card appended after the real 3 offers');
 assert.match(g, /playVoiceKey\(`\$\{e\.currentTarget\.dataset\.egg\}_0`\)/, 'tap plays _0 via normal voice path');
 console.log(`Merc easter egg: look-only 4th card, ${hits}/200000 ≈0.1%, once per battle, staging ?egg=1 force, no engine action OK`);
