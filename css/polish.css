@@ -134,6 +134,7 @@ button:not(:disabled):active, [role="button"]:active, .main-tile:active, .story-
 .vr-sub-float{z-index:9700;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 .vr-sub-video{bottom:calc(env(safe-area-inset-bottom,0px) + 78px);max-width:min(88vw,820px)}
 .vr-sub-inline{position:relative;margin:4px auto 8px;max-width:100%}
+.vr-sub-ann{position:fixed;left:50%;transform:translateX(-50%);z-index:9750;top:calc(env(safe-area-inset-top,0px) + 56px);background:rgba(15,15,24,.78);border:1px solid rgba(250,204,21,.45);color:#fef08a;font-weight:800;letter-spacing:.01em;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .gr-ur-zoom-meta .vr-sub-inline{margin:8px auto 0;font-size:15px}
 @media (orientation:landscape){.gr-ur-zoom-meta .vr-sub-inline{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.vr-sub{transition:none}}

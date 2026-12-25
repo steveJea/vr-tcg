@@ -477,6 +477,7 @@ function showResult(s, rep) {
     <div class="pvp-delta ${delta >= 0 ? 'up' : 'down'}">${emb(tierOf(rep.rating))} ${rep.rating} <b>${delta >= 0 ? '+' : ''}${delta}</b></div>
     <div class="pvp-acts"><button class="pvp-go" data-x>확인</button></div>`, 'pvp-sub');
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) backToMatch(); });
+  if (rep.win && rep.streak >= 2) window.VRAnnouncer?.play?.('pvp_streak');
   if (rep.streak_reward) window.VRPlayer?.wallet?.(true);
 }
 

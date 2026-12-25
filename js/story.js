@@ -1912,6 +1912,7 @@
       window.VRPlayer?.setWallet(res.r.wallet);
       cardDetail(tu);
       levelUpFx(`EX${res.r.ex} 합성! +${res.r.bonus}%`);
+      window.VRAnnouncer?.play?.('ex_merge');
     };
   }
   // ----- 분해 잠금 (서버 story_set_lock) -----
@@ -2324,7 +2325,9 @@
       .forEach(n => { const i = new Image(); i.src = `${GREV}${n}.webp`; });
   }
   function playRarityReveal(grade) {
-    const room = $('gr-room'), k = GREV_OK[grade];
+    const k = GREV_OK[grade];
+    if (k) window.VRAnnouncer?.play?.('summon_' + k);
+    const room = $('gr-room');
     if (!room || !k) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || localStorage.getItem('vrTcgSkipFx') === '1' || window.TCG_FAST) return;
     room.querySelectorAll('.gr-reveal').forEach(x => x.remove());

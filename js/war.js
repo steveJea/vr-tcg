@@ -203,7 +203,8 @@ async function attack(slot, deck) {
 }
 function showVerifiedResult(r) {
     if(!visiblePage(context()))return;
-    pop(`<div class="rd-res"><b class="${r.win ? '' : 'lose'}">${r.expired ? '무효' : r.boss_kill ? (gi('role_boss', '👑') + ' 보스 격파!') : r.destroyed ? (gi('fx_destroy', '💥') + ' 아지트 파괴') : r.next_deck ? '🛡️ 1번 덱 격파' : r.win ? '승리' : '패배'}</b>${r.points ? `<div class="rd-clr">+${n(r.points)}점</div>` : ''}${r.next_deck ? '<small>2번 방어 덱이 나타났어요</small>' : ''}</div><button class="gd-big" data-x>확인</button>`, 'rd-r');
+    if (r?.boss_kill && !r.expired) window.VRAnnouncer?.play?.('war_boss');
+  pop(`<div class="rd-res"><b class="${r.win ? '' : 'lose'}">${r.expired ? '무효' : r.boss_kill ? (gi('role_boss', '👑') + ' 보스 격파!') : r.destroyed ? (gi('fx_destroy', '💥') + ' 아지트 파괴') : r.next_deck ? '🛡️ 1번 덱 격파' : r.win ? '승리' : '패배'}</b>${r.points ? `<div class="rd-clr">+${n(r.points)}점</div>` : ''}${r.next_deck ? '<small>2번 방어 덱이 나타났어요</small>' : ''}</div><button class="gd-big" data-x>확인</button>`, 'rd-r');
 }
 async function claim(e) {
   const c=context();if(!visiblePage(c))return;

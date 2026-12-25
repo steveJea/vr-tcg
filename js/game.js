@@ -329,9 +329,10 @@ async function startGame(story = null, at = null) {
     $('ai-order').textContent = first === 'ai' ? '선공' : '후공';
     if (S.kick) { S.turn = 'wait'; render(); }   // 시작 전: 카드는 보이지만 아무 행동 불가
     const vs = S.kick ? null : vsIntro();
-    if (S.kick) { const s0 = S; S.kick.then(() => setTimeout(() => { if (S === s0 && !S.over) { startTurn(first); render(); } }, 1200)); }
-    else if (vs) { const s0 = S; S.turn = 'wait'; render(); vs.then(() => { if (S === s0 && !S.over) { startTurn(first); render(); } }); }
-    else startTurn(first);
+    const annStart = () => { const isBossBattle = !!(S?.story && (S.story.win === 'ko' || S.story.bossId || S.story.rules?.mustKill?.length)); annPlay(isBossBattle ? 'boss_appear' : 'battle_start'); };
+    if (S.kick) { const s0 = S; S.kick.then(() => { if (S === s0 && !S.over) annStart(); setTimeout(() => { if (S === s0 && !S.over) { startTurn(first); render(); } }, 1200); }); }
+    else if (vs) { const s0 = S; S.turn = 'wait'; render(); vs.then(() => { if (S === s0 && !S.over) { annStart(); startTurn(first); render(); } }); }
+    else { annStart(); startTurn(first); }
     if (at?.tutorial) { const s0 = S; setTimeout(() => { if (S === s0 && !S.over) window.VRTutorial?.start(at.tutorial, { force: true }); }, 900); }   // 특강 가이드
     arcShown = true;
   } finally {
@@ -373,7 +374,7 @@ function awakenPlayerControl() {
   render();
 }
 function startTurn(who) {
-  if (S?.arcade) { turnScroll(who); for(const e of S.arcade.begin(who)) if(e.type!=='dealt')onEngine(e); render(); if(checkEnd())return; if(S.rt) { S.rt.updateHud(); if(who==='ai') S.rt.drainQueue(); else S.meActed=false; return; } if(who==='ai')aiTurn(); else { S.meActed=false; if(autoActive())setTimeout(autoTurn,AI_DELAY()); } return; }
+  if (S?.arcade) { turnScroll(who); for(const e of S.arcade.begin(who)) if(e.type!=='dealt')onEngine(e); render(); if(checkEnd())return; if(who==='me'){ if(myTurnsLeft()===1) lastTurnToast(); else if(S.myTurns>1) annPlay('your_turn'); } if(S.rt) { S.rt.updateHud(); if(who==='ai') S.rt.drainQueue(); else S.meActed=false; return; } if(who==='ai')aiTurn(); else { S.meActed=false; if(autoActive())setTimeout(autoTurn,AI_DELAY()); } return; }
   if (S.awakenPause) { awakenPlayerControl(); return; }
   turnScroll(who);
   const p = S[who];
@@ -382,7 +383,7 @@ function startTurn(who) {
   if (S.story?.rules && storyTurnRules(who)) return true;
   p.ownTurns = (p.ownTurns || 0) + 1;   // 수비대장 교체 대기(내 턴 기준)
   if (who === 'me') joinAllyCheck();
-  if (who === 'me') { S.meActed = false; S.myTurns++; setTimeout(() => TUT('turn_start', { turn: S.turnNo }), 50); if (myTurnsLeft() === 1) lastTurnToast(); }
+  if (who === 'me') { S.meActed = false; S.myTurns++; setTimeout(() => TUT('turn_start', { turn: S.turnNo }), 50); if (myTurnsLeft() === 1) lastTurnToast(); else if (S.myTurns > 1) annPlay('your_turn'); }
   clearBuff(opp(who));                   // 지난 턴 강화 해제
   const bonus = refillMana(p);
   { const b = who === 'me' && +(S.at?.bonus?.[S.myTurns] || 0); if (b) { p.mana += b; log(`📖 특강 보너스 마나 +${b}`, 'text-sky-300'); } }
@@ -1174,8 +1175,8 @@ async function attack(who, unit, target, fromBatch = false) {
         shake(rEl, { dmg: e.d1, crit: critSet.has(real) }); hitFx(rEl, e.mult > 1 ? 'blood' : 'impact'); elemFx(rEl, unit?.card?.class); critNum(rEl, e.d1, real);   // 속성 유리 = 피 튀김, 치명타 = 노란 숫자
         if (e.d2) { shake(aEl, { dmg: e.d2, crit: critSet.has(unit) }); hitFx(aEl); if (critSet.delete(unit)) dmgNumber(aEl, `-${fmt(e.d2)}`, '#fde047', false, 'fx-dmg-crit'); else dmgNumber(aEl, `-${fmt(e.d2)}`, '#fca5a5'); }
       }
-      else if (e.type === 'evade') { const rEl = unitEl(oWho, e.target) || tEl; log(`${unit.card.name} → ${e.target.card.name} 공격 회피! (피해·반격 없음)`, cls); dmgNumber(rEl, 'MISS', '#e0f2fe'); }
-      else if (e.type === 'overflow') { log(`초과 피해 ${fmt(e.dmg)} → ${o.name} 진영`, 'text-orange-300'); const h = heroEl(oWho); shake(h, { dmg: e.dmg }); hitFx(h); dmgNumber(h, `💥 -${fmt(e.dmg)}`, '#fdba74'); }
+      else if (e.type === 'evade') { const rEl = unitEl(oWho, e.target) || tEl; log(`${unit.card.name} → ${e.target.card.name} 공격 회피! (피해·반격 없음)`, cls); dmgNumber(rEl, 'MISS', '#e0f2fe'); annPlay('evade'); }
+      else if (e.type === 'overflow') { log(`초과 피해 ${fmt(e.dmg)} → ${o.name} 진영`, 'text-orange-300'); const h = heroEl(oWho); shake(h, { dmg: e.dmg }); hitFx(h); dmgNumber(h, `💥 -${fmt(e.dmg)}`, '#fdba74'); annPlay('overflow'); }
     }
     critSet.clear();
     renderHero(oWho); renderHero(who);
@@ -1254,6 +1255,7 @@ function finish(win, reason) {
   const fxWait = finishFx(win);
   if (!S.rt) try { window.dispatchEvent(new CustomEvent('vr:daily', { detail: { k: 'battle', win: !!win, mode: S.at ? null : S.story ? (S.story.tutorial || S.story.view ? null : S.story.dailyMode || 'story') : 'arcade' } })); } catch {}   // 📅 일일 미션 (js/daily.js)
   try { window.VRSound?.jingle?.(win === null ? 'draw' : win ? 'victory' : 'defeat'); } catch {}   // 전투 종료 징글 (전 모드, 1회)
+  annBattleEnd(win);
   if (S.at) {   // 아케이드 튜토리얼: 전적·랭킹·갤러리 기록 없이 결과만 넘김
     rngOn(true); render();
     const cb = S.at.onEnd;
@@ -1365,6 +1367,7 @@ function storyTurnRules(who) {
       const u = placeUnit(p, { ...r.card }, makeUnit); u.reviveSlot = r.slot;
       while (u.level < r.level) { const need = xpToNext(u.level) - (u.xp | 0); if (!isFinite(need) || !gainXp(u, Math.max(1, need))) break; }
       log(`🩸 ${u.card.name} 부활! (Lv${u.level})`, 'text-fuchsia-300');
+      annPlay('revive');
     }
     refreshAll(p); render();
   }
@@ -1409,6 +1412,7 @@ function awakenCheck() {
   u.hp = u.maxHp; u.mp = u.maxMp; u.canAttack = true;
   S.log.played.add(String(awakenCard.id));
   log(`⚡ ${awakenCard.name} 난입!`, 'text-fuchsia-300');
+  annPlay('awaken');
   render(); playSe(6);
   const battle = S;
   fxQueue.push(async () => {
@@ -1439,6 +1443,7 @@ function joinAllyCheck() {
   while (u.level < Math.min(J.battleLevel || 1, RULES.LEVEL_MAX)) levelUpOnce(u);
   u.hp = u.maxHp; u.canAttack = true; u.joinedAlly = true;
   log(`⚡ ${allyCard.name} 난입! 아군으로 합류`, 'text-fuchsia-300');
+  annPlay('ally_join');
   render(); playSe(6);
   fxQueue.push(async () => {
     const t = document.createElement('div'); t.className = 'awaken-toast'; t.innerHTML = `<b>⚡ 난입</b><span>${escHtml(J.line || allyCard.name)}</span>`;
@@ -1559,6 +1564,7 @@ function leaveBattleVoices() {
   battleViewEpoch++;
   clearTimeout(endingVoiceTimer); endingVoiceTimer = 0;
   window.VRVoice?.stopAll();
+  window.VRAnnouncer?.stop?.();
   if (voiceCur) { try { voiceCur.pause(); voiceCur.currentTime = 0; } catch {} }
 }
 function queueEndingVoice(play) {
@@ -1608,7 +1614,41 @@ let voiceSet = null, voiceCur = null;
 const voiceCache = new Map(), voicePending = new Map();
 // 재생 중인 보이스 집합: 하나라도 재생 중이면 BGM 덕킹, 모두 끝나면(ended/error/pause) 복구
 const voiceActive = new Set();
-function voiceDuckSync() { try { window.VRSound?.duck?.(voiceActive.size > 0); } catch {} }
+function voiceDuckSync() { try { window.VRSound?.duck?.(voiceActive.size > 0 || !!window.VRAnnouncer?.active); } catch {} }
+try { window.VRAnnouncer?.setSkipCheck?.(() => !!(S?.view?.skip || SWEEPING())); } catch {}
+function annState() { return S ? (S.ann ||= { hadCrisis: false, crisisSaid: false, firstKill: false, lastStand: false, lastTurnSaid: false, myLoss: 0, actKills: 0, actKillTimer: 0 }) : null; }
+function annPlay(group) { try { return window.VRAnnouncer?.play?.(group) || null; } catch { return null; } }
+function annOnDestroy(unit) {
+  if (!S || !unit || unit.summoned) return;
+  const st = annState(); if (!st) return;
+  if (unit.owner === S.me) {
+    st.myLoss++;
+    if (!st.lastStand && !S.over && S.me.field.filter(u => u !== unit && u.hp > 0).length === 1) {
+      st.lastStand = true; annPlay('last_stand');
+    }
+  } else if (unit.owner === S.ai) {
+    st.actKills++;
+    clearTimeout(st.actKillTimer);
+    const battle = S;
+    st.actKillTimer = setTimeout(() => {
+      st.actKillTimer = 0;
+      if (S !== battle) return;
+      const n = st.actKills; st.actKills = 0;
+      if (n >= 3) { st.firstKill = true; annPlay('triple_kill'); }
+      else if (n === 2) { st.firstKill = true; annPlay('double_kill'); }
+      else if (n === 1 && !st.firstKill) { st.firstKill = true; annPlay('first_kill'); }
+    }, 45);
+  }
+}
+function annBattleEnd(win) {
+  if (!S) return;
+  const st = annState();
+  if (win === null) { annPlay('draw'); return; }
+  if (!win) { annPlay('defeat'); return; }
+  if (st?.hadCrisis) { annPlay('comeback'); return; }
+  const perfect = (st?.myLoss || 0) === 0 && (S.me.noBase || S.me.hp >= S.me.maxHp);
+  annPlay(perfect ? 'perfect' : 'victory');
+}
 function trackVoice(a) {
   window.VRVoice?.track(a);
   if (a._duckTracked) return; a._duckTracked = true;
@@ -2192,25 +2232,26 @@ function onEngine(e) {
       const pc = Math.round((e.pct || 0.3) * 100);
       if (e.base) { const el = heroEl(whoOf(e.p)); shake(el, { dmg: e.dmg }); dmgNumber(el, `-${fmt(e.dmg)}`, '#fca5a5'); }
       log(`👑 ${e.p.name}: 리더 ${nm(e.unit)} 쓰러짐! 리더 스킬 해제 · ${e.base ? `진영 HP −${fmt(e.dmg)} (최대의 ${pc}%)` : `아군 진영 HP −${pc}% (남은 아군 ${e.n}장, 총 ${fmt(e.dmg)} 피해)`}`, 'text-red-400 font-bold');
+      annPlay('leader_down');
       break; }
-    case 'destroy': { const el = uEl(e.unit), kind = (!FX_OFF() && skillKillKind()) || null; log(`${nm(e.unit)} 파괴!`, 'text-zinc-400'); pendingDying.push({ el, kind }); if (kind && el) queueKillFx(el, kind, { playSe, reduced: REDUCED() }); if (S.story?.rules) storyOnDeath(e.unit); break; }
+    case 'destroy': { const el = uEl(e.unit), kind = (!FX_OFF() && skillKillKind()) || null; log(`${nm(e.unit)} 파괴!`, 'text-zinc-400'); pendingDying.push({ el, kind }); if (kind && el) queueKillFx(el, kind, { playSe, reduced: REDUCED() }); if (S.story?.rules) storyOnDeath(e.unit); annOnDestroy(e.unit); break; }
     case 'block': if (S.story && S.log.blocks && S.me.field.includes(e.unit)) { const k = String(e.unit.swap?.base.id || e.unit.card.id); S.log.blocks[k] = (S.log.blocks[k] || 0) + 1; } break;
     case 'refund': if (S.story && e.owner === S.me && e.killer?.card) { const k = String(e.killer.swap?.base.id || e.killer.card.id); S.log.kills[k] = (S.log.kills[k] || 0) + 1; }
       log(`${nm(e.killer)} 처치 보상: 마나 +${e.refund}`, 'text-sky-300'); if (e.refund > 0 && !FX_OFF()) dmgNumber(heroEl(whoOf(e.owner)), `${ic('mana')} +${e.refund} 마나`, '#7dd3fc', true); renderHero(whoOf(e.owner)); break;
     case 'levelup': log(`${nm(e.unit)} Lv${e.level}`, 'text-amber-300'); dmgNumber(uEl(e.unit), `⬆ Lv${e.level}`, '#fcd34d'); break;
     case 'status': { const st = STATUS[e.kind]; const t = e.kind === 'mod' ? e.text : `${st?.icon || ''} ${st?.label || e.kind}`; dmgNumber(uEl(e.unit), e.kind === 'mod' ? escHtml(t) : `${icOf(st)} ${escHtml(st?.label || e.kind)}`, '#c4b5fd', true); log(`${nm(e.unit)}: ${t}`, 'text-purple-300'); if (isStatusFxKind(e.kind)) statusApplyFx(uEl(e.unit), e.kind); { const ik = impactOf(e); if (ik) impactFx(uEl(e.unit), ik); } break; }
-    case 'crit': critSet.add(e.unit); critFx(uEl(e.unit)); playSe(3); log(`💥 치명타! ${nm(e.src)} → ${nm(e.unit)}`, 'text-yellow-300'); break;
+    case 'crit': critSet.add(e.unit); critFx(uEl(e.unit)); playSe(3); log(`💥 치명타! ${nm(e.src)} → ${nm(e.unit)}`, 'text-yellow-300'); annPlay('critical'); break;
     case 'elfx': { const f = EL_FX[e.kind]; if (e.kind === 'drain') elemFx(uEl(e.unit), 'drain'); if (f) { dmgNumber(uEl(e.unit), f[0], f[1], false, 'fx-dmg-mini'); log(`${nm(e.unit)}: ${f[2]}`, 'text-zinc-300'); } break; }
     case 'immune': dmgNumber(uEl(e.unit), `${ic('immune')} 면역`, '#93c5fd', true); break;
     case 'heroImmune': dmgNumber(heroEl(whoOf(e.p)), `${ic('immune')} 무효`, '#93c5fd', true); break;
-    case 'stagger': { const el = uEl(e.unit); log(`💫 ${nm(e.unit)} 흔들림! (ATK·DEF -${Math.round(RULES.STAGGER_DOWN * 100)}%, 받는 피해 일부 → 진영)`, 'text-red-300'); if (el && !FX_OFF()) { el.classList.remove('fx-stagger'); void el.offsetWidth; el.classList.add('fx-stagger'); setTimeout(() => el.classList.remove('fx-stagger'), 700); } break; }
+    case 'stagger': { const el = uEl(e.unit); log(`💫 ${nm(e.unit)} 흔들림! (ATK·DEF -${Math.round(RULES.STAGGER_DOWN * 100)}%, 받는 피해 일부 → 진영)`, 'text-red-300'); if (el && !FX_OFF()) { el.classList.remove('fx-stagger'); void el.offsetWidth; el.classList.add('fx-stagger'); setTimeout(() => el.classList.remove('fx-stagger'), 700); } annPlay('guard_stagger'); break; }
     case 'resist': dmgNumber(uEl(e.unit), '✳️ 면역', '#93c5fd'); break;
-    case 'miss': log(`${nm(e.unit)}: ${e.text}`, 'text-zinc-400'); dmgNumber(uEl(e.unit), 'MISS', '#a1a1aa'); break;
+    case 'miss': log(`${nm(e.unit)}: ${e.text}`, 'text-zinc-400'); dmgNumber(uEl(e.unit), 'MISS', '#a1a1aa'); annPlay('evade'); break;
     case 'mp': if (typeof e.amt === 'string' || e.amt > 0) dmgNumber(uEl(e.unit), `MP +${e.amt}`, '#60a5fa'); else dmgNumber(uEl(e.unit), `MP ${e.amt}`, '#60a5fa'); if (typeof e.amt === 'number' && e.amt) impactFx(uEl(e.unit), e.amt < 0 ? 'mpDown' : 'mpUp'); break;
     case 'fx': impactFx(uEl(e.unit), e.fx); break;   // 맞는 순간 연출만 (디버프 해제·쿨타임 감소·버프 제거·디버프 +1·반격 처치)
     case 'forced': log(e.text, 'text-purple-300'); shake(uEl(e.unit)); if (e.target && e.unit.st?.confuse) confuseAllyFx(uEl(e.target)); break;
     case 'paraSkip': paraSkipFx(uEl(e.unit), e.freeze ? 'freeze' : 'para'); break;
-    case 'revive': log(`${e.p.name}: ${e.card.name} 부활 → 손패`, 'text-emerald-300'); break;
+    case 'revive': log(`${e.p.name}: ${e.card.name} 부활 → 손패`, 'text-emerald-300'); annPlay('revive'); break;
     case 'log': log(e.text, 'text-zinc-300'); break;
   }
 }
@@ -2439,6 +2480,7 @@ function renderTurnsLeft() {
   $('my-turns-pips').innerHTML = Array.from({ length: myMax() }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
 }
 function lastTurnToast() {
+  annPlay('last_turn');
   const t = document.createElement('div');
   t.className = 'last-turn-toast'; t.textContent = '⏳ 마지막 턴!';
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
@@ -2513,7 +2555,9 @@ function render() {
   { // 체력 위기 (30% 이하): 화면 가장자리 붉은 깜빡임 + 체력바 색. 진영이 없으면(스토리) 필드 전체 HP 비율
     const p = S.me, f = p.field.filter(u => !u.undying), mx = f.reduce((a, u) => a + (u.maxHp || 0), 0);
     const r = !p.noBase ? (p.maxHp ? p.hp / p.maxHp : 1) : mx ? f.reduce((a, u) => a + Math.max(0, u.hp), 0) / mx : 1;
-    const low = BFX() && !S.over && r > 0 && r <= 0.3;
+    const inCrisis = !S.over && r > 0 && r <= 0.3;
+    if (inCrisis) { const st = annState(); if (st) { st.hadCrisis = true; if (!st.crisisSaid) { st.crisisSaid = true; annPlay('crisis'); } } }
+    const low = BFX() && inCrisis;
     $('game').classList.toggle('bfx-low', low);
     // 아케이드만: 붉게 깜빡일 때 crisis BGM, 회복·종료 시 아케이드 전투곡으로 (mute·덕킹은 setTrack이 그대로)
     if (!S.story && !S.at) {
@@ -3019,7 +3063,7 @@ $('help').addEventListener('click', e => { const t = e.target.closest('[data-hel
 $('help-btn').onclick = () => showModal('help');
 $('main-help').onclick = () => showModal('help');
 $('main-skip').onclick = () => { skipFx = !skipFx; localStorage.setItem(SKIP_KEY, skipFx ? '1' : '0'); renderSkipBtn(); };
-$('voice-toggle').onclick = e => { e.stopPropagation(); voiceOn = !voiceOn; localStorage.setItem(VOICE_ON_KEY, voiceOn ? '1' : '0'); if (!voiceOn && voiceCur) try { voiceCur.pause(); } catch {} renderVoiceBtn(); };
+$('voice-toggle').onclick = e => { e.stopPropagation(); voiceOn = !voiceOn; localStorage.setItem(VOICE_ON_KEY, voiceOn ? '1' : '0'); if (!voiceOn) { if (voiceCur) try { voiceCur.pause(); } catch {} window.VRAnnouncer?.stop?.(); } renderVoiceBtn(); };
 $('se-toggle')?.addEventListener('click', e => { e.stopPropagation(); setSeOn(!seOn); });
 // 전투 기록: 📜 떠 있는 버튼 → 팝업 (최신이 아래, 열면 맨 아래로)
 { const m = $('log-modal'), lg = $('log');
@@ -3029,11 +3073,11 @@ $('se-toggle')?.addEventListener('click', e => { e.stopPropagation(); setSeOn(!s
   m.addEventListener('click', e => { e.stopPropagation(); if (e.target === m) set(false); }); }
 $('main-se')?.addEventListener('click', e => { e.stopPropagation(); setSeOn(!seOn); });
 renderSeBtn();
-$('voice-vol').oninput = e => { voiceVol = (+e.target.value || 0) / 100; localStorage.setItem(VOICE_VOL_KEY, String(voiceVol)); if (voiceCur) voiceCur.volume = voiceVol; };
+$('voice-vol').oninput = e => { voiceVol = (+e.target.value || 0) / 100; localStorage.setItem(VOICE_VOL_KEY, String(voiceVol)); if (voiceCur) voiceCur.volume = voiceVol; window.VRAnnouncer?.setVolume?.(voiceVol); };
 $('voice-vol').onclick = e => e.stopPropagation();
 // 게임설정 → 설정 창의 스킬 보이스·음량 (전투 설정과 같은 값)
 $('main-voice')?.addEventListener('click', e => { e.stopPropagation(); $('voice-toggle').click(); });
-$('main-voice-vol')?.addEventListener('input', e => { voiceVol = (+e.target.value || 0) / 100; localStorage.setItem(VOICE_VOL_KEY, String(voiceVol)); if (voiceCur) voiceCur.volume = voiceVol; renderVoiceBtn(); });
+$('main-voice-vol')?.addEventListener('input', e => { voiceVol = (+e.target.value || 0) / 100; localStorage.setItem(VOICE_VOL_KEY, String(voiceVol)); if (voiceCur) voiceCur.volume = voiceVol; window.VRAnnouncer?.setVolume?.(voiceVol); renderVoiceBtn(); });
 document.querySelectorAll('[data-voice-lang]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); window.VRVoice?.setLang?.(b.dataset.voiceLang); renderVoiceLang(); }));
 renderVoiceBtn();
 $('fx-skip').onclick = e => { e.stopPropagation(); if (TUT_LOCK('skip')) return; skipFx = !skipFx; localStorage.setItem(SKIP_KEY, skipFx ? '1' : '0'); if (S?.busy) fastForward = true; renderSkipBtn(); };
@@ -3223,9 +3267,10 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
   if (title) log(title, 'text-amber-300');
   log(raid ? `🐉 균열 토벌 · 내 턴 ${mt / 2}번 동안 최대한 큰 피해를 (행동 1번 상한 ${fmt(raid.cap)}${raid.tick ? ` · 출혈·중독 등 지속 피해는 턴 시작·끝마다 최대 ${fmt(raid.tick)}` : ''})` : (S.ai.noBase ? '⚔️ 마나 없음 · 상대를 모두 쓰러뜨리면 승리' : '⚔️ 상대 진영 HP를 0으로 만들면 승리'), 'text-amber-300');
   render();
+  annPlay(raid || !S.ai.noBase ? 'boss_appear' : 'battle_start');
   // SKIP: 남은 전투를 AUTO 로 연출 없이 끝까지 (같은 엔진·같은 seed → 결과는 끝까지 본 것과 같음. 수동이면 AUTO 행동도 기록돼 재생 검증 그대로). 3vs3 은 판마다
   const SKB = document.createElement('button'); SKB.id = 'vb-skip'; SKB.type = 'button'; SKB.textContent = 'SKIP ⏭';
-  SKB.onclick = e => { e.stopPropagation(); if (V.skip || S?.over) return; V.skip = true; V.auto = true; V.batch = null; fastForward = true; mrCancel?.(); SKB.disabled = true; SKB.textContent = '결과 계산 중…'; if (V.ask) V.ask({ k: 'auto' }); };
+  SKB.onclick = e => { e.stopPropagation(); if (V.skip || S?.over) return; V.skip = true; V.auto = true; V.batch = null; fastForward = true; mrCancel?.(); window.VRAnnouncer?.stop?.(); SKB.disabled = true; SKB.textContent = '결과 계산 중…'; if (V.ask) V.ask({ k: 'auto' }); };
   { const ab = $('auto-btn'); if (ab?.parentElement) ab.before(SKB); else document.body.appendChild(SKB); }   // 오른쪽 위 AUTO 바로 왼쪽 (SKIP · AUTO 나란히)
   const drain = () => { const ev = session.events || []; const out = ev.splice(0, ev.length); return out; };
   // 마나 없음: 처치 마나(refund) 연출 생략. 같은 카드에 숫자가 겹치지 않게 조금씩 띄워 보여 줌
@@ -3264,7 +3309,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
           for (const e of a.hits || []) {
             playSe(e.type === 'hit' ? 1 : 0);
             if (e.type === 'hit') { const real = e.target || a.t, rEl = (real && unitEl(whoOf(real.owner), real)) || tEl; shake(rEl, { dmg: e.d1, crit: critSet.has(real) }); hitFx(rEl, e.mult > 1 ? 'blood' : 'impact'); elemFx(rEl, a.u?.card?.class); if (raid && real === V.B0[0]) critSet.delete(real); else critNum(rEl, e.d1, real); if (e.d2) { shake(aEl, { dmg: e.d2 }); hitFx(aEl); dmgNumber(aEl, `-${fmt(e.d2)}`, '#fca5a5'); } }
-            else if (e.type === 'evade') dmgNumber(unitEl(oWho, e.target) || tEl, 'MISS', '#e0f2fe');
+            else if (e.type === 'evade') { dmgNumber(unitEl(oWho, e.target) || tEl, 'MISS', '#e0f2fe'); annPlay('evade'); }
           }
           critSet.clear(); if (raid) { bossNum(a.d, a.weak); S.vDmg = v.damage; raidPaint(v.damage, a.d); }
           await withTimeout(hit?.back?.() ?? Promise.resolve(), 750); resetAnim(aEl); await play(late, 220, false); render(); await withTimeout(fadeDying(), fadeDyingLimit()); if (who === 'me') TUT('attack_done'); await sleep(AI_DELAY()); await passiveWait();
@@ -3273,6 +3318,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
       }
       if (v.ask) {
         await play(drain()); S.turn = 'me'; S.busy = false; render();
+        { const st = annState(); if (st && !V.skip) { if (!st.lastTurnSaid && S.maxTurns && S.totalTurns >= S.maxTurns - 2) { st.lastTurnSaid = true; annPlay('last_turn'); } else if (S.totalTurns > 1) annPlay('your_turn'); } }
         // Re-evaluate targets after EVERY action. null = base; undefined = blocked.
         const fromBatch = () => nextBatchAttack(V, S.me, S.ai);
         const inp = V.auto ? { k: 'auto' } : fromBatch() || await new Promise(res => { V.ask = i => { V.ask = null; V.nextBatch = null; res(i); }; V.nextBatch = () => { const b = fromBatch(); if (b) V.ask(b); }; });
@@ -3286,6 +3332,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
     S.over = true; render(); TUT('battle_end', { win: !!(x.value && x.value.win) });
     if (raid) { raidPaint(x.value?.damage || 0, 1); try { window.VRSound?.jingle?.('victory'); } catch {} floatText(`총 피해 ${fmt(x.value?.damage || 0)}`, 'text-amber-300 text-3xl', 'ai'); }
     else { try { window.VRSound?.jingle?.(x.value?.win ? 'victory' : 'defeat'); } catch {}
+      if (!V.skip) annBattleEnd(x.value?.draw ? null : !!x.value?.win);
       floatText(x.value?.win ? 'WIN' : 'LOSE', x.value?.win ? 'text-emerald-300 text-5xl' : 'text-red-400 text-5xl', 'ai'); }
     await sleep(window.TCG_FAST ? 0 : 1200);
     return x.value;

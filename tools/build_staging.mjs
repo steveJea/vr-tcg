@@ -28,7 +28,7 @@ const MEDIA_CACHE = 'public, max-age=600, stale-while-revalidate=86400';
 const mediaRules = ['/data/fx/*', '/data/event/*', '/data/voice/*', '/img/*'].map(p => `${p}\n  Cache-Control: ${MEDIA_CACHE}\n`).join('');
 // sw.js·자산 목록은 매번 서버에 확인 (바뀐 배포를 바로 알아차리게)
 // 보이스 한글 자막 파일은 매번 서버에 확인 (자막 수정이 바로 보이게)
-const koSubRules = '/data/voice/ko*.json\n  Cache-Control: no-cache\n';
+const koSubRules = '/data/voice/ko*.json\n  Cache-Control: no-cache\n/data/voice/announcer/ko*.json\n  Cache-Control: no-cache\n';
 const swRules = ['/sw.js', '/asset-manifest.json'].map(p => `${p}\n  Cache-Control: no-cache\n`).join('');
 const manifestRules = '/manifest.webmanifest\n  Content-Type: application/manifest+json\n  Cache-Control: no-cache\n';
 // 구글 앱 링크 검사기가 JSON 을 바로 받아야 한다. 리다이렉트 없이, 캐시에 오래 남기지 않음.
