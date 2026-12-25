@@ -192,6 +192,7 @@
 
 // ===== 전투·시스템 아나운서 보이스 (2026-12-25, 44키 × EN/JA 88개) =====
 // 캐릭터 보이스(1.15x, voiceCur)와 독립된 1.0x 채널(annCur). BGM 덕킹·한글 자막(VRSub)·보이스 설정(vrTcgVoiceOn/Vol/Lang) 연동.
+// 아나운서 성별 (게임설정 → 설정 → 아나운서): 'male' = data/voice/announcer/<lang>/ (기본), 'female' = data/voice/announcer_female/<lang>/. localStorage vrTcgAnnouncerVoice
 (() => {
   const GROUPS = {
     // Priority 3: 핵심 이벤트 (즉시·우선 재생, 100%)
@@ -248,6 +249,8 @@
   }
   loadSub();
 
+  const GENDER_KEY = 'vrTcgAnnouncerVoice', GENDERS = ['male', 'female'], DIRS = { male: 'announcer', female: 'announcer_female' };
+  let gender = 'male'; try { if (localStorage.getItem(GENDER_KEY) === 'female') gender = 'female'; } catch {}
   const isOn = () => { try { return localStorage.getItem('vrTcgVoiceOn') !== '0'; } catch { return true; } };
   const getVol = () => { try { return Math.min(1, Math.max(0, parseFloat(localStorage.getItem('vrTcgVoiceVol') ?? '0.8') || 0)); } catch { return 0.8; } };
   const getLang = () => (window.VRVoice?.lang === 'ja' ? 'ja' : 'en');
@@ -274,11 +277,12 @@
   }
 
   function getAudio(lang, key) {
-    const ck = lang + '/' + key;
+    const dir = DIRS[gender];
+    const ck = dir + '/' + lang + '/' + key;
     let a = cache.get(ck);
     if (a) return a;
     if (typeof Audio === 'undefined') return null;
-    a = new Audio(`data/voice/announcer/${lang}/${key}.mp3`);
+    a = new Audio(`data/voice/${dir}/${lang}/${key}.mp3`);
     a.preload = 'auto';
     const set1x = () => { try { a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = true; a.defaultPlaybackRate = 1; a.playbackRate = 1; } catch {} };
     set1x();
@@ -291,7 +295,7 @@
       const show = () => {
         if (annCur !== a || a.paused || a.ended) return;
         const txt = subMap?.t?.[key];
-        const ds = subMap?.d?.[key];
+        const ds = (dir === 'announcer_female' && subMap?.df?.[key]) || subMap?.d?.[key];   // 여성판은 길이가 달라 여성 길이(df)로 자막 유지
         const dur = (Array.isArray(ds) ? (lang === 'ja' ? ds[1] : ds[0]) : 0) || (isFinite(a.duration) && a.duration > 0 ? a.duration : 1.6);
         if (txt) window.VRSub?.showAnnouncer?.(txt, dur, a);
       };
@@ -314,6 +318,20 @@
       window.VRSub?.hideAnnouncer?.(prev, true);
       setTimeout(duckSync, 60);
     }
+  }
+
+  /** 아나운서 성별 바꾸기: 저장 → 재생 중 아나운서 멈춤 → 캐시 비움 */
+  function setGender(g) {
+    g = GENDERS.includes(g) ? g : 'male';
+    if (g === gender) return gender;
+    gender = g; try { localStorage.setItem(GENDER_KEY, g); } catch {}
+    stop(); cache.clear();
+    return gender;
+  }
+  /** 설정에서 성별을 바꿨을 때 확인용 짧은 멘트 1회 (보이스가 켜져 있을 때만) */
+  function preview(key = 'battle_start_1') {
+    if (!isOn()) return null;
+    return play(key, { force: true });
   }
 
   function setVolume(v) {
@@ -369,6 +387,10 @@
     play,
     stop,
     setVolume,
+    setGender,
+    preview,
+    GENDERS,
+    get gender() { return gender; },
     setSkipCheck(fn) { skipFn = typeof fn === 'function' ? fn : null; },
     get active() { return annActive; },
     get subMap() { return subMap; },
