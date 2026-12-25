@@ -73,7 +73,7 @@ const cardOf = id => pool[id] ? { id, grade: pool[id], name: id } : null;
 const scaled = (c, lv) => ({ ...c, storyLv: lv });
 const api = {};
 function makeOE() {
-  return new Function('cardOf', 'scaled', 'GRADE_RANK', 'window', 'esc', helpers + '\nreturn { partyRule, chooseParty, partyFromPick };')(cardOf, scaled, GRADE_RANK, { VRStory: { api } }, x => x);
+  return new Function('cardOf', 'scaled', 'GRADE_RANK', 'window', 'esc', 'const pickShown = () => false, releaseHeldStory = () => {}, dropHeldStory = () => {}, dropCover = () => {};\n' + helpers + '\nreturn { partyRule, chooseParty, partyFromPick };')(cardOf, scaled, GRADE_RANK, { VRStory: { api } }, x => x);
 }
 const phOf = (ch, no) => SPD[ch].phases[no - 1];
 
