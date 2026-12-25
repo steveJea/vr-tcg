@@ -317,7 +317,7 @@ async function startGame(story = null, at = null) {
     if (MP != null) {
       S.me.manaPool = true; S.me.mana = S.me.maxMana = MP;
       const need = (story.mustSummon || []).map(String).filter(id => S.me.hand.some(c => String(c.id) === id));
-      S.mustSummon = need.length ? { ids: need, by: need.length >= 2 ? 3 : 2 } : null;
+      S.mustSummon = need.length ? { ids: need, by: story.mustSummonBy > 0 ? story.mustSummonBy | 0 : need.length >= 2 ? 3 : 2 } : null;   // mustSummonBy: 스페셜 스테이지처럼 시트에 정해진 소환 기한(턴)
       $('game').classList.add('story-pool');
       log(`💧 제한 마나 ${MP} · 회복 없음`, 'text-sky-300');
       if (S.mustSummon) log(`📌 필수 카드 ${S.mustSummon.ids.map(id => S.me.hand.find(c => String(c.id) === id)?.name).join('·')}: 내 ${S.mustSummon.by}번째 턴이 끝나기 전에 소환해야 해요.`, 'text-amber-300');
@@ -1504,6 +1504,11 @@ function checkTimeout() {
   return finish(j.winner === null ? null : j.winner === S.me, j.reason);
 }
 
+/** 필수 카드 소환 기한 초과: 내 by번째 턴이 끝났는데 아직 소환하지 않은 필수 카드가 있으면 패배 */
+function mustSummonMissed() {
+  if (!S.mustSummon || S.myTurns < S.mustSummon.by || !mustLeft().length) return false;
+  S.mustSummonMiss = mustLeft().map(id => S.me.hand.find(c => String(c.id) === id)?.name).filter(Boolean).join('·'); log(`📌 필수 카드 ${S.mustSummonMiss}을(를) ${S.mustSummon.by}턴 안에 소환하지 못했다!`, 'text-red-400'); return true;
+}
 function endTurn() {
   if(S?.arcade){if(S.turn!=='me'||S.over||S.busy)return;arcadeRun('me',{k:'end'});selected=null;render();if(!checkEnd()&&S.arcade.nextWho)startTurn(S.arcade.nextWho);return;}
   if (S?.view) { S.view.ask?.({ k: 'end' }); return; }
@@ -1513,8 +1518,9 @@ function endTurn() {
   selected = null; S.undo = null;
   endTurnXp(S.me); turnEnd(S.me);
   render();
-  if (S.mustSummon && S.myTurns >= S.mustSummon.by && mustLeft().length) { S.mustSummonMiss = mustLeft().map(id => S.me.hand.find(c => String(c.id) === id)?.name).filter(Boolean).join('·'); log(`📌 필수 카드 ${S.mustSummonMiss}을(를) ${S.mustSummon.by}턴 안에 소환하지 못했다!`, 'text-red-400'); return finish(false, 'mustsummon'); }
-  if (checkEnd() || checkTimeout()) return;
+  if (checkEnd()) return;   // 턴 종료 처리로 승패가 이미 났으면(적 전멸 승리 등) 그대로
+  if (mustSummonMissed()) return finish(false, 'mustsummon');   // 아직 승패가 없을 때만 필수 카드 소환 기한 초과 패배
+  if (checkTimeout()) return;
   startTurn('ai');
 }
 
