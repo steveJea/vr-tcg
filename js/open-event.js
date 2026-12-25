@@ -222,7 +222,39 @@
     }
     return party;
   }
-  function runBattle(ch, p, ph, done) {
+  // 출전 고르기: 스토리 '출전 고르기' 창을 그대로 씀 (필수 출전 고정 · 출전금지 조건 · 마이 덱 불러오기)
+  // 제한 마나 전투라 스토리 마나 전투와 같이 최대 10장. '추가 편성 금지' 페이즈는 필수 카드만 나가므로 고르기 창 없이 바로 전투
+  const SP_PICK = 10;
+  function partyRule(ph) {
+    const party = { forced: (ph.req || []).map(String) };
+    if (ph.ban === 'R 이하') party.maxGrade = 'RARE';
+    else if (ph.ban === 'SR이상') party.minGrade = 'SUPER RARE';
+    else if (ph.ban === '추가 편성 금지') party.solo = true;
+    return party;
+  }
+  async function chooseParty(ch, p, ph, done) {
+    const api = window.VRStory?.api;
+    if (ph.ban === '추가 편성 금지' || !api?.pickDeck) return done(null);
+    try { if (!api.save) await api.load?.(); } catch {}
+    if (!api.save) return done(null);
+    const enemies = (ph.foes || []).map(id => cardOf(id)).filter(Boolean);
+    api.pickDeck(enemies, list => done(list || []), () => {}, `${esc(ch.id)}. ${esc(ch.title)} · Phase ${p}`, partyRule(ph), { mode: 'special', pickMax: SP_PICK, noLend: true });
+  }
+  // 고른 카드 → 전투 카드. 필수 카드는 예전처럼 스테이지 레벨(최소 30) 게스트, 나머지는 내 카드 레벨(스테이지 레벨보다 낮으면 스테이지 레벨)
+  function partyFromPick(ph, picked) {
+    const req = (ph.req || []).map(id => cardOf(id)).filter(Boolean).map((c, k) => ({ ...scaled(c, Math.max(ph.lv, 30)), uid: 'oe-req:' + c.id + ':' + k }));
+    const party = [...req], used = new Set(req.map(c => String(c.id)));
+    const rule = partyRule(ph);
+    for (const o of picked || []) {
+      if (party.length >= SP_PICK) break;
+      const c = cardOf(o.id); if (!c || used.has(String(c.id))) continue;
+      if (rule.maxGrade && (GRADE_RANK[c.grade] ?? 9) > GRADE_RANK[rule.maxGrade]) continue;
+      if (rule.minGrade && (GRADE_RANK[c.grade] ?? 0) < GRADE_RANK[rule.minGrade]) continue;
+      used.add(String(c.id)); party.push({ ...scaled(c, Math.max(o.level | 0, ph.lv)), uid: o.uid });
+    }
+    return party;
+  }
+  function runBattle(ch, p, ph, done, picked) {
     const T = window.TCG; if (!T?.startStory) { toast('전투를 불러오지 못했어요'); return done(false); }
     const boss = !!ph.boss || p === PHASES;
     let ai = (ph.foes || []).map(id => cardOf(id)).filter(Boolean).map(c => scaled(c, ph.lv));
@@ -233,7 +265,7 @@
       if (bi < 0 && ph.boss && cardOf(ph.boss)) ai = [scaled(cardOf(ph.boss), ph.lv), ...ai.slice(1)];
       bossId = ai[0] && String(ai[0].id);
     }
-    const me = myParty(ph);
+    const me = picked ? partyFromPick(ph, picked) : myParty(ph);
     if (!me.length || !ai.length) { toast('전투 데이터를 불러오지 못했어요'); return done(false); }
     const page = document.getElementById('vr-page'), game = document.getElementById('game');
     // 전투 시작 때 엔진이 로비(#start-screen)를 숨김 → 이벤트에서 시작한 전투는 끝날 때 원래대로 되돌림 (안 그러면 전투 뒤 뒤로가기·홈으로 나가면 검은 화면)
@@ -242,6 +274,7 @@
     setBgm(boss ? 'boss' : 'battle');   // 보스 페이즈(P15)는 보스 전투곡, 나머지는 일반 전투곡
     T.startStory({
       chapter: ch.id, me, ai, win: boss ? 'ko' : 'wipe', bossId, kickoff: true, manaPool: ph.mana || 200,
+      rules: { mustLiveAll: (ph.req || []).map(String) },   // 패배조건 '필수캐 전원 사망': 필수 카드가 모두 쓰러지면 패배
       onEnd: (win, reason) => {
         game?.classList.add('hidden'); page?.classList.remove('oe-under');
         if (lobbyWasOn) lobby.classList.remove('hidden');
@@ -276,11 +309,11 @@
     const intro = p === 1 && !t.intro[ch.id] ? (d.intro || []) : [];
     playStory([...intro, ...(ph.pre || [])], () => {
       if (intro.length) { t.intro[ch.id] = 1; tsSave(); }
-      runBattle(ch, p, ph, (win) => {
+      chooseParty(ch, p, ph, picked => runBattle(ch, p, ph, (win) => {
         if (!win) return resultPop(ch, p, false, 0, () => testChallenge(ch, p));
         const gained = markClear(ch, p);
         playStory(ph.post || [], () => resultPop(ch, p, true, gained));
-      });
+      }, picked));
     });
   }
   function testStoryOnly(ch, p) {
