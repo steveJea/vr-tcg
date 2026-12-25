@@ -167,5 +167,212 @@
     a.addEventListener('timeupdate', () => step(a));
     ['pause', 'ended', 'error', 'abort', 'emptied'].forEach(ev => a.addEventListener(ev, () => hide(a)));
   }
-  window.VRSub = { bind, load, get map() { return map; } };
+  let annEl = null, annTimer = 0, annOwner = null;
+  function showAnnouncer(text, durSec = 1.6, owner = null) {
+    if (!text) return;
+    clearTimeout(annTimer); annTimer = 0;
+    if (!annEl) { annEl = document.createElement('div'); annEl.setAttribute('aria-live', 'polite'); annEl.setAttribute('data-noemoji', ''); }
+    annOwner = owner;
+    annEl.innerHTML = `<span class="vr-sub-t">${esc(text)}</span>`;
+    annEl.className = 'vr-sub vr-sub-ann';
+    if (annEl.parentNode !== document.body) document.body.appendChild(annEl);
+    void annEl.offsetWidth; annEl.classList.add('on');
+    const holdMs = Math.max(1400, Math.round((+durSec || 1.6) * 1000) + 400);
+    annTimer = setTimeout(() => hideAnnouncer(owner, true), holdMs);
+  }
+  function hideAnnouncer(owner = null, force = false) {
+    if (!annEl || (!force && owner && annOwner && owner !== annOwner)) return;
+    clearTimeout(annTimer); annTimer = 0; annOwner = null;
+    annEl.classList.remove('on');
+    const mine = annEl;
+    setTimeout(() => { if (!annOwner && mine === annEl && !annEl.classList.contains('on')) annEl.remove(); }, 220);
+  }
+  window.VRSub = { bind, load, showAnnouncer, hideAnnouncer, get map() { return map; } };
+})();
+
+// ===== 전투·시스템 아나운서 보이스 (2026-12-25, 44키 × EN/JA 88개) =====
+// 캐릭터 보이스(1.15x, voiceCur)와 독립된 1.0x 채널(annCur). BGM 덕킹·한글 자막(VRSub)·보이스 설정(vrTcgVoiceOn/Vol/Lang) 연동.
+(() => {
+  const GROUPS = {
+    // Priority 3: 핵심 이벤트 (즉시·우선 재생, 100%)
+    boss_appear:      { keys: ['boss_appear_1', 'boss_appear_2'], prio: 3, prob: 1, cd: 0 },
+    victory:          { keys: ['victory_1', 'victory_2', 'victory_3'], prio: 3, prob: 1, cd: 0 },
+    defeat:           { keys: ['defeat_1', 'defeat_2'], prio: 3, prob: 1, cd: 0 },
+    draw:             { keys: ['draw_1'], prio: 3, prob: 1, cd: 0 },
+    comeback:         { keys: ['comeback_1'], prio: 3, prob: 1, cd: 0 },
+    perfect:          { keys: ['perfect_1'], prio: 3, prob: 1, cd: 0 },
+    summon_ur:        { keys: ['summon_ur_1', 'summon_ur_2'], prio: 3, prob: 1, cd: 0 },
+    summon_mr:        { keys: ['summon_mr_1'], prio: 3, prob: 1, cd: 0 },
+    summon_lr:        { keys: ['summon_lr_1'], prio: 3, prob: 1, cd: 0 },
+    raid_clear:       { keys: ['raid_clear_1'], prio: 3, prob: 1, cd: 0 },
+    war_boss:         { keys: ['war_boss_1'], prio: 3, prob: 1, cd: 0 },
+    tower_boss_clear: { keys: ['tower_boss_clear_1'], prio: 3, prob: 1, cd: 0 },
+    // Priority 2: 주요 이벤트 (100%, 짧은 쿨다운)
+    battle_start:     { keys: ['battle_start_1', 'battle_start_2', 'battle_start_3'], prio: 2, prob: 1, cd: 1500 },
+    summon_sr:        { keys: ['summon_sr_1', 'summon_sr_2'], prio: 2, prob: 1, cd: 1200 },
+    pvp_streak:       { keys: ['pvp_streak_1'], prio: 2, prob: 1, cd: 1500 },
+    ex_merge:         { keys: ['ex_merge_1'], prio: 2, prob: 1, cd: 1500 },
+    sigil_up:         { keys: ['sigil_up_1'], prio: 2, prob: 1, cd: 1500 },
+    last_turn:        { keys: ['last_turn_1'], prio: 2, prob: 1, cd: 3000 },
+    first_kill:       { keys: ['first_kill_1', 'first_kill_2'], prio: 2, prob: 1, cd: 2000 },
+    double_kill:      { keys: ['double_kill_1'], prio: 2, prob: 1, cd: 2000 },
+    triple_kill:      { keys: ['triple_kill_1'], prio: 2, prob: 1, cd: 2000 },
+    crisis:           { keys: ['crisis_1', 'crisis_2'], prio: 2, prob: 1, cd: 8000 },
+    awaken:           { keys: ['awaken_1'], prio: 2, prob: 1, cd: 2000 },
+    ally_join:        { keys: ['ally_join_1'], prio: 2, prob: 1, cd: 2000 },
+    leader_down:      { keys: ['leader_down_1'], prio: 2, prob: 1, cd: 2000 },
+    last_stand:       { keys: ['last_stand_1'], prio: 2, prob: 1, cd: 8000 },
+    revive:           { keys: ['revive_1'], prio: 2, prob: 1, cd: 3000 },
+    // Priority 1: 빈번한 B등급 이벤트 (확률 + 쿨다운으로 과하지 않게)
+    your_turn:        { keys: ['your_turn_1', 'your_turn_2'], prio: 1, prob: 0.30, cd: 8000 },
+    critical:         { keys: ['critical_1', 'critical_2'], prio: 1, prob: 0.30, cd: 6000 },
+    evade:            { keys: ['evade_1'], prio: 1, prob: 0.35, cd: 6000 },
+    overflow:         { keys: ['overflow_1'], prio: 1, prob: 0.35, cd: 6000 },
+    guard_stagger:    { keys: ['guard_stagger_1'], prio: 1, prob: 0.35, cd: 6000 },
+  };
+  const KEY_TO_GROUP = {};
+  for (const [g, cfg] of Object.entries(GROUPS)) for (const k of cfg.keys) KEY_TO_GROUP[k] = g;
+
+  const GLOBAL_P1_CD = 4000;
+  let annCur = null, annPrio = 0, annActive = false, lastP1At = 0;
+  const lastAt = {}, lastVar = {}, cache = new Map();
+  let subMap = null, subP = null, skipFn = null;
+
+  function loadSub() {
+    if (!subP) subP = (typeof fetch === 'function'
+      ? fetch('data/voice/announcer/ko.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null)
+      : Promise.resolve(null))
+      .then(d => { subMap = d && d.t ? d : { t: {}, d: {}, tier: {} }; })
+      .catch(() => { subMap = { t: {}, d: {}, tier: {} }; });
+    return subP;
+  }
+  loadSub();
+
+  const isOn = () => { try { return localStorage.getItem('vrTcgVoiceOn') !== '0'; } catch { return true; } };
+  const getVol = () => { try { return Math.min(1, Math.max(0, parseFloat(localStorage.getItem('vrTcgVoiceVol') ?? '0.8') || 0)); } catch { return 0.8; } };
+  const getLang = () => (window.VRVoice?.lang === 'ja' ? 'ja' : 'en');
+  const isMutedCtx = () => {
+    if (typeof window !== 'undefined' && (window.VR_SWEEPING || window.TCG_FAST)) return true;
+    try { if (skipFn && skipFn()) return true; } catch {}
+    return false;
+  };
+
+  function duckSync() {
+    try {
+      const charActive = (window.TCG?.voiceActive || 0) > 0;
+      window.VRSound?.duck?.(annActive || charActive);
+    } catch {}
+  }
+
+  function pickVariant(group, keys) {
+    if (keys.length <= 1) return keys[0];
+    const prev = lastVar[group];
+    const pool = prev ? keys.filter(k => k !== prev) : keys;
+    const chosen = pool[Math.floor(Math.random() * pool.length)] || keys[0];
+    lastVar[group] = chosen;
+    return chosen;
+  }
+
+  function getAudio(lang, key) {
+    const ck = lang + '/' + key;
+    let a = cache.get(ck);
+    if (a) return a;
+    if (typeof Audio === 'undefined') return null;
+    a = new Audio(`data/voice/announcer/${lang}/${key}.mp3`);
+    a.preload = 'auto';
+    const set1x = () => { try { a.preservesPitch = a.mozPreservesPitch = a.webkitPreservesPitch = true; a.defaultPlaybackRate = 1; a.playbackRate = 1; } catch {} };
+    set1x();
+    a.addEventListener('loadedmetadata', set1x);
+    a.addEventListener('play', set1x);
+    a.addEventListener('playing', () => {
+      if (annCur !== a) return;
+      annActive = true;
+      duckSync();
+      const show = () => {
+        if (annCur !== a || a.paused || a.ended) return;
+        const txt = subMap?.t?.[key];
+        const ds = subMap?.d?.[key];
+        const dur = (Array.isArray(ds) ? (lang === 'ja' ? ds[1] : ds[0]) : 0) || (isFinite(a.duration) && a.duration > 0 ? a.duration : 1.6);
+        if (txt) window.VRSub?.showAnnouncer?.(txt, dur, a);
+      };
+      if (subMap) show(); else loadSub().then(show);
+    });
+    const off = () => {
+      if (annCur === a) { annActive = false; annPrio = 0; }
+      setTimeout(duckSync, 60);
+    };
+    ['pause', 'ended', 'error', 'abort', 'emptied'].forEach(ev => a.addEventListener(ev, off));
+    cache.set(ck, a);
+    return a;
+  }
+
+  function stop() {
+    if (annCur) {
+      const prev = annCur;
+      annCur = null; annActive = false; annPrio = 0;
+      try { prev.pause(); prev.currentTime = 0; } catch {}
+      window.VRSub?.hideAnnouncer?.(prev, true);
+      setTimeout(duckSync, 60);
+    }
+  }
+
+  function setVolume(v) {
+    const vol = Math.min(1, Math.max(0, +v || 0));
+    if (annCur) try { annCur.volume = vol; } catch {}
+  }
+
+  function play(groupOrKey, opts = {}) {
+    const force = !!opts.force;
+    if (!force && (!isOn() || isMutedCtx())) return null;
+    const isExact = !!KEY_TO_GROUP[groupOrKey];
+    const group = isExact ? KEY_TO_GROUP[groupOrKey] : groupOrKey;
+    const cfg = GROUPS[group];
+    if (!cfg) return null;
+
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (!force) {
+      if (annActive && cfg.prio < annPrio) return null;
+      if (annActive && cfg.prio === 1) return null;
+      if (cfg.cd > 0 && lastAt[group] != null && now - lastAt[group] < cfg.cd) return null;
+      if (cfg.prio === 1 && lastP1At && now - lastP1At < GLOBAL_P1_CD) return null;
+      if (cfg.prob < 1 && Math.random() >= cfg.prob) return null;
+    }
+
+    const key = isExact ? groupOrKey : pickVariant(group, cfg.keys);
+    lastAt[group] = now;
+    if (cfg.prio === 1) lastP1At = now;
+
+    const lang = getLang();
+    const a = getAudio(lang, key);
+    if (!a) return key;
+    if (annCur && annCur !== a) {
+      try { annCur.pause(); annCur.currentTime = 0; } catch {}
+      window.VRSub?.hideAnnouncer?.(annCur, true);
+    }
+    annCur = a;
+    annPrio = cfg.prio;
+    a.volume = getVol();
+    try { a.currentTime = 0; } catch {}
+    try { a.defaultPlaybackRate = 1; a.playbackRate = 1; } catch {}
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(() => { if (annCur === a) { annActive = false; annPrio = 0; } });
+    return key;
+  }
+
+  try { window.VRVoice?.onLang?.(() => { stop(); cache.clear(); }); } catch {}
+  if (typeof addEventListener === 'function') addEventListener('pagehide', stop);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+
+  window.VRAnnouncer = {
+    GROUPS,
+    RATE: 1,
+    play,
+    stop,
+    setVolume,
+    setSkipCheck(fn) { skipFn = typeof fn === 'function' ? fn : null; },
+    get active() { return annActive; },
+    get subMap() { return subMap; },
+    loadSub,
+    resetState() { stop(); lastP1At = 0; for (const k of Object.keys(lastAt)) delete lastAt[k]; for (const k of Object.keys(lastVar)) delete lastVar[k]; },
+  };
 })();

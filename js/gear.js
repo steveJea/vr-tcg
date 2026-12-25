@@ -133,7 +133,7 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   function bindGrow(m, kind, id, again) {
     m.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', async () => {
       b.disabled = true; const r = await rpc('sigil_levelup', { p_kind: kind, p_id: id, p_n: +b.dataset.lv });
-      if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); m.remove(); deckNote(); again(); } else b.disabled = false; }));
+      if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); window.VRAnnouncer?.play?.('sigil_up'); m.remove(); deckNote(); again(); } else b.disabled = false; }));
   }
   function sigilPop(cardId) {
     if (window.VRUnlocks && !window.VRUnlocks.guard('sigil')) return;

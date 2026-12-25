@@ -269,6 +269,7 @@
     const rw = res.first ? res.reward : null, got = rw && (rw.tickets || rw.gold);
     if (got) { QUEST_HOOKS.onReward(rw); try { await api.syncTickets(); } catch {} }
     const next = n + 1 <= maxF() ? n + 1 : null;
+    if (isBoss(n)) window.VRAnnouncer?.play?.('tower_boss_clear');
     const bossSw = !!next && isBoss(n) && best() === n;   // 보스 층 클리어 직후: 바로 소탕 (기존 소탕과 같은 규칙·서버)
     api.show(`<div class="text-center py-6"><div class="story-chapter-sub">${n}층 CLEAR</div><div class="story-chapter-big text-emerald-300">VICTORY</div>
       ${res.first && res.currency ? `<div class="mt-4 story-drops">🎁 첫 클리어 ${window.VRPlayer?.curTxt?.(res.currency) || ''}</div>` : ''}${got ? `<div class="mt-2 text-amber-200 font-bold">🎁 첫 클리어 보상: ${rewardTxt(rw)}</div>` : ''}
