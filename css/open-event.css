@@ -239,18 +239,20 @@
 .oe-story-ov.has-bg::before { content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,4,6,.18) 0%, rgba(8,4,6,.08) 45%, rgba(8,4,6,.55) 100%); }
 
 
-/* ===== 93-2 스페셜 스토리 메인: 파우스트 로고 · 위아래 스와이프 배너 · 점 3개 · 핏방울 유입 버튼 ===== */
+/* ===== 93-2 스페셜 스토리 메인: 파우스트 로고 · 좌우 스와이프 배너 · 점 3개 · 핏방울 유입 버튼 ===== */
 .oe.oe-is-hub { min-height: calc(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 .oe-logo { display: flex; justify-content: center; align-items: center; padding: 2px 0 0; }
 .oe-logo img { display: block; width: min(64%, 270px); height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(150,10,25,.35)); pointer-events: none; }
 .oe-is-hub .oe-body { flex: 1; }
 .oe-hub { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.oe-sw { position: relative; flex: none; height: clamp(150px, 23svh, 215px); margin-top: clamp(4px, 1.2svh, 12px); overflow: hidden; border-radius: 18px;
-  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+.oe-sw { position: relative; flex: none; height: clamp(150px, 23svh, 215px); margin-top: clamp(4px, 1.2svh, 12px); overflow-x: auto; overflow-y: hidden; border-radius: 18px;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none;
+  touch-action: pan-x; cursor: grab; user-select: none; -webkit-user-select: none;
   border: 1.5px solid rgba(190,40,55,.55); box-shadow: 0 10px 26px rgba(0,0,0,.65), inset 0 0 0 1px rgba(0,0,0,.6), 0 0 22px rgba(120,8,20,.35); background: #0c0204; }
-.oe-sw.drag { cursor: grabbing; }
-.oe-sw-track { position: absolute; inset: 0; transition: transform .38s cubic-bezier(.22,.8,.3,1); will-change: transform; }
-.oe-sw-slide { position: relative; width: 100%; height: 100%; }
+.oe-sw.drag { cursor: grabbing; scroll-snap-type: none; }
+.oe-sw::-webkit-scrollbar { display: none; }
+.oe-sw-track { display: flex; flex-direction: row; height: 100%; width: 100%; }
+.oe-sw-slide { position: relative; flex: 0 0 100%; width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
 .oe-sw .oe-chb { height: 100%; border-radius: 0; border: 0; box-shadow: none; }
 .oe-sw .oe-chb-shade { background: linear-gradient(90deg, rgba(10,2,4,.78) 0%, rgba(10,2,4,.4) 36%, rgba(10,2,4,0) 64%), linear-gradient(0deg, rgba(10,2,4,.7), transparent 46%); }
 /* 허브: 로고 · 배너 · 점 · 가로 3열 혈흔 메뉴 · 다시보기를 모두 가운데 축에 맞춰 배치 */
