@@ -212,7 +212,8 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
     const draw = () => {
       m.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === cur));
       m.querySelector('.gear-drops').innerHTML = Object.entries(G).filter(([, d]) => d.rarity === cur).map(([id, d]) => { const o = mineG(id);
-        return `<button class="gear-drop" data-g="${id}">${img(d.icon, 'sigil', o?.plus != null ? '' : 'dim')}<span>${esc(d.name)}${o?.plus != null ? (GR() ? ` ${'★'.repeat(o.plus + 1)}` : ` LV${o.plus + 1}`) : ''}${o?.equipped_card === cardId ? ' ✔' : ''}</span></button>`; }).join('');
+        const canCraft = (o?.frags || 0) >= craftNeed(d.rarity, o?.plus == null ? 0 : o.plus + 1) && !(o?.plus === 5);
+        return `<button class="gear-drop" data-g="${id}">${canCraft ? '<b class="gl-craft">[합성가능]</b>' : ''}${img(d.icon, 'sigil', o?.plus != null ? '' : 'dim')}<span>${esc(d.name)}${o?.plus != null ? (GR() ? ` ${'★'.repeat(o.plus + 1)}` : ` LV${o.plus + 1}`) : ''}${o?.equipped_card === cardId ? ' ✔' : ''}</span></button>`; }).join('');
       m.querySelector('.gl-scroll').scrollTop = 0;
       m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { m.remove(); genPop(b.dataset.g, cardId); });
     };
