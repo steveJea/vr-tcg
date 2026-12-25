@@ -218,6 +218,8 @@
     first_kill:       { keys: ['first_kill_1', 'first_kill_2'], prio: 2, prob: 1, cd: 2000 },
     double_kill:      { keys: ['double_kill_1'], prio: 2, prob: 1, cd: 2000 },
     triple_kill:      { keys: ['triple_kill_1'], prio: 2, prob: 1, cd: 2000 },
+    quadra_kill:      { keys: ['quadra_kill_1'], prio: 2, prob: 1, cd: 2000 },
+    penta_kill:       { keys: ['penta_kill_1'], prio: 2, prob: 1, cd: 2000 },
     crisis:           { keys: ['crisis_1', 'crisis_2'], prio: 2, prob: 1, cd: 8000 },
     awaken:           { keys: ['awaken_1'], prio: 2, prob: 1, cd: 2000 },
     ally_join:        { keys: ['ally_join_1'], prio: 2, prob: 1, cd: 2000 },

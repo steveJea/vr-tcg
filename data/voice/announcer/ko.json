@@ -19,6 +19,8 @@
     "first_kill_2": "첫 격파!",
     "double_kill_1": "더블 킬!",
     "triple_kill_1": "트리플 킬!",
+    "penta_kill_1": "펜타 킬!",
+    "quadra_kill_1": "쿼드라 킬!",
     "crisis_1": "경고! 본진이 위험하다!",
     "crisis_2": "위험하다! 버텨라!",
     "comeback_1": "대역전 승리!",
@@ -118,6 +120,14 @@
     "triple_kill_1": [
       1.59,
       1.21
+    ],
+    "penta_kill_1": [
+      1.62,
+      1.12
+    ],
+    "quadra_kill_1": [
+      1.69,
+      1.19
     ],
     "crisis_1": [
       2.13,
@@ -243,6 +253,8 @@
     "first_kill_2": "A",
     "double_kill_1": "A",
     "triple_kill_1": "A",
+    "penta_kill_1": "A",
+    "quadra_kill_1": "A",
     "crisis_1": "A",
     "crisis_2": "A",
     "comeback_1": "A",
@@ -342,6 +354,14 @@
     "triple_kill_1": [
       1.59,
       1.18
+    ],
+    "penta_kill_1": [
+      1.54,
+      1.1
+    ],
+    "quadra_kill_1": [
+      1.65,
+      1.25
     ],
     "crisis_1": [
       1.96,

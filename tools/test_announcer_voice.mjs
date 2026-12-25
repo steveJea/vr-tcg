@@ -1,4 +1,4 @@
-// 아나운서 보이스 남성·여성 각 44키(각 88개 MP3) 에셋·자막·훅·재생 엔진·남녀 전환 검증
+// 아나운서 보이스 남성·여성 각 46키(각 92개 MP3) 에셋·자막·훅·재생 엔진·남녀 전환 검증
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,9 +10,9 @@ const annDir = path.join(root, 'data/voice/announcer');
 const koPath = path.join(annDir, 'ko.json');
 const ko = JSON.parse(fs.readFileSync(koPath, 'utf8'));
 
-// 1. 44키 자막 + 길이 + tier 검증
+// 1. 46키 자막 + 길이 + tier 검증
 const keys = Object.keys(ko.t || {});
-assert.equal(keys.length, 44, `expected 44 announcer keys, got ${keys.length}`);
+assert.equal(keys.length, 46, `expected 46 announcer keys, got ${keys.length}`);
 for (const k of keys) {
   assert.ok(typeof ko.t[k] === 'string' && ko.t[k].trim().length > 0, `empty ko subtitle for ${k}`);
   assert.ok(Array.isArray(ko.d?.[k]) && ko.d[k].length === 2 && ko.d[k][0] > 0 && ko.d[k][1] > 0, `invalid duration for ${k}`);
@@ -25,8 +25,8 @@ for (const k of keys) {
 }
 const enFiles = fs.readdirSync(path.join(annDir, 'en')).filter(f => f.endsWith('.mp3'));
 const jaFiles = fs.readdirSync(path.join(annDir, 'ja')).filter(f => f.endsWith('.mp3'));
-assert.equal(enFiles.length, 44, 'EN MP3 count must be 44');
-assert.equal(jaFiles.length, 44, 'JA MP3 count must be 44');
+assert.equal(enFiles.length, 46, 'EN MP3 count must be 46');
+assert.equal(jaFiles.length, 46, 'JA MP3 count must be 46');
 
 // 2. js/voice.js VM 로드 및 재생 엔진 동작 검증
 const voiceSrc = fs.readFileSync(path.join(root, 'js/voice.js'), 'utf8');
@@ -121,11 +121,11 @@ const Ann = win.VRAnnouncer;
 assert.ok(Ann, 'window.VRAnnouncer must be defined');
 assert.equal(Ann.RATE, 1, 'Announcer RATE must be 1.0');
 
-// 2a. 모든 44키가 GROUPS에 빠짐없이 포함되었는지 확인
+// 2a. 모든 46키가 GROUPS에 빠짐없이 포함되었는지 확인
 const groupKeys = Object.values(Ann.GROUPS).flatMap(g => g.keys).sort();
-assert.deepEqual(groupKeys, [...keys].sort(), 'VRAnnouncer.GROUPS must cover all 44 keys exactly');
+assert.deepEqual(groupKeys, [...keys].sort(), 'VRAnnouncer.GROUPS must cover all 46 keys exactly');
 
-// 2b. 모든 32개 그룹이 실제 게임 JS 코드에서 호출되는지 확인
+// 2b. 모든 34개 그룹이 실제 게임 JS 코드에서 호출되는지 확인
 const jsFiles = ['js/game.js', 'js/story.js', 'js/pvp.js', 'js/raid.js', 'js/war.js', 'js/quest.js', 'js/gear.js'];
 const allJs = jsFiles.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 for (const g of Object.keys(Ann.GROUPS)) {
@@ -194,12 +194,12 @@ assert.equal(kJa, 'comeback_1');
 assert.equal(audioInstances[audioInstances.length - 1].src, 'data/voice/announcer/ja/comeback_1.mp3');
 
 
-// 3. 여성 아나운서 44키(88 MP3) 무결성 + 남/여 전환
+// 3. 여성 아나운서 46키(92 MP3) 무결성 + 남/여 전환
 const femDir = path.join(root, 'data/voice/announcer_female');
 for (const lang of ['en', 'ja']) {
   const files = fs.readdirSync(path.join(femDir, lang)).filter(f => f.endsWith('.mp3')).sort();
   assert.deepEqual(files, fs.readdirSync(path.join(annDir, lang)).filter(f => f.endsWith('.mp3')).sort(), `female ${lang} keys must match male`);
-  assert.equal(files.length, 44);
+  assert.equal(files.length, 46);
   for (const k of keys) {
     const fp = path.join(femDir, lang, `${k}.mp3`);
     assert.ok(fs.statSync(fp).size > 2000, `too small female MP3: ${lang}/${k}.mp3`);
@@ -266,4 +266,4 @@ assert.equal(Ann.setGender('bogus'), 'male', 'invalid gender falls back to male'
   store.set('vrTcgAnnouncerVoice', 'male');
 }
 
-console.log(`아나운서 보이스 검증 완료: 남성 44키(88 MP3) + 여성 44키(88 MP3) · 32그룹 훅 · 1.0x/덕킹/자막/우선순위/무음가드/언어전환/남녀전환 전부 OK`);
+console.log(`아나운서 보이스 검증 완료: 남성 46키(92 MP3) + 여성 46키(92 MP3) · 34그룹 훅 · 1.0x/덕킹/자막/우선순위/무음가드/언어전환/남녀전환 전부 OK`);

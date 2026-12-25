@@ -1644,7 +1644,9 @@ function annOnDestroy(unit) {
       st.actKillTimer = 0;
       if (S !== battle) return;
       const n = st.actKills; st.actKills = 0;
-      if (n >= 3) { st.firstKill = true; annPlay('triple_kill'); }
+      if (n >= 5) { st.firstKill = true; annPlay('penta_kill'); }
+      else if (n === 4) { st.firstKill = true; annPlay('quadra_kill'); }
+      else if (n === 3) { st.firstKill = true; annPlay('triple_kill'); }
       else if (n === 2) { st.firstKill = true; annPlay('double_kill'); }
       else if (n === 1 && !st.firstKill) { st.firstKill = true; annPlay('first_kill'); }
     }, 45);
