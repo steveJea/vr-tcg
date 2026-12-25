@@ -1705,6 +1705,104 @@
       ],
       "title": "이지영 × 김신현",
       "video": "data/event/m0085.mp4"
+    },
+    {
+      "id": "m0086",
+      "type": "encounter",
+      "sides": [
+        [
+          "10578"
+        ],
+        [
+          "10572"
+        ]
+      ],
+      "title": "장은비 × 장호",
+      "video": "data/event/m0086.mp4"
+    },
+    {
+      "id": "m0087",
+      "type": "encounter",
+      "sides": [
+        [
+          "10530"
+        ],
+        [
+          "10567"
+        ]
+      ],
+      "title": "박승규 × 임철영",
+      "video": "data/event/m0087.mp4"
+    },
+    {
+      "id": "m0088",
+      "type": "encounter",
+      "sides": [
+        [
+          "10592"
+        ],
+        [
+          "10565"
+        ]
+      ],
+      "title": "김희원 × 김도현",
+      "video": "data/event/m0088.mp4"
+    },
+    {
+      "id": "m0089",
+      "type": "encounter",
+      "sides": [
+        [
+          "10592"
+        ],
+        [
+          "10578"
+        ]
+      ],
+      "title": "김희원 × 장은비",
+      "video": "data/event/m0089.mp4"
+    },
+    {
+      "id": "m0090",
+      "type": "encounter",
+      "sides": [
+        [
+          "10531"
+        ],
+        [
+          "10529"
+        ]
+      ],
+      "title": "김경섭 × 김태희",
+      "video": "data/event/m0090.mp4"
+    },
+    {
+      "id": "m0091",
+      "type": "encounter",
+      "sides": [
+        [
+          "10358"
+        ],
+        [
+          "10058"
+        ]
+      ],
+      "title": "정석윤 × 김백중",
+      "video": "data/event/m0091.mp4"
+    },
+    {
+      "id": "m0092",
+      "type": "encounter",
+      "sides": [
+        [
+          "10513"
+        ],
+        [
+          "10322"
+        ]
+      ],
+      "title": "[각성] 고세연 × 임규리",
+      "video": "data/event/m0092.mp4"
     }
   ]
 }
