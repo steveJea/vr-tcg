@@ -144,8 +144,6 @@
     if (!lines.length) return done?.();
     const ov = document.createElement('div'); ov.className = 'oe-story-ov';
     ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><button type="button" class="story-media-zoom oe-story-zoom" aria-label="크게 보기" hidden>🔍</button><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip">건너뛰기 ⏭</button><button type="button" class="oe-story-x" aria-label="나가기">✕</button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
-    const chBg = CHAPTERS.find(c => c.id === chId)?.bg;   // 챕터 기본 스토리 배경 (삽입 일러스트가 뜨면 그 위에 그림)
-    if (chBg) { ov.classList.add('has-bg'); ov.style.backgroundImage = `url("${chBg}")`; }
     document.body.appendChild(ov);
     let i = 0, carry = null, ended = false;
     const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img'), zoomBtn = ov.querySelector('.oe-story-zoom');
@@ -396,7 +394,6 @@
       <div class="oe-sheet-h">${boss ? `<img class="oe-sheet-boss" src="${ch.boss}" alt="">` : `<span class="oe-sheet-no">${p}</span>`}<div><small>${ch.id}. ${esc(ch.title)}</small><b>Phase ${p}${boss ? ' · BOSS' : ''}${clr ? ' ✔' : ''}</b></div></div>
       <div class="oe-sheet-rw"><span><img src="${IC.gold}" alt="">골드 ${n(GOLD)}</span><span>${piece()}메피스토 조각 ${shardOf(ch, p)}</span></div>
       <div class="oe-sheet-acts">
-        ${tester && can ? `<button type="button" class="oe-btn" data-oe-act="story" data-ch="${ch.id}" data-p="${p}">📖 스토리</button>` : ''}
         <button type="button" class="oe-btn oe-go" data-oe-act="challenge" data-ch="${ch.id}" data-p="${p}" ${can ? '' : 'disabled'}>${can ? '⚔ 도전' : open ? '🔒' : `🔒 ${openLabel(ch)}`}</button>
         ${clr ? `<button type="button" class="oe-btn oe-sweep" data-oe-act="sweep" data-ch="${ch.id}" data-p="${p}"><img src="img/ui/sweep.webp" alt="">소탕</button>` : ''}
       </div></div>`;
