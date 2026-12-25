@@ -11,7 +11,7 @@
 
   // --- 배경 (일러스트 기본 · 영상 교체 가능) ---
   const ART = 'img/open-event/';
-  const BG = { img: ART + 'bg_event_main.webp', video: '' };   // video: 'video/xxx.mp4' 를 넣으면 배경 영상
+  const BG = { img: ART + 'bg_event_main.webp', video: 'video/sp_main_bg.mp4' };   // video: 'video/xxx.mp4' 를 넣으면 배경 영상 (이벤트 메인·상점·보상·미션 배경 루핑)
 
   // --- 데이터 (확정안) ---
   const CHAPTERS = [
@@ -145,9 +145,10 @@
     const ov = document.createElement('div'); ov.className = 'oe-story-ov';
     ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><button type="button" class="story-media-zoom oe-story-zoom" aria-label="크게 보기" hidden>🔍</button><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip" aria-label="건너뛰기"><img src="img/ui/skip.webp" alt="" draggable="false"></button><button type="button" class="oe-story-x" aria-label="나가기"><img src="img/ui/close.webp" alt="" draggable="false"></button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
     document.body.appendChild(ov);
+    setBgm('story');   // 스페셜 스토리 전개 배경음
     let i = 0, carry = null, ended = false;
     const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img'), zoomBtn = ov.querySelector('.oe-story-zoom');
-    const finish = () => { if (ended) return; ended = true; closeZoom(); ov.remove(); removeEventListener('resize', fitMedia); window.visualViewport?.removeEventListener?.('resize', fitMedia); done?.(); };
+    const finish = () => { if (ended) return; ended = true; closeZoom(); ov.remove(); syncBgm(); removeEventListener('resize', fitMedia); window.visualViewport?.removeEventListener?.('resize', fitMedia); done?.(); };
     // 메인 스토리(js/story.js storyMedia)와 같은 방식: 일러스트는 대사 상자 바로 위까지 꽉 채우고, 그 대사 한 줄에서만 표시
     function fitMedia() {
       if (!media.classList.contains('on')) return;
@@ -238,11 +239,13 @@
     // 전투 시작 때 엔진이 로비(#start-screen)를 숨김 → 이벤트에서 시작한 전투는 끝날 때 원래대로 되돌림 (안 그러면 전투 뒤 뒤로가기·홈으로 나가면 검은 화면)
     const lobby = document.getElementById('start-screen'), lobbyWasOn = !!lobby && !lobby.classList.contains('hidden');
     page?.classList.add('oe-under');
+    setBgm(boss ? 'boss' : 'battle');   // 보스 페이즈(P15)는 보스 전투곡, 나머지는 일반 전투곡
     T.startStory({
       chapter: ch.id, me, ai, win: boss ? 'ko' : 'wipe', bossId, kickoff: true, manaPool: ph.mana || 200,
       onEnd: (win, reason) => {
         game?.classList.add('hidden'); page?.classList.remove('oe-under');
         if (lobbyWasOn) lobby.classList.remove('hidden');
+        syncBgm();   // 전투 끝 → 챕터 맵(스토리 전개) 배경음으로
         done(!!win, reason);
       },
     });
@@ -325,17 +328,52 @@
     if (cur) {
       const media = cur.querySelector('.oe-bg-media');
       const vid = media.querySelector('video'), im = media.querySelector('img');
-      if (useVideo) { if (!vid) media.innerHTML = bgVideoHtml(); }
+      cur.classList.toggle('oe-bg-hub', storyHub());
+      if (useVideo) { if (!vid) media.innerHTML = bgVideoHtml(); playBgVideo(media); }
       else if (!im || im.getAttribute('src') !== wantBg) media.innerHTML = `<img src="${wantBg}" alt="">`;
+      syncBgm();
       return;
     }
     const bg = document.createElement('div'); bg.className = 'oe-bg'; bg.setAttribute('aria-hidden', 'true');
+    bg.classList.toggle('oe-bg-hub', storyHub());
     const dots = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i * 0.9) % 9}s;animation-duration:${8 + (i % 5) * 1.6}s"></i>`).join('');
     bg.innerHTML = `<div class="oe-bg-media">${useVideo ? bgVideoHtml() : `<img src="${wantBg}" alt="">`}</div><div class="oe-bg-veil"></div><div class="oe-bg-fx">${dots}</div>`;
     page.insertBefore(bg, page.firstChild);
+    if (useVideo) playBgVideo(bg);
+    syncBgm();
+  }
+  // 모바일 자동재생 정책: muted · playsinline · autoplay · loop 속성에 더해 play() 를 직접 호출 (거부되면 조용히 포스터 유지)
+  function playBgVideo(root) {
+    const v = root.querySelector('video'); if (!v) return;
+    v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    if (v.paused) { try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch {} }
+  }
+
+  // --- 이벤트 BGM 4종 ---
+  // sp_main: 이벤트 메인(챕터 배너)·스페셜 미션·보상·상점 / sp_story: 챕터 맵(SP1~SP3)·스페셜 스토리 전개 / sp_battle: 일반 페이즈 전투 / sp_boss: 보스 페이즈 전투
+  const OE_BGM = { main: 'audio/sp_main.mp3', story: 'audio/sp_story.mp3', battle: 'audio/sp_battle.mp3', boss: 'audio/sp_boss.mp3' };
+  const OE_TRACKS = new Set(Object.values(OE_BGM));
+  let bgmPrev = null, bgmIn = false;
+  function setBgm(key) {
+    const snd = window.VRSound; if (!snd?.setTrack) return;
+    if (!bgmIn) { const cur = snd.track; bgmPrev = cur && !OE_TRACKS.has(cur) ? cur : 'audio/main.mp3'; bgmIn = true; }
+    try { snd.setTrack(OE_BGM[key]); } catch {}
+  }
+  const onMapNow = () => state.tab === 'story' && !!CHAPTERS.find(c => c.id === state.chapter);
+  function syncBgm() {
+    if (window.VRPages?.current !== ROUTE && !bgmIn) return;
+    if (document.querySelector('.oe-story-ov')) return setBgm('story');   // 스토리 전개 중
+    setBgm(onMapNow() ? 'story' : 'main');
+  }
+  function restoreBgm() {
+    if (!bgmIn) return;
+    const snd = window.VRSound, back = bgmPrev || 'audio/main.mp3'; bgmIn = false; bgmPrev = null;
+    if (snd?.track && OE_TRACKS.has(snd.track)) { try { snd.setTrack(back); } catch {} }   // 이미 다른 화면이 자기 BGM 으로 바꿨으면 그대로 둠
   }
   const bgVideoHtml = () => `<video poster="${BG.img}" muted loop playsinline autoplay preload="auto"><source src="${esc(BG.video)}"${/\.webm(\?|$)/i.test(BG.video) ? ' type="video/webm"' : /\.mp4(\?|$)/i.test(BG.video) ? ' type="video/mp4"' : ''}></video>`;
   function unmountBg() {
+    restoreBgm();
     const page = document.getElementById('vr-page'); if (!page) return;
     page.classList.remove('oe-page'); page.querySelector(':scope > .oe-bg')?.remove(); closeSheet();
   }
@@ -374,7 +412,6 @@
         </div>
         <div class="oe-sw-dots">${dots}</div>
         <div class="oe-svc-list">${svc}</div>
-        <button type="button" class="oe-btn oe-replay" data-oe-act="replay">📖 과거 이벤트 스토리 다시보기</button>
       </div>`;
   }
 
