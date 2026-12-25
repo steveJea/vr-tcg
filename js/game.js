@@ -1,4 +1,6 @@
 import {createArcade,arcadePool} from './arcade-core.js';
+// 테섭 전용 체험: ?hidden=10335(장서현) / ?hidden=10334(장서아) 이면 아케이드 히든 카드 확정 합류. 실섭에서는 절대 동작하지 않음.
+function arcadeHiddenForce(){try{if(window.VRCloud?.isStaging!==true)return null;const h=new URLSearchParams(location.search).get('hidden');return h==='10335'||h==='10334'?h:null;}catch{return null;}}
 import {createRtPvp} from './rt-pvp-core.js';
 import {startArcadeVerified,finishArcadeVerified,arcadeUserError} from './arcade-session.js';
 import { fieldCount, GUARD_GRADES, GUARD_SWAP_TURNS, guardOf, levelUpOnce, RULES, calcPower, skillLvPowerMult, skillCountMult, ELEMENTS, elementMultiplier, calcDamage, canSummon, buildDeck, parseCSV, aiSummonOrder, aiPickTarget, recallCost, canRecall, aiShouldRecall, makeUnit, resolveAttack, refillMana, ACTIONS, canAction, doAction, clearBuff, aiWantShuffle, aiWantBuff, aiWantHeal, aiWantFieldHeal, aiPickItem, endTurnXp, ITEMS, canEquip, equip, attackTargets, canTarget, autoTarget, heroLocked, xpToNext, SKILLS, gainXp, setCardPool, canSacrifice, sacrifice, aiPickSacrifice, aiWantAccel, judgeTimeout, JUDGE_LABEL, genderMult, GRADES, GRADE_SHORT, allowedGrades, baseEvade, swapField } from './rules.js';
@@ -222,7 +224,8 @@ async function startGame(story = null, at = null) {
     let arcadeSession=null;
     // 진행 중·시작 중인 아케이드 전투를 다시 시작하면 서버가 그 판을 포기(패배)로 닫은 뒤,
     // 2초 제한에 걸려 영어 'rate limited'가 뜨고, 화면의 승리는 저장되지 않는다.
-    if (!story && !at && window.VRCloud?.user) {
+    const hiddenForce=story||at?null:arcadeHiddenForce();   // 테섭 체험 주소: 서버 검증 없이 연습 전투로 진행 (강제 합류는 서버 엔진이 모름)
+    if (!story && !at && window.VRCloud?.user && !hiddenForce) {
       if (startGame.arcadeBusy || (typeof S !== 'undefined' && S?.arcadeSession && !S.arcadeSettled)) {
         (window.VRGem?.toast || alert)('이미 아케이드 전투가 진행 중이에요.');
         arcLoad?.fail(); return;
@@ -251,7 +254,7 @@ async function startGame(story = null, at = null) {
     const ao = story || at ? ArcadeOpts.DEF : (arcadeSession?.options || ArcadeOpts.load()), grades = story || at ? null : allowedGrades(ao);
     const gPool = grades ? POOL.filter(c => grades.has(c.grade)) : null;
     S = { me: newPlayer('나', first !== 'me', at ? at.me : story?.me, at?.meHp || story?.meHp, fs, grades, !!at), ai: newPlayer(story?.aiName || '적군', first !== 'ai', at ? (at.aiDeck || []) : story?.ai, at?.aiHp || story?.aiHp, fs, grades, !!at), opts: ao, at, tutorial: at?.tutorial || null, maxTurns: story ? (story.rules?.maxTurns || RULES.MAX_TURNS) : (ao.turns || Infinity), first, story, turn: first, turnNo: 0, totalTurns: 0, myTurns: 0, over: false, busy: false, fxSeen: new Set(), mercBought: 0, mercHired: null, mercOffer: [], directLog: story?.seed ? [] : null, log: { dmg: new Map(), total: 0, skills: 0, merc: null, played: new Set(), kills: {}, blocks: {} } };
-    if (!story && !at) { try { const core=createArcade(arcadeSession?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0],arcadeSession?.options || ao,[...POOL,...ARCADE_X]); S=Object.assign(core.state,{arcade:core,arcadeSession,story:null,at:null,busy:false,fxSeen:new Set(),account:arcadeSession?._owner||window.VRCloud?.user?.id||null}); first=S.first; } finally { startGame.arcadeBusy = false; } }
+    if (!story && !at) { try { const core=createArcade(arcadeSession?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0],arcadeSession?.options || ao,[...POOL,...ARCADE_X],hiddenForce); S=Object.assign(core.state,{arcade:core,arcadeSession,story:null,at:null,busy:false,fxSeen:new Set(),account:arcadeSession?._owner||window.VRCloud?.user?.id||null}); first=S.first; } finally { startGame.arcadeBusy = false; } }
     // 아케이드 일반대전(기본 설정)만 기지 보강·필드 회복·용병 고용 가능. 스토리·퀘스트·아케이드 변형 설정은 공격력 강화만
     S.limitedAids = !!story || !ArcadeOpts.isDefault(ao);
     if (!S.arcade) S.mercOffer = S.limitedAids ? [] : at ? (at.mercs || []) : Merc.roll(gPool || POOL, S.me);
