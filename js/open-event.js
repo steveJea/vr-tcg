@@ -451,59 +451,81 @@
       `<button type="button" class="oe-svc oe-svc-${art}" data-oe-tab="${k}"><img class="oe-svc-bg" src="${ART}blood_drop_${art}.webp" alt="" draggable="false"><span>${l}</span></button>`).join('');
     return `<div class="oe-hub">
         <div class="oe-sw" data-idx="${ui.hubIdx}">
-          <div class="oe-sw-track" style="transform:translate3d(0,${-ui.hubIdx * 100}%,0)">${slides}</div>
+          <div class="oe-sw-track">${slides}</div>
         </div>
         <div class="oe-sw-dots">${dots}</div>
         <div class="oe-svc-list">${svc}</div>
       </div>`;
   }
 
-  // 챕터 배너 위아래 스와이프 (터치 · 마우스 드래그 · 휠 · 점 클릭)
+  // 챕터 배너 좌우 스와이프 (터치 가로 스와이프 · 마우스 드래그 · 트랙패드 가로 스크롤 · 휠 · 점 클릭)
+  // 가로 스크롤 + scroll-snap 으로 카드 단위로 멈춤
   function bindSwipe(body) {
     const sw = body.querySelector('.oe-sw'); if (!sw) return;
-    const track = sw.querySelector('.oe-sw-track');
-    const setIdx = (i, animate = true) => {
-      i = Math.min(CHAPTERS.length - 1, Math.max(0, i)); ui.hubIdx = i; sw.dataset.idx = i;
-      track.style.transition = animate ? '' : 'none';
-      track.style.transform = `translate3d(0,${-i * 100}%,0)`;
+    const n = CHAPTERS.length;
+    const slideW = () => sw.clientWidth || 1;
+    const idxNow = () => Math.min(n - 1, Math.max(0, Math.round(sw.scrollLeft / slideW())));
+    const sync = i => {
+      ui.hubIdx = i; sw.dataset.idx = i;
       body.querySelectorAll('[data-oe-dot]').forEach(d => d.classList.toggle('cur', +d.dataset.oeDot === i));
       sw.querySelectorAll('.oe-chb').forEach((b, k) => b.tabIndex = k === i ? 0 : -1);
     };
+    const setIdx = (i, animate = true) => {
+      i = Math.min(n - 1, Math.max(0, i));
+      sw.scrollTo({ left: i * slideW(), behavior: animate ? 'smooth' : 'auto' });
+      sync(i);
+    };
+    // 다시 그릴 때 보고 있던 배너 위치 복원
+    sw.scrollLeft = (ui.hubIdx | 0) * slideW();
+    sync(ui.hubIdx | 0);
     body.querySelectorAll('[data-oe-dot]').forEach(d => d.onclick = () => setIdx(+d.dataset.oeDot));
-    let y0 = 0, t0 = 0, dy = 0, pid = null, moved = false, h = 1;
+
+    let raf = 0;
+    sw.addEventListener('scroll', () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; const i = idxNow(); if (i !== (ui.hubIdx | 0)) sync(i); });
+    }, { passive: true });
+
+    // 마우스 드래그 (터치는 브라우저 기본 가로 스크롤 사용)
+    let x0 = 0, s0 = 0, pid = null, moved = false;
     sw.addEventListener('pointerdown', e => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-      pid = e.pointerId; y0 = e.clientY; t0 = performance.now(); dy = 0; moved = false; h = sw.clientHeight || 1;
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      pid = e.pointerId; x0 = e.clientX; s0 = sw.scrollLeft; moved = false;
     });
     sw.addEventListener('pointermove', e => {
       if (pid !== e.pointerId) return;
-      dy = e.clientY - y0;
-      if (!moved && Math.abs(dy) > 6) { moved = true; try { sw.setPointerCapture(pid); } catch {} sw.classList.add('drag'); }
-      if (!moved) return;
-      const i = ui.hubIdx | 0;
-      let k = dy / h; if ((i === 0 && k > 0) || (i === CHAPTERS.length - 1 && k < 0)) k *= 0.35;   // 끝에서는 저항
-      track.style.transition = 'none';
-      track.style.transform = `translate3d(0,calc(${-i * 100}% + ${k * 100}%),0)`;
+      const dx = e.clientX - x0;
+      if (!moved && Math.abs(dx) > 6) { moved = true; try { sw.setPointerCapture(pid); } catch {} sw.classList.add('drag'); }
+      if (moved) sw.scrollLeft = s0 - dx;
     });
     const end = e => {
       if (pid !== e.pointerId) return;
       pid = null; sw.classList.remove('drag');
       if (!moved) return;
-      const dt = performance.now() - t0, v = Math.abs(dy) / Math.max(1, dt);
-      const go = Math.abs(dy) > h * 0.18 || (Math.abs(dy) > 24 && v > 0.45);
-      setIdx((ui.hubIdx | 0) + (go ? (dy < 0 ? 1 : -1) : 0));
+      setIdx(idxNow());
       sw.dataset.suppress = '1'; setTimeout(() => { delete sw.dataset.suppress; }, 350);
     };
     sw.addEventListener('pointerup', end);
     sw.addEventListener('pointercancel', end);
+    // 터치: 밀어서 넘긴 뒤 따라오는 클릭(챕터 진입) 막기
+    let tx0 = 0, ty0 = 0, tMoved = false;
+    sw.addEventListener('touchstart', e => { const t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; tMoved = false; }, { passive: true });
+    sw.addEventListener('touchmove', e => { const t = e.touches[0]; if (Math.abs(t.clientX - tx0) > 8 || Math.abs(t.clientY - ty0) > 12) tMoved = true; }, { passive: true });
+    sw.addEventListener('touchend', () => { if (tMoved) { sw.dataset.suppress = '1'; setTimeout(() => { delete sw.dataset.suppress; }, 350); } }, { passive: true });
     sw.addEventListener('click', e => { if (sw.dataset.suppress) { e.preventDefault(); e.stopPropagation(); } }, true);
     sw.addEventListener('dragstart', e => e.preventDefault());
-    let wheelLock = 0;
+
+    // 휠 · 트랙패드: 가로 스크롤은 기본 동작, 세로 휠은 좌우 넘김으로
+    let wheelLock = 0, wheelAcc = 0;
     sw.addEventListener('wheel', e => {
-      if (Math.abs(e.deltaY) < 8) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;   // 트랙패드 가로 스크롤은 그대로
+      if (Math.abs(e.deltaY) < 4) return;
       e.preventDefault();
-      const now = performance.now(); if (now - wheelLock < 450) return; wheelLock = now;
-      setIdx((ui.hubIdx | 0) + (e.deltaY > 0 ? 1 : -1));
+      const now = performance.now(); if (now - wheelLock < 450) { wheelAcc = 0; return; }
+      wheelAcc += e.deltaY;
+      if (Math.abs(wheelAcc) < 12) return;
+      wheelLock = now; const dir = wheelAcc > 0 ? 1 : -1; wheelAcc = 0;
+      setIdx(idxNow() + dir);
     }, { passive: false });
   }
 
