@@ -237,11 +237,14 @@
     const me = myParty(ph);
     if (!me.length || !ai.length) { toast('전투 데이터를 불러오지 못했어요'); return done(false); }
     const page = document.getElementById('vr-page'), game = document.getElementById('game');
+    // 전투 시작 때 엔진이 로비(#start-screen)를 숨김 → 이벤트에서 시작한 전투는 끝날 때 원래대로 되돌림 (안 그러면 전투 뒤 뒤로가기·홈으로 나가면 검은 화면)
+    const lobby = document.getElementById('start-screen'), lobbyWasOn = !!lobby && !lobby.classList.contains('hidden');
     page?.classList.add('oe-under');
     T.startStory({
       chapter: ch.id, me, ai, win: boss ? 'ko' : 'wipe', bossId, kickoff: true, manaPool: ph.mana || 200,
       onEnd: (win, reason) => {
         game?.classList.add('hidden'); page?.classList.remove('oe-under');
+        if (lobbyWasOn) lobby.classList.remove('hidden');
         done(!!win, reason);
       },
     });
