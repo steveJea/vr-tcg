@@ -1720,6 +1720,9 @@ export function aiSkillScores(u, { noSave = false } = {}) {
         sc = p.field.some(a => a.hp < a.maxHp * 0.85) && !p.field.some(a => a.st.regen) ? 82 + lowHp * 4 : 0; break;
       case '방어...하겠습니다!':
         sc = n && !p.field.some(a => a.st['방어...하겠습니다!']) ? 78 + p.field.length * 2 : 0; break;
+      // 망령 E 10614 전체 혼란: 기본 디버프 분기는 상대 카드 3장 이상이고 기본 공격으로 처치할 카드가 없을 때만 골라서, 상대 필드가 1~2장이면 스킬이 가능한데도 쓰지 않던 문제 (2026-12-25)
+      case '미래를...알고 싶으신가요? 정말?':
+        sc = n ? 84 + n * 3 : 0; break;
       default:
         if (aiType(s) === '디버프') sc = n >= 3 && !canKill ? 80 + n * 3 : 0;
         else if (aiType(s) === '공격') sc = n || (/본진/.test(s.desc) && heroOk) ? (/적 전체|전체/.test(s.target + s.desc) ? 95 + n * 6 : 100) : 0;
