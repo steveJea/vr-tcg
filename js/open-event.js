@@ -366,8 +366,8 @@
     const dots = CHAPTERS.map((c, i) => { const o = chapterOpen(c), clr = clearedOf(c.id).length >= PHASES;
       const st = !o ? 'closed' : clr ? 'clear' : 'open';
       return `<button type="button" class="oe-sw-dot ${st} ${i === ui.hubIdx ? 'cur' : ''}" data-oe-dot="${i}" aria-label="${c.id}"></button>`; }).join('');
-    const svc = [['mission', '스페셜 미션'], ['attend', '스페셜 보상'], ['shop', '스페셜 상점']].map(([k, l]) =>
-      `<button type="button" class="oe-svc" data-oe-tab="${k}"><img class="oe-svc-bg" src="${ART}blood_drop_mark.webp" alt="" draggable="false"><span>${l}</span></button>`).join('');
+    const svc = [['mission', '스페셜 미션', 'mission'], ['attend', '스페셜 보상', 'reward'], ['shop', '스페셜 상점', 'shop']].map(([k, l, art]) =>
+      `<button type="button" class="oe-svc oe-svc-${art}" data-oe-tab="${k}"><img class="oe-svc-bg" src="${ART}blood_drop_${art}.webp" alt="" draggable="false"><span>${l}</span></button>`).join('');
     return `<div class="oe-hub">
         <div class="oe-sw" data-idx="${ui.hubIdx}">
           <div class="oe-sw-track" style="transform:translate3d(0,${-ui.hubIdx * 100}%,0)">${slides}</div>
