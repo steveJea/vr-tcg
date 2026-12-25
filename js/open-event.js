@@ -306,7 +306,9 @@
     const hideUnder = () => { if (inBattle && battleShown()) page?.classList.add('oe-under'); };
     T.startStory({
       chapter: ch.id, me, ai, win: boss ? 'ko' : 'wipe', bossId, kickoff: true, manaPool: ph.mana || 200,
-      rules: { mustLiveAll: (ph.req || []).map(String) },   // 패배조건 '필수캐 전원 사망': 필수 카드가 모두 쓰러지면 패배
+      rules: { mustLiveAll: (ph.req || []).map(String), maxTurns: 40 },   // 패배조건 '필수캐 전원 사망': 필수 카드가 모두 쓰러지면 패배 · '20턴 over': 전체 40턴(내 20턴)
+      first: 'me',   // 시트 선공: 아군
+      mustSummon: (ph.req || []).map(String), mustSummonBy: ph.summonBy || 3,   // 패배조건 'N턴 내 필수캐 미출전': 필수 카드를 N턴(기본 3, SP2 P4·P5 는 2) 안에 소환하지 않으면 패배
       onEnd: (win, reason) => {
         inBattle = false;
         game?.classList.add('hidden'); page?.classList.remove('oe-under');

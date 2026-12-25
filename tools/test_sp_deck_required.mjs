@@ -57,7 +57,7 @@ ok(run(s).calls[0]?.[1] === 'wipe', '규칙 자체가 없는 스토리 전투: �
 s = mk([], { field: [C('b')], hand: [H('a')] }); s.mustLiveDown = '누군가';
 ok(run(s).calls[0]?.[1] === 'mustlive', '기존 mustLive 패배 유지');
 
-ok(/rules: \{ mustLiveAll: \(ph\.req \|\| \[\]\)\.map\(String\) \}/.test(oe), '스페셜 전투 시작 때 필수 카드 목록을 mustLiveAll 로 넘김');
+ok(/rules: \{ mustLiveAll: \(ph\.req \|\| \[\]\)\.map\(String\)[,}]/.test(oe), '스페셜 전투 시작 때 필수 카드 목록을 mustLiveAll 로 넘김');
 
 // ---- 1번: 출전 고르기 (open-event.js) ----
 ok(/chooseParty\(ch, p, ph, picked => runBattle/.test(oe), '도전 → 출전 고르기 → 전투 순서');
