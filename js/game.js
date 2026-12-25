@@ -2194,6 +2194,10 @@ async function castSkill(who, u, s, force = false) {
   if (S?.view) { if (who === 'me' && S.view.ask && skillState(u, s).ok) S.view.ask({ k: 'skill', i: S.view.A0.indexOf(u), s: s.name }); return; }   // PvP·전쟁 화면: 엔진에 입력만 넘김
   const p = S[who];
   if (S.over || !p.field.includes(u) || !(force || skillState(u, s).ok)) return;
+  // 스킬은 연출(MR 스킬 영상·컷인)이 끝난 뒤에 실제로 적용된다. 그 사이 같은 카드의 스킬 버튼이 다시 눌리면
+  // 아직 행동 전(canAttack)이라 한 번 더 기록되고, 서버 재계산은 두 번째 스킬을 행동 완료/전투 종료 뒤 행동으로 보고
+  // '전투 기록이 맞지 않아요'로 거부한다 (챕터0 0-3 [각성] 임유리 스킬 연타). 진행 중인 행동이 있으면 새 스킬 입력은 무시.
+  if (who === 'me' && !force && (S.busy || S.turn !== 'me')) return;
   if (who === 'me' && !force) noteAct('skill', { i: p.field.indexOf(u), s: s.name });
   if (who === 'me') S.undo = null;
   const prevBusy = S.busy; S.busy = true; selected = null; if (who === 'me') { S.awakenPause = false; S.meActed = true; }
