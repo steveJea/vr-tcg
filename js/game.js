@@ -3086,6 +3086,13 @@ $('voice-vol').onclick = e => e.stopPropagation();
 $('main-voice')?.addEventListener('click', e => { e.stopPropagation(); $('voice-toggle').click(); });
 $('main-voice-vol')?.addEventListener('input', e => { voiceVol = (+e.target.value || 0) / 100; localStorage.setItem(VOICE_VOL_KEY, String(voiceVol)); if (voiceCur) voiceCur.volume = voiceVol; window.VRAnnouncer?.setVolume?.(voiceVol); renderVoiceBtn(); });
 document.querySelectorAll('[data-voice-lang]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); window.VRVoice?.setLang?.(b.dataset.voiceLang); renderVoiceLang(); }));
+// 게임설정 → 설정 → 아나운서 (남성 / 여성). localStorage vrTcgAnnouncerVoice. 바꾸면 바로 저장하고 확인용 멘트 1회 (보이스 켜짐일 때만)
+function renderAnnGender() {
+  const cur = window.VRAnnouncer?.gender || 'male';
+  document.querySelectorAll('[data-ann-gender]').forEach(b => { const on = b.dataset.annGender === cur; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+}
+document.querySelectorAll('[data-ann-gender]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const A = window.VRAnnouncer; if (!A?.setGender) return; const prev = A.gender; A.setGender(b.dataset.annGender); renderAnnGender(); if (A.gender !== prev) A.preview?.(); }));
+renderAnnGender();
 renderVoiceBtn();
 $('fx-skip').onclick = e => { e.stopPropagation(); if (TUT_LOCK('skip')) return; skipFx = !skipFx; localStorage.setItem(SKIP_KEY, skipFx ? '1' : '0'); if (S?.busy) fastForward = true; renderSkipBtn(); };
 // 연출 중 화면을 누르면 현재 연출 빨리 감기
