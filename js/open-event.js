@@ -146,9 +146,9 @@
     ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><button type="button" class="story-media-zoom oe-story-zoom" aria-label="크게 보기" hidden>🔍</button><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip" aria-label="건너뛰기"><img src="img/ui/skip.webp" alt="" draggable="false"></button><button type="button" class="oe-story-x" aria-label="나가기"><img src="img/ui/close.webp" alt="" draggable="false"></button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
     document.body.appendChild(ov);
     setBgm('story');   // 스페셜 스토리 전개 배경음
-    let i = 0, carry = null, ended = false;
+    let i = 0, carry = null, ended = false, fin = false;
     const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img'), zoomBtn = ov.querySelector('.oe-story-zoom');
-    const finish = () => { if (ended) return; ended = true; closeZoom(); ov.remove(); syncBgm(); removeEventListener('resize', fitMedia); window.visualViewport?.removeEventListener?.('resize', fitMedia); done?.(); };
+    const finish = () => { if (ended) return; ended = true; closeZoom(); ov.remove(); syncBgm(); removeEventListener('resize', fitMedia); window.visualViewport?.removeEventListener?.('resize', fitMedia); done?.(fin); };
     // 메인 스토리(js/story.js storyMedia)와 같은 방식: 일러스트는 대사 상자 바로 위까지 꽉 채우고, 그 대사 한 줄에서만 표시
     function fitMedia() {
       if (!media.classList.contains('on')) return;
@@ -177,7 +177,7 @@
     const step = () => {
       // 글 없는 이미지 줄은 바로 다음 대사 한 줄에 붙임 (메인 스토리와 동일)
       while (i < lines.length && lines[i].image && !String(lines[i].text || '').trim()) { carry = lines[i].image; i++; }
-      if (i >= lines.length) return finish();
+      if (i >= lines.length) { fin = true; return finish(); }
       const L = lines[i];
       const cur = L.image || carry; carry = null;   // 이미지가 지정된 그 줄에서만 표시, 다음 줄은 챕터 배경 + 초상화로 복귀
       if (cur) {
@@ -204,6 +204,15 @@
     ov.querySelector('#oe-dlg').onclick = e => { if (e.target.closest('.oe-story-skip')) i = lines.length; else if (e.target.closest('.oe-story-x')) return finish(); else i++; step(); };
     step();
   }
+
+  // --- 챕터 엔딩 영상 (YouTube): 시트 '멀티미디어' 칸의 챕터 끝 링크 → 챕터 데이터 endingVideo. 메인 스토리 엔딩 영상과 같은 재생기(VRStory.endingVideo) ---
+  const endingIdOf = chId => { const id = String(SPD()[chId]?.endingVideo || '').trim(); return /^[\w-]{6,20}$/.test(id) ? id : ''; };
+  function playEnding(chId) {
+    const id = endingIdOf(chId);
+    if (!id || typeof window.VRStory?.endingVideo !== 'function') return Promise.resolve(false);
+    return Promise.resolve(window.VRStory.endingVideo({ endingVideo: id })).catch(() => false);
+  }
+  const chapterDone = chId => clearedOf(chId).length >= PHASES;
 
   // --- 전투 ---
   const LV_RATE = { 'NORMAL': 0.01, 'RARE': 0.02, 'HIGH RARE': 0.03, 'SUPER RARE': 0.04, 'ULTRA RARE': 0.05, 'MYTHIC RARE': 0.06, 'LEGENDARY RARE': 0.05 };
@@ -285,12 +294,12 @@
   }
 
   // --- 결과 창 ---
-  function resultPop(ch, p, win, gained, replay) {
+  function resultPop(ch, p, win, gained, replay, endVid) {
     const s = document.createElement('div'); s.className = 'oe-sheet-bg oe-result-bg';
     s.innerHTML = '<div class="oe-sheet oe-result" role="dialog"><div class="oe-res-big ' + (win ? 'win' : 'lose') + '">' + (win ? 'VICTORY' : 'DEFEAT') + '</div><div class="oe-sheet-h"><div><small>' + ch.id + '. ' + esc(ch.title) + '</small><b>Phase ' + p + (p === PHASES ? ' · BOSS' : '') + '</b></div></div>'
       + (win && gained ? '<div class="oe-sheet-rw"><span>' + piece() + '메피스토 조각 +' + gained + '</span></div>' : '')
-      + '<div class="oe-sheet-acts">' + (win ? '' : '<button type="button" class="oe-btn oe-go" data-r="retry">⚔ 다시 도전</button>') + '<button type="button" class="oe-btn" data-r="map">확인</button></div></div>';
-    s.onclick = e => { const b = e.target.closest('[data-r]'); if (!b && e.target !== s) return; s.remove(); if (b?.dataset.r === 'retry') replay(); else { redraw(); } };
+      + '<div class="oe-sheet-acts">' + (win ? '' : '<button type="button" class="oe-btn oe-go" data-r="retry">⚔ 다시 도전</button>') + (endVid ? '<button type="button" class="oe-btn oe-go oe-endvid" data-r="endvid">🎬 엔딩 보기</button>' : '') + '<button type="button" class="oe-btn" data-r="map">확인</button></div></div>';
+    s.onclick = e => { const b = e.target.closest('[data-r]'); if (!b && e.target !== s) return; if (b?.dataset.r === 'endvid') { playEnding(ch.id); return; } s.remove(); if (b?.dataset.r === 'retry') replay(); else { redraw(); } };
     document.body.appendChild(s);
   }
 
@@ -311,15 +320,16 @@
       if (intro.length) { t.intro[ch.id] = 1; tsSave(); }
       chooseParty(ch, p, ph, picked => runBattle(ch, p, ph, (win) => {
         if (!win) return resultPop(ch, p, false, 0, () => testChallenge(ch, p));
+        const firstClear = !tCleared(ch.id).includes(p);
         const gained = markClear(ch, p);
-        playStory(ph.post || [], () => resultPop(ch, p, true, gained));
+        playStory(ph.post || [], seen => resultPop(ch, p, true, gained, null, !!(seen && firstClear && p === PHASES && endingIdOf(ch.id))));
       }, picked));
     });
   }
   function testStoryOnly(ch, p) {
     const d = SPD()[ch.id], ph = d?.phases?.[p - 1]; closeSheet();
     if (!ph) { toast('스토리 데이터를 불러오지 못했어요'); return; }
-    playStory([...(p === 1 ? d.intro || [] : []), ...(ph.pre || []), ...(ph.post || [])], () => redraw());
+    playStory([...(p === 1 ? d.intro || [] : []), ...(ph.pre || []), ...(ph.post || [])], seen => { if (seen && p === PHASES && endingIdOf(ch.id)) playEnding(ch.id).then(() => redraw()); else redraw(); });
   }
   function testSweep(ch, p) {
     const t = ts(); if (!tCleared(ch.id).includes(p)) return;
@@ -512,7 +522,7 @@
       const inner = boss ? `<img class="oe-nd-boss" src="${ch.boss}" alt=""><img class="oe-nd-crown" src="img/ui/crown_yellow.webp" alt="">` : clr ? '✔' : st === 'lock' ? '🔒' : p;
       return `<button type="button" class="oe-nd ${st} ${boss ? 'boss' : ''}" data-oe-node="${p}" style="left:${pt.x}%;top:${pt.y}px" aria-label="Phase ${p}${boss ? ' 보스' : ''}">
         <span class="oe-nd-dot">${inner}</span><span class="oe-nd-lb">${boss ? 'BOSS' : `P${p}`}</span>${boss ? '<em class="oe-nd-bb">BOSS</em>' : ''}</button>`; }).join('');
-    return `<div class="oe-map-top"><button type="button" class="oe-btn oe-back" data-oe-back>← 챕터 목록</button><b>${ch.id}. ${esc(ch.title)}</b>${open ? '' : `<small>🔒 ${openLabel(ch)}</small>`}</div>
+    return `<div class="oe-map-top"><button type="button" class="oe-btn oe-back" data-oe-back>← 챕터 목록</button><b>${ch.id}. ${esc(ch.title)}</b>${chapterDone(ch.id) && endingIdOf(ch.id) ? `<button type="button" class="oe-btn oe-endvid" data-oe-endvid="${ch.id}" title="엔딩 영상 다시 보기">🎬 엔딩</button>` : ''}${open ? '' : `<small>🔒 ${openLabel(ch)}</small>`}</div>
       <div class="oe-map" style="height:${H}px">
         <svg class="oe-map-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="oe-map-road"/><path d="${path}" class="oe-map-line"/></svg>
         ${nodes}
@@ -612,6 +622,7 @@
     body.querySelectorAll('[data-oe-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.oeTab; if (state.tab === 'story') state.chapter = null; render(body); body.scrollTop = 0; });
     body.querySelectorAll('[data-oe-ch]').forEach(b => b.onclick = () => { state.chapter = b.dataset.oeCh; render(body); body.scrollTop = 0; });
     body.querySelectorAll('[data-oe-back]').forEach(b => b.onclick = () => { state.chapter = null; render(body); body.scrollTop = 0; });
+    body.querySelectorAll('[data-oe-endvid]').forEach(b => b.onclick = () => playEnding(b.dataset.oeEndvid));
     body.querySelectorAll('[data-oe-node]').forEach(b => b.onclick = () => { const ch = CHAPTERS.find(c => c.id === state.chapter); if (ch) openSheet(ch, +b.dataset.oeNode); });
     body.querySelectorAll('[data-oe-day]').forEach(b => b.onclick = () => { state.missionDay = +b.dataset.oeDay; redraw(); });
     body.querySelectorAll('[data-oe-act]').forEach(b => b.onclick = () => isTester() ? testAct(b) : pending());   // 서버 RPC·스토리 본문 연결 전
