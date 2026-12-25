@@ -2114,7 +2114,7 @@ function passiveCutIn(u, name) {
   if (S.fxSeen.has(key)) return;
   const s = u.sk?.find(x => x.name === name);
   // MR 카드 패시브: 첫 발동 때 영상 (data/fx/mr/<id>_<n>.mp4). 없거나 실패하면 기존 패시브 컷인
-  if (!FX_OFF() && (u.base || u.card).grade === 'MYTHIC RARE' && s) {
+  if (!FX_OFF() && mrVideoGrade(u) && s) {
     S.fxSeen.add(key); const st = S;
     mrVideo(u, s).then(ok => { if (!ok && S === st && !SWEEPING() && !S.view?.skip) passiveCutInPlain(u, name, s); }).catch(() => {});
     return;
@@ -2146,15 +2146,22 @@ function mrVideo(u, s) {
   vidGate = job.then(() => {}, () => {});
   return job;
 }
+// 2026-12-25: 형님이 새로 준 3:4 세로 스킬 영상(544×720)이 있는 MR·LR 카드. 이 카드들은 모든 전투 모드(스토리·스페셜·탑·대전·아케이드)에서
+// 스킬을 쓸 때마다 정지 이미지 컷인 없이 항상 해당 스킬 영상을 재생 (영상 로드 실패 때만 기존 컷인으로 안전 폴백)
+const MR_SKILL_MOVIE_ALWAYS = new Set(['10060', '10062', '10311', '10326', '10334', '10335', '10546']);
+const mrVideoGrade = u => ['MYTHIC RARE', 'LEGENDARY RARE'].includes((u.base || u.card).grade);
+const mrSkillMovieAlways = u => MR_SKILL_MOVIE_ALWAYS.has(String(u.card.id)) || (u.base ? MR_SKILL_MOVIE_ALWAYS.has(String(u.base.id)) : false);
 function playMrVideo(u, s) {
-  if (FX_OFF() || (u.base || u.card).grade !== 'MYTHIC RARE') return Promise.resolve(false);
+  if (FX_OFF() || !mrVideoGrade(u)) return Promise.resolve(false);
+  const always = mrSkillMovieAlways(u);
   // 스토리 전투에서는 모든 MR 카드의 스킬·패시브 영상을 끄고 기존 이미지 컷인 (형님 2026-12-16). 탑(quest)·대전 뷰(view)·아케이드는 영상 유지
-  if (S?.story && !S.story.quest && !S.story.view) return Promise.resolve(false);
+  // → 2026-12-25 형님 요청: 새 3:4 영상이 있는 MR·LR 은 스토리(챕터 0 포함)·스페셜 전투에서도 영상 재생
+  if (!always && S?.story && !S.story.quest && !S.story.view) return Promise.resolve(false);
   const i = skillsOf(u.card.id).findIndex(x => x.name === s.name); if (i < 0) return Promise.resolve(false);
-  const seen = (u.mrVid ||= new Set()); if (seen.has(i)) return Promise.resolve(false);
-  seen.add(i);
+  if (!always) { const seen = (u.mrVid ||= new Set()); if (seen.has(i)) return Promise.resolve(false);
+  seen.add(i); }
   return new Promise(res => {
-    const ov = document.createElement('div'); ov.className = 'mr-vid'; ov.setAttribute('role', 'button'); ov.setAttribute('aria-label', '탭하여 넘기기');
+    const ov = document.createElement('div'); ov.className = always ? 'mr-vid mr-vid-portrait' : 'mr-vid'; ov.setAttribute('role', 'button'); ov.setAttribute('aria-label', '탭하여 넘기기');
     const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
     ov.innerHTML = `<div class="mr-vid-cap"><b>${escHtml(s.name)}</b></div><div class="mr-vid-skip">탭하여 넘기기</div>`; ov.prepend(v);
     let done = false, shown = false, t0, t1;
