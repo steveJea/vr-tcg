@@ -70,4 +70,20 @@ for (const id of MUST) { const n = Object.values(total[id]?.casts || {}).reduce(
   for (const s of u.sk) if (!names.has(s.name)) { bad++; console.log("FAIL 10599", s.name, "AI 후보 아님"); }
 }
 console.log(bad ? `FAILED ${bad}` : "SP NPC AI skills OK");
-process.exit(bad ? 1 : 0);
+
+// 망령 E 10614 전체 혼란: 상대 필드가 1~2장이어도, 기본 공격으로 처치할 카드가 있어도 AI 후보가 되어야 한다 (상대 필드 0장이면 제외)
+{
+  let bad2 = 0;
+  for (const n of [1, 2, 3, 5]) for (const low of [false, true]) {
+    const A = { name: "ai", field: [], hand: [], deck: [], hp: 1500, maxHp: 1500, noBase: true }, B = { name: "me", field: [], hand: [], deck: [], hp: 1000, maxHp: 1000, noBase: true };
+    S.initPlayers(A, B, A); S.TURN.p = A;
+    const u = S.placeUnit(A, C("10614"), RU.makeUnit); u.level = 5; u.mp = 999; u.canAttack = true;
+    const ts = ["10599", "10439", "10127", "10058", "10367"].slice(0, n).map(x => S.placeUnit(B, C(x), RU.makeUnit));
+    if (low) ts[0].hp = 1;
+    const ok = S.aiSkillScores(u, { noSave: true }).some(([s]) => s.name === "미래를...알고 싶으신가요? 정말?");
+    if (!ok) { bad2++; console.log("FAIL 10614 상대", n, low ? "처치 가능 카드 있음" : "", "AI 후보 아님"); }
+  }
+  console.log(bad2 ? `FAILED 망령 E ${bad2}` : "망령 E AI skill OK");
+  if (bad || bad2) process.exit(1);
+}
+
