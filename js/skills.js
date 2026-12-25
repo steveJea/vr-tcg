@@ -1705,6 +1705,21 @@ export function aiSkillScores(u, { noSave = false } = {}) {
       case '밤에도 활기찬 우리는 승리합니다!': sc = lowHp >= 2 ? 88 + lowHp * 4 : 0; break;
       case '모두들 힘내주세요.': case '모두들 집중해주세요.': sc = n ? 90 + n * 4 + lowHp * 3 : 0; break;
       case '이게 말이 되는 겁니까?': case '이건 수지타산이 안 맞는데요?': sc = n && !isRaid(f) ? 80 + n * 4 : 0; break;
+      // 오픈 이벤트(파우스트) NPC 10599~10616: 버프·회복·도발 스킬은 기본 분기(공격·디버프만)에 점수가 없어 적 AI가 한 번도 쓰지 않던 문제 (2026-12-25)
+      case '저는 고통에 익숙해요. 그래도 아프네요.': case '허공을 가르는 기분이죠?':
+        sc = n && !u.st.taunt && (p.field.length >= 2 || u.hp < u.maxHp * 0.8) ? 76 + n * 2 : 0; break;   // 도발
+      case '제발 평온하길 바라고 있어요.':
+        sc = p.field.length >= 2 && !p.field.some(a => a.st['제발 평온하길 바라고 있어요.']) ? 82 + p.field.length * 3 : 0; break;
+      case '저는 죽고 싶지 않아요...제발':
+        sc = lowHp >= 1 && !p.field.some(a => a.st.endure) ? 86 + lowHp * 4 : 0; break;
+      case '우리...같이 놀아볼랭?': case '더 이상 봉인될 수 없습니다.':
+        sc = n && !u.st[s.name] ? 74 + n * 2 : 0; break;
+      case '더 이상 간과할 수 없습니다.':
+        sc = !p.noBase && p.hp < (p.maxHp || RULES.HERO_HP) * 0.9 ? 88 : 0; break;
+      case '어둠의 그림자는 우리의 자양분이에요':
+        sc = p.field.some(a => a.hp < a.maxHp * 0.85) && !p.field.some(a => a.st.regen) ? 82 + lowHp * 4 : 0; break;
+      case '방어...하겠습니다!':
+        sc = n && !p.field.some(a => a.st['방어...하겠습니다!']) ? 78 + p.field.length * 2 : 0; break;
       default:
         if (aiType(s) === '디버프') sc = n >= 3 && !canKill ? 80 + n * 3 : 0;
         else if (aiType(s) === '공격') sc = n || (/본진/.test(s.desc) && heroOk) ? (/적 전체|전체/.test(s.target + s.desc) ? 95 + n * 6 : 100) : 0;
