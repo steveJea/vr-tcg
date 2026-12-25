@@ -1063,7 +1063,9 @@ window.STORY_DATA.portraits = { '문지예': 'mun_jiye', '문지아': 'mun_jia',
   // 12/24 그림순이: 그랜드 오픈 이벤트 「파우스트」 3순위 부모님 2명 · 4순위 조연 7명 6표정 (형님 승인)
   // 부모님은 기존 챕터의 '아버지'·'어머니'·'아빠'·'엄마'와 겹치지 않게 '하지혜 아버지/어머니'로만 등록 (이벤트 챕터에서 '아버지'/'어머니'로 부를 때는 chapterPortraits 에 매핑)
   '하지혜 아버지': 'ha_father', '하지혜 어머니': 'ha_mother',
-  '서민아': 'seo_mina', '신시은': 'shin_sieun', '오채원': 'oh_chaewon', '복광훈': 'bok_gwanghun', '복광준': 'bok_gwangjun', '김재섭': 'kim_jaeseop', '고병헌': 'go_byeongheon' };
+  '서민아': 'seo_mina', '신시은': 'shin_sieun', '오채원': 'oh_chaewon', '복광훈': 'bok_gwanghun', '복광준': 'bok_gwangjun', '김재섭': 'kim_jaeseop', '고병헌': 'go_byeongheon',
+  // 12/25 그림순이: 그랜드 오픈 이벤트 「파우스트」 SP1~3 누락 일반 카드 6명 6표정 (형님 승인)
+  '가윤우': 'ga_yunwoo', '강세연': 'gang_seyeon', '성재수': 'seong_jaesu', '안호선': 'an_hoseon', '예유나': 'ye_yuna', '오한음': 'oh_haneum' };
 window.STORY_DATA.exprSlug = { '기본': 'base', '보통': 'base', '화남': 'angry', '분노': 'angry', '웃음': 'smile', '슬픔': 'sad', '놀람': 'surprised', '장난': 'playful',
   base: 'base', normal: 'base', angry: 'angry', smile: 'smile', sad: 'sad', surprised: 'surprised', playful: 'playful',
   '미침': 'crazy', '싸늘': 'cold', '우울': 'sad', crazy: 'crazy', cold: 'cold',
