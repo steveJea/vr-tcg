@@ -83,14 +83,14 @@
     missions: {},         // { 일차: [{ done, claimed }, ...] }
     missionClaimed: {},
   };
-  const ui = { host: null, sheet: null };
+  const ui = { host: null, sheet: null, hubIdx: 0 };
 
   function toast(t) {
     try { if (window.VRGem?.toast) return window.VRGem.toast(t); } catch {}
     const el = document.createElement('div'); el.className = 'gem-toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600);
   }
   const pending = () => toast('오픈 이벤트 준비 중이에요');
-  const piece = (cls = '') => `<i class="oe-piece ${cls}" aria-hidden="true"></i>`;
+  const piece = (cls = '') => `<img class="oe-piece ${cls}" src="img/ui/cur_mephisto_shard.webp" alt="" aria-hidden="true" draggable="false">`;
   const chapterOpen = ch => isTester() || state.day > ch.openDay;
   const clearedOf = id => Array.isArray(state.cleared?.[id]) ? state.cleared[id] : [];
 
@@ -143,7 +143,7 @@
     lines = (lines || []).filter(l => l && (String(l.text || '').trim() || l.image));
     if (!lines.length) return done?.();
     const ov = document.createElement('div'); ov.className = 'oe-story-ov';
-    ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><button type="button" class="story-media-zoom oe-story-zoom" aria-label="크게 보기" hidden>🔍</button><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip">건너뛰기 ⏭</button><button type="button" class="oe-story-x" aria-label="나가기">✕</button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
+    ov.innerHTML = '<div class="oe-story-media"><img alt=""></div><button type="button" class="story-media-zoom oe-story-zoom" aria-label="크게 보기" hidden>🔍</button><div class="story-dlg" id="oe-dlg"><button type="button" class="story-dlg-skip oe-story-skip" aria-label="건너뛰기"><img src="img/ui/skip.webp" alt="" draggable="false"></button><button type="button" class="oe-story-x" aria-label="나가기"><img src="img/ui/close.webp" alt="" draggable="false"></button><div class="story-dlg-stage"></div><div class="story-dlg-box"><div class="story-dlg-name" hidden></div><div class="story-dlg-text"></div><div class="story-dlg-next"></div></div></div>';
     document.body.appendChild(ov);
     let i = 0, carry = null, ended = false;
     const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img'), zoomBtn = ov.querySelector('.oe-story-zoom');
@@ -318,17 +318,23 @@
   function mountBg() {
     const page = document.getElementById('vr-page'); if (!page) return;
     page.classList.add('oe-page');
-    const wantBg = (state.tab === 'story' && CHAPTERS.find(c => c.id === state.chapter)?.bg) || BG.img;   // 챕터 세로 맵이면 그 챕터 배경, 나머지는 이벤트 메인 배경
+    const onMap = state.tab === 'story' && !!CHAPTERS.find(c => c.id === state.chapter);
+    const wantBg = onMap ? CHAPTERS.find(c => c.id === state.chapter).bg : BG.img;   // 챕터 세로 맵이면 그 챕터 배경, 나머지는 이벤트 메인 배경
+    const useVideo = !!BG.video && !onMap;   // BG.video 에 경로를 넣으면 이벤트 메인 배경만 루핑 영상
     const cur = page.querySelector(':scope > .oe-bg');
-    if (cur) { const im = cur.querySelector('.oe-bg-media img'); if (im && im.getAttribute('src') !== wantBg) im.src = wantBg; return; }
+    if (cur) {
+      const media = cur.querySelector('.oe-bg-media');
+      const vid = media.querySelector('video'), im = media.querySelector('img');
+      if (useVideo) { if (!vid) media.innerHTML = bgVideoHtml(); }
+      else if (!im || im.getAttribute('src') !== wantBg) media.innerHTML = `<img src="${wantBg}" alt="">`;
+      return;
+    }
     const bg = document.createElement('div'); bg.className = 'oe-bg'; bg.setAttribute('aria-hidden', 'true');
-    const media = BG.video
-      ? `<video src="${BG.video}" poster="${BG.img}" muted loop playsinline autoplay></video>`
-      : `<img src="${wantBg}" alt="">`;
     const dots = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${(i * 0.9) % 9}s;animation-duration:${8 + (i % 5) * 1.6}s"></i>`).join('');
-    bg.innerHTML = `<div class="oe-bg-media">${media}</div><div class="oe-bg-veil"></div><div class="oe-bg-fx">${dots}</div>`;
+    bg.innerHTML = `<div class="oe-bg-media">${useVideo ? bgVideoHtml() : `<img src="${wantBg}" alt="">`}</div><div class="oe-bg-veil"></div><div class="oe-bg-fx">${dots}</div>`;
     page.insertBefore(bg, page.firstChild);
   }
+  const bgVideoHtml = () => `<video poster="${BG.img}" muted loop playsinline autoplay preload="auto"><source src="${esc(BG.video)}"${/\.webm(\?|$)/i.test(BG.video) ? ' type="video/webm"' : /\.mp4(\?|$)/i.test(BG.video) ? ' type="video/mp4"' : ''}></video>`;
   function unmountBg() {
     const page = document.getElementById('vr-page'); if (!page) return;
     page.classList.remove('oe-page'); page.querySelector(':scope > .oe-bg')?.remove(); closeSheet();
@@ -336,26 +342,89 @@
 
   // --- 머리 ---
   const TABS = [['story', '스페셜 스토리'], ['shop', '스페셜 상점'], ['attend', '스페셜 보상'], ['mission', '스페셜 미션']];
+  const storyHub = () => state.tab === 'story' && !CHAPTERS.find(c => c.id === state.chapter);
   function headHtml() {
+    if (storyHub()) return `<div class="oe-logo"><img src="${ART}faust_logo.webp" alt="파우스트" draggable="false"></div>`;
     return `<div class="oe-hero"><img class="oe-hero-art" src="img/story/portraits/mephisto_base.webp" alt=""><div class="oe-hero-t"><small>어비스게이트 그랜드 오픈 이벤트</small><b>파우스트</b></div><span class="oe-hero-d">45일</span></div>
       <div class="oe-tabs" role="tablist">${TABS.map(([k, l]) => `<button type="button" role="tab" class="oe-tab ${state.tab === k ? 'on' : ''}" data-oe-tab="${k}" aria-selected="${state.tab === k}"><span>${l}</span></button>`).join('')}</div>`;
   }
 
   // --- 1. 스페셜 스토리 · 1단계: 챕터 배너 ---
   function chapterListHtml() {
-    const list = CHAPTERS.map(c => { const o = chapterOpen(c), d = clearedOf(c.id).length;
-      return `<div class="oe-chb-wrap">
-        <button type="button" class="oe-chb ${o ? '' : 'locked'}" data-oe-ch="${c.id}" aria-label="${c.id}. ${esc(c.title)}">
-          <img class="oe-chb-art" src="${c.art}" alt="" style="object-position:${c.pos}" loading="lazy">
+    ui.hubIdx = Math.min(CHAPTERS.length - 1, Math.max(0, ui.hubIdx | 0));
+    const slides = CHAPTERS.map((c, i) => { const o = chapterOpen(c), d = clearedOf(c.id).length;
+      return `<div class="oe-sw-slide" data-i="${i}">
+        <button type="button" class="oe-chb ${o ? '' : 'locked'}" data-oe-ch="${c.id}" aria-label="${c.id}. ${esc(c.title)}" tabindex="${i === ui.hubIdx ? 0 : -1}">
+          <img class="oe-chb-art" src="${c.art}" alt="" style="object-position:${c.pos}" draggable="false">
           <span class="oe-chb-shade"></span>
           <span class="oe-chb-tag">${c.id}</span>
-          <span class="oe-chb-t"><b>${esc(c.title)}</b><small>${o ? `진행 ${d}/${PHASES}` : '🔒 잠김'}</small></span>
+          <span class="oe-chb-t"><b>${esc(c.title)}</b><small>${o ? `진행 ${d}/${PHASES}` : `🔒 ${openLabel(c)}`}</small></span>
           <span class="oe-chb-go">${o ? '›' : '🔒'}</span>
         </button>
-        <div class="oe-chb-open ${o ? 'on' : ''}">${o ? '✦ ' : ''}${openLabel(c)}</div>
       </div>`; }).join('');
-    return `<div class="oe-chbs">${list}</div>
-      <button type="button" class="oe-btn oe-replay" data-oe-act="replay">📖 과거 이벤트 스토리 다시보기</button>`;
+    // 점: 미오픈 회색 · 오픈·클리어 녹색 · 오픈·미클리어 붉은색
+    const dots = CHAPTERS.map((c, i) => { const o = chapterOpen(c), clr = clearedOf(c.id).length >= PHASES;
+      const st = !o ? 'closed' : clr ? 'clear' : 'open';
+      return `<button type="button" class="oe-sw-dot ${st} ${i === ui.hubIdx ? 'cur' : ''}" data-oe-dot="${i}" aria-label="${c.id}"></button>`; }).join('');
+    const svc = [['mission', '스페셜 미션'], ['attend', '스페셜 보상'], ['shop', '스페셜 상점']].map(([k, l]) =>
+      `<button type="button" class="oe-svc" data-oe-tab="${k}"><img class="oe-svc-bg" src="${ART}blood_drop_mark.webp" alt="" draggable="false"><span>${l}</span></button>`).join('');
+    return `<div class="oe-hub">
+        <div class="oe-sw" data-idx="${ui.hubIdx}">
+          <div class="oe-sw-track" style="transform:translate3d(0,${-ui.hubIdx * 100}%,0)">${slides}</div>
+        </div>
+        <div class="oe-sw-dots">${dots}</div>
+        <div class="oe-svc-list">${svc}</div>
+        <button type="button" class="oe-btn oe-replay" data-oe-act="replay">📖 과거 이벤트 스토리 다시보기</button>
+      </div>`;
+  }
+
+  // 챕터 배너 위아래 스와이프 (터치 · 마우스 드래그 · 휠 · 점 클릭)
+  function bindSwipe(body) {
+    const sw = body.querySelector('.oe-sw'); if (!sw) return;
+    const track = sw.querySelector('.oe-sw-track');
+    const setIdx = (i, animate = true) => {
+      i = Math.min(CHAPTERS.length - 1, Math.max(0, i)); ui.hubIdx = i; sw.dataset.idx = i;
+      track.style.transition = animate ? '' : 'none';
+      track.style.transform = `translate3d(0,${-i * 100}%,0)`;
+      body.querySelectorAll('[data-oe-dot]').forEach(d => d.classList.toggle('cur', +d.dataset.oeDot === i));
+      sw.querySelectorAll('.oe-chb').forEach((b, k) => b.tabIndex = k === i ? 0 : -1);
+    };
+    body.querySelectorAll('[data-oe-dot]').forEach(d => d.onclick = () => setIdx(+d.dataset.oeDot));
+    let y0 = 0, t0 = 0, dy = 0, pid = null, moved = false, h = 1;
+    sw.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      pid = e.pointerId; y0 = e.clientY; t0 = performance.now(); dy = 0; moved = false; h = sw.clientHeight || 1;
+    });
+    sw.addEventListener('pointermove', e => {
+      if (pid !== e.pointerId) return;
+      dy = e.clientY - y0;
+      if (!moved && Math.abs(dy) > 6) { moved = true; try { sw.setPointerCapture(pid); } catch {} sw.classList.add('drag'); }
+      if (!moved) return;
+      const i = ui.hubIdx | 0;
+      let k = dy / h; if ((i === 0 && k > 0) || (i === CHAPTERS.length - 1 && k < 0)) k *= 0.35;   // 끝에서는 저항
+      track.style.transition = 'none';
+      track.style.transform = `translate3d(0,calc(${-i * 100}% + ${k * 100}%),0)`;
+    });
+    const end = e => {
+      if (pid !== e.pointerId) return;
+      pid = null; sw.classList.remove('drag');
+      if (!moved) return;
+      const dt = performance.now() - t0, v = Math.abs(dy) / Math.max(1, dt);
+      const go = Math.abs(dy) > h * 0.18 || (Math.abs(dy) > 24 && v > 0.45);
+      setIdx((ui.hubIdx | 0) + (go ? (dy < 0 ? 1 : -1) : 0));
+      sw.dataset.suppress = '1'; setTimeout(() => { delete sw.dataset.suppress; }, 350);
+    };
+    sw.addEventListener('pointerup', end);
+    sw.addEventListener('pointercancel', end);
+    sw.addEventListener('click', e => { if (sw.dataset.suppress) { e.preventDefault(); e.stopPropagation(); } }, true);
+    sw.addEventListener('dragstart', e => e.preventDefault());
+    let wheelLock = 0;
+    sw.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaY) < 8) return;
+      e.preventDefault();
+      const now = performance.now(); if (now - wheelLock < 450) return; wheelLock = now;
+      setIdx((ui.hubIdx | 0) + (e.deltaY > 0 ? 1 : -1));
+    }, { passive: false });
   }
 
   // --- 1. 스페셜 스토리 · 2단계: 위에서 아래로 떨어지는 세로 맵 ---
@@ -464,7 +533,7 @@
     syncTester();
     ui.host = body; closeSheet(); mountBg();
     const inner = state.tab === 'shop' ? shopHtml() : state.tab === 'attend' ? attendHtml() : state.tab === 'mission' ? missionHtml() : storyHtml();
-    body.innerHTML = `<div class="oe">${headHtml()}<div class="oe-body">${inner}</div></div>`;
+    body.innerHTML = `<div class="oe ${storyHub() ? 'oe-is-hub' : ''}">${headHtml()}<div class="oe-body">${inner}</div></div>`;
     bind(body);
   }
   function redraw() { if (ui.host?.isConnected && window.VRPages?.current === ROUTE) { const y = ui.host.scrollTop; render(ui.host); ui.host.scrollTop = y; } }
@@ -476,6 +545,7 @@
     body.querySelectorAll('[data-oe-node]').forEach(b => b.onclick = () => { const ch = CHAPTERS.find(c => c.id === state.chapter); if (ch) openSheet(ch, +b.dataset.oeNode); });
     body.querySelectorAll('[data-oe-day]').forEach(b => b.onclick = () => { state.missionDay = +b.dataset.oeDay; redraw(); });
     body.querySelectorAll('[data-oe-act]').forEach(b => b.onclick = () => isTester() ? testAct(b) : pending());   // 서버 RPC·스토리 본문 연결 전
+    bindSwipe(body);
   }
 
   function open(tab) { if (tab && TABS.some(([k]) => k === tab)) state.tab = tab; state.chapter = null; return window.VRPages?.open ? window.VRPages.open(ROUTE, tab ? { tab } : {}) : false; }
