@@ -139,7 +139,9 @@
   }
 
   // --- 스토리 재생 (전체 화면 오버레이, 스토리 대사 화면과 같은 모양) ---
-  function playStory(lines, done, chId = state.chapter) {
+  // holdStory: 전투로 이어지는 전투 전 스토리. 대화를 끝까지 보면 오버레이를 바로 치우지 않고, 다음 화면(출전 고르기·전투)이 실제로 보일 때 치움
+  // → 그 사이 아래 메인 화면이 비치지 않게. 나가기(X)로 중간에 끝내면 평소처럼 바로 치움
+  function playStory(lines, done, chId = state.chapter, holdStory = false) {
     lines = (lines || []).filter(l => l && (String(l.text || '').trim() || l.image));
     if (!lines.length) return done?.();
     const ov = document.createElement('div'); ov.className = 'oe-story-ov';
@@ -148,7 +150,7 @@
     setBgm('story');   // 스페셜 스토리 전개 배경음
     let i = 0, carry = null, ended = false, fin = false;
     const media = ov.querySelector('.oe-story-media'), mimg = media.querySelector('img'), zoomBtn = ov.querySelector('.oe-story-zoom');
-    const finish = () => { if (ended) return; ended = true; closeZoom(); ov.remove(); syncBgm(); removeEventListener('resize', fitMedia); window.visualViewport?.removeEventListener?.('resize', fitMedia); done?.(fin); };
+    const finish = () => { if (ended) return; ended = true; closeZoom(); if (holdStory && fin) { heldOv = ov; showCover(); } else ov.remove(); syncBgm(); removeEventListener('resize', fitMedia); window.visualViewport?.removeEventListener?.('resize', fitMedia); done?.(fin); };
     // 메인 스토리(js/story.js storyMedia)와 같은 방식: 일러스트는 대사 상자 바로 위까지 꽉 채우고, 그 대사 한 줄에서만 표시
     function fitMedia() {
       if (!media.classList.contains('on')) return;
@@ -214,6 +216,24 @@
   }
   const chapterDone = chId => clearedOf(chId).length >= PHASES;
 
+  // 전투 전 스토리 오버레이를 붙잡아 두었다가, 다음 화면이 보이면 치움
+  let heldOv = null;
+  // 어두운 전환 가림막: 이벤트 페이지(#vr-page, 9000)보다 아래·메인 화면(20)보다 위. 페이지가 넘어가거나 숨는 사이 메인 화면 대신 어두운 화면만 보이게
+  let cover = null;
+  const showCover = () => { if (cover) return; cover = document.createElement('div'); cover.className = 'oe-trans-cover'; cover.setAttribute('aria-hidden', 'true'); document.body.appendChild(cover); };
+  const dropCover = () => { cover?.remove(); cover = null; };
+  const dropHeldStory = () => { if (heldOv) { heldOv.remove(); heldOv = null; } };
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+  async function releaseHeldStory(ready, ms = 4000) {
+    if (!heldOv) return;
+    const t0 = performance.now();
+    while (heldOv && !ready() && performance.now() - t0 < ms) await nextFrame();
+    await nextFrame();   // 다음 화면이 그려진 다음 프레임에 치움
+    dropHeldStory();
+  }
+  const pickShown = () => window.VRPages?.current === 'story-pick' || !!document.querySelector('#story-pop:not(.hidden) #story-deck-ok');
+  const battleShown = () => { const g = document.getElementById('game'); return !!g && !g.classList.contains('hidden') && getComputedStyle(g).visibility !== 'hidden'; };
+
   // --- 전투 ---
   const LV_RATE = { 'NORMAL': 0.01, 'RARE': 0.02, 'HIGH RARE': 0.03, 'SUPER RARE': 0.04, 'ULTRA RARE': 0.05, 'MYTHIC RARE': 0.06, 'LEGENDARY RARE': 0.05 };
   const scaled = (c, lv) => { const m = 1 + (LV_RATE[c.grade] || 0.01) * (Math.max(1, lv) - 1); const o = { ...c, HP: Math.round(c.HP * m), ATK: Math.round(c.ATK * m), DEF: Math.round(c.DEF * m), storyLv: lv }; try { if (window.TCG?.calcPower) o.power = window.TCG.calcPower(o); } catch {} return o; };
@@ -247,7 +267,8 @@
     try { if (!api.save) await api.load?.(); } catch {}
     if (!api.save) return done(null);
     const enemies = (ph.foes || []).map(id => cardOf(id)).filter(Boolean);
-    api.pickDeck(enemies, list => done(list || []), () => {}, `${esc(ch.id)}. ${esc(ch.title)} · Phase ${p}`, partyRule(ph), { mode: 'special', pickMax: SP_PICK, noLend: true });
+    api.pickDeck(enemies, list => done(list || []), () => { dropHeldStory(); dropCover(); }, `${esc(ch.id)}. ${esc(ch.title)} · Phase ${p}`, partyRule(ph), { mode: 'special', pickMax: SP_PICK, noLend: true });
+    releaseHeldStory(pickShown);   // 출전 고르기 화면이 보이면 붙잡아 둔 스토리 오버레이를 치움
   }
   // 고른 카드 → 전투 카드. 필수 카드는 예전처럼 스테이지 레벨(최소 30) 게스트, 나머지는 내 카드 레벨(스테이지 레벨보다 낮으면 스테이지 레벨)
   function partyFromPick(ph, picked) {
@@ -264,7 +285,7 @@
     return party;
   }
   function runBattle(ch, p, ph, done, picked) {
-    const T = window.TCG; if (!T?.startStory) { toast('전투를 불러오지 못했어요'); return done(false); }
+    const T = window.TCG; if (!T?.startStory) { dropHeldStory(); dropCover(); toast('전투를 불러오지 못했어요'); return done(false); }
     const boss = !!ph.boss || p === PHASES;
     let ai = (ph.foes || []).map(id => cardOf(id)).filter(Boolean).map(c => scaled(c, ph.lv));
     let bossId;
@@ -275,22 +296,27 @@
       bossId = ai[0] && String(ai[0].id);
     }
     const me = picked ? partyFromPick(ph, picked) : myParty(ph);
-    if (!me.length || !ai.length) { toast('전투 데이터를 불러오지 못했어요'); return done(false); }
+    if (!me.length || !ai.length) { dropHeldStory(); dropCover(); toast('전투 데이터를 불러오지 못했어요'); return done(false); }
     const page = document.getElementById('vr-page'), game = document.getElementById('game');
     // 전투 시작 때 엔진이 로비(#start-screen)를 숨김 → 이벤트에서 시작한 전투는 끝날 때 원래대로 되돌림 (안 그러면 전투 뒤 뒤로가기·홈으로 나가면 검은 화면)
     const lobby = document.getElementById('start-screen'), lobbyWasOn = !!lobby && !lobby.classList.contains('hidden');
-    page?.classList.add('oe-under');
+    inBattle = true;
     setBgm(boss ? 'boss' : 'battle');   // 보스 페이즈(P15)는 보스 전투곡, 나머지는 일반 전투곡
+    // 전투 화면은 서버 점검 확인(await) 뒤에야 나타남 → 그 전에 이벤트 페이지를 숨기면 아래 메인 화면이 비침. 전투 화면이 보인 뒤 숨김
+    const hideUnder = () => { if (inBattle && battleShown()) page?.classList.add('oe-under'); };
     T.startStory({
       chapter: ch.id, me, ai, win: boss ? 'ko' : 'wipe', bossId, kickoff: true, manaPool: ph.mana || 200,
       rules: { mustLiveAll: (ph.req || []).map(String) },   // 패배조건 '필수캐 전원 사망': 필수 카드가 모두 쓰러지면 패배
       onEnd: (win, reason) => {
+        inBattle = false;
         game?.classList.add('hidden'); page?.classList.remove('oe-under');
         if (lobbyWasOn) lobby.classList.remove('hidden');
         syncBgm();   // 전투 끝 → 챕터 맵(스토리 전개) 배경음으로
         done(!!win, reason);
       },
     });
+    // 전투 화면이 보이면 붙잡아 둔 전투 전 스토리 오버레이를 치우고, 그다음 이벤트 페이지를 전투 뒤로 숨김
+    (async () => { const t0 = performance.now(); while (inBattle && !battleShown() && performance.now() - t0 < 4000) await nextFrame(); await releaseHeldStory(battleShown); hideUnder(); await nextFrame(); dropCover(); })();
   }
 
   // --- 결과 창 ---
@@ -316,15 +342,16 @@
     if (!ph) { toast('스토리 데이터를 불러오지 못했어요'); return; }
     const t = ts();
     const intro = p === 1 && !t.intro[ch.id] ? (d.intro || []) : [];
-    playStory([...intro, ...(ph.pre || [])], () => {
+    playStory([...intro, ...(ph.pre || [])], seen => {
       if (intro.length) { t.intro[ch.id] = 1; tsSave(); }
+      if (!seen) { dropHeldStory(); dropCover(); return; }   // 나가기로 끝냄 → 챕터 맵 그대로
       chooseParty(ch, p, ph, picked => runBattle(ch, p, ph, (win) => {
         if (!win) return resultPop(ch, p, false, 0, () => testChallenge(ch, p));
         const firstClear = !tCleared(ch.id).includes(p);
         const gained = markClear(ch, p);
         playStory(ph.post || [], seen => resultPop(ch, p, true, gained, null, !!(seen && firstClear && p === PHASES && endingIdOf(ch.id))));
       }, picked));
-    });
+    }, ch.id, true);
   }
   function testStoryOnly(ch, p) {
     const d = SPD()[ch.id], ph = d?.phases?.[p - 1]; closeSheet();
@@ -397,7 +424,7 @@
   // sp_main: 이벤트 메인(챕터 배너)·스페셜 미션·보상·상점 / sp_story: 챕터 맵(SP1~SP3)·스페셜 스토리 전개 / sp_battle: 일반 페이즈 전투 / sp_boss: 보스 페이즈 전투
   const OE_BGM = { main: 'audio/sp_main.mp3', story: 'audio/sp_story.mp3', battle: 'audio/sp_battle.mp3', boss: 'audio/sp_boss.mp3' };
   const OE_TRACKS = new Set(Object.values(OE_BGM));
-  let bgmPrev = null, bgmIn = false;
+  let bgmPrev = null, bgmIn = false, inBattle = false;
   function setBgm(key) {
     const snd = window.VRSound; if (!snd?.setTrack) return;
     if (!bgmIn) { const cur = snd.track; bgmPrev = cur && !OE_TRACKS.has(cur) ? cur : 'audio/main.mp3'; bgmIn = true; }
@@ -405,6 +432,7 @@
   }
   const onMapNow = () => state.tab === 'story' && !!CHAPTERS.find(c => c.id === state.chapter);
   function syncBgm() {
+    if (inBattle) return;   // 스페셜 전투 중: 출전 고르기 페이지가 닫히며 이벤트 페이지가 다시 그려져도 전투곡을 덮지 않음
     if (window.VRPages?.current !== ROUTE && !bgmIn) return;
     if (document.querySelector('.oe-story-ov')) return setBgm('story');   // 스토리 전개 중
     setBgm(onMapNow() ? 'story' : 'main');
@@ -654,7 +682,8 @@
   function open(tab) { if (tab && TABS.some(([k]) => k === tab)) state.tab = tab; state.chapter = null; return window.VRPages?.open ? window.VRPages.open(ROUTE, tab ? { tab } : {}) : false; }
   window.VRPages?.register?.(ROUTE, {
     title: '🎉 그랜드 오픈 이벤트', render,
-    leave: () => { ui.host = null; unmountBg(); },
+    // 출전 고르기(story-pick) 페이지가 위에 열려 잠깐 가려진 것뿐이면 배경·이벤트 BGM 을 그대로 둠 (닫히면 메인 BGM 으로 바뀌던 문제)
+    leave: () => { if (window.VRPages?.inStack?.(ROUTE)) return; ui.host = null; unmountBg(); },
     onBack: () => { if (ui.sheet) { closeSheet(); return true; } if (state.tab === 'story' && state.chapter) { state.chapter = null; redraw(); return true; } return false; },
   });
 

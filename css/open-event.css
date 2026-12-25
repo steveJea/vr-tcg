@@ -198,6 +198,7 @@
 
 /* stevejean77 테섭 테스트 플레이: 스토리 재생 오버레이 · 결과 창 */
 .oe-under { visibility: hidden !important; }
+.oe-trans-cover { position: fixed; inset: 0; z-index: 8500; background: #0c0a09; pointer-events: none; }
 .oe-story-ov { position: fixed; inset: 0; z-index: 9500; overflow-y: auto; background: radial-gradient(ellipse at top, #3b1d0e 0%, #0c0a09 60%); color: #fef3c7; }
 .oe-story-ov .story-dlg { min-height: 100vh; min-height: 100dvh; padding: 12px; box-sizing: border-box; }
 /* 상단 버튼: 왼쪽 ✕ → 건너뛰기, 오른쪽 🔍 (서로 겹치지 않게 간격 확보) */
