@@ -1,0 +1,471 @@
+{
+  "version": "2026-12-25",
+  "t": {
+    "battle_start_1": "전투 시작!",
+    "battle_start_2": "싸워라!",
+    "battle_start_3": "전투 개시!",
+    "boss_appear_1": "경고! 강력한 보스 출현!",
+    "boss_appear_2": "보스가 나타났다! 모두 전투 준비!",
+    "victory_1": "승리!",
+    "victory_2": "훌륭한 승리야!",
+    "victory_3": "우리가 이겼다!",
+    "defeat_1": "패배…",
+    "defeat_2": "전투에서 지고 말았다…",
+    "summon_ur_1": "울트라 레어 카드 등장!",
+    "summon_ur_2": "믿을 수 없어! 울트라 레어!",
+    "draw_1": "무승부!",
+    "last_turn_1": "마지막 턴!",
+    "first_kill_1": "퍼스트 블러드!",
+    "first_kill_2": "첫 격파!",
+    "double_kill_1": "더블 킬!",
+    "triple_kill_1": "트리플 킬!",
+    "penta_kill_1": "펜타 킬!",
+    "quadra_kill_1": "쿼드라 킬!",
+    "crisis_1": "경고! 본진이 위험하다!",
+    "crisis_2": "위험하다! 버텨라!",
+    "comeback_1": "대역전 승리!",
+    "awaken_1": "각성!",
+    "leader_down_1": "리더 격파!",
+    "summon_sr_1": "슈퍼 레어 카드 등장!",
+    "summon_sr_2": "대단해! 슈퍼 레어!",
+    "perfect_1": "퍼펙트 승리!",
+    "pvp_streak_1": "연승 행진!",
+    "raid_clear_1": "토벌 성공!",
+    "war_boss_1": "구역 보스 격파!",
+    "your_turn_1": "네 턴이다!",
+    "your_turn_2": "네 차례다!",
+    "last_stand_1": "최후의 저항!",
+    "critical_1": "크리티컬!",
+    "critical_2": "치명적인 일격!",
+    "overflow_1": "오버킬!",
+    "evade_1": "회피!",
+    "revive_1": "부활!",
+    "ally_join_1": "지원군 도착!",
+    "guard_stagger_1": "가드 브레이크!",
+    "tower_boss_clear_1": "탑 보스 격파!",
+    "ex_merge_1": "EX 합성 성공!",
+    "sigil_up_1": "증표 레벨업!",
+    "summon_mr_1": "미식 레어 카드 등장!",
+    "summon_lr_1": "전설의 카드… 레전드 레어!"
+  },
+  "d": {
+    "battle_start_1": [
+      1.13,
+      1.38
+    ],
+    "battle_start_2": [
+      0.83,
+      0.99
+    ],
+    "battle_start_3": [
+      1.89,
+      1.12
+    ],
+    "boss_appear_1": [
+      3,
+      2.62
+    ],
+    "boss_appear_2": [
+      3.33,
+      3.74
+    ],
+    "victory_1": [
+      1.29,
+      1.22
+    ],
+    "victory_2": [
+      2.25,
+      1.73
+    ],
+    "victory_3": [
+      2.29,
+      1.74
+    ],
+    "defeat_1": [
+      0.87,
+      1.07
+    ],
+    "defeat_2": [
+      1.56,
+      1.81
+    ],
+    "summon_ur_1": [
+      1.7,
+      1.41
+    ],
+    "summon_ur_2": [
+      2.86,
+      3
+    ],
+    "draw_1": [
+      1.07,
+      0.9
+    ],
+    "last_turn_1": [
+      1.19,
+      1.36
+    ],
+    "first_kill_1": [
+      1.6,
+      1.35
+    ],
+    "first_kill_2": [
+      1.45,
+      1.12
+    ],
+    "double_kill_1": [
+      1.28,
+      1.39
+    ],
+    "triple_kill_1": [
+      1.59,
+      1.21
+    ],
+    "penta_kill_1": [
+      1.62,
+      1.12
+    ],
+    "quadra_kill_1": [
+      1.69,
+      1.19
+    ],
+    "crisis_1": [
+      2.13,
+      2.49
+    ],
+    "crisis_2": [
+      1.99,
+      1.87
+    ],
+    "comeback_1": [
+      2,
+      1.89
+    ],
+    "awaken_1": [
+      1.43,
+      1.21
+    ],
+    "leader_down_1": [
+      1.11,
+      1.22
+    ],
+    "summon_sr_1": [
+      1.53,
+      1.48
+    ],
+    "summon_sr_2": [
+      2.4,
+      2.76
+    ],
+    "perfect_1": [
+      1.79,
+      2.33
+    ],
+    "pvp_streak_1": [
+      1.34,
+      2.05
+    ],
+    "raid_clear_1": [
+      1.4,
+      1.47
+    ],
+    "war_boss_1": [
+      2.12,
+      1.62
+    ],
+    "your_turn_1": [
+      0.93,
+      1
+    ],
+    "your_turn_2": [
+      1,
+      1.21
+    ],
+    "last_stand_1": [
+      2.1,
+      1.08
+    ],
+    "critical_1": [
+      0.73,
+      0.82
+    ],
+    "critical_2": [
+      1.3,
+      1.73
+    ],
+    "overflow_1": [
+      1.19,
+      1.11
+    ],
+    "evade_1": [
+      1.17,
+      0.85
+    ],
+    "revive_1": [
+      1.39,
+      0.7
+    ],
+    "ally_join_1": [
+      1.88,
+      1.4
+    ],
+    "guard_stagger_1": [
+      1.58,
+      1.06
+    ],
+    "tower_boss_clear_1": [
+      1.7,
+      1.57
+    ],
+    "ex_merge_1": [
+      1.89,
+      2.51
+    ],
+    "sigil_up_1": [
+      1.54,
+      1.84
+    ],
+    "summon_mr_1": [
+      1.66,
+      1.54
+    ],
+    "summon_lr_1": [
+      2.57,
+      2.94
+    ]
+  },
+  "tier": {
+    "battle_start_1": "S",
+    "battle_start_2": "S",
+    "battle_start_3": "S",
+    "boss_appear_1": "S",
+    "boss_appear_2": "S",
+    "victory_1": "S",
+    "victory_2": "S",
+    "victory_3": "S",
+    "defeat_1": "S",
+    "defeat_2": "S",
+    "summon_ur_1": "S",
+    "summon_ur_2": "S",
+    "draw_1": "A",
+    "last_turn_1": "A",
+    "first_kill_1": "A",
+    "first_kill_2": "A",
+    "double_kill_1": "A",
+    "triple_kill_1": "A",
+    "penta_kill_1": "A",
+    "quadra_kill_1": "A",
+    "crisis_1": "A",
+    "crisis_2": "A",
+    "comeback_1": "A",
+    "awaken_1": "A",
+    "leader_down_1": "A",
+    "summon_sr_1": "A",
+    "summon_sr_2": "A",
+    "perfect_1": "A",
+    "pvp_streak_1": "A",
+    "raid_clear_1": "A",
+    "war_boss_1": "A",
+    "your_turn_1": "B",
+    "your_turn_2": "B",
+    "last_stand_1": "B",
+    "critical_1": "B",
+    "critical_2": "B",
+    "overflow_1": "B",
+    "evade_1": "B",
+    "revive_1": "B",
+    "ally_join_1": "B",
+    "guard_stagger_1": "B",
+    "tower_boss_clear_1": "B",
+    "ex_merge_1": "B",
+    "sigil_up_1": "B",
+    "summon_mr_1": "B",
+    "summon_lr_1": "B"
+  },
+  "df": {
+    "battle_start_1": [
+      1.23,
+      1.96
+    ],
+    "battle_start_2": [
+      0.81,
+      1.07
+    ],
+    "battle_start_3": [
+      2.25,
+      1.62
+    ],
+    "boss_appear_1": [
+      2.93,
+      3.42
+    ],
+    "boss_appear_2": [
+      3.89,
+      3.24
+    ],
+    "victory_1": [
+      1.31,
+      1.18
+    ],
+    "victory_2": [
+      1.88,
+      2.25
+    ],
+    "victory_3": [
+      2.04,
+      2.22
+    ],
+    "defeat_1": [
+      0.97,
+      0.99
+    ],
+    "defeat_2": [
+      1.65,
+      2.27
+    ],
+    "summon_ur_1": [
+      1.59,
+      1.2
+    ],
+    "summon_ur_2": [
+      3.11,
+      2.64
+    ],
+    "draw_1": [
+      1.23,
+      1.1
+    ],
+    "last_turn_1": [
+      1.02,
+      1.65
+    ],
+    "first_kill_1": [
+      1.38,
+      1.23
+    ],
+    "first_kill_2": [
+      1.28,
+      1.25
+    ],
+    "double_kill_1": [
+      1.2,
+      1.07
+    ],
+    "triple_kill_1": [
+      1.59,
+      1.18
+    ],
+    "penta_kill_1": [
+      1.54,
+      1.1
+    ],
+    "quadra_kill_1": [
+      1.65,
+      1.25
+    ],
+    "crisis_1": [
+      1.96,
+      2.06
+    ],
+    "crisis_2": [
+      1.96,
+      2.17
+    ],
+    "comeback_1": [
+      1.8,
+      1.33
+    ],
+    "awaken_1": [
+      1.23,
+      1.1
+    ],
+    "leader_down_1": [
+      1.15,
+      1.2
+    ],
+    "summon_sr_1": [
+      1.49,
+      1.49
+    ],
+    "summon_sr_2": [
+      2.56,
+      2.27
+    ],
+    "perfect_1": [
+      1.75,
+      1.38
+    ],
+    "pvp_streak_1": [
+      1.65,
+      1.99
+    ],
+    "raid_clear_1": [
+      1.49,
+      1.57
+    ],
+    "war_boss_1": [
+      2.35,
+      1.57
+    ],
+    "your_turn_1": [
+      0.91,
+      1.23
+    ],
+    "your_turn_2": [
+      0.99,
+      1.54
+    ],
+    "last_stand_1": [
+      1.31,
+      1.41
+    ],
+    "critical_1": [
+      0.97,
+      0.86
+    ],
+    "critical_2": [
+      1.18,
+      1.72
+    ],
+    "overflow_1": [
+      1.07,
+      1.28
+    ],
+    "evade_1": [
+      1.31,
+      0.94
+    ],
+    "revive_1": [
+      1.15,
+      0.99
+    ],
+    "ally_join_1": [
+      1.75,
+      1.72
+    ],
+    "guard_stagger_1": [
+      1.57,
+      0.94
+    ],
+    "tower_boss_clear_1": [
+      1.65,
+      1.7
+    ],
+    "ex_merge_1": [
+      2.12,
+      2.22
+    ],
+    "sigil_up_1": [
+      1.52,
+      2.04
+    ],
+    "summon_mr_1": [
+      1.44,
+      1.23
+    ],
+    "summon_lr_1": [
+      2.27,
+      2.46
+    ]
+  }
+}

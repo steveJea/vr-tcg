@@ -7,9 +7,13 @@ const stage = parse(await read('wrangler.jsonc')), prod = parse(await read('wran
 assert.equal(stage.name, 'vr-tcg-staging'); assert.equal(prod.name, 'vr-tcg-prod');
 for (const cfg of [stage, prod]) {
   assert.equal(cfg.account_id, 'a7cf57f7e3db3f2d94466da0c79c70b5');
-  assert.equal(cfg.main, 'worker/media-range.mjs'); assert.equal(cfg.assets.binding, 'ASSETS');
-  assert.deepEqual(cfg.assets.run_worker_first, ['/*.mp4', '/*.mp3']); assert.equal(cfg.workers_dev, true);
+  assert.equal(cfg.assets.binding, 'ASSETS');
+  assert.equal(cfg.workers_dev, true);
 }
+assert.equal(prod.main, 'worker/production-worker.mjs');
+assert.deepEqual(prod.assets.run_worker_first, ['/*.mp4', '/*.mp3', '/api/rt-pvp/*']);
+assert.equal(stage.main, 'worker/staging-worker.mjs');
+assert.deepEqual(stage.assets.run_worker_first, ['/*.mp4', '/*.mp3', '/api/rt-pvp/*']);
 assert.equal(stage.assets.directory, './.staging-dist'); assert.equal(prod.assets.directory, './.production-dist');
 assert.deepEqual(prod.routes, [{ pattern: 'ag.violenceroyale.com', custom_domain: true }]); assert.equal(prod.preview_urls, false);
 assert.ok(!prod.zone_id && !prod.route && !prod.domains, 'no broad/top-level routes or extra domains');

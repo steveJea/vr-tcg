@@ -119,9 +119,25 @@ button:not(:disabled):active, [role="button"]:active, .main-tile:active, .story-
 .vr-sub-battle,.vr-sub-float{position:fixed;left:50%;transform:translateX(-50%)}
 .vr-sub-battle{z-index:45;top:min(calc(50% + min(35vh,28.125vw) + 8px),calc(100% - 9.5rem))}
 @media (orientation:portrait){.vr-sub-battle{top:min(calc(50% + min(31vh,62.5vw) + 8px),calc(100% - 9.5rem))}}
+/* 2026-12-21 아케이드 전투 자막 위치: 예전엔 컷인 그림 「아래」(top 기준)라 휴대폰 세로에서 아래 조작 영역(내 진영·행동 버튼·손패)을 가렸음.
+   기본(컷인 없음, 음성만) = 아래 조작 영역 바로 위 / 컷인 그림이 떠 있으면(vr-sub-oncut) = 그림 하단 안쪽에 겹쳐서.
+   컷인 그림은 화면 세로 가운데(top:0;bottom:0;margin:auto), 높이 = 가로 min(70dvh,56.25vw) · 세로 min(62dvh,125vw) — index.html .cutin.cutin-img 와 같은 값 */
+.vr-sub-battle{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 11.5rem)}
+.vr-sub-battle.vr-sub-oncut{bottom:calc((100vh - min(70vh,56.25vw)) / 2 + 10px)}
+@supports (height:100dvh){.vr-sub-battle.vr-sub-oncut{bottom:calc((100dvh - min(70dvh,56.25vw)) / 2 + 10px)}}
+@media (orientation:portrait){
+  .vr-sub-battle.vr-sub-oncut{bottom:calc((100vh - min(62vh,125vw)) / 2 + 10px)}
+  @supports (height:100dvh){.vr-sub-battle.vr-sub-oncut{bottom:calc((100dvh - min(62dvh,125vw)) / 2 + 10px)}}
+}
+/* 스킬·패시브 컷인은 그림 하단 가운데에 스킬 이름이 있음 → 자막이 떠 있는 동안만 스킬 이름을 자막 위로 올림 (끝나면 원래 자리) */
+#cutin.cutin-img:has(.cutin-text-bottom):has(~ .vr-sub-oncut.on) .cutin-text-bottom{bottom:4.4rem}
 .vr-sub-float{z-index:9700;bottom:calc(env(safe-area-inset-bottom,0px) + 18px)}
 .vr-sub-video{bottom:calc(env(safe-area-inset-bottom,0px) + 78px);max-width:min(88vw,820px)}
 .vr-sub-inline{position:relative;margin:4px auto 8px;max-width:100%}
+.vr-sub-ann{position:fixed;left:50%;transform:translateX(-50%);z-index:9750;top:calc(env(safe-area-inset-top,0px) + 56px);background:rgba(15,15,24,.78);border:1px solid rgba(250,204,21,.45);color:#fef08a;font-weight:800;letter-spacing:.01em;box-shadow:0 4px 16px rgba(0,0,0,.45)}
 .gr-ur-zoom-meta .vr-sub-inline{margin:8px auto 0;font-size:15px}
 @media (orientation:landscape){.gr-ur-zoom-meta .vr-sub-inline{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.vr-sub{transition:none}}
+
+/* 모바일 당겨서 새로고침(pull-to-refresh) 방지: 화면 맨 위에서 아래로 당겨도 새로고침되지 않게. 일반 세로 스크롤은 그대로 */
+html, body { overscroll-behavior-y: none; overscroll-behavior: none; }

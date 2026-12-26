@@ -1199,6 +1199,32 @@ export const ACTIVE = {
   '하아...정말 정말 귀찮아!': (u, p, f) => { let n = 0; for (const t of live(f)) for (const [k, st] of Object.entries(t.st)) if (isBuffSt(st)) { delete t.st[k]; n++; emit({ type: 'expire', unit: t, key: k }); fxEv(t, 'strip'); } emit({ type: 'log', text: `${u.card.name}: 적 버프·회복 효과 ${n}개 제거` }); refreshAll(f); },
   // 윤샛별 10282: 적 전체에 걸린 디버프마다 지속 +1턴
   '이러면 더 즐거워지나요?': (u, p, f) => { let n = 0; for (const t of live(f)) { let k = 0; for (const st of Object.values(t.st)) if (isDebuffSt(st)) { st.t++; k++; } if (k) fxEv(t, 'debuffUp'); n += k; } emit({ type: 'log', text: `${u.card.name}: 적 디버프 ${n}개 지속 +1턴` }); },
+  // ===== 오픈 이벤트(파우스트) 신규 NPC 10599~10617 (2026-12-24) =====
+  // 하지혜(과거) 10599
+  '저는 고통에 익숙해요. 그래도 아프네요.': u => { addStatus(u, 'taunt', 2, {}, 'taunt'); addStatus(u, '저는 고통에 익숙해요. 그래도 아프네요.(방어)', 1, { def: 0.4, label: 'DEF +40% (1턴)' }, 'mod'); addStatus(u, '저는 고통에 익숙해요. 그래도 아프네요.', 2, { endHeal: 0.15, label: '2턴 종료 시 HP 15% 회복' }, 'mod'); },
+  '제발 평온하길 바라고 있어요.': (u, p) => live(p).forEach(a => { addStatus(a, '제발 평온하길 바라고 있어요.', 2, { atk: 0.15, def: 0.15, label: 'ATK·DEF +15%' }, 'mod'); addStatus(a, 'regen', 2, { pct: 0.1 }, 'regen'); }),
+  '저는 죽고 싶지 않아요...제발': (u, p) => live(p).forEach(a => addStatus(a, 'endure', 1, { endHeal: 0.05, label: '저는 죽고 싶지 않아요...제발: 불사 1턴, 끝나면 HP 5% 회복' }, 'endure')),
+  // 봉인된 메피스토 10600
+  '우리...같이 놀아볼랭?': u => addStatus(u, '우리...같이 놀아볼랭?', 2, { def: 0.1, label: 'DEF +10%' }, 'mod'),
+  // 메피스토 10601
+  '인간...너무 나약하군요.': (u, p, f) => { const o = hitSet(u, f, live(f), 4, 0.1); o.ts.forEach(t => { if (f.field.includes(t) && t.hp > 0) bleedOn(t, u, 1); }); },
+  '인간...벌레와 차이점이 뭐죠?': (u, p, f) => { const cast = () => { let ok = false; for (const t of live(f)) { if (sChance(0.2)) { if (paraOn(t)) ok = true; } else emit({ type: 'miss', unit: t, text: '확률 실패' }); } return ok; }; if (cast()) cast(); },
+  '인간...벌써 죽어버렸나요?': (u, p, f) => live(f).forEach(t => addStatus(t, 'poison', 2, { pct: 0.15, caster: u, killHeal: 0.05 }, 'poison')),
+  // 메피스토의 핵 10602
+  '더 이상 봉인될 수 없습니다.': (u, p) => { addStatus(u, '더 이상 봉인될 수 없습니다.', 2, { def: 0.1, label: 'DEF +10%' }, 'mod'); if (!p.noBase) p.st.heroShield = { t: 2 + (TURN.p === p ? 1 : 0), def: 0.1 }; },
+  '더 이상 간과할 수 없습니다.': (u, p) => { if (!p.noBase) healHero(p, (p.maxHp || RULES.HERO_HP) * 0.1); },
+  // 배척지 약탈자 G 10609
+  '전부 부서버리겠다!!': (u, p, f) => hitAll(u, f, 2, 0.15),
+  // 망령 A~E 10610~10614
+  '제 존재의 증명은...이렇게 합니다!': (u, p, f) => { const t = by(live(f), x => x.card.DEF, -1); if (!t) return; addStatus(t, '제 존재의 증명은...이렇게 합니다!', 1, { def: -0.05, label: 'DEF -5%' }, 'mod'); refreshAll(f); multiHit(u, t, 1, 1.2); if (f.field.includes(t) && t.hp > 0 && sChance(0.5)) bleedOn(t, u, 1); },
+  '에헤~ 다들 너무 약해보여서 좋아~': (u, p, f) => { const o = hitSet(u, f, live(f), 2, 0.2); ccEach(f, o.ts, 0.5, t => bleedOn(t, u, 1)); },
+  '허공을 가르는 기분이죠?': u => tauntSelf(u, '허공을 가르는 기분이죠?', 1, 0, 0.15),
+  '어둠의 그림자는 우리의 자양분이에요': (u, p) => live(p).forEach(a => addStatus(a, 'regen', 2, { pct: 0.1 }, 'regen')),
+  '미래를...알고 싶으신가요? 정말?': (u, p, f, s) => { let ok = false; ccEach(f, live(f), 0.3, t => { if (confOn(t)) ok = true; }); if (ok && u.cd[s.name] > 0) { u.cd[s.name]--; fxEv(u, 'cdDown'); } },
+  // 정찰병 A·B 10615~10616 · ESPP 대원 A 10617
+  '공격...들어갑니다!': (u, p, f) => hitAll(u, f, 2, 0.2),
+  '방어...하겠습니다!': (u, p) => live(p).forEach(a => addStatus(a, '방어...하겠습니다!', 2, { def: 0.1, label: 'DEF +10%' }, 'mod')),
+  '제 공격을 받아보세요!': (u, p, f) => hitAll(u, f, 2, 0.25),
 };
 export const CHANGWON_ID = '10053';
 export const WISH_YUNA_ID = '10490', WISH_REVIVE_HP = 0.5;   // [염원] 최윤아 · 염원 자매 부활 HP
@@ -1434,7 +1460,7 @@ export function turnStart(p) {
   // Esoteric Method: 매 턴 HP -10%, ATK -3% 누적
   for (const u of [...p.field]) if (u.st.esoteric) { u.st.esoteric.stack = (u.st.esoteric.stack || 0) + 1; TICK = 'curse'; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * 0.1)), null); } finally { TICK = null; } checkDeath(u, u.st.esoteric.caster || null); }
   // 이진경 Esoteric Method (시트 11/17): 중독 — 매 턴 최대 HP 15%
-  for (const u of [...p.field]) { const ps = u.st.poison; if (ps && p.field.includes(u)) { TICK = 'poison'; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * (ps.pct || 0.15) * (ps.gdot || 1))), null); } finally { TICK = null; } checkDeath(u, ps.caster || null); } }
+  for (const u of [...p.field]) { const ps = u.st.poison; if (ps && p.field.includes(u)) { TICK = 'poison'; try { damageUnit(u, Math.max(1, Math.round(u.maxHp * (ps.pct || 0.15) * (ps.gdot || 1))), null); } finally { TICK = null; } if (checkDeath(u, ps.caster || null) && ps.killHeal && ps.caster?.owner?.field.includes(ps.caster) && ps.caster.hp > 0) heal(ps.caster, ps.caster.maxHp * ps.killHeal, '중독 처치'); } }
   // 김성진 Noli spem tibi erigere (시트 11/17): 김성진이 상대 필드에 있는 동안 출혈 유지 (새로 나온 카드 포함). 김성진이 없으면 이 출혈은 풀림
   { const noli = findPassiveUnit(f, 'Noli spem tibi erigere');
     for (const u of [...p.field]) { if (noli && !u.st.bleed) { bleedOn(u, noli, 99, 0.05, { noli: true }); if (u.st.bleed) stats.count('Noli spem tibi erigere'); } else if (!noli && u.st.bleed?.noli) delete u.st.bleed; }
@@ -1679,6 +1705,24 @@ export function aiSkillScores(u, { noSave = false } = {}) {
       case '밤에도 활기찬 우리는 승리합니다!': sc = lowHp >= 2 ? 88 + lowHp * 4 : 0; break;
       case '모두들 힘내주세요.': case '모두들 집중해주세요.': sc = n ? 90 + n * 4 + lowHp * 3 : 0; break;
       case '이게 말이 되는 겁니까?': case '이건 수지타산이 안 맞는데요?': sc = n && !isRaid(f) ? 80 + n * 4 : 0; break;
+      // 오픈 이벤트(파우스트) NPC 10599~10616: 버프·회복·도발 스킬은 기본 분기(공격·디버프만)에 점수가 없어 적 AI가 한 번도 쓰지 않던 문제 (2026-12-25)
+      case '저는 고통에 익숙해요. 그래도 아프네요.': case '허공을 가르는 기분이죠?':
+        sc = n && !u.st.taunt && (p.field.length >= 2 || u.hp < u.maxHp * 0.8) ? 76 + n * 2 : 0; break;   // 도발
+      case '제발 평온하길 바라고 있어요.':
+        sc = p.field.length >= 2 && !p.field.some(a => a.st['제발 평온하길 바라고 있어요.']) ? 82 + p.field.length * 3 : 0; break;
+      case '저는 죽고 싶지 않아요...제발':
+        sc = lowHp >= 1 && !p.field.some(a => a.st.endure) ? 86 + lowHp * 4 : 0; break;
+      case '우리...같이 놀아볼랭?': case '더 이상 봉인될 수 없습니다.':
+        sc = n && !u.st[s.name] ? 74 + n * 2 : 0; break;
+      case '더 이상 간과할 수 없습니다.':
+        sc = !p.noBase && p.hp < (p.maxHp || RULES.HERO_HP) * 0.9 ? 88 : 0; break;
+      case '어둠의 그림자는 우리의 자양분이에요':
+        sc = p.field.some(a => a.hp < a.maxHp * 0.85) && !p.field.some(a => a.st.regen) ? 82 + lowHp * 4 : 0; break;
+      case '방어...하겠습니다!':
+        sc = n && !p.field.some(a => a.st['방어...하겠습니다!']) ? 78 + p.field.length * 2 : 0; break;
+      // 망령 E 10614 전체 혼란: 기본 디버프 분기는 상대 카드 3장 이상이고 기본 공격으로 처치할 카드가 없을 때만 골라서, 상대 필드가 1~2장이면 스킬이 가능한데도 쓰지 않던 문제 (2026-12-25)
+      case '미래를...알고 싶으신가요? 정말?':
+        sc = n ? 84 + n * 3 : 0; break;
       default:
         if (aiType(s) === '디버프') sc = n >= 3 && !canKill ? 80 + n * 3 : 0;
         else if (aiType(s) === '공격') sc = n || (/본진/.test(s.desc) && heroOk) ? (/적 전체|전체/.test(s.target + s.desc) ? 95 + n * 6 : 100) : 0;

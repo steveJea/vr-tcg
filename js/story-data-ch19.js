@@ -124,7 +124,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "도전자들은 모두 바닥에 누웠다. 그날 밤 이후, 그중 절반은 다시는 주먹을 쥐지 못했다. 나머지 절반은 홍기의 '라인'이 되었다."
+     "text": "도전자들은 모두 바닥에 누웠다. 그날 밤 이후, 그중 절반은 다시는 주먹을 쥐지 못했다. 나머지 절반은 홍기의 '라인'이 되었다.",
+     "image": "img/story/ch19-013.webp"
     },
     {
      "speaker": "우승찬",
@@ -163,7 +164,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "늘 후드티를 눌러쓰고, 방구석에서 유튜브와 모바일 게임만 하는 오타쿠. 친구는 딱 1명."
+      "text": "늘 후드티를 눌러쓰고, 방구석에서 유튜브와 모바일 게임만 하는 오타쿠. 친구는 딱 1명.",
+      "image": "img/story/ch19-019.webp"
      },
      {
       "speaker": "민홍기",
@@ -201,7 +203,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "홍기는 그 작은 소녀가 세상에서 제일 사랑스러웠다."
+      "text": "홍기는 그 작은 소녀가 세상에서 제일 사랑스러웠다.",
+      "image": "img/story/ch19-027.webp"
      }
     ]
    },
@@ -275,7 +278,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "어머니는 깊은 우울에 잠겨 있었다. 몇 번이나, 위태로운 밤이 있었다."
+      "text": "어머니는 깊은 우울에 잠겨 있었다. 몇 번이나, 위태로운 밤이 있었다.",
+      "image": "img/story/ch19-029.webp"
      },
      {
       "speaker": "내레이션",
@@ -302,7 +306,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그날 밤, 집 앞 골목. 아버지의 정적들이 보낸 자들이 담장 아래를 서성이고 있었다."
+      "text": "그날 밤, 집 앞 골목. 아버지의 정적들이 보낸 자들이 담장 아래를 서성이고 있었다.",
+      "image": "img/story/ch19-035.webp"
      },
      {
       "speaker": "불량배-F",
@@ -373,7 +378,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "하지만 둘은 늘 그랬듯, 말을 섞기 전에 하이파이브부터 했다. 짝."
+      "text": "하지만 둘은 늘 그랬듯, 말을 섞기 전에 하이파이브부터 했다. 짝.",
+      "image": "img/story/ch19-043.webp"
      },
      {
       "speaker": "민홍기",
@@ -397,7 +403,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "평소처럼 음침하지 않은, 밝고 사랑스러운 얼굴이었다. 그런데 그 뒷모습을 보는데, 홍기의 눈에서 눈물이 흘렀다."
+      "text": "평소처럼 음침하지 않은, 밝고 사랑스러운 얼굴이었다. 그런데 그 뒷모습을 보는데, 홍기의 눈에서 눈물이 흘렀다.",
+      "image": "img/story/ch19-048.webp"
      },
      {
       "speaker": "민홍기",
@@ -517,7 +524,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "어머니는 바닥에 주저앉아 일어나지 못했고, 아버지는 경찰과 검찰에 쉴 새 없이 전화를 돌렸다. 홍기는 집을 박차고 나왔다."
+      "text": "어머니는 바닥에 주저앉아 일어나지 못했고, 아버지는 경찰과 검찰에 쉴 새 없이 전화를 돌렸다. 홍기는 집을 박차고 나왔다.",
+      "image": "img/story/ch19-060.webp"
      },
      {
       "speaker": "민홍기",
@@ -618,11 +626,13 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "아무것도 보이지 않았다. 아무것도 들리지 않았다. 홍기는 오토바이에 올라 빗속을 달렸다. 집에서 멀지도 않은 곳이었다."
+      "text": "아무것도 보이지 않았다. 아무것도 들리지 않았다. 홍기는 오토바이에 올라 빗속을 달렸다. 집에서 멀지도 않은 곳이었다.",
+      "image": "img/story/ch19-074.webp"
      },
      {
       "speaker": "내레이션",
-      "text": "그리고 그곳에, 너무나 차가워진 작은 소녀가 누워 있었다. 홍기가 선물한 드레스를 입은 채로."
+      "text": "그리고 그곳에, 너무나 차가워진 작은 소녀가 누워 있었다. 홍기가 선물한 드레스를 입은 채로.",
+      "image": "img/story/ch19-075.webp"
      },
      {
       "speaker": "민홍기",
@@ -737,7 +747,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "홍기가 처음으로 아버지 곁에 섰다. 하지만 아버지의 등은 그사이 너무 작아져 있었다."
+     "text": "홍기가 처음으로 아버지 곁에 섰다. 하지만 아버지의 등은 그사이 너무 작아져 있었다.",
+     "image": "img/story/ch19-088.webp"
     },
     {
      "speaker": "아버지 민왕표",
@@ -789,7 +800,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "아버지를 납골당에 모시고 온 날 밤. 어머니는 유연의 방 침대에 누워, 유연의 후드티를 꼭 끌어안고 있었다."
+      "text": "아버지를 납골당에 모시고 온 날 밤. 어머니는 유연의 방 침대에 누워, 유연의 후드티를 꼭 끌어안고 있었다.",
+      "image": "img/story/ch19-093.webp"
      },
      {
       "speaker": "어머니 이미연",
@@ -837,7 +849,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "아침 햇살이 비친 방. 홍기는 그 자리에 오래도록 앉아 있었다. 울지도 않았다."
+     "text": "아침 햇살이 비친 방. 홍기는 그 자리에 오래도록 앉아 있었다. 울지도 않았다.",
+     "image": "img/story/ch19-098.webp"
     },
     {
      "speaker": "민홍기",
@@ -906,7 +919,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "모든 것을 꿰뚫고 있던 밑바닥 인생들의 공격을, SS급 귀족이라도 전부 피할 수는 없었다."
+      "text": "모든 것을 꿰뚫고 있던 밑바닥 인생들의 공격을, SS급 귀족이라도 전부 피할 수는 없었다.",
+      "image": "img/story/ch19-104.webp"
      },
      {
       "speaker": "불량배-C",
@@ -992,7 +1006,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "민수의 가족은 자신들 소유의 최고급 빌딩 펜트하우스에 살고 있었다."
+      "text": "민수의 가족은 자신들 소유의 최고급 빌딩 펜트하우스에 살고 있었다.",
+      "image": "img/story/ch19-109.webp"
      },
      {
       "speaker": "우승찬",
@@ -1038,7 +1053,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "그날 밤, 빌딩의 불은 새벽까지 꺼지지 않았다. 아침이 왔을 때 빌딩은 잿더미가 되어 있었고, 이민수만이 홀로 남아 있었다."
+     "text": "그날 밤, 빌딩의 불은 새벽까지 꺼지지 않았다. 아침이 왔을 때 빌딩은 잿더미가 되어 있었고, 이민수만이 홀로 남아 있었다.",
+     "image": "img/story/ch19-114.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1093,7 +1109,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "홍기는 이를 악물었다. 그리고 문체부 1차관 부부의 차가 지나는 산길을 기다렸다."
+      "text": "홍기는 이를 악물었다. 그리고 문체부 1차관 부부의 차가 지나는 산길을 기다렸다.",
+      "image": "img/story/ch19-117.webp"
      },
      {
       "speaker": "불량배-U",
@@ -1208,7 +1225,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "비 내리는 한강변. 4명이 분노에 차서 나타났다. 그들 뒤로 수십 명의 사람들이 따라왔다."
+      "text": "비 내리는 한강변. 4명이 분노에 차서 나타났다. 그들 뒤로 수십 명의 사람들이 따라왔다.",
+      "image": "img/story/ch19-123.webp"
      },
      {
       "speaker": "이민수",
@@ -1273,7 +1291,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "비가 모든 것을 씻어 내렸다. 강물은 아무 일도 없었다는 듯 흘러갔다."
+     "text": "비가 모든 것을 씻어 내렸다. 강물은 아무 일도 없었다는 듯 흘러갔다.",
+     "image": "img/story/ch19-132.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1315,7 +1334,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그는 유연이 누워 있던 자리에 앉았다. 손에는 유연의 휴대폰. 잠금 화면 속 유연은 그 드레스를 입고 웃고 있었다."
+      "text": "그는 유연이 누워 있던 자리에 앉았다. 손에는 유연의 휴대폰. 잠금 화면 속 유연은 그 드레스를 입고 웃고 있었다.",
+      "image": "img/story/ch19-134.webp"
      },
      {
       "speaker": "민홍기",
@@ -1389,7 +1409,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "금빛 눈동자 속에서, 빗물이 별처럼 반짝였다."
+     "text": "금빛 눈동자 속에서, 빗물이 별처럼 반짝였다.",
+     "image": "img/story/ch19-145.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1413,7 +1434,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "아무도 민홍기를 거스를 수 없었다. 모든 이들이 그의 앞에서 무릎을 꿇었다."
+   "text": "아무도 민홍기를 거스를 수 없었다. 모든 이들이 그의 앞에서 무릎을 꿇었다.",
+   "image": "img/story/ch19-003.webp"
   },
   {
    "speaker": "내레이션",

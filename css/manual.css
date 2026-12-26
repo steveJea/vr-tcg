@@ -1,6 +1,6 @@
 /* 수동 전투 (js/manual-ui.js) */
 .mb-mode{display:inline-flex;border:1px solid #ffffff30;border-radius:999px;overflow:hidden;margin:0 auto 8px}
-.mb-mode button{padding:5px 14px;font-weight:800;font-size:12px;color:#a1a1aa;background:#18181b}
+.mb-mode button{min-height:40px;padding:8px 18px;font-weight:800;font-size:13px;color:#a1a1aa;background:#18181b}
 .mb-mode button.on{background:#f59e0b;color:#111}
 .mb-ov{position:fixed;inset:0;z-index:190;background:radial-gradient(ellipse at 50% 30%,#3b0d1a,#09090b 70%);display:flex;flex-direction:column;padding:10px 8px calc(10px + env(safe-area-inset-bottom));gap:8px;color:#fff;user-select:none}
 .mb-top{display:flex;align-items:center;gap:8px;font-size:13px}.mb-top b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

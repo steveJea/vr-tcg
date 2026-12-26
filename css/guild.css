@@ -8,7 +8,7 @@
 .gd-page{position:relative;width:min(560px,100%);border-radius:18px;padding:16px 14px 18px;color:#f5e9e9;
   background:linear-gradient(180deg,#1d0709 0%,#0e0405 40%,#0a0a0c 100%);border:1px solid rgba(190,30,45,.4);box-shadow:0 0 40px rgba(127,29,29,.45)}
 .gd-loading,.gd-empty{text-align:center;opacity:.55;padding:18px;font-size:13px}
-.gd-x{position:absolute;right:10px;top:8px;font-size:18px;opacity:.7;z-index:2}
+.gd-x{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-size:18px;color:#fff;opacity:1;z-index:4}
 .gd-emb{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:radial-gradient(circle at 50% 35%,#4a0d14,#120305);border:1px solid rgba(212,175,55,.45);box-shadow:inset 0 0 10px rgba(0,0,0,.8)}
 .gd-emb i{font-style:normal;font-size:24px;filter:drop-shadow(0 2px 3px #000)}
 .gd-emb img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:contain}
@@ -18,7 +18,7 @@
 .gd-hero.none{flex-direction:column;gap:2px;padding:14px 0 16px;text-align:center}
 .gd-hero-t{font-family:Cinzel,serif;font-size:30px;font-weight:900;letter-spacing:.35em;color:#fecaca;text-shadow:0 0 18px rgba(220,38,38,.6)}
 .gd-hero.none small{opacity:.6;font-size:12px}
-.gd-hero-m{flex:1;min-width:0}.gd-hero-n{font-size:22px;font-weight:900;color:#fde68a}.gd-hero-s{font-size:12px;opacity:.8;margin:2px 0 6px}
+.gd-hero-m{flex:1;min-width:0}.gd-hero-n{font-size:22px;font-weight:900;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gd-hero-s{font-size:12px;opacity:.8;margin:2px 0 6px}
 .gd-bar{height:7px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}.gd-bar i{display:block;height:100%;background:linear-gradient(90deg,#7f1d1d,#ef4444,#fbbf24)}
 .gd-exp{font-size:10.5px;opacity:.55}
 .gd-notice{padding:8px 10px;border-radius:10px;background:rgba(127,29,29,.3);border-left:3px solid #ef4444;font-size:13px;margin-bottom:8px}
@@ -255,3 +255,7 @@ img.gi{position:static!important;inset:auto!important;display:inline-block;width
 .wr-deck-actions{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;padding:12px 0 0;background:#18070d}.wr-deck-actions button{padding:10px 16px;border:1px solid #a1a1aa66;border-radius:10px;font-size:15px;font-weight:700}.wr-deck-actions [data-save]{background:#047857;border-color:#34d399}.wr-decks button:disabled{cursor:default}.wr-deck-actions button:disabled,.wr-deck-presets button:disabled,.wr-deck-release:disabled{opacity:.4}
 .wr-cards button.rd-th:focus-visible,.wr-decks button:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
 @media(max-width:440px){.wr-deck-slots{grid-template-columns:1fr}.wr-deck-tools{grid-template-columns:minmax(0,1fr) 100px}.wr-deck-tools [data-search]{grid-column:1/-1}.wr-owned{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.wr-owned-card span{font-size:11px}}
+
+/* 조직 해산/탈퇴 위험 구역 분리 */
+.gd-foot{margin-top:24px;padding-top:14px;border-top:1px solid rgba(239,68,68,.28);align-items:center}
+.gd-foot button[data-leave]{min-height:44px;padding:10px 16px;border-radius:10px;background:rgba(127,29,29,.65);border:1px solid rgba(239,68,68,.55);color:#fecaca;font-size:13px;font-weight:800;opacity:1}

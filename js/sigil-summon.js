@@ -83,13 +83,13 @@
     return `<table class="ss-rates"><thead><tr><th>등급</th><th>조각 ${+(S?.cfg?.ss_frags || 10)}개</th><th>완제</th><th></th></tr></thead><tbody>${tr}</tbody></table>`;
   }
   function ratesHtml() {
-    if (!S) return `<div class="text-lg font-black mb-2">증표 소환 확률</div><div class="sp-rate-note">로그인하면 보여요.</div><button data-ss-close class="w-full mt-2 py-2 rounded-xl bg-white/10">닫기</button>`;
+    if (!S) return `<div class="sp-rates-head"><div class="text-lg font-black">증표 소환 확률</div><button type="button" class="sp-rates-x" data-ss-close aria-label="닫기">✕</button></div><div class="sp-rate-note">로그인하면 보여요.</div><div class="sp-rates-foot"><button data-ss-close class="w-full py-2.5 rounded-xl bg-white/15 font-bold">닫기</button></div>`;
     const c = ceil(), k = +(S.cfg?.ss_pick_after ?? 2);
-    return `<div class="text-lg font-black mb-2">증표 소환 확률</div>
+    return `<div class="sp-rates-head"><div class="text-lg font-black">증표 소환 확률</div><button type="button" class="sp-rates-x" data-ss-close aria-label="닫기">✕</button></div>
       <div class="font-bold mt-1">프리미엄</div>${table('prem')}<div class="sp-rate-note">천장: UR 완제 없이 ${c}회째 = 랜덤 UR 완제</div>
       <div class="font-bold mt-2">스페셜</div>${table('spec')}<div class="sp-rate-note">천장: UR 완제 없이 ${c}회째 = UR 완제(대상·그 외 평소 비율) · 대상 아닌 UR 완제 ${k}번 뒤 다음 UR 완제 = 대상 (최대 ${c * (k + 1)}회)</div>
       <div class="sp-rate-note">1회 = 증표 소환권 1장 또는 심연석 ${price()} · 전용 MR 증표 없음</div>
-      <button data-ss-close class="w-full mt-2 py-2 rounded-xl bg-white/10">닫기</button>`;
+      <div class="sp-rates-foot"><button data-ss-close class="w-full py-2.5 rounded-xl bg-white/15 font-bold">닫기</button></div>`;
   }
   async function showRates() {
     if (!S) await refresh().catch(() => {});

@@ -3,7 +3,7 @@
 .pvp-modal{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px}
 .pvp-modal.pvp-sub{z-index:135}
 .pvp-panel{position:relative;width:100%;max-width:520px;max-height:calc(100vh - 24px);overflow-y:auto;background:linear-gradient(180deg,#1a1426,#0e0b16);border:1px solid rgba(245,201,106,.45);border-radius:18px;color:#fde68a;padding:14px}
-.pvp-x{position:absolute;right:10px;top:8px;font-size:18px;color:#a1a1aa}
+.pvp-x{position:absolute;right:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);font-size:18px;color:#fff;z-index:5;cursor:pointer}
 .pvp-h{font-weight:900;font-size:18px;margin:0 0 10px}.pvp-h small{font-size:12px;color:#a1a1aa;margin-left:6px;font-weight:700}
 .pvp-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.pvp-tabs button{padding:5px 12px;border-radius:999px;background:#27272a;font-size:13px;font-weight:800;color:#d4d4d8}
 .pvp-tabs button.on{background:#f5c96a;color:#111}.pvp-sep{flex:1}
@@ -43,7 +43,7 @@
 .pvp-acts{display:flex;gap:8px;margin-top:12px}
 .pvp-go{flex:1;padding:12px;border-radius:14px;background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#111;font-weight:900;font-size:15px}.pvp-go:disabled{opacity:.4}
 .pvp-rank,.pvp-ghost{width:52px;border-radius:14px;background:#27272a;font-size:20px}
-.pvp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.pvp-chips button{padding:4px 10px;border-radius:999px;background:#27272a;font-size:12px;color:#e4e4e7}
+.pvp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.pvp-chips button{min-height:38px;padding:7px 12px;border-radius:999px;background:#27272a;font-size:13px;color:#e4e4e7}
 .pvp-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px}
 .pvp-pick button{padding:0;border-radius:10px}.pvp-pick button .pvp-th{width:100%}.pvp-pick button.on .pvp-th{box-shadow:0 0 0 2px #10b981}.pvp-pick button:disabled{opacity:.3}
 /* ui-slam은 display:inline-block이라 WIN/LOSE가 왼쪽으로 붙지 않게 가로 전체를 가운데 정렬 */
@@ -166,3 +166,188 @@
 .pvp-round-boss .pvp-side .pvp-th{width:100%}
 /* PvP 랭킹 동점 기준 안내 (TOP 10 머리줄 · 랭킹 페이지 제목 옆) */
 .pvp-top-tie{margin-left:6px;font-size:11px;font-weight:600;color:#d6d3d1;opacity:.85;white-space:nowrap}
+
+/* 실시간 PvP 그랜드오픈 (전용 덱 · 30장 드래프트 · 공개 방 로비 · VS 인트로) */
+.pvp-rt-btn{padding:0 12px;height:40px;border-radius:12px;border:1px solid rgba(56,189,248,.45);background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.rt-pvp-panel{max-width:440px}
+.rt-pvp-panel.rt-deck-panel,.rt-pvp-panel.rt-draft-panel{max-width:560px}
+.rt-sec{margin-top:12px}
+.rt-label{font-size:12px;font-weight:700;color:#a1a1aa;margin-bottom:6px}
+.rt-mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.rt-tab{padding:9px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#d4d4d8;font-size:13px;font-weight:800;cursor:pointer}
+.rt-tab.on{border-color:#38bdf8;background:linear-gradient(135deg,rgba(14,165,233,.28),rgba(37,99,235,.28));color:#fff}
+.rt-deck-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 11px;border-radius:12px;border:1px solid rgba(56,189,248,.28);background:rgba(56,189,248,.08);font-size:12px;color:#e4e4e7}
+.rt-deck-bar.warn{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.12);color:#fde68a}
+.rt-deck-bar.draft{border-color:rgba(168,85,247,.38);background:rgba(168,85,247,.12);color:#e9d5ff}
+.rt-deck-bar-txt{flex:1;min-width:0;line-height:1.35}
+.rt-chip{padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e4e4e7;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.rt-chip.on{border-color:#38bdf8;background:rgba(56,189,248,.22);color:#fff}
+.rt-chip:disabled{opacity:.45;cursor:not-allowed}
+.rt-lobby-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rt-ref-btn{padding:4px 9px;font-size:11px}
+.rt-room-list{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+.rt-empty-rooms{text-align:center;font-size:12px;color:#71717a;padding:18px 8px}
+.rt-room-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.rt-room-info{display:flex;align-items:center;gap:6px;min-width:0;flex:1;overflow:hidden}
+.rt-mode-tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.rt-mode-tag.deck{background:rgba(14,165,233,.25);color:#7dd3fc}
+.rt-mode-tag.draft{background:rgba(168,85,247,.28);color:#d8b4fe}
+.rt-room-host{font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-room-code{font-size:11px;color:#a1a1aa;font-variant-numeric:tabular-nums}
+.rt-chal-btn{border-color:rgba(52,211,153,.45);background:rgba(16,185,129,.18);color:#6ee7b7}
+.rt-actions{display:flex;flex-direction:column;gap:9px}
+.rt-create-row{display:flex;align-items:center;gap:10px}
+.rt-pub-chk{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#d4d4d8;white-space:nowrap;cursor:pointer}
+.rt-create-btn{flex:1}
+.rt-join-row{display:flex;gap:8px}
+.rt-code-in{flex:1;height:42px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:16px;font-weight:800;letter-spacing:.18em;text-align:center}
+.rt-join-btn{min-width:84px}
+.rt-wait-box{text-align:center;padding:16px 8px 8px}
+.rt-code-label{font-size:12px;color:#a1a1aa;font-weight:700}
+.rt-code-val{font-size:34px;font-weight:900;letter-spacing:.22em;color:#38bdf8;margin:6px 0 14px;font-variant-numeric:tabular-nums}
+.rt-wait-acts{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.rt-wait-dot{font-size:13px;color:#d4d4d8;font-weight:700}
+.rt-chal-banner{margin-top:12px;padding:12px;border-radius:14px;border:1.5px solid #34d399;background:rgba(16,185,129,.14);animation:rtPulse .9s ease-in-out infinite alternate}
+.rt-chal-msg{font-size:14px;color:#fff;margin-bottom:10px}
+.rt-chal-btns{display:flex;gap:8px;justify-content:center}
+.rt-accept-btn{min-width:96px}
+.rt-reject-btn{min-width:72px;border-color:rgba(248,113,113,.45);color:#fca5a5}
+@keyframes rtPulse{from{box-shadow:0 0 0 rgba(52,211,153,0)}to{box-shadow:0 0 16px rgba(52,211,153,.35)}}
+
+/* 실시간 전용 덱 편성 */
+.rt-ed-stat{display:flex;justify-content:space-between;align-items:center;margin:8px 0;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.3);font-size:13px;color:#e4e4e7}
+.rt-ed-stat .over{color:#f87171}
+.rt-sel-strip{display:flex;gap:5px;flex-wrap:wrap;min-height:46px;padding:6px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);align-items:center}
+.rt-empty-hint{font-size:12px;color:#71717a;margin:auto}
+.rt-sel-th{position:relative;width:36px;height:48px;padding:0;border-radius:7px;overflow:hidden;border:1.5px solid #38bdf8;background:#18181b;cursor:pointer}
+.rt-sel-th img{width:100%;height:100%;object-fit:cover;display:block}
+.rt-sel-th span{position:absolute;bottom:0;right:0;padding:0 3px;font-size:10px;font-weight:800;background:rgba(0,0,0,.78);color:#fde68a}
+.rt-ed-ctrl{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0;flex-wrap:wrap}
+.rt-ed-filters{display:flex;gap:4px;flex-wrap:wrap}
+.rt-ed-filters .rt-chip{padding:4px 7px;font-size:11px}
+.rt-ed-sort{height:28px;border-radius:8px;background:#27272a;color:#fff;border:1px solid #52525b;font-size:11px;padding:0 6px}
+.rt-own-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:270px;overflow-y:auto;padding:4px 2px}
+.rt-own-card{position:relative;aspect-ratio:3/4;padding:0;border-radius:8px;overflow:hidden;border:1.5px solid rgba(255,255,255,.14);background:#18181b;cursor:pointer}
+.rt-own-card img{width:100%;height:100%;object-fit:cover;display:block}
+.rt-own-card.dim{opacity:.38}
+.rt-own-lv{position:absolute;left:2px;bottom:16px;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.75);color:#93c5fd;font-size:9px;font-weight:800}
+.rt-ed-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.rt-ed-save{flex:1}
+
+/* 30장 드래프트 */
+.rt-dr-head{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;font-weight:900}
+.rt-dr-turn{font-size:15px}
+.rt-dr-turn.mine{color:#34d399}
+.rt-dr-turn.opp{color:#f87171}
+.rt-dr-timer{padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px;font-variant-numeric:tabular-nums}
+.rt-dr-timer.crit{background:rgba(239,68,68,.55);color:#fecaca}
+.rt-dr-prog{font-size:12px;color:#a1a1aa}
+.rt-dr-bars{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rt-dr-bar{flex:1;padding:5px 8px;border-radius:8px;font-size:12px;text-align:center;background:rgba(255,255,255,.05)}
+.rt-dr-bar.me{border:1px solid rgba(52,211,153,.35);color:#a7f3d0}
+.rt-dr-bar.opp{border:1px solid rgba(248,113,113,.35);color:#fecaca}
+.rt-dr-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-height:62vh;overflow-y:auto;padding:4px}
+.rt-dr-card{position:relative;aspect-ratio:3/4;padding:0;border-radius:8px;overflow:hidden;border:1.5px solid rgba(255,255,255,.16);background:#18181b;cursor:default}
+.rt-dr-card img{width:100%;height:100%;object-fit:cover;display:block}
+.rt-dr-card.pickable{cursor:pointer}
+.rt-dr-card.is-hidden{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#1e1b4b,#3b0764);border-color:rgba(192,132,252,.55)}
+.rt-dr-q{font-size:26px;font-weight:900;color:#fde047;line-height:1}
+.rt-dr-qsub{font-size:9px;font-weight:700;color:#d8b4fe;margin-top:2px}
+.rt-dr-card.picked-me{opacity:1}
+.rt-dr-card.picked-opp{opacity:1}
+/* 30장 드래프트: 카드 테두리 = 기존 등급 색 (index.html .rar-* 와 동일: N 회색 · R 연두 · HR 파랑 · SR 보라 · UR 금 · MR 빨강 · LR 무지개) */
+.rt-dr-card[class*=" g-"],.rt-dr-card.g-n{border-width:2px;border-color:var(--rc,#9ca3af)}
+.rt-dr-card.g-n{--rc:#9ca3af}
+.rt-dr-card.g-r{--rc:#84cc16}
+.rt-dr-card.g-hr{--rc:#3b82f6}
+.rt-dr-card.g-sr{--rc:#a855f7;box-shadow:0 0 6px rgba(168,85,247,.45)}
+.rt-dr-card.g-ur{--rc:#eab308;box-shadow:0 0 0 1px #eab308,0 0 7px 1px rgba(234,179,8,.55)}
+.rt-dr-card.g-mr{--rc:#ef4444;box-shadow:0 0 0 1px #ef4444,0 0 8px 2px rgba(239,68,68,.6)}
+.rt-dr-card.g-lr{--rc:#e879f9;border-color:transparent;background:linear-gradient(#18181b,#18181b) padding-box,var(--lrg,linear-gradient(90deg,#f87171,#fbbf24,#a3e635,#22d3ee,#818cf8,#e879f9,#f87171)) border-box;box-shadow:0 0 8px 1px rgba(232,121,249,.5)}
+.rt-dr-g.g-lr{background:linear-gradient(90deg,#f87171,#fbbf24,#a3e635,#22d3ee,#818cf8,#e879f9)}
+/* 내 픽 차례에 고를 수 있는 카드: 등급 테두리는 그대로 두고, 안쪽 하늘색 테 + 살짝 밝게 */
+.rt-dr-card.pickable{box-shadow:inset 0 0 0 2px rgba(56,189,248,.85)}
+.rt-dr-card.pickable.g-sr{box-shadow:inset 0 0 0 2px rgba(56,189,248,.85),0 0 6px rgba(168,85,247,.45)}
+.rt-dr-card.pickable.g-ur{box-shadow:inset 0 0 0 2px rgba(56,189,248,.85),0 0 0 1px #eab308,0 0 7px 1px rgba(234,179,8,.55)}
+.rt-dr-card.pickable.g-mr{box-shadow:inset 0 0 0 2px rgba(56,189,248,.85),0 0 0 1px #ef4444,0 0 8px 2px rgba(239,68,68,.6)}
+.rt-dr-card.pickable.g-lr{box-shadow:inset 0 0 0 2px rgba(56,189,248,.85),0 0 8px 1px rgba(232,121,249,.5)}
+.rt-dr-card.pickable img{filter:brightness(1.06)}
+.rt-dr-card.pickable:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 2px #fde047}
+.rt-dr-card.pickable:hover img{filter:brightness(1.15)}
+/* 이미 픽된 카드: 등급 테두리 유지 + 어둡게, 누가 골랐는지는 카드 위 색 띠(내 픽 초록 · 상대 빨강)로 구분 */
+.rt-dr-card.picked-me,.rt-dr-card.picked-opp{opacity:1}
+.rt-dr-card.picked-me img,.rt-dr-card.picked-opp img{filter:brightness(.38) grayscale(.55)}
+.rt-dr-card.picked-me .rt-dr-name,.rt-dr-card.picked-opp .rt-dr-name{opacity:.7}
+.rt-dr-card.picked-me::after,.rt-dr-card.picked-opp::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:6px}
+.rt-dr-card.picked-me::after{box-shadow:inset 0 0 0 2px rgba(52,211,153,.9)}
+.rt-dr-card.picked-opp::after{box-shadow:inset 0 0 0 2px rgba(248,113,113,.9)}
+.rt-dr-g{position:absolute;top:2px;left:2px;padding:1px 4px;border-radius:4px;font-size:9px;font-weight:900;color:#fff;background:#52525b}
+.rt-dr-g.g-mr{background:linear-gradient(135deg,#ec4899,#f59e0b)}
+.rt-dr-g.g-ur{background:#d97706}
+.rt-dr-g.g-sr{background:#9333ea}
+.rt-dr-g.g-hr{background:#2563eb}
+.rt-dr-g.g-r{background:#059669}
+.rt-dr-cost{position:absolute;top:2px;right:2px;padding:1px 4px;border-radius:4px;font-size:9px;font-weight:900;background:rgba(0,0,0,.78);color:#fde68a}
+.rt-dr-name{position:absolute;left:0;right:0;bottom:0;padding:1px 3px;font-size:9px;font-weight:700;color:#fff;background:rgba(0,0,0,.76);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.rt-dr-tag{position:absolute;inset:auto 2px 16px 2px;padding:1px 0;border-radius:4px;font-size:9px;font-weight:900;text-align:center;color:#fff}
+.rt-dr-tag.me{background:rgba(16,185,129,.9)}
+.rt-dr-tag.opp{background:rgba(239,68,68,.9)}
+
+/* 실시간 배틀 HUD */
+.rt-hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:rgba(9,9,11,.88);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);font-size:12px;font-weight:800;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.45);white-space:nowrap}
+.rt-hud-round{padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.18);color:#7dd3fc;font-variant-numeric:tabular-nums}
+.rt-hud-turn.mine{color:#34d399}
+.rt-hud-turn.opp{color:#f87171}
+.rt-hud-timer{min-width:30px;text-align:center;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
+.rt-hud-timer.warn{background:rgba(245,158,11,.35);color:#fde68a}
+.rt-hud-timer.crit{background:rgba(239,68,68,.55);color:#fecaca}
+.rt-hud-dc{padding:2px 8px;border-radius:999px;background:rgba(234,179,8,.25);color:#fef08a;font-size:11px}
+.rt-hud-dc.hidden{display:none}
+.rt-hud-ff{padding:2px 8px;border-radius:999px;border:1px solid rgba(248,113,113,.45);background:rgba(239,68,68,.18);color:#fca5a5;font-size:11px;font-weight:800;cursor:pointer}
+
+/* 배틀 시작 전 VS 인트로 연출 */
+.rt-vs-intro{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(circle at 50% 50%,rgba(30,41,59,.94),rgba(9,9,11,.98));overflow:hidden;pointer-events:auto;transition:opacity .28s ease}
+.rt-vs-intro.out{opacity:0}
+.rt-vs-band{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;overflow:hidden;padding:18px 0}
+.rt-vs-opp{background:linear-gradient(180deg,rgba(239,68,68,.24),transparent)}
+.rt-vs-me{background:linear-gradient(0deg,rgba(14,165,233,.24),transparent)}
+.rt-vs-strip{display:flex;gap:8px;width:max-content;will-change:transform}
+.rt-vs-strip-opp{animation:rtSlideL 2.1s cubic-bezier(.15,.75,.25,1) forwards}
+.rt-vs-strip-me{animation:rtSlideR 2.1s cubic-bezier(.15,.75,.25,1) forwards}
+.rt-vs-card{width:64px;height:88px;object-fit:cover;border-radius:8px;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 4px 14px rgba(0,0,0,.55);flex-shrink:0}
+.rt-vs-nick{font-size:clamp(24px,6.5vw,42px);font-weight:900;letter-spacing:.04em;padding:0 22px;text-shadow:0 4px 18px rgba(0,0,0,.85)}
+.rt-vs-nick-opp{color:#fca5a5;text-align:right;animation:rtNickInR .45s cubic-bezier(.16,1,.3,1) both}
+.rt-vs-nick-me{color:#7dd3fc;text-align:left;animation:rtNickInL .45s cubic-bezier(.16,1,.3,1) both}
+.rt-vs-center{position:relative;display:flex;align-items:center;justify-content:center;height:0;z-index:2}
+.rt-vs-badge{font-size:clamp(54px,15vw,92px);font-weight:900;font-style:italic;letter-spacing:.06em;background:linear-gradient(135deg,#fef08a,#f97316,#ef4444);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 26px rgba(249,115,22,.8));animation:rtVsSlam .5s cubic-bezier(.12,.9,.2,1.15) .18s both}
+@keyframes rtSlideL{from{transform:translateX(8vw)}to{transform:translateX(-48%)}}
+@keyframes rtSlideR{from{transform:translateX(-48%)}to{transform:translateX(8vw)}}
+@keyframes rtNickInL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes rtNickInR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes rtVsSlam{0%{opacity:0;transform:scale(2.8) rotate(-8deg)}70%{opacity:1;transform:scale(.92) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@media (max-width:480px){
+  .rt-dr-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .rt-own-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* 실시간 PvP 대전 포기 버튼: 좌측 상단 (우측 상단 등급 표시 배지와 겹치지 않게) */
+.rt-surrender{position:fixed;left:8px;top:8px;z-index:46;padding:5px 11px;border-radius:999px;border:1.5px solid rgba(248,113,113,.7);background:rgba(127,29,29,.88);color:#fecaca;font-size:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.rt-surrender:active{transform:scale(.95)}
+.rt-surrender:disabled{opacity:.5;cursor:default}
+#rt-surrender-confirm{z-index:60}
+
+/* 실시간 덱 편성: 보유 카드·선택 덱 바 테두리 = 기존 등급 색 (드래프트 .rt-dr-card 와 동일: N 회색 · R 연두 · HR 파랑 · SR 보라 · UR 금 · MR 빨강 · LR 무지개) */
+.rt-own-card[class*=" g-"],.rt-own-card.g-n,.rt-sel-th[class*=" g-"],.rt-sel-th.g-n{border-width:2px;border-color:var(--rc,#9ca3af)}
+.rt-own-card.g-n,.rt-sel-th.g-n{--rc:#9ca3af}
+.rt-own-card.g-r,.rt-sel-th.g-r{--rc:#84cc16}
+.rt-own-card.g-hr,.rt-sel-th.g-hr{--rc:#3b82f6}
+.rt-own-card.g-sr,.rt-sel-th.g-sr{--rc:#a855f7;box-shadow:0 0 6px rgba(168,85,247,.45)}
+.rt-own-card.g-ur,.rt-sel-th.g-ur{--rc:#eab308;box-shadow:0 0 0 1px #eab308,0 0 7px 1px rgba(234,179,8,.55)}
+.rt-own-card.g-mr,.rt-sel-th.g-mr{--rc:#ef4444;box-shadow:0 0 0 1px #ef4444,0 0 8px 2px rgba(239,68,68,.6)}
+.rt-own-card.g-lr,.rt-sel-th.g-lr{--rc:#e879f9;border-color:transparent;background:linear-gradient(#18181b,#18181b) padding-box,var(--lrg,linear-gradient(90deg,#f87171,#fbbf24,#a3e635,#22d3ee,#818cf8,#e879f9,#f87171)) border-box;box-shadow:0 0 8px 1px rgba(232,121,249,.5)}
+/* 덱에 선택된 보유 카드: 등급 테두리는 그대로, 안쪽 초록 테 + 우하단 초록 체크 배지 */
+.rt-own-card.on{box-shadow:inset 0 0 0 3px #34d399}
+.rt-own-card.on.g-sr{box-shadow:inset 0 0 0 3px #34d399,0 0 6px rgba(168,85,247,.45)}
+.rt-own-card.on.g-ur{box-shadow:inset 0 0 0 3px #34d399,0 0 0 1px #eab308,0 0 7px 1px rgba(234,179,8,.55)}
+.rt-own-card.on.g-mr{box-shadow:inset 0 0 0 3px #34d399,0 0 0 1px #ef4444,0 0 8px 2px rgba(239,68,68,.6)}
+.rt-own-card.on.g-lr{box-shadow:inset 0 0 0 3px #34d399,0 0 8px 1px rgba(232,121,249,.5)}
+.rt-own-card.on::after{content:'✓';position:absolute;right:3px;bottom:17px;width:18px;height:18px;border-radius:50%;background:#10b981;color:#fff;font-size:12px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.6);pointer-events:none;z-index:2}

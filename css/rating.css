@@ -35,3 +35,7 @@
 #vr-rating-pop .rp-card{position:relative;width:min(560px,100%);max-height:92dvh;overflow:auto}
 #vr-rating-pop .grb{margin:0}
 #vr-rating-pop .rp-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font-size:16px;line-height:1;cursor:pointer;z-index:1}
+
+/* 초기 로드 19세 경고문 표시 중 로고 순간 겹침 완화 */
+body:has(#vr-rating-warn:not(.rw-out)) #intro .intro-body{opacity:0}
+#intro .intro-body{transition:opacity .25s ease}

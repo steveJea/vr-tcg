@@ -47,7 +47,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "타이틀 방어전 전야. 체육관 뒷문에, 상대 측 후원자가 보낸 사내들이 몰려왔다."
+      "text": "타이틀 방어전 전야. 체육관 뒷문에, 상대 측 후원자가 보낸 사내들이 몰려왔다.",
+      "image": "img/story/ch21-006.webp"
      },
      {
       "speaker": "불량배-A",
@@ -136,7 +137,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "그러나 세상이 무너지던 그날. 그도 함께 무너졌다."
+      "text": "그러나 세상이 무너지던 그날. 그도 함께 무너졌다.",
+      "image": "img/story/ch21-012.webp"
      },
      {
       "speaker": "내레이션",
@@ -190,7 +192,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "외삼촌은 언제 사라져도 이상하지 않을 조카의 손을 잡고, 그곳을 탈출했다."
+     "text": "외삼촌은 언제 사라져도 이상하지 않을 조카의 손을 잡고, 그곳을 탈출했다.",
+     "image": "img/story/ch21-019.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -236,7 +239,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "배척지 002구역. 다른 배척지보다 비교적 낫다는 평이 있었다. 하지만 업화지옥이냐, 빙결지옥이냐의 차이일 뿐이었다."
+      "text": "배척지 002구역. 다른 배척지보다 비교적 낫다는 평이 있었다. 하지만 업화지옥이냐, 빙결지옥이냐의 차이일 뿐이었다.",
+      "image": "img/story/ch21-020.webp"
      },
      {
       "speaker": "내레이션",
@@ -289,7 +293,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "핑크색 머리의 아주 어린 소녀. 어쩌다 여기까지 왔는지 본인도 몰랐다. 찢어진 옷은 비싼 천이었다. 정부가 약탈한 부잣집 아이 같았다."
+     "text": "핑크색 머리의 아주 어린 소녀. 어쩌다 여기까지 왔는지 본인도 몰랐다. 찢어진 옷은 비싼 천이었다. 정부가 약탈한 부잣집 아이 같았다.",
+     "image": "img/story/ch21-027.webp"
     },
     {
      "speaker": "신부님",
@@ -351,7 +356,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "그러던 중 어진의 손등에 빛나는 문양이 떠올랐다. 두 남자는 그것을 성흔이라 믿었다. 세상은 이미 그것을 [각성]이라 부르고 있었다."
+      "text": "그러던 중 어진의 손등에 빛나는 문양이 떠올랐다. 두 남자는 그것을 성흔이라 믿었다. 세상은 이미 그것을 [각성]이라 부르고 있었다.",
+      "image": "img/story/ch21-033.webp"
      },
      {
       "speaker": "신부님",
@@ -411,7 +417,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "3년 후. 어진은 번듯한 사제가 되어 돌아왔다."
+     "text": "3년 후. 어진은 번듯한 사제가 되어 돌아왔다.",
+     "image": "img/story/ch21-041.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -461,7 +468,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "신부님과 어진은 늘 바빴다. 그리고 두 사람이 처음 거둔 아이, 로하도 열심히 그들을 도왔다."
+      "text": "신부님과 어진은 늘 바빴다. 그리고 두 사람이 처음 거둔 아이, 로하도 열심히 그들을 도왔다.",
+      "image": "img/story/ch21-043.webp"
      },
      {
       "speaker": "이로하",
@@ -594,7 +602,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "노쇠한 그는 얼마 후, 하느님 곁으로 먼 길을 떠났다."
+     "text": "노쇠한 그는 얼마 후, 하느님 곁으로 먼 길을 떠났다.",
+     "image": "img/story/ch21-055.webp"
     },
     {
      "speaker": "이로하",
@@ -603,7 +612,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "어진은 성당의 주춧돌이 되었다. 지친 사람들을 돕는 데, 그의 모든 것을 걸었다."
+     "text": "어진은 성당의 주춧돌이 되었다. 지친 사람들을 돕는 데, 그의 모든 것을 걸었다.",
+     "image": "img/story/ch21-057.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -662,7 +672,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "성당의 아이들이 강당 뒤에서 손을 흔들었다. 어진은 몰래 눈가를 훔쳤다."
+      "text": "성당의 아이들이 강당 뒤에서 손을 흔들었다. 어진은 몰래 눈가를 훔쳤다.",
+      "image": "img/story/ch21-061.webp"
      },
      {
       "speaker": "내레이션",
@@ -799,7 +810,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "창밖으로 별이 떴다. 그게, 둘이 나눈 마지막 평화로운 저녁이었다."
+     "text": "창밖으로 별이 떴다. 그게, 둘이 나눈 마지막 평화로운 저녁이었다.",
+     "image": "img/story/ch21-074.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -897,7 +909,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "황경민은 멈추지 않았다. 입에 담지 못할 말들로 로하를 계속 짓밟았다. 로하는 어진의 등 뒤에서 떨고 있었다."
+      "text": "황경민은 멈추지 않았다. 입에 담지 못할 말들로 로하를 계속 짓밟았다. 로하는 어진의 등 뒤에서 떨고 있었다.",
+      "image": "img/story/ch21-086.webp"
      }
     ]
    },
@@ -927,7 +940,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "어진은 더는 들을 수 없었다. 오른 주먹이, 챔피언 시절처럼 정확하게 날아갔다."
+     "text": "어진은 더는 들을 수 없었다. 오른 주먹이, 챔피언 시절처럼 정확하게 날아갔다.",
+     "image": "img/story/ch21-087.webp"
     },
     {
      "speaker": "황경민",
@@ -1019,7 +1033,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "그는 휴대폰을 꺼냈다. 그리고 사진 한 장과 주소 하나를 보냈다. 성당의 주소였다."
+     "text": "그는 휴대폰을 꺼냈다. 그리고 사진 한 장과 주소 하나를 보냈다. 성당의 주소였다.",
+     "image": "img/story/ch21-095.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1079,7 +1094,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "성당의 아이들은 큰언니가 사라지자 모두 불안에 떨었다. 어진은 배척지를 뒤졌다. 흔적조차 없었다."
+      "text": "성당의 아이들은 큰언니가 사라지자 모두 불안에 떨었다. 어진은 배척지를 뒤졌다. 흔적조차 없었다.",
+      "image": "img/story/ch21-099.webp"
      },
      {
       "speaker": "내레이션",
@@ -1163,7 +1179,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "어진은 그 곁에 무릎을 꿇었다. 로하의 손에는 묵주가 쥐어져 있었다. 성당에서 처음 선물해 준, 싸구려 플라스틱 묵주였다."
+      "text": "어진은 그 곁에 무릎을 꿇었다. 로하의 손에는 묵주가 쥐어져 있었다. 성당에서 처음 선물해 준, 싸구려 플라스틱 묵주였다.",
+      "image": "img/story/ch21-106.webp"
      },
      {
       "speaker": "금어진",
@@ -1200,7 +1217,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "대답은 없었다. 어진은 식음을 전폐하고, 모든 것을 손에서 놓았다."
+     "text": "대답은 없었다. 어진은 식음을 전폐하고, 모든 것을 손에서 놓았다.",
+     "image": "img/story/ch21-109.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1238,7 +1256,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "며칠 뒤. 죽 한 그릇을 들고 온 신자가 조심스럽게 입을 열었다."
+      "text": "며칠 뒤. 죽 한 그릇을 들고 온 신자가 조심스럽게 입을 열었다.",
+      "image": "img/story/ch21-110.webp"
      },
      {
       "speaker": "신자",
@@ -1295,7 +1314,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "그날 이후 어진은 성당을 어른들에게 맡겼다. 그리고 손등의 성흔 위로 낡은 붕대를 감았다."
+     "text": "그날 이후 어진은 성당을 어른들에게 맡겼다. 그리고 손등의 성흔 위로 낡은 붕대를 감았다.",
+     "image": "img/story/ch21-117.webp"
     },
     {
      "speaker": "금어진",
@@ -1399,7 +1419,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "마지막 하수인이 쓰러졌다. 그리고 어진도, 무너진 제단 앞에 무릎을 꿇은 채 쓰러졌다."
+     "text": "마지막 하수인이 쓰러졌다. 그리고 어진도, 무너진 제단 앞에 무릎을 꿇은 채 쓰러졌다.",
+     "image": "img/story/ch21-124.webp"
     },
     {
      "speaker": "내레이션",
@@ -1407,7 +1428,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "여자아이였다. 로하 또래. 하지만 로하와는 다른 아이. 사람의 심장을 꿰뚫을 것 같은 붉은 눈이 인상적이었다."
+     "text": "여자아이였다. 로하 또래. 하지만 로하와는 다른 아이. 사람의 심장을 꿰뚫을 것 같은 붉은 눈이 인상적이었다.",
+     "image": "img/story/ch21-126.webp"
     },
     {
      "speaker": "이혜경",
@@ -1465,7 +1487,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "천재적인 복싱 감각. 동양 챔피언 타이틀. 화려한 조명. 부유한 후원자들. 승리의 단맛. 밤마다 이어진 파티."
+   "text": "천재적인 복싱 감각. 동양 챔피언 타이틀. 화려한 조명. 부유한 후원자들. 승리의 단맛. 밤마다 이어진 파티.",
+   "image": "img/story/ch21-004.webp"
   },
   {
    "speaker": "내레이션",

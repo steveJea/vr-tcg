@@ -252,8 +252,9 @@
   // 탑·페이지 화면처럼 #start-screen 이 숨거나(부모가 숨김)·페이지(#vr-page z9000)가 덮고 있으면 창이 start-screen(z20) 스택에 갇혀 안 보임 → body 로 옮겨 띄움
   const home = { p: pop.parentNode, n: pop.nextSibling }, ss = document.getElementById('start-screen');
   // 아케이드 창(body 바로 아래, z55)이 열려 있으면 이 창도 body 로 옮겨야 그 위에 뜸 (start-screen z20 안에 두면 아케이드 창 뒤에 가려졌음)
-  const open = () => { if (ss && (!ss.getClientRects().length || document.body.classList.contains('vr-page-on') || document.getElementById('arcade-hub'))) document.body.appendChild(pop); pop.classList.remove('hidden'); gear.setAttribute('aria-expanded', 'true'); setTimeout(() => document.getElementById('main-skip')?.focus(), 0); };
-  const close = (refocus = true) => { if (!isOpen()) return; pop.classList.add('hidden'); if (pop.parentNode !== home.p) { home.p.insertBefore(pop, home.n?.parentNode === home.p ? home.n : null); } gear.setAttribute('aria-expanded', 'false'); if (refocus) gear?.focus(); };
+  let returnToMenu = false;
+  const open = (opt = {}) => { returnToMenu = !!opt?.fromMenu; if (ss && (!ss.getClientRects().length || document.body.classList.contains('vr-page-on') || document.getElementById('arcade-hub'))) document.body.appendChild(pop); pop.classList.remove('hidden'); gear.setAttribute('aria-expanded', 'true'); setTimeout(() => document.getElementById('main-skip')?.focus(), 0); };
+  const close = (refocus = true) => { if (!isOpen()) return; const backMenu = returnToMenu && refocus; returnToMenu = false; pop.classList.add('hidden'); if (pop.parentNode !== home.p) { home.p.insertBefore(pop, home.n?.parentNode === home.p ? home.n : null); } gear.setAttribute('aria-expanded', 'false'); if (backMenu && window.VRMenu?.open) { window.VRMenu.open(); return; } if (refocus) gear?.focus(); };
   // 톱니바퀴는 게임설정 메뉴(js/main-menu.js)를 열고, 거기서 [설정]으로 이 창을 연다
   pop.addEventListener('click', e => { if (e.target === pop || e.target.closest('[data-close-settings]')) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) close(); });

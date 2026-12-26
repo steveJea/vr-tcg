@@ -43,7 +43,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그래서 그녀는 배척지 5구역에, 소녀들을 위한 보호소를 열었다."
+      "text": "그래서 그녀는 배척지 5구역에, 소녀들을 위한 보호소를 열었다.",
+      "image": "img/story/ch24-009.webp"
      },
      {
       "speaker": "내레이션",
@@ -102,7 +103,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "장아유, 장세유, 최지연. 뛰어난 정예들이, 나리의 곁을 지켰다."
+     "text": "장아유, 장세유, 최지연. 뛰어난 정예들이, 나리의 곁을 지켰다.",
+     "image": "img/story/ch24-015.webp"
     },
     {
      "speaker": "임나리",
@@ -223,7 +225,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "오히려 나리는, 이후 그 bar의 주인 삼남매와 아주 가까운 사이가 되었다."
+     "text": "오히려 나리는, 이후 그 bar의 주인 삼남매와 아주 가까운 사이가 되었다.",
+     "image": "img/story/ch24-026.webp"
     },
     {
      "speaker": "임나리",
@@ -262,7 +265,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "그렇게 조금씩 안정되어 가던 중, bar를 실질적으로 운영하던 큰 언니가 울상이 되어 나리를 찾아왔다."
+      "text": "그렇게 조금씩 안정되어 가던 중, bar를 실질적으로 운영하던 큰 언니가 울상이 되어 나리를 찾아왔다.",
+      "image": "img/story/ch24-028.webp"
      },
      {
       "speaker": "문지아",
@@ -280,7 +284,7 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "계엄정부에서는 배척지끼리 연합해 반란을 일으킬 것을 두려워했고, 배척지 사이의 물리적 통제는 철저했다."
+      "text": "통일정부에서는 배척지끼리 연합해 반란을 일으킬 것을 두려워했고, 배척지 사이의 물리적 통제는 철저했다."
      },
      {
       "speaker": "임나리",
@@ -335,7 +339,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "이후 bar의 주인 남매는 실종되었고, bar는 폐쇄되었다."
+     "text": "이후 bar의 주인 남매는 실종되었고, bar는 폐쇄되었다.",
+     "image": "img/story/ch24-038.webp"
     },
     {
      "speaker": "임나리",
@@ -429,7 +434,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "5구역의 부랑자들이 Seraph를 침범했다. 나리가 급히 돌아왔을 때, 보호소는 이미 적막했다."
+     "text": "5구역의 부랑자들이 Seraph를 침범했다. 나리가 급히 돌아왔을 때, 보호소는 이미 적막했다.",
+     "image": "img/story/ch24-042.webp"
     },
     {
      "speaker": "임나리",
@@ -438,7 +444,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "장아유, 장세유, 최지연. 뛰어난 정예가 있었음에도, 그 뛰어난 멤버들조차 한날한시에 쓰러져 있었다."
+     "text": "장아유, 장세유, 최지연. 뛰어난 정예가 있었음에도, 그 뛰어난 멤버들조차 한날한시에 쓰러져 있었다.",
+     "image": "img/story/ch24-044.webp"
     },
     {
      "speaker": "내레이션",
@@ -561,7 +568,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "그날의 뒷모습은, 오래 기록되지 않았다. 나리는 주먹을 쥔 채, 그 자리에 서 있었다."
+     "text": "그날의 뒷모습은, 오래 기록되지 않았다. 나리는 주먹을 쥔 채, 그 자리에 서 있었다.",
+     "image": "img/story/ch24-057.webp"
     },
     {
      "speaker": "임나리",
@@ -654,7 +662,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "메시지를 본 나리는 경악했다."
+     "text": "메시지를 본 나리는 경악했다.",
+     "image": "img/story/ch24-062.webp"
     },
     {
      "speaker": "임나리",
@@ -788,7 +797,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "나리는 3일 밤낮을 준비했다. 임유리의 저택 구조, 경비 배치, 각성 능력의 특성까지. 그녀는 자신의 모든 것을 걸었다."
+     "text": "나리는 3일 밤낮을 준비했다. 임유리의 저택 구조, 경비 배치, 각성 능력의 특성까지. 그녀는 자신의 모든 것을 걸었다.",
+     "image": "img/story/ch24-072.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -862,7 +872,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "나리는 정문이 아닌, 측면의 하수구를 통해 침투했다."
+      "text": "나리는 정문이 아닌, 측면의 하수구를 통해 침투했다.",
+      "image": "img/story/ch24-074.webp"
      },
      {
       "speaker": "임나리",
@@ -907,7 +918,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "나리는 그림자처럼 저택 내부를 누볐다."
+     "text": "나리는 그림자처럼 저택 내부를 누볐다.",
+     "image": "img/story/ch24-079.webp"
     },
     {
      "speaker": "내레이션",
@@ -945,7 +957,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "문을 열자, 임유리가 소파에 앉아 와인을 마시고 있었다."
+      "text": "문을 열자, 임유리가 소파에 앉아 와인을 마시고 있었다.",
+      "image": "img/story/ch24-081.webp"
      },
      {
       "speaker": "임유리",
@@ -1025,7 +1038,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "그리고 그 센스는, 각성자의 능력을 뛰어넘을 수 있었다."
+     "text": "그리고 그 센스는, 각성자의 능력을 뛰어넘을 수 있었다.",
+     "image": "img/story/ch24-093.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1068,7 +1082,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "나리는 재빠르게 몸을 낮추고, 벽을 차고 도약해 유리의 측면으로 파고들었다."
+      "text": "나리는 재빠르게 몸을 낮추고, 벽을 차고 도약해 유리의 측면으로 파고들었다.",
+      "image": "img/story/ch24-096.webp"
      },
      {
       "speaker": "임유리",
@@ -1124,7 +1139,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "그 순간, 유리의 몸에서 엄청난 에너지가 뿜어져 나왔다. 나리는 튕겨져 나가 벽에 부딪혔다."
+     "text": "그 순간, 유리의 몸에서 엄청난 에너지가 뿜어져 나왔다. 나리는 튕겨져 나가 벽에 부딪혔다.",
+     "image": "img/story/ch24-103.webp"
     },
     {
      "speaker": "임나리",
@@ -1219,7 +1235,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "유리의 손에서 염동력이 일었다. 그 충격이 나리의 몸을 흔들었다."
+     "text": "유리의 손에서 염동력이 일었다. 그 충격이 나리의 몸을 흔들었다.",
+     "image": "img/story/ch24-112.webp"
     },
     {
      "speaker": "임나리",
@@ -1246,7 +1263,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "시간이 흘렀다. 쓰레기 하치장에 남겨진 나리는 차가워졌고, 아무도 그녀를 찾지 않았다."
+     "text": "시간이 흘렀다. 쓰레기 하치장에 남겨진 나리는 차가워졌고, 아무도 그녀를 찾지 않았다.",
+     "image": "img/story/ch24-118.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1288,7 +1306,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그는 쓰레기 더미 속에서 임나리를 발견하고, 눈을 빛냈다."
+      "text": "그는 쓰레기 더미 속에서 임나리를 발견하고, 눈을 빛냈다.",
+      "image": "img/story/ch24-121.webp"
      },
      {
       "speaker": "김성진",
@@ -1333,7 +1352,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "김성진은 손을 나리의 이마에 얹었다. 어둠의 에너지가 나리의 몸속으로 흘러 들어갔다."
+     "text": "김성진은 손을 나리의 이마에 얹었다. 어둠의 에너지가 나리의 몸속으로 흘러 들어갔다.",
+     "image": "img/story/ch24-126.webp"
     },
     {
      "speaker": "김성진",
@@ -1399,7 +1419,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "나리는 자신의 손을 바라보았다. 이상하게도 힘이 느껴졌다. 그러나 그와 동시에, 가슴 한구석이 아렸다."
+      "text": "나리는 자신의 손을 바라보았다. 이상하게도 힘이 느껴졌다. 그러나 그와 동시에, 가슴 한구석이 아렸다.",
+      "image": "img/story/ch24-133.webp"
      },
      {
       "speaker": "임나리",
@@ -1518,7 +1539,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "나리는 자신의 가슴을 움켜쥐었다."
+      "text": "나리는 자신의 가슴을 움켜쥐었다.",
+      "image": "img/story/ch24-146.webp"
      },
      {
       "speaker": "김성진",
@@ -1601,7 +1623,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "새로운 악마가 탄생한 순간이었다."
+     "text": "새로운 악마가 탄생한 순간이었다.",
+     "image": "img/story/ch24-159.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1644,7 +1667,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "그러나 특이하게도, 임혜리와 임나리는 그런 기질이 없었다."
+   "text": "그러나 특이하게도, 임혜리와 임나리는 그런 기질이 없었다.",
+   "image": "img/story/ch24-006.webp"
   },
   {
    "speaker": "임나리",

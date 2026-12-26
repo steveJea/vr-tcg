@@ -5,7 +5,7 @@
 -- =====================================================================
 create table if not exists public.story_progress (
   user_id     uuid primary key references auth.users(id) on delete cascade default auth.uid(),
-  data        jsonb not null default '{}'::jsonb check (pg_column_size(data) < 200000),
+  data        jsonb not null default '{}'::jsonb check (pg_column_size(data) < 2000000),
   updated_at  timestamptz not null default now()
 );
 alter table public.story_progress enable row level security;

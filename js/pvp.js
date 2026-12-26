@@ -77,7 +77,10 @@ function modal(id, html, cls = '') {
   old?.remove();
   const m = document.createElement('div'); m.id = id; m.className = `pvp-modal ${cls}`;
   m.innerHTML = `<div class="pvp-panel" role="dialog">${html}</div>`;
-  m.addEventListener('click', e => { if ((e.target === m && !m.classList.contains('vr-in-page')) || e.target.closest('[data-x]')) m.remove(); });
+  const kill = () => { document.removeEventListener('keydown', onKey); m.remove(); };
+  const onKey = e => { if (e.key === 'Escape' && m.isConnected && !m.classList.contains('vr-in-page')) { e.stopPropagation(); kill(); } };
+  document.addEventListener('keydown', onKey);
+  m.addEventListener('click', e => { if ((e.target === m && !m.classList.contains('vr-in-page')) || e.target.closest('[data-x]')) kill(); });
   document.body.appendChild(m);
   const pg = PAGES[id]; if (pg && window.VRPages && (id === 'pvp-modal' || inPvp())) window.VRPages.host(pg[0], pg[1], m, null, null, id === 'pvp-edit' ? () => !!editBack?.() : null);   // 실패하면 예전 팝업
   return m;
@@ -134,14 +137,15 @@ function paint() {
       <span class="pvp-deck-no">${n > 1 ? i + 1 : '🛡'}</span><span class="pvp-deck-row">${d ? d.uids.map(u => { const o = byUid.get(u); return thumb(o && { ...card(o.id), level: o.level, leader: o.leader }); }).join('') : '<span class="pvp-plus">＋</span>'}</span>
       ${view.league === 'hr' && d ? `<small class="pvp-cost">${d.cost}/150</small>` : ''}</button>`).join('')}</div>
     <div class="pvp-bmode">${modeToggle()}</div>
-    <div class="pvp-acts"><button class="pvp-rank" data-rank title="랭킹">🏅</button><button class="pvp-rank" data-shop title="PvP 상점">🛒</button>${st.left <= 0 && window.VRGem?.item?.('pvp_try') ? `<button class="pvp-gemtry" data-gemtry ${window.VRGem.item('pvp_try').left === 0 ? 'disabled' : ''} title="추가 도전 (하루 3회)">🎫+1 <small>🔮${window.VRGem.item('pvp_try').price}</small></button>` : ''}<button class="pvp-go" data-go ${ready ? '' : 'disabled'}>${pendingStart() ? '매칭 다시 확인' : '⚔️ 매칭'}</button></div>
+    <div class="pvp-acts"><button class="pvp-rank" data-rank title="랭킹">🏅</button><button class="pvp-rank" data-shop title="PvP 상점">🛒</button>${window.VRCloud?.isStaging && window.VRRtPvp ? '<button class="pvp-rt-btn" data-rt title="실시간 대전 (TEST)">⚡ 실시간</button>' : ''}${st.left <= 0 && window.VRGem?.item?.('pvp_try') ? `<button class="pvp-gemtry" data-gemtry ${window.VRGem.item('pvp_try').left === 0 ? 'disabled' : ''} title="추가 도전 (하루 3회)">🎫+1 <small>🔮${window.VRGem.item('pvp_try').price}</small></button>` : ''}<button class="pvp-go" data-go ${ready ? '' : 'disabled'}>${pendingStart() ? '매칭 다시 확인' : '⚔️ 매칭'}</button></div>
     <div class="pvp-tabs pvp-tabs-more">${tabsMore}</div>
     <div class="pvp-top"><div class="pvp-top-h">🏅 TOP 10 <small class="pvp-top-tie">동점 시 승수 우선</small></div><div class="pvp-rk">${rkRows(top)}</div></div>`;
   window.VRUnlocks?.paint?.();
   m.querySelectorAll('[data-league]').forEach(b => b.onclick = () => { if (window.VRUnlocks && !window.VRUnlocks.guard(window.VRUnlocks.pvpKey(b.dataset.league,view.mode))) return; view.league = b.dataset.league; save(); open(); });
   m.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (window.VRUnlocks && !window.VRUnlocks.guard(window.VRUnlocks.pvpKey(view.league,b.dataset.mode))) return; view.mode = b.dataset.mode; save(); open(); });
   m.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editDeck(+b.dataset.edit));
-  m.querySelector('[data-rank]').onclick = rankings; bindWho(m);
+  m.querySelector('[data-rank]').onclick = rankings;
+  const rtBtn = m.querySelector('[data-rt]'); if (rtBtn) rtBtn.onclick = () => window.VRRtPvp?.open({ owned, myDecks, pvpDecks: st.decks }); bindWho(m);
   m.querySelector('[data-shop]').onclick = () => window.VRGear?.pvpShop?.();   // 장비 PR7
   m.querySelector('[data-tiers]').onclick = tierTable;
   if (st.pending || st.pending_rank) claimTier();
@@ -182,7 +186,7 @@ async function claimTier() {
   }
   if (!rewards.length) return;
   window.VRPlayer?.wallet?.(true);
-  modal('pvp-claim', rewards.map(r => `<div class="pvp-claim"><div class="pvp-claim-t">${r.tier ? (tierBy(r.tier) || TIERS[0]).label : `🏅 ${r.rank}위`}</div><small>지난 시즌</small><div class="pvp-rw big">${rwHtml(r.reward)}</div></div>`).join('') +
+  modal('pvp-claim', '<button class="pvp-x" data-x aria-label="닫기">✕</button>' + rewards.map(r => `<div class="pvp-claim"><div class="pvp-claim-t">${r.tier ? (tierBy(r.tier) || TIERS[0]).label : `🏅 ${r.rank}위`}</div><small>지난 시즌</small><div class="pvp-rw big">${rwHtml(r.reward)}</div></div>`).join('') +
     '<div class="pvp-acts"><button class="pvp-go" data-x>확인</button></div>', 'pvp-sub');
 }
 /** VS 연출 (~1.5초 · 탭하면 넘김 · 연출 끄기면 생략) */
@@ -473,6 +477,7 @@ function showResult(s, rep) {
     <div class="pvp-delta ${delta >= 0 ? 'up' : 'down'}">${emb(tierOf(rep.rating))} ${rep.rating} <b>${delta >= 0 ? '+' : ''}${delta}</b></div>
     <div class="pvp-acts"><button class="pvp-go" data-x>확인</button></div>`, 'pvp-sub');
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-x]')) backToMatch(); });
+  if (rep.win && rep.streak >= 2) window.VRAnnouncer?.play?.('pvp_streak');
   if (rep.streak_reward) window.VRPlayer?.wallet?.(true);
 }
 

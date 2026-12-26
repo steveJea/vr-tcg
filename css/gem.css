@@ -165,7 +165,7 @@
 .cosmo-chip.sm{gap:5px}.cosmo-tx{display:flex;flex-direction:column;min-width:0;line-height:1.2}
 .cosmo-nm{font-size:13px;font-weight:800;color:#f4f4f5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cosmo-chip.sm .cosmo-nm{font-size:12px}
-.cosmo-ttl{font-style:normal;font-size:10px;color:#fcd34d;font-weight:700}
+.cosmo-ttl{font-style:normal;font-size:11px;line-height:1.35;color:#fcd34d;font-weight:700}
 .cosmo-ttl.t-abyss,.cosmo-ttl.t-abyss_pioneer{color:#e879f9;text-shadow:0 0 6px rgba(168,85,247,.6)}
 .cosmo-ttl.t-pvp_gold{color:#fbbf24}.cosmo-ttl.t-pvp_platinum{color:#a5f3fc}.cosmo-ttl.t-pvp_diamond{color:#93c5fd}
 .cosmo-av{position:relative;width:40px;height:40px;flex:none;border-radius:50%;display:inline-block}
@@ -186,7 +186,7 @@
 .fr-info .cosmo-chip{display:flex;margin-bottom:2px}
 .gd-m-n .cosmo-ttl{margin-left:4px}
 .pvp-rk-nm .cosmo-tx{display:inline-flex;flex-direction:column;min-width:0}
-.pvp-rk-nm .cosmo-ttl{font-size:9px}
+.pvp-rk-nm .cosmo-ttl{font-size:11px;line-height:1.35;display:inline-block}
 
 .cosmo-preview.has-board{background-size:cover;background-position:center;min-height:72px}
 .cosmo-board-th,.cosmo-border-th{width:48px;height:36px;border-radius:6px;overflow:hidden;flex:none;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:10px;color:#a1a1aa}

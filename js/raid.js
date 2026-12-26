@@ -153,6 +153,7 @@ async function fight(e) {
   paint();
 }
 function result(r) {
+  if (r?.cleared && !r.expired) window.VRAnnouncer?.play?.('raid_clear');
   if (!r) return;
   window.VRPlayer?.wallet?.(true);
   pop(`<div class="rd-res"><small>${r.expired?'무효':'입힌 피해'}</small><b>${n(r.damage)}</b>${r.cleared ? `<div class="rd-clr">${gi('fx_destroy', '💥')} ${r.cleared}단계 처치!</div>` : ''}<div class="rd-got">${rwTxt(r.got)}</div></div><button class="gd-big" data-x>확인</button>`, 'rd-r');

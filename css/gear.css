@@ -43,6 +43,10 @@
 .gear-drops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
 .gear-drop{position:relative;width:88px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px;padding:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);animation:gearIn .35s ease both}
 .gear-drop img{width:72px;height:72px;object-fit:contain}
+/* 디버그 92-4: 보유하지 않은 범용 증표는 흑백 */
+.gl-scroll .gear-drop img.dim{filter:grayscale(1);opacity:.45}
+/* 디버그 92-5: 조각 합성 가능한 범용 증표 이미지 상단 [합성가능] */
+.gl-scroll .gear-drop>b.gl-craft{top:0;left:50%;right:auto;transform:translateX(-50%);width:auto;height:auto;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:900;white-space:nowrap;color:#1c1917;background:linear-gradient(180deg,#fde68a,#f59e0b);box-shadow:0 1px 3px rgba(0,0,0,.6)}
 .gear-drop span{font-size:.72rem;line-height:1.15}
 .gear-drop>b{position:absolute;top:2px;right:4px;font-size:1rem}
 /* 우편함행 표시: .gear-drop img(72px)가 배지 아이콘까지 키워 장비 그림을 가리던 문제 */
@@ -125,3 +129,6 @@ button.gear-drop{cursor:pointer}
 .gl-scroll .gear-drops{margin-bottom:0}
 .gear-slot.sigil.off img{opacity:.4;filter:grayscale(1)}.gear-slot i.off{font-size:9px;color:#a1a1aa}
 
+
+/* 디버그 92-1: 이 카드가 착용 중인 범용 증표는 금색 테두리 */
+.gl-scroll .gear-drop.gl-worn{border-color:#fbbf24;box-shadow:0 0 0 2px #fbbf24, 0 0 12px rgba(251,191,36,.55)}
