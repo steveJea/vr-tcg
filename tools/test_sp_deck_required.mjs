@@ -66,9 +66,9 @@ ok(/api\.pickDeck\(enemies, list => done\(list \|\| \[\]\)/.test(oe) && /mode: '
 ok(/if \(ph\.ban === '추가 편성 금지' \|\| !api\?\.pickDeck\) return done\(null\)/.test(oe), '추가 편성 금지 페이즈는 고르기 창 없이 필수 카드만');
 ok(/party\.minGrade/.test(story) && /GO\.indexOf\(c\.grade\) >= gmin/.test(story), 'story.js 출전 고르기에 최소 등급(minGrade) 조건 추가');
 
-const helpers = cut(oe, 'const SP_PICK = 10;', '\n  function runBattle(');
+const helpers = cut(oe, '  // 출전금지(ban)는 일반 스토리', '\n  function runBattle(');
 const GRADE_RANK = { 'NORMAL': 0, 'RARE': 1, 'HIGH RARE': 2, 'SUPER RARE': 3, 'ULTRA RARE': 4, 'LEGENDARY RARE': 5, 'MYTHIC RARE': 6 };
-const pool = { '10439': 'SUPER RARE', '10599': 'ULTRA RARE', '10127': 'RARE', n1: 'NORMAL', r1: 'RARE', h1: 'HIGH RARE', s1: 'SUPER RARE', u1: 'ULTRA RARE', m1: 'MYTHIC RARE' };
+const pool = { '10439': 'SUPER RARE', '10599': 'ULTRA RARE', '10127': 'SUPER RARE', '10367': 'RARE', '10058': 'ULTRA RARE', n1: 'NORMAL', r1: 'RARE', h1: 'HIGH RARE', s1: 'SUPER RARE', u1: 'ULTRA RARE', m1: 'MYTHIC RARE' };
 const cardOf = id => pool[id] ? { id, grade: pool[id], name: id } : null;
 const scaled = (c, lv) => ({ ...c, storyLv: lv });
 const api = {};
@@ -83,9 +83,9 @@ let party = OE.partyFromPick(phOf('SP1', 1), [{ id: 'n1', level: 5 }, { id: 'm1'
 ok(party.map(c => c.id).join() === '10439,10599,n1,m1', 'SP1 P1(출전금지 없음): 필수 2 + 고른 카드 전부(등급 제한 없음) ' + party.map(c => c.id));
 ok(party[2].storyLv === 10 && party[3].storyLv === 50, '고른 카드 레벨: 내 레벨, 스테이지 레벨보다 낮으면 스테이지 레벨');
 party = OE.partyFromPick(phOf('SP3', 2), [{ id: 'n1' }, { id: 'r1' }, { id: 'h1' }, { id: 's1' }]);
-ok(party.map(c => c.id).join() === '10127,10367,n1,r1' || party.every(c => ['10127', '10367', 'n1', 'r1'].includes(String(c.id))), 'SP3 P2(R 이하): HR 이상 제외 ' + party.map(c => c.id));
+ok(party.map(c => c.id).join() === '10127,10367,h1,s1', 'SP3 P2(R 이하 출전 금지): R 이하 제외, HR 이상만 ' + party.map(c => c.id));
 party = OE.partyFromPick(phOf('SP3', 9), [{ id: 'n1' }, { id: 'h1' }, { id: 's1' }, { id: 'u1' }, { id: 'm1' }]);
-ok(!party.some(c => ['n1', 'h1'].includes(String(c.id))) && ['s1', 'u1', 'm1'].every(id => party.some(c => String(c.id) === id)), 'SP3 P9(SR이상): SR 미만 제외 ' + party.map(c => c.id));
+ok(party.map(c => c.id).join() === '10058,n1,h1', 'SP3 P9(SR이상 출전 금지): SR 이상 제외, HR 이하만 ' + party.map(c => c.id));
 party = OE.partyFromPick(phOf('SP1', 6), Array.from({ length: 12 }, (_, i) => ({ id: 'x' + i })));
 ok(party.length <= 10, '최대 10장');
 
@@ -102,9 +102,9 @@ let c = await choose('SP1', 1);
 ok(c.call && c.call[4] && JSON.stringify(c.call[4].forced) === JSON.stringify(['10439', '10599']) && !c.call[4].maxGrade && !c.call[4].minGrade && !c.call[4].solo, 'SP1 P1(출전금지 없음): 필수만 고정, 등급 제한 없음 ' + JSON.stringify(c.call?.[4]));
 ok(c.call?.[5]?.pickMax === 10 && c.call?.[5]?.mode === 'special', 'SP1 P1: 최대 10장, 스페셜 전용 마지막 선택 저장');
 c = await choose('SP3', 2);
-ok(c.call?.[4]?.maxGrade === 'RARE', 'SP3 P2(R 이하): maxGrade RARE');
+ok(c.call?.[4]?.minGrade === 'HIGH RARE' && !c.call?.[4]?.maxGrade, 'SP3 P2(R 이하 출전 금지): minGrade HIGH RARE');
 c = await choose('SP3', 9);
-ok(c.call?.[4]?.minGrade === 'SUPER RARE', 'SP3 P9(SR이상): minGrade SUPER RARE');
+ok(c.call?.[4]?.maxGrade === 'HIGH RARE' && !c.call?.[4]?.minGrade, 'SP3 P9(SR이상 출전 금지): maxGrade HIGH RARE');
 c = await choose('SP2', 4);
 ok(!c.call && c.doneArg === null, 'SP2 P4(추가 편성 금지): 고르기 창 없이 바로 전투');
 
@@ -116,8 +116,8 @@ for (const p of phases) {
   const rule = r.call?.[4];
   if (!rule) { bad.push(p.ch + p.no + ' no pick'); continue; }
   if (JSON.stringify(rule.forced) !== JSON.stringify((p.req || []).map(String))) bad.push(p.ch + p.no + ' forced');
-  if (p.ban === 'R 이하' && rule.maxGrade !== 'RARE') bad.push(p.ch + p.no);
-  if (p.ban === 'SR이상' && rule.minGrade !== 'SUPER RARE') bad.push(p.ch + p.no);
+  if (p.ban === 'R 이하' && (rule.minGrade !== 'HIGH RARE' || rule.maxGrade)) bad.push(p.ch + p.no);
+  if (p.ban === 'SR이상' && (rule.maxGrade !== 'HIGH RARE' || rule.minGrade)) bad.push(p.ch + p.no);
   if (p.ban === '없음' && (rule.maxGrade || rule.minGrade || rule.solo)) bad.push(p.ch + p.no + ' unexpected rule');
 }
 ok(!bad.length, '45페이즈 전부 출전 조건대로 고르기 창/바로 전투 ' + bad.join(','));

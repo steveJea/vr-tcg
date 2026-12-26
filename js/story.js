@@ -1072,7 +1072,7 @@
     if (pt?.onlyClass) rules.push({ ok: c => c.class === pt.onlyClass, note: `${EL[pt.onlyClass] || pt.onlyClass} 속성만 출전 가능` });   // 속성 탑
     if (gi >= 0) rules.push({ ok: c => { const i = GO.indexOf(c.grade); return i >= 0 && i <= gi; }, note: `${RAR[GO[gi + 1]] || ''} 이상 출전 불가` });
     const gmin = pt?.minGrade ? GO.indexOf(pt.minGrade) : -1;
-    if (gmin > 0) rules.push({ ok: c => GO.indexOf(c.grade) >= gmin, note: `${RAR[pt.minGrade] || ''} 이상만 출전 가능` });   // party.minGrade: 이 등급 이상만 (스페셜 스테이지 'SR이상')
+    if (gmin > 0) rules.push({ ok: c => GO.indexOf(c.grade) >= gmin, note: `${RAR[pt.minGrade] || ''} 이상만 출전 가능` });   // party.minGrade: 이 등급 이상만 (스페셜 스테이지 출전금지 'R 이하' → HR 이상만)
     const allow = o => { const c = card(o.id); return !!c && rules.every(r => r.ok(c)); };
     if (pt?.noExtra) rules.push({ ok: () => false, note: '추가 편성 불가' });
     // party.solo: 필수 카드만 단독 출전 (CH8~11 공용) · party.exclude: 특정 인물 출전 금지 (조건 창에도 표시)
