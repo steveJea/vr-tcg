@@ -5,7 +5,7 @@ import {createRtPvp} from './rt-pvp-core.js';
 import {startArcadeVerified,finishArcadeVerified,arcadeUserError} from './arcade-session.js';
 import { fieldCount, GUARD_GRADES, GUARD_SWAP_TURNS, guardOf, levelUpOnce, RULES, calcPower, skillLvPowerMult, skillCountMult, ELEMENTS, elementMultiplier, calcDamage, canSummon, buildDeck, parseCSV, aiSummonOrder, aiPickTarget, recallCost, canRecall, aiShouldRecall, makeUnit, resolveAttack, refillMana, ACTIONS, canAction, doAction, clearBuff, aiWantShuffle, aiWantBuff, aiWantHeal, aiWantFieldHeal, aiPickItem, endTurnXp, ITEMS, canEquip, equip, attackTargets, canTarget, autoTarget, heroLocked, xpToNext, SKILLS, gainXp, setCardPool, canSacrifice, sacrifice, aiPickSacrifice, aiWantAccel, judgeTimeout, JUDGE_LABEL, genderMult, GRADES, GRADE_SHORT, allowedGrades, baseEvade, swapField } from './rules.js';
 import { autoNext, noteUsed } from './auto-ai.js';
-import { batchAttackReady, nextBatchAttack } from './battle-view-controls.js';
+import { batchAttackReady, nextBatchAttack, batchTarget } from './battle-view-controls.js';
 import { initStatusFx, tickFx, statusApplyFx, paraSkipFx, confuseAllyFx, tauntPullFx, statusClasses, statusDecor, statusIconUrl, isStatusFxKind, impactFx } from './status-fx.js';
 /** 상태가 걸리는 순간 연출 종류 (impactFx) */
 const impactOf = e => { const k = e.kind; if (k === 'poison' || k === 'dot') return 'poison'; if (k === 'burn' || k === 'bleed' || k === 'confuse') return k; if (k === 'endure') return 'undying'; if (k === 'immune' || k === 'debuffImmune') return 'immune'; if (k === 'blind' || k === '존재의 증명') return 'down';
@@ -617,7 +617,7 @@ async function attackAll() {
       await passiveWait(); await vidWait();   // 앞 공격에서 뜬 패시브 컷인(부활 등)이 끝난 뒤 다음 공격
       if (typeof cutsceneWait === 'function') await cutsceneWait();
       if (S.over || !S.me.field.includes(u) || !u.canAttack || u.hp <= 0) continue;
-      const t = autoTarget(u, S.me, S.ai);
+      const t = batchTarget(u, S.me, S.ai, manualBatchFocus());   // 지정 타깃 우선 (AUTO 중엔 null → 기존대로)
       if (t === undefined) continue;          // 공격할 수 있는 대상 없음 (첫 턴 등)
       await attack('me', u, t, true);
       await sleep(fxMs(60));
@@ -2637,7 +2637,8 @@ function render() {
         // 상태 줄: 카드 너비를 넘지 않게 (width:0 + min-width:100% → 이 줄이 유닛 너비를 늘리지 않음). 둘 다면 '공격 가능'을 ⚔ 로 줄여 한 줄 유지
         `<div class="unit-tags flex justify-center items-center gap-1 h-4 whitespace-nowrap overflow-hidden" style="width:0;min-width:100%">${ready ? '<span class="text-[10px] text-emerald-400 font-bold" title="공격 가능">공격 가능</span>' : ''}</div>`;
       binds.push([u.uid, el => {
-        el.onclick = ev => { if (dragJustEnded) { ev.stopPropagation(); return; } onUnitClick(who, u); };
+        el.onclick = ev => { if (dragJustEnded) { ev.stopPropagation(); return; } if (who === 'ai' && lpTook()) { ev.stopPropagation(); return; } onUnitClick(who, u); };
+        if (who === 'ai') bindEnemyLongPress(el, u);
         if (who === 'me' && myTurn && el.__dragU !== u) { el.__dragU = u; enableDrag(el, u); }
         const sb = el.querySelector('.skill-btn'); if (sb) sb.onclick = ev => { ev.stopPropagation(); showDetail(u.card, { hp: u.hp, unit: u }); };
       }]);
@@ -2691,6 +2692,7 @@ function render() {
   }
   syncHandArr();
   // 상대 손패는 비공개라 썸네일 표시 안 함 (장수만 ai-handcount)
+  paintBatchFocus();
 }
 
 // ===== 손패 정렬 =====
@@ -2829,6 +2831,68 @@ function enableDrag(el, u) {
   });
 }
 
+// ===== 수동 일괄공격 우선 타깃: 적 카드/본진 한 번 탭 = 지정·해제, 길게 누르기 = 상세 =====
+let batchFocus = null;        // { type: 'unit', uid } | { type: 'base' } | null
+let batchFocusOwner = null;   // 지정한 전투(S). 전투가 바뀌면 자동 해제
+const batchAutoNow = () => S?.view ? !!S.view.auto : autoActive();
+function clearBatchFocus() { batchFocus = null; batchFocusOwner = null; }
+function baseFocusOpen() { return !!S && !S.ai.noBase && attackTargets(S.me, S.ai).hero; }
+/** 지금 유효한 지정 타깃 (턴·사망·이탈·본진 조건·전투 종료를 확인해 정리) */
+function liveBatchFocus() {
+  if (!batchFocus) return null;
+  if (!S || S !== batchFocusOwner || S.over || S.turn !== 'me') { clearBatchFocus(); return null; }
+  if (batchFocus.type === 'unit') {
+    const t = S.ai.field.find(x => String(x.uid) === String(batchFocus.uid));
+    if (!t || t.hp <= 0 || t.undying) { clearBatchFocus(); return null; }
+  } else if (!baseFocusOpen()) { clearBatchFocus(); return null; }
+  return batchFocus;
+}
+/** 일괄공격에 넘길 지정 타깃: 수동 전투에서만 */
+function manualBatchFocus() { const f = liveBatchFocus(); return f && !batchAutoNow() ? f : null; }
+function toggleBatchFocus(next) {
+  const cur = liveBatchFocus();
+  const same = cur && cur.type === next.type && (next.type === 'base' || String(cur.uid) === String(next.uid));
+  if (same) clearBatchFocus(); else { batchFocus = next; batchFocusOwner = S; }
+  playSe(4); render();
+}
+function paintBatchFocus() {
+  document.querySelectorAll('.batch-focus').forEach(el => el.classList.remove('batch-focus'));
+  const f = liveBatchFocus();
+  if (!f || batchAutoNow()) return;
+  if (f.type === 'unit') {
+    const el = $('ai-field')?.querySelector('[data-uid="' + f.uid + '"]') || $('ai-boss')?.querySelector('[data-uid="' + f.uid + '"]');
+    el?.classList.add('batch-focus');
+  } else {
+    const bb = $('ai-boss');
+    if (bb && !bb.classList.contains('hidden')) { bb.classList.add('batch-focus'); bb.querySelector('.base-unit')?.classList.add('batch-focus'); }
+    else $('ai-hero')?.classList.add('batch-focus');
+  }
+}
+// 길게 누르기 (터치·마우스): 적 카드 상세 보기. 길게 누른 뒤 따라오는 click 은 한 번 무시
+let lpTimer = 0, lpDone = false, lpX = 0, lpY = 0;
+const lpTook = () => { if (!lpDone) return false; lpDone = false; return true; };
+function bindEnemyLongPress(el, u) {
+  el.__lpU = u;
+  if (el.__lpBound) return;
+  el.__lpBound = true;
+  const cancel = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = 0; } };
+  el.addEventListener('pointerdown', e => {
+    if (e.button > 0 || e.target.closest('.skill-btn')) return;
+    lpDone = false; cancel(); lpX = e.clientX; lpY = e.clientY;
+    lpTimer = setTimeout(() => {
+      lpTimer = 0;
+      const uu = el.__lpU; if (!S || !uu || !S.ai.field.includes(uu)) return;
+      lpDone = true;
+      showDetail(uu.card, { hp: uu.hp, view: uu });
+    }, 480);
+  });
+  el.addEventListener('pointermove', e => { if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 12) cancel(); });
+  el.addEventListener('pointerup', cancel);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+
 function onUnitClick(who, u) {
   const myTurn = !!S && S.turn === 'me' && !S.over && !S.busy;
   if (who === 'me') {
@@ -2854,12 +2918,20 @@ function onUnitClick(who, u) {
       if (a?.canAttack) { attack('me', a, u); return; }
       if (a) { selected = null; render(); }
     }
+    if (myTurn && selected == null && !batchAutoNow()) {   // 아군 미선택: 한 번 탭 = 일괄공격 우선 타깃 지정/해제
+      if ((u.boss || u.guard) && !S.ai.noBase) { if (baseFocusOpen()) toggleBatchFocus({ type: 'base' }); return; }   // 진영 칸(보스·수비대장) = 본진
+      if (!u.undying) { toggleBatchFocus({ type: 'unit', uid: u.uid }); return; }
+    }
     showDetail(u.card, { hp: u.hp, view: u });
   }
 }
 
 function onHeroClick() {
-  if (selected == null || S.turn !== 'me' || S.busy) return;
+  if (!S || S.busy) return;
+  if (selected == null || S.turn !== 'me') {   // 아군 미선택: 본진 타깃 지정/해제 (본진 공격 가능할 때만)
+    if (S.turn === 'me' && !S.over && selected == null && !batchAutoNow() && baseFocusOpen()) toggleBatchFocus({ type: 'base' });
+    return;
+  }
   const a = S.me.field.find(x => x.uid === selected);
   if (a?.canAttack) attack('me', a, null); // 규칙 위반이면 attack()이 사유를 보여줌
 }
@@ -3356,7 +3428,7 @@ async function viewBattle0({ session, aiName = '상대', bg = 'normal', bgKey = 
         await play(drain()); S.turn = 'me'; S.busy = false; render();
         { const st = annState(); if (st && !V.skip) { if (!st.lastTurnSaid && S.maxTurns && S.totalTurns >= S.maxTurns - 2) { st.lastTurnSaid = true; annPlay('last_turn'); } else if (S.totalTurns > 1) annPlay('your_turn'); } }
         // Re-evaluate targets after EVERY action. null = base; undefined = blocked.
-        const fromBatch = () => nextBatchAttack(V, S.me, S.ai);
+        const fromBatch = () => nextBatchAttack(V, S.me, S.ai, manualBatchFocus());
         const inp = V.auto ? { k: 'auto' } : fromBatch() || await new Promise(res => { V.ask = i => { V.ask = null; V.nextBatch = null; res(i); }; V.nextBatch = () => { const b = fromBatch(); if (b) V.ask(b); }; });
         V.ask = null; selected = null; S.busy = true; if (V.abandon) return { win: false, abandon: true, accountChanged: !!V.accountChanged };
         if (inp && inp.k !== 'end' && inp.k !== 'auto') S.meActed = true;
