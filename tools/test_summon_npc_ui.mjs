@@ -155,7 +155,7 @@ async function openPremium(opts) {
 }
 const resultShown = window => (window.document.querySelector('#tk-result')?.children.length || 0) > 0;
 
-// 3a. 프리미엄(김희원): 결과 카드는 약 1.3초 뒤에 나타나고, 그동안 김희원은 보인다
+// 3a. 프리미엄(김희원, 타로 테이블 구도): 결과 카드는 약 0.8초 뒤에 아래 테이블에 나타나고, 김희원은 계속 보인다
 {
   const { window } = await openPremium();
   window.VRStory.renderShop('special');
@@ -163,16 +163,19 @@ const resultShown = window => (window.document.querySelector('#tk-result')?.chil
   assert.ok(btn, 'premium 1-draw button');
   const t0 = Date.now();
   btn.onclick();
-  await sleep(700);
+  await sleep(600);
   assert.equal(resultShown(window), false, 'result hidden while cast is showing');
+  let shownAt = 0;
+  for (let k = 0; k < 60 && !shownAt; k++) { await sleep(25); if (resultShown(window)) shownAt = Date.now(); }
+  assert.ok(window.document.querySelector('.story-shop.gr-tarot-mode'), 'premium tab uses tarot table layout');
   const npc = window.document.querySelector('.gr-npc');
   assert.ok(npc && !npc.classList.contains('is-hidden'), 'Heewon visible during cast hold');
   assert.equal(npc.getAttribute('data-motion'), 'cast');
-  await sleep(900);
   const dt = Date.now() - t0;
   assert.equal(resultShown(window), true, 'result shown after hold');
-  assert.ok(dt >= 1250, 'hold lasted at least ~1.3s, got ' + dt);
-  assert.equal(window.document.querySelector('.gr-npc')?.classList.contains('is-hidden'), true, 'Heewon hidden once results show');
+  assert.equal(window.document.querySelector('.gr-npc')?.classList.contains('is-hidden'), false, 'tarot table layout: Heewon stays visible once results show');
+  assert.ok(window.document.querySelector('.story-shop.gr-tarot-mode .gr-tarot-table .gr-tarot-slot #tk-result'), 'result cards are placed on the tarot table');
+  assert.ok(shownAt - t0 >= 750 && shownAt - t0 < 1150, 'tarot cast hold is the shorter ~0.8s rhythm, got ' + (shownAt - t0));
 }
 
 // 3b. 대기 중 화면 탭 → 즉시 결과

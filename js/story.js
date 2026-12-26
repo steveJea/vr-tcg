@@ -2607,6 +2607,25 @@
     root().querySelector('[data-ss-free]')?.addEventListener('click', async () => { busy(true); const r = await SS.free(); if (!r?.ok) { $('gacha-msg').textContent = r?.msg || ''; busy(false); return; } await showRes(r); });
     if (SS && !S) SS.refresh().then(() => { if (summonKind === 'sigil' && root().querySelector('.gr-sig') && !$('tk-result')?.children.length) renderSigilShop(); });
   }
+  /** 타로 테이블 구도: NPC(움직이는 2D 캐릭터)가 등록된 소환 탭이면 결과 카드를 아래 타로 테이블로 옮기고 gr-tarot-mode 를 켠다.
+      결과 카드가 테이블 위에 깔리므로 캐릭터는 테이블 뒤에서 계속 보인다. NPC 가 없는 탭은 기존 배치 그대로. */
+  function applyTarotLayout() {
+    const shop = root().querySelector('.story-shop.gr-ui'); if (!shop || shop.classList.contains('gr-sig')) return;
+    const stage = shop.querySelector('.gr-stage'), npc = stage?.querySelector('.gr-npc');
+    shop.classList.toggle('gr-tarot-mode', !!npc);
+    if (!npc) return;
+    let table = shop.querySelector(':scope > .gr-tarot-table');
+    if (!table) {
+      table = document.createElement('div'); table.className = 'gr-tarot-table';
+      table.innerHTML = `<div class="gr-tarot-rim" aria-hidden="true"></div><div class="gr-tarot-top"><svg class="gr-tarot-sigil" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="84" stroke-dasharray="2 5"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="30"/></g><polygon points="100,16 172.7,142 27.3,142" fill="none" stroke="currentColor" stroke-width="1.2"/><polygon points="100,184 27.3,58 172.7,58" fill="none" stroke="currentColor" stroke-width="1.2"/><g fill="currentColor"><circle cx="100" cy="8" r="2.4"/><circle cx="192" cy="100" r="2.4"/><circle cx="100" cy="192" r="2.4"/><circle cx="8" cy="100" r="2.4"/><circle cx="165" cy="35" r="1.8"/><circle cx="35" cy="35" r="1.8"/><circle cx="165" cy="165" r="1.8"/><circle cx="35" cy="165" r="1.8"/></g></svg><div class="gr-tarot-slot"></div></div>`;
+      shop.appendChild(table);
+    }
+    const slot = table.querySelector('.gr-tarot-slot');
+    const res = stage.querySelector('#tk-result'); if (res) slot.appendChild(res);
+    const msg = shop.querySelector(':scope > #gacha-msg'); if (msg) slot.appendChild(msg);
+    const own = shop.querySelector('.gr-own'), bn = shop.querySelector('.gr-bn-wrap');
+    if (own && bn && own.parentElement !== bn) bn.appendChild(own);
+  }
   function renderShop(tab) {
     if (tab) { shopTab = tab; summonKind = 'card'; }
     if (summonKind === 'sigil' && !forcedPullOn) return renderSigilShop();
@@ -2633,6 +2652,7 @@
       ${daily || pickup ? '' : `<div class="gr-gem" id="gr-gem">${gemRow()}</div>`}</div>`, 'gacha');
     gateLayout(); preloadRarityReveal(); syncGachaBgVideo($('gr-room'));
     window.VRSummonNpc?.mount?.(root().querySelector('.gr-stage'), shopTab, { bannerId: pickup ? window.VRSpecial?.banner?.()?.id : null });
+    applyTarotLayout();
     if (forcedPullOn) root().querySelector('.story-shop')?.classList.add('gr-forced');   // 강제 영입: 나가기·탭·1회·젬 숨김
     bind(); resultOn = false; bindResultTap();
     root().querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { summonKind = b.dataset.kind; renderShop(); });
@@ -2672,7 +2692,8 @@
         }
         root().querySelectorAll('[data-draw]').forEach(x => x.disabled = true); $('gacha-msg').textContent = ''; $('tk-result').innerHTML = ''; resultOn = false;
         const npcStage = root().querySelector('.gr-stage');
-        const castWait = window.VRSummonNpc?.playCast?.(npcStage, { hold: true, holdMs: 1300, autoReturn: false }) || Promise.resolve();
+        const tarotOn = !!root().querySelector('.story-shop.gr-tarot-mode');
+        const castWait = window.VRSummonNpc?.playCast?.(npcStage, { hold: true, holdMs: tarotOn ? 800 : 1300, autoReturn: false }) || Promise.resolve();
         const before = new Set(save.owned.map(o => o.uid));
         const r = await drawTickets(+b.dataset.draw, !!b.dataset.ur, !!b.dataset.sp);
         const spSync = () => { const S = window.VRSpecial; if (!pickup || !S) return; const n = $('sp-own-n'), p = $('sp-pity'); if (n) n.textContent = S.tickets | 0; if (p) p.textContent = `${S.misses}/${S.banner().pity}`; { const k = $('sp-pick'); if (k) k.innerHTML = spPick(); } root().querySelectorAll('.sp-ticket b').forEach(x => x.textContent = S.tickets | 0); };
@@ -2683,7 +2704,7 @@
         if (!r.ok && forcedPullOn) root().querySelector('.story-shop')?.classList.remove('gr-forced');   // 다른 오류: 나가기 허용 (다음 접속 때 다시 안내)
         if (!r.ok) { window.VRSummonNpc?.playIdle?.(npcStage); $('gacha-msg').textContent = r.reason === 'tickets' ? '프리미엄 소환권이 부족해요.' : r.reason === 'ur_tickets' ? 'UR 확정권이 없어요.' : r.reason === 'special_tickets' ? '스페셜 소환권이 부족해요.' : r.reason === 'preparing' ? '스페셜 소환은 준비 중이에요.' : r.reason === 'closed' ? '스페셜 소환 기간이 아니에요.' : `뽑기에 실패했어요: ${r.msg || ''}`; root().querySelectorAll('[data-draw]').forEach(drawLabel); return; }
         await castWait;
-        window.VRSummonNpc?.setHidden?.(npcStage, true);
+        if (!tarotOn) window.VRSummonNpc?.setHidden?.(npcStage, true);   // 타로 테이블 구도: 결과가 아래 테이블에 깔리므로 캐릭터는 계속 보임
         const bestG = r.cards.reduce((a, c) => GORDER.indexOf(c.grade) > GORDER.indexOf(a) ? c.grade : a, 'NORMAL');
         root().querySelectorAll('.story-ticket b').forEach(x => x.textContent = tickets);
         const vid = await playSummonFx(bestG);
