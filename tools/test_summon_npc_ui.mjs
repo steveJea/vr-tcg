@@ -15,6 +15,12 @@ for (const f of [
   'img/summon/npc/summon_heewon_cast_512.webm',
   'img/summon/npc/summon_heewon_cast_animated.webp',
   'img/summon/npc/summon_heewon_cast_poster_512.webp',
+  'img/summon/npc/summon_hyekyung_idle_512.webm',
+  'img/summon/npc/summon_hyekyung_idle_animated.webp',
+  'img/summon/npc/summon_hyekyung_idle_poster_512.webp',
+  'img/summon/npc/summon_hyekyung_cast_512.webm',
+  'img/summon/npc/summon_hyekyung_cast_animated.webp',
+  'img/summon/npc/summon_hyekyung_cast_poster_512.webp',
 ]) {
   await access(new URL(f, rootUrl));
 }
@@ -72,7 +78,8 @@ const storySrc = await readFile(new URL('js/story.js', rootUrl), 'utf8');
   const N = window.VRSummonNpc;
   assert.equal(N.supportsVp9Alpha(), true, 'Chrome/Android supports VP9 alpha');
   assert.equal(N.resolve('special')?.cardId, '10592', 'special tab resolves to Kim Heewon 10592');
-  assert.equal(N.resolve('daily'), null, 'daily tab has no NPC by default');
+  assert.equal(N.resolve('daily')?.cardId, '10317', 'daily (일반) tab resolves to Lee Hyekyung 10317');
+  assert.equal(N.resolve('normal')?.cardId, '10317', 'normal alias resolves to Lee Hyekyung 10317');
 
   // 확장성: register로 스페셜 픽업 캐릭터 추가 시 bannerId 우선 조회
   N.register('pickup:banner_faust', { cardId: '10440', name: '파우스트', idle: { webm: 'f_i.webm', anim: 'f_i.webp', poster: 'f_p.webp' } });
@@ -101,9 +108,20 @@ const storySrc = await readFile(new URL('js/story.js', rootUrl), 'utf8');
   assert.equal(npc.classList.contains('is-hidden'), false);
   assert.equal(npc.getAttribute('data-motion'), 'idle');
 
-  // 일반 소환 탭 전환 시 기존 NPC 제거
+  // 일반 소환 탭 전환 시 이혜경 + 거래 테이블 구도
   window.VRStory.renderShop('daily');
-  assert.equal(window.document.querySelector('.gr-stage .gr-npc'), null);
+  const dnpc = window.document.querySelector('.gr-stage .gr-npc');
+  assert.ok(dnpc, 'NPC mounted on daily (일반) tab');
+  assert.equal(dnpc.getAttribute('data-npc-id'), '10317');
+  assert.ok(dnpc.querySelector('.gr-npc-poster').getAttribute('src').includes('summon_hyekyung_idle_poster_512.webp'));
+  const dshop = window.document.querySelector('.story-shop.gr-ui');
+  assert.ok(dshop.classList.contains('gr-tarot-mode') && dshop.classList.contains('gr-trade-mode'), 'daily tab uses trade table layout');
+  assert.ok(dshop.querySelector(':scope > .gr-tarot-table .gr-tarot-slot #gacha-stage'), 'daily result card is placed on the trade table');
+  assert.ok(dshop.querySelector('.gr-bn-wrap .gr-own-daily'), 'daily status chip sits on the banner');
+  // 프리미엄으로 돌아오면 거래 테마는 꺼짐
+  window.VRStory.renderShop('special');
+  assert.equal(window.document.querySelector('.story-shop.gr-ui').classList.contains('gr-trade-mode'), false);
+  assert.equal(window.document.querySelector('.gr-stage .gr-npc')?.getAttribute('data-npc-id'), '10592');
 }
 
 // 2b. iOS Safari (animated webp 폴백)

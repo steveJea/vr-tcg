@@ -2613,6 +2613,8 @@
     const shop = root().querySelector('.story-shop.gr-ui'); if (!shop || shop.classList.contains('gr-sig')) return;
     const stage = shop.querySelector('.gr-stage'), npc = stage?.querySelector('.gr-npc');
     shop.classList.toggle('gr-tarot-mode', !!npc);
+    const npcTheme = npc ? window.VRSummonNpc?.CONFIG?.[npc.getAttribute('data-npc-tab')]?.theme : null;
+    shop.classList.toggle('gr-trade-mode', !!npc && npcTheme === 'trade');   // 일반 소환: 다크 우드·브론즈 거래 테이블
     if (!npc) return;
     let table = shop.querySelector(':scope > .gr-tarot-table');
     if (!table) {
@@ -2621,7 +2623,7 @@
       shop.appendChild(table);
     }
     const slot = table.querySelector('.gr-tarot-slot');
-    const res = stage.querySelector('#tk-result'); if (res) slot.appendChild(res);
+    const res = stage.querySelector('#tk-result') || stage.querySelector('#gacha-stage'); if (res) slot.appendChild(res);   // 일반 소환은 결과 카드(#gacha-stage) 1장
     const msg = shop.querySelector(':scope > #gacha-msg'); if (msg) slot.appendChild(msg);
     const own = shop.querySelector('.gr-own'), bn = shop.querySelector('.gr-bn-wrap');
     if (own && bn && own.parentElement !== bn) bn.appendChild(own);
@@ -2644,7 +2646,7 @@
         ? `<div class="gacha-stage gr-card" id="gacha-stage"><div class="gacha-card" id="gacha-card"><div class="gacha-face gacha-back"></div><div class="gacha-face gacha-front" id="gacha-front"></div></div></div>`
         : `<div id="tk-result" class="story-tk-result"></div>`}</div>
       <div id="gacha-msg" class="gr-msg"></div>
-      ${pickup ? spOwn() : daily ? '' : `<div class="gr-own" id="gr-own">보유 프리미엄 소환권 ${ICN('ticket', '🎟️', '프리미엄 소환권')} <b>${tickets ?? '…'}</b>${urTickets ? `<span class="gr-own-ur"> · UR 확정권 🎫 <b id="gr-own-ur">${urTickets}</b></span>` : ''}${premPityLine()}</div>`}
+      ${pickup ? spOwn() : daily ? `<div class="gr-own gr-own-daily" id="gr-own">${avail ? '오늘 일반 소환 <b>가능</b>' : `다음 일반 소환까지 <b id="gr-own-next">${hms(msToReset())}</b>`}</div>` : `<div class="gr-own" id="gr-own">보유 프리미엄 소환권 ${ICN('ticket', '🎟️', '프리미엄 소환권')} <b>${tickets ?? '…'}</b>${urTickets ? `<span class="gr-own-ur"> · UR 확정권 🎫 <b id="gr-own-ur">${urTickets}</b></span>` : ''}${premPityLine()}</div>`}
       <div class="gr-actions">${daily
         ? `${avail ? `<button id="gacha-go" class="gr-go">${ICN('gacha', '🎴')} 뽑기</button>` : ''}<div id="gacha-next" class="gr-next"></div>`
         : pickup ? `<button class="gr-go" data-draw="1" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">1</small></button><button class="gr-go gr-go10" data-draw="10" data-sp="1" ${spOpen && (window.VRSpecial.tickets | 0) >= 10 ? '' : 'disabled'}>10회 <small><img class="ui-ic tk-ic sp" src="img/ui/ticket_special.webp" alt="스페셜 소환권">10</small></button>`
@@ -2750,16 +2752,20 @@
       });
       return;
     }
-    const tick = () => { const n = $('gacha-next'); if (!n) return clearInterval(gachaTimer); n.innerHTML = canDraw() ? '' : `<span title="다음 무료 뽑기 (한국 시간 자정)">⏳ ${hms(msToReset())}</span>`; };
+    const tick = () => { const od = root().querySelector('.gr-own-daily'); if (od) { if (canDraw()) { if (!od.querySelector('b') || od.querySelector('#gr-own-next')) od.innerHTML = '오늘 일반 소환 <b>가능</b>'; } else if (!$('gr-own-next')) od.innerHTML = '다음 일반 소환까지 <b id="gr-own-next"></b>'; const o = $('gr-own-next'); if (o) o.textContent = hms(msToReset()); } const n = $('gacha-next'); if (!n) return clearInterval(gachaTimer); n.innerHTML = canDraw() ? '' : `<span title="다음 무료 뽑기 (한국 시간 자정)">⏳ ${hms(msToReset())}</span>`; };
     tick(); gachaTimer = setInterval(tick, 1000);
     const go = $('gacha-go'); if (!go) return;
     go.onclick = async () => {
       go.disabled = true; resultOn = false;
+      const npcStage = root().querySelector('.gr-stage');
+      const tradeOn = !!root().querySelector('.story-shop.gr-tarot-mode .gr-npc');
+      const castWait = tradeOn ? (window.VRSummonNpc?.playCast?.(npcStage, { hold: true, holdMs: 800, autoReturn: false }) || Promise.resolve()) : Promise.resolve();
       const before = new Set(save.owned.map(o => o.uid));
       const r = await drawOnce();
-      if (!r.ok) { go.remove(); $('gacha-msg').textContent = r.reason === 'already' ? '오늘은 이미 뽑았어요.' : `뽑기에 실패했어요: ${r.msg || ''}`; tick(); return; }
+      if (!r.ok) { if (tradeOn) window.VRSummonNpc?.playIdle?.(npcStage); go.remove(); $('gacha-msg').textContent = r.reason === 'already' ? '오늘은 이미 뽑았어요.' : `뽑기에 실패했어요: ${r.msg || ''}`; tick(); return; }
       const c = card(r.card_id), g = GLOW[r.grade] || 'n';
       go.remove();
+      if (tradeOn) { await castWait; if (!$('gacha-front')) return; }   // 거래 테이블 구도: 이혜경이 카드를 건네는 모션 뒤 결과
       root().querySelectorAll('.story-gacha-btn .story-badge, [data-tab="daily"] .story-badge').forEach(x => x.remove());
       const vid = await playSummonFx(r.grade);
       await playBigReveal({ card_id: r.card_id, grade: r.grade });
@@ -2772,7 +2778,7 @@
       playRarityReveal(r.grade);
       window.VRPolish?.summon?.(r.grade, $('gacha-stage'), 450, { noScreen: vid });   // 폴리시4: 뒤집히는 순간 등급별 빛
       setTimeout(() => setRoomTone(null), 1600);
-      setTimeout(() => { const m = $('gacha-msg'); if (m) m.innerHTML = `<b class="g-text-${g}">${RAR[c.grade]} · ${esc(c.name)}</b>${r.count > 1 ? ` <span class="story-dup-inline">x${r.count}</span>` : ''}`; tick(); if ($('gacha-card') === el) resultOn = true; }, 900);
+      setTimeout(() => { const m = $('gacha-msg'); if (tradeOn) window.VRSummonNpc?.playIdle?.(npcStage); if (m) m.innerHTML = `<b class="g-text-${g}">${RAR[c.grade]} · ${esc(c.name)}</b>${r.count > 1 ? ` <span class="story-dup-inline">x${r.count}</span>` : ''}`; tick(); if ($('gacha-card') === el) resultOn = true; }, 900);
     };
   }
 
