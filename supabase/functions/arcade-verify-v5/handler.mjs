@@ -1,5 +1,9 @@
 import { ENGINE_VERSION, verifyBattle, checkActions, arcadeOptions } from '../_shared/arcade-engine-v5.mjs';
-const STAGING = 'https://cuyqchmdcnsgzkwyclji.supabase.co';
+// Staging and production share this verifier. Any other project is refused before Auth/REST.
+const ALLOWED_SUPABASE_URLS = new Set([
+  'https://cuyqchmdcnsgzkwyclji.supabase.co', // staging
+  'https://htarwisgkkphutxxnuak.supabase.co', // production
+]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const exact = (o, keys) => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).sort().join(',') === keys.sort().join(',');
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type', 'access-control-allow-methods': 'POST, OPTIONS' };
@@ -17,7 +21,8 @@ export function createHandler(env, fetcher = fetch) {
     if (req.method !== 'POST') return respond(405, { error: 'POST required' });
     let body, user;
     try {
-      if (env.SUPABASE_URL !== STAGING) return respond(503, { error: 'staging verifier unavailable' });
+      const supabaseUrl = env.SUPABASE_URL;
+      if (!ALLOWED_SUPABASE_URLS.has(supabaseUrl)) return respond(503, { error: 'staging verifier unavailable' });
       if (!/application\/json/i.test(req.headers.get('content-type') || '')) return respond(400, { error: 'JSON required' });
       if (Number(req.headers.get('content-length') || 0) > 524288) return respond(413, { error: 'submission too large' });
       // Streaming bound, also when Content-Length is missing or dishonest.
@@ -42,14 +47,14 @@ export function createHandler(env, fetcher = fetch) {
       const secret = key(env,'SUPABASE_SECRET_KEYS','SUPABASE_SERVICE_ROLE_KEY');
       if (!pub || !secret) return respond(503, { error: 'backend configuration' });
       // Never decode/trust caller-supplied JWT claims. Auth validates signature, expiry and user.
-      const auth = await fetcher(STAGING+'/auth/v1/user', { headers: { authorization: token, apikey: pub } });
+      const auth = await fetcher(supabaseUrl+'/auth/v1/user', { headers: { authorization: token, apikey: pub } });
       if (!auth.ok) return respond(401, { error: 'login required' });
       user = await auth.json(); if (!UUID.test(user.id || '')) return respond(401, { error: 'login required' });
       const rpc = async (name, args, trusted = true) => {
         const headers = { 'content-type': 'application/json', apikey: trusted ? secret : pub };
         if (!trusted) headers.authorization = token;
         else if (!secret.startsWith('sb_secret_')) headers.authorization = 'Bearer '+secret; // legacy service-role JWT
-        const r = await fetcher(STAGING+'/rest/v1/rpc/'+name, { method: 'POST', headers, body: JSON.stringify(args) });
+        const r = await fetcher(supabaseUrl+'/rest/v1/rpc/'+name, { method: 'POST', headers, body: JSON.stringify(args) });
         if (!r.ok) {
           const e = await r.json().catch(() => ({}));
           // Only allow known game errors out; never reflect backend/auth/headers/SQL internals.
