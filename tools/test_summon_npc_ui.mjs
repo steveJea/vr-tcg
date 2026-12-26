@@ -46,7 +46,7 @@ function boot({ ua = 'Mozilla/5.0 (Linux; Android 14) Chrome/130.0.0.0 Mobile Sa
   const localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
   const nav = { userAgent: ua, platform: /iPhone|iPad/.test(ua) ? 'iPhone' : 'Linux', maxTouchPoints: 0 };
   const ctx = vm.createContext({
-    window, document: window.document, console,
+    window, document: window.document, console, crypto: globalThis.crypto,
     MutationObserver: class { observe() {} disconnect() {} },
     localStorage, navigator: nav, performance,
     cardThumb: () => 'img/x.webp',
@@ -133,3 +133,106 @@ const storySrc = await readFile(new URL('js/story.js', rootUrl), 'utf8');
 }
 
 console.log('test_summon_npc_ui: ALL PASS');
+// 3. 시전 모션 시간차: NPC 있는 탭은 최소 ~1.3초 뒤 결과, 탭하면 즉시, NPC 없는 탭·에러는 대기 없음
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function tapScreen(window) {
+  const doc = window.document;
+  const Ev = window.Event || globalThis.Event;
+  doc.dispatchEvent(new Ev('pointerup', { bubbles: true }));
+  doc.dispatchEvent(new Ev('click', { bubbles: true }));
+}
+async function openPremium(opts) {
+  const b = boot(opts);
+  vm.runInContext(npcSrc, b.ctx);
+  vm.runInContext(storySrc, b.ctx);
+  b.window.__TICKET_MOCK = {
+    tickets: 25, noSpecial: true,
+    sync: async () => ({ tickets: 25, added: 0 }),
+    draw: async n => b.drawImpl ? b.drawImpl(n) : ({ ok: true, tickets: 24, cards: Array.from({ length: n }, () => ({ card_id: '10592', grade: 'NORMAL', uid: 'x' })) }),
+  };
+  await b.window.VRStory.openShop('card');
+  return b;
+}
+const resultShown = window => (window.document.querySelector('#tk-result')?.children.length || 0) > 0;
+
+// 3a. 프리미엄(김희원): 결과 카드는 약 1.3초 뒤에 나타나고, 그동안 김희원은 보인다
+{
+  const { window } = await openPremium();
+  window.VRStory.renderShop('special');
+  const btn = window.document.querySelector('[data-draw="1"]');
+  assert.ok(btn, 'premium 1-draw button');
+  const t0 = Date.now();
+  btn.onclick();
+  await sleep(700);
+  assert.equal(resultShown(window), false, 'result hidden while cast is showing');
+  const npc = window.document.querySelector('.gr-npc');
+  assert.ok(npc && !npc.classList.contains('is-hidden'), 'Heewon visible during cast hold');
+  assert.equal(npc.getAttribute('data-motion'), 'cast');
+  await sleep(900);
+  const dt = Date.now() - t0;
+  assert.equal(resultShown(window), true, 'result shown after hold');
+  assert.ok(dt >= 1250, 'hold lasted at least ~1.3s, got ' + dt);
+  assert.equal(window.document.querySelector('.gr-npc')?.classList.contains('is-hidden'), true, 'Heewon hidden once results show');
+}
+
+// 3b. 대기 중 화면 탭 → 즉시 결과
+{
+  const { window } = await openPremium();
+  window.VRStory.renderShop('special');
+  const btn = window.document.querySelector('[data-draw="10"]');
+  const t0 = Date.now();
+  btn.onclick();
+  await sleep(250);
+  assert.equal(resultShown(window), false, 'still holding before tap');
+  tapScreen(window);
+  await sleep(80);
+  assert.equal(resultShown(window), true, 'tap skips the hold');
+  assert.ok(Date.now() - t0 < 900, 'skip finished well before 1.3s');
+}
+
+// 3c. NPC 없는 탭(스페셜 픽업): 대기 없이 즉시 결과
+{
+  const b = await openPremium();
+  const { window } = b;
+  window.VRSpecial = { tickets: 10, misses: 0, offUrs: 0, banner: () => ({ open: true, pickup_id: '10440', pickup_name: '파우스트', pity: 100 }), refresh: async () => {}, draw: async n => ({ ok: true, tickets: 9, cards: Array.from({ length: n }, () => ({ card_id: '10592', grade: 'NORMAL', uid: 'x' })) }) };
+  window.VRStory.renderShop('pickup');
+  assert.equal(window.document.querySelector('.gr-stage .gr-npc'), null, 'pickup tab has no NPC');
+  const btn = window.document.querySelector('[data-draw="1"]');
+  assert.ok(btn, 'pickup draw button');
+  const t0 = Date.now();
+  btn.onclick();
+  await sleep(150);
+  assert.equal(resultShown(window), true, 'no-NPC tab shows result immediately');
+  assert.ok(Date.now() - t0 < 700, 'no extra hold on no-NPC tab');
+}
+
+// 3d. 소환 실패: 대기 없이 idle 복귀 + 에러 메시지
+{
+  const b = await openPremium();
+  const { window } = b;
+  b.drawImpl = async () => ({ ok: false, reason: 'error', msg: 'network' });
+  window.VRStory.renderShop('special');
+  const btn = window.document.querySelector('[data-draw="1"]');
+  const t0 = Date.now();
+  btn.onclick();
+  await sleep(150);
+  assert.ok(Date.now() - t0 < 700);
+  assert.equal(resultShown(window), false);
+  assert.match(window.document.querySelector('#gacha-msg')?.textContent || '', /실패/);
+  const npc = window.document.querySelector('.gr-npc');
+  assert.ok(npc && !npc.classList.contains('is-hidden'));
+  assert.equal(npc.getAttribute('data-motion'), 'idle', 'error returns to idle immediately');
+}
+
+// 3e. prefers-reduced-motion: 대기 생략
+{
+  const { window } = await openPremium({ reduced: true });
+  window.VRStory.renderShop('special');
+  const btn = window.document.querySelector('[data-draw="1"]');
+  btn.onclick();
+  await sleep(150);
+  assert.equal(resultShown(window), true, 'reduced motion skips hold');
+}
+
+console.log('test_summon_npc_ui timing: ALL PASS');
+

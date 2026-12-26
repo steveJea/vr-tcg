@@ -2672,7 +2672,7 @@
         }
         root().querySelectorAll('[data-draw]').forEach(x => x.disabled = true); $('gacha-msg').textContent = ''; $('tk-result').innerHTML = ''; resultOn = false;
         const npcStage = root().querySelector('.gr-stage');
-        const castWait = window.VRSummonNpc?.playCast?.(npcStage, { minMs: 900 }) || Promise.resolve();
+        const castWait = window.VRSummonNpc?.playCast?.(npcStage, { hold: true, holdMs: 1300, autoReturn: false }) || Promise.resolve();
         const before = new Set(save.owned.map(o => o.uid));
         const r = await drawTickets(+b.dataset.draw, !!b.dataset.ur, !!b.dataset.sp);
         const spSync = () => { const S = window.VRSpecial; if (!pickup || !S) return; const n = $('sp-own-n'), p = $('sp-pity'); if (n) n.textContent = S.tickets | 0; if (p) p.textContent = `${S.misses}/${S.banner().pity}`; { const k = $('sp-pick'); if (k) k.innerHTML = spPick(); } root().querySelectorAll('.sp-ticket b').forEach(x => x.textContent = S.tickets | 0); };
