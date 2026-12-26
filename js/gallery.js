@@ -49,6 +49,8 @@
     try { voices = new Set(await (await fetch('data/voice/index.json')).json()); } catch { voices = new Set(); }
   }
   const skillsOf = id => (skills && skills[id]) || [];
+  // 갤러리에서 클릭했을 때 보여 줄 3:4 스킬 일러스트가 따로 있는 파일 (프롬순이 전달 31장)
+  const GAL_SKILL_ART = new Set(['10060_1','10060_2','10060_3','10060_4','10062_1','10062_2','10062_3','10062_4','10311_1','10311_2','10311_3','10311_4','10326_1','10326_2','10326_3','10326_4','10334_1','10334_2','10334_3','10334_4','10334_5','10334_6','10335_1','10335_2','10335_3','10335_4','10335_5','10546_1','10546_2','10546_3','10546_4'].map(x => x + '.webp'));
   // 도감 보이스 재생: 오디오 하나를 계속 다시 씀 (누를 때마다 새로 만들어 쌓이지 않게)
   let voiceAudio = null;
   window.VRVoice?.onLang?.(() => { if (!voiceAudio) return; try { voiceAudio.pause(); voiceAudio.removeAttribute('src'); voiceAudio.load(); } catch {} voiceAudio = null; });
@@ -224,7 +226,8 @@
     const skHtml = sk.slice(0, 4).map((k, i) => {
       const n = i + 1, key = `${c.id}_${n}`;
       if (t < n) return `<div class="gal-sk locked"><div class="gal-sk-lock">🔒</div><div class="gal-sk-txt"><b>${n}. ${esc(k.name)}</b><span>${TE(n)} ${TIERS[n].n}에서 개방</span></div></div>`;
-      const fx = k.fx ? `data/fx/${k.fx}` : '';
+      // 2026-12-26: MR·LR 7명 갤러리 전용 3:4 스킬 일러스트 (data/fx/gallery/<id>_<n>.webp). 전투 컷인 폴백용 data/fx/<id>_<n>.webp 와 스킬 영상 data/fx/mr/ 는 그대로
+      const fx = k.fx ? (GAL_SKILL_ART.has(k.fx) ? `data/fx/gallery/${k.fx}` : `data/fx/${k.fx}`) : '';
       const img = fx ? `<button class="gal-sk-img" data-zsrc="${fx}" data-ztitle="${esc(c.name)} · ${esc(k.name)}" data-zsub="스킬 ${n}" aria-label="스킬 이미지 크게 보기"><img src="${fx}" alt="${esc(k.name)}" loading="lazy" onerror="this.parentNode.remove()"></button>` : '';
       const vo = voices?.has(key) ? `<button class="gal-voice" data-voice="${key}" aria-label="음성 듣기">${IC('sound_on')} 듣기</button>` : '';
       return `<div class="gal-sk open">${img}<div class="gal-sk-txt"><b>${n}. ${esc(k.name)}</b><span>${TE(n)} 개방됨</span></div>${vo}</div>`;

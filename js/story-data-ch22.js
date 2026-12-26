@@ -48,7 +48,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "머리에 총상. 시위대의 소행이라고 했다."
+      "text": "머리에 총상. 시위대의 소행이라고 했다.",
+      "image": "img/story/ch22-008.webp"
      }
     ]
    },
@@ -146,7 +147,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "아버지가 떠난 지 2년 뒤. 어머니는 교통사고로, 아버지가 간 길을 따라갔다."
+      "text": "아버지가 떠난 지 2년 뒤. 어머니는 교통사고로, 아버지가 간 길을 따라갔다.",
+      "image": "img/story/ch22-016.webp"
      },
      {
       "speaker": "어린 고세연",
@@ -186,7 +188,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "세연은 그날 처음으로 가위를 잡았다. 어머니의 헤어숍 문을, 다음 날 아침 다시 열었다."
+     "text": "세연은 그날 처음으로 가위를 잡았다. 어머니의 헤어숍 문을, 다음 날 아침 다시 열었다.",
+     "image": "img/story/ch22-019.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -278,7 +281,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "세린은 언니가 너무 고마웠다. 그리고 한편으로는, 너무 안쓰러웠다."
+     "text": "세린은 언니가 너무 고마웠다. 그리고 한편으로는, 너무 안쓰러웠다.",
+     "image": "img/story/ch22-026.webp"
     },
     {
      "speaker": "고세린",
@@ -321,7 +325,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "전국 혼성 주짓수 대회. 체급도 성별도 섞인 매트 위에, 세린보다 머리 하나는 큰 상대들이 줄지어 서 있었다."
+      "text": "전국 혼성 주짓수 대회. 체급도 성별도 섞인 매트 위에, 세린보다 머리 하나는 큰 상대들이 줄지어 서 있었다.",
+      "image": "img/story/ch22-029.webp"
      },
      {
       "speaker": "불량배-A",
@@ -367,7 +372,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "준결승에서 졌다. 하지만 시상대 위, 동메달을 목에 건 세린은 세상에서 제일 환하게 웃고 있었다."
+     "text": "준결승에서 졌다. 하지만 시상대 위, 동메달을 목에 건 세린은 세상에서 제일 환하게 웃고 있었다.",
+     "image": "img/story/ch22-034.webp"
     },
     {
      "speaker": "고세린",
@@ -477,7 +483,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "괴롭힘당하던 아이가 세린을 올려다보았다. 헝클어진 머리, 잔뜩 경계하는 눈. 동지선이었다."
+     "text": "괴롭힘당하던 아이가 세린을 올려다보았다. 헝클어진 머리, 잔뜩 경계하는 눈. 동지선이었다.",
+     "image": "img/story/ch22-044.webp"
     },
     {
      "speaker": "내레이션",
@@ -520,7 +527,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "편의점. 세린과 진아가 냉장고 앞에서 마주 섰다."
+      "text": "편의점. 세린과 진아가 냉장고 앞에서 마주 섰다.",
+      "image": "img/story/ch22-051.webp"
      },
      {
       "speaker": "윤진아",
@@ -568,7 +576,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "다음은, 오지 않았다."
+      "text": "다음은, 오지 않았다.",
+      "image": "img/story/ch22-061.webp"
      }
     ]
    },
@@ -646,7 +655,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그런 윤이가, 어느 밤길에서 영영 돌아오지 못했다."
+      "text": "그런 윤이가, 어느 밤길에서 영영 돌아오지 못했다.",
+      "image": "img/story/ch22-069.webp"
      }
     ]
    },
@@ -678,7 +688,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "그날 이후, 아무도 세린의 밝은 웃음을 보지 못했다."
+     "text": "그날 이후, 아무도 세린의 밝은 웃음을 보지 못했다.",
+     "image": "img/story/ch22-071.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -730,7 +741,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "거짓말이었다. 세린은 그 길로 윤이가 쓰러진 골목으로 향했다."
+      "text": "거짓말이었다. 세린은 그 길로 윤이가 쓰러진 골목으로 향했다.",
+      "image": "img/story/ch22-075.webp"
      },
      {
       "speaker": "불량배-G",
@@ -807,7 +819,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "세린은 처음으로, 언니에게 '괜찮다'는 말을 했다. 언니가 늘 하던 그 말을."
+      "text": "세린은 처음으로, 언니에게 '괜찮다'는 말을 했다. 언니가 늘 하던 그 말을.",
+      "image": "img/story/ch22-085.webp"
      }
     ]
    },
@@ -869,7 +882,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "세린은 웃었다. 그리고 약속을 지키지 않기로 했다."
+      "text": "세린은 웃었다. 그리고 약속을 지키지 않기로 했다.",
+      "image": "img/story/ch22-092.webp"
      },
      {
       "speaker": "고세린",
@@ -901,7 +915,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "그 후로 몇 번의 비 오는 밤이 지나갔다. 뒷골목에서 사람이 하나씩 사라졌고, 지선은 공터에서 세린을 막아서다 쓰러졌다."
+     "text": "그 후로 몇 번의 비 오는 밤이 지나갔다. 뒷골목에서 사람이 하나씩 사라졌고, 지선은 공터에서 세린을 막아서다 쓰러졌다.",
+     "image": "img/story/ch22-094.webp"
     },
     {
      "speaker": "고세린",
@@ -956,7 +971,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "들어가기 전, 세린은 휴대폰에 메시지 하나를 적었다. 예약 전송. 며칠 뒤로."
+      "text": "들어가기 전, 세린은 휴대폰에 메시지 하나를 적었다. 예약 전송. 며칠 뒤로.",
+      "image": "img/story/ch22-097.webp"
      },
      {
       "speaker": "고세린",
@@ -965,7 +981,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "공장 안은 이미 폭풍이 스치고 간 흔적이었다. 부서진 철제 의자. 바닥에 말라붙은 붉은 얼룩. 짓밟힌 바나나우유 팩."
+      "text": "공장 안은 이미 폭풍이 스치고 간 흔적이었다. 부서진 철제 의자. 바닥에 말라붙은 붉은 얼룩. 짓밟힌 바나나우유 팩.",
+      "image": "img/story/ch22-099.webp"
      },
      {
       "speaker": "불량배-A",
@@ -1145,7 +1162,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "세린은 끝까지 일어섰다. 넘어지고, 또 일어섰다. 마지막엔 웃으면서."
+     "text": "세린은 끝까지 일어섰다. 넘어지고, 또 일어섰다. 마지막엔 웃으면서.",
+     "image": "img/story/ch22-114.webp"
     },
     {
      "speaker": "내레이션",
@@ -1202,7 +1220,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "세련된 브라운 구두."
+     "text": "세련된 브라운 구두.",
+     "image": "img/story/ch22-127.webp"
     },
     {
      "speaker": "고세린",
@@ -1262,7 +1281,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "B급 안전지대의 작은 헤어숍. 가게 문은 열려있지만...주인도 손님도 없다."
+      "text": "B급 안전지대의 작은 헤어숍. 가게 문은 열려있지만...주인도 손님도 없다.",
+      "image": "img/story/ch22-134.webp"
      },
      {
       "speaker": "내레이션",
@@ -1326,7 +1346,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "끝내 지선은 울음을 터뜨렸다."
+     "text": "끝내 지선은 울음을 터뜨렸다.",
+     "image": "img/story/ch22-143.webp"
     },
     {
      "speaker": "내레이션",
@@ -1429,7 +1450,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그때 바닥에 떨어진 밴드를 발견했다. 항상 세린이가 액세서리같이 얼굴에 붙이고 다니던 귀여운 밴드...그게 이 공장 바닥에 떨어져 있다."
+      "text": "그때 바닥에 떨어진 밴드를 발견했다. 항상 세린이가 액세서리같이 얼굴에 붙이고 다니던 귀여운 밴드...그게 이 공장 바닥에 떨어져 있다.",
+      "image": "img/story/ch22-156.webp"
      },
      {
       "speaker": "고세연",
@@ -1474,7 +1496,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "머리 속에는 오직 한 단어만 있었다."
+     "text": "머리 속에는 오직 한 단어만 있었다.",
+     "image": "img/story/ch22-161.webp"
     },
     {
      "speaker": "[각성] 고세연",
@@ -1517,7 +1540,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "가위 소리. 샴푸 냄새. 드라이기 바람. 세린의 하루는, 언제나 그 소리로 시작했다."
+   "text": "가위 소리. 샴푸 냄새. 드라이기 바람. 세린의 하루는, 언제나 그 소리로 시작했다.",
+   "image": "img/story/ch22-005.webp"
   }
  ],
  "ending": [],

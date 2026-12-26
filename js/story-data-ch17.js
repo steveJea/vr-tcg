@@ -63,7 +63,8 @@ window.STORY_DATA.chapters.push({
     "default": [
      {
       "speaker": "내레이션",
-      "text": "새벽 순찰. 영하는 컨테이너 사이를 걸으며 자물쇠를 하나씩 확인했다."
+      "text": "새벽 순찰. 영하는 컨테이너 사이를 걸으며 자물쇠를 하나씩 확인했다.",
+      "image": "img/story/ch17-008.webp"
      },
      {
       "speaker": "이영하",
@@ -216,7 +217,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "영하가 10살이 되던 겨울. 어머니는 먼 길을 떠났다. 기침이 멎지 않던 밤이었다."
+      "text": "영하가 10살이 되던 겨울. 어머니는 먼 길을 떠났다. 기침이 멎지 않던 밤이었다.",
+      "image": "img/story/ch17-024.webp"
      },
      {
       "speaker": "영순 이모",
@@ -266,7 +268,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "그날, 형들은 영하의 얼굴에 흉터를 남겼다. 하지만 남달리 강했던 영하에게, 형들은 하나도 남김없이 무릎을 꿇었다."
+     "text": "그날, 형들은 영하의 얼굴에 흉터를 남겼다. 하지만 남달리 강했던 영하에게, 형들은 하나도 남김없이 무릎을 꿇었다.",
+     "image": "img/story/ch17-030.webp"
     },
     {
      "speaker": "내레이션",
@@ -321,7 +324,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "영하는 덤덤했다. 하지만 그 여자는 달랐다. 작은 몸으로 발버둥 치고, 소리치고, 문틀을 붙잡고 놓지 않았다."
+      "text": "영하는 덤덤했다. 하지만 그 여자는 달랐다. 작은 몸으로 발버둥 치고, 소리치고, 문틀을 붙잡고 놓지 않았다.",
+      "image": "img/story/ch17-034.webp"
      },
      {
       "speaker": "윤진아",
@@ -335,7 +339,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "결국 그 여자는 덩치 큰 삼촌들의 완력에 제압되어, 가장 안쪽 철창으로 끌려갔다."
+      "text": "결국 그 여자는 덩치 큰 삼촌들의 완력에 제압되어, 가장 안쪽 철창으로 끌려갔다.",
+      "image": "img/story/ch17-037.webp"
      },
      {
       "speaker": "불량배-D",
@@ -454,7 +459,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "한 가지 확연히 다른 점이라면, 무척 어려 보였다는 것. 그리고 가끔, 아주 작게 콧노래를 흥얼거린다는 것."
+      "text": "한 가지 확연히 다른 점이라면, 무척 어려 보였다는 것. 그리고 가끔, 아주 작게 콧노래를 흥얼거린다는 것.",
+      "image": "img/story/ch17-046.webp"
      },
      {
       "speaker": "이영하",
@@ -612,7 +618,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "영하는 귀찮은 척했다. 하지만 자신과 마음을 나눌 수 있는 또래가 생긴 게, 신기하고 좋았다."
+      "text": "영하는 귀찮은 척했다. 하지만 자신과 마음을 나눌 수 있는 또래가 생긴 게, 신기하고 좋았다.",
+      "image": "img/story/ch17-063.webp"
      },
      {
       "speaker": "윤진아",
@@ -631,7 +638,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그녀는 웃다가, 갑자기 말을 멈췄다. 그리고 한참 동안 철조망 너머 하늘을 바라봤다."
+      "text": "그녀는 웃다가, 갑자기 말을 멈췄다. 그리고 한참 동안 철조망 너머 하늘을 바라봤다.",
+      "image": "img/story/ch17-067.webp"
      },
      {
       "speaker": "윤진아",
@@ -733,7 +741,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그녀는 꼬깃꼬깃한 지폐 몇 장을 영하의 손에 쥐여 주었다. 빨래와 바느질로 몇 달 동안 모은 돈이었다."
+      "text": "그녀는 꼬깃꼬깃한 지폐 몇 장을 영하의 손에 쥐여 주었다. 빨래와 바느질로 몇 달 동안 모은 돈이었다.",
+      "image": "img/story/ch17-077.webp"
      },
      {
       "speaker": "윤진아",
@@ -820,7 +829,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "방 한가운데에는 엎어진 밥상이 있었다. 밥그릇 두 개. 숟가락 두 벌. 한 사람을 기다리던 밥상이었다."
+      "text": "방 한가운데에는 엎어진 밥상이 있었다. 밥그릇 두 개. 숟가락 두 벌. 한 사람을 기다리던 밥상이었다.",
+      "image": "img/story/ch17-089.webp"
      },
      {
       "speaker": "내레이션",
@@ -837,7 +847,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "영하의 손에 쥔 지폐가, 바람에 조금씩 구겨졌다."
+      "text": "영하의 손에 쥔 지폐가, 바람에 조금씩 구겨졌다.",
+      "image": "img/story/ch17-093.webp"
      },
      {
       "speaker": "이영하",
@@ -917,7 +928,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "그녀는 울면서 웃었다. 영하는 처음으로, 거짓말이 이렇게 무거운 것인 줄 알았다."
+      "text": "그녀는 울면서 웃었다. 영하는 처음으로, 거짓말이 이렇게 무거운 것인 줄 알았다.",
+      "image": "img/story/ch17-102.webp"
      },
      {
       "speaker": "내레이션",
@@ -1029,7 +1041,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "영하는 끝내 말하지 못했다. 그 콧노래가 끊어지는 게, 세상에서 제일 무서웠다."
+      "text": "영하는 끝내 말하지 못했다. 그 콧노래가 끊어지는 게, 세상에서 제일 무서웠다.",
+      "image": "img/story/ch17-115.webp"
      },
      {
       "speaker": "내레이션",
@@ -1108,7 +1121,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "[출하 예정. 7번. 윤진아. 낙찰: SS급 특별 손님. 다음 주 목요일.]"
+      "text": "[출하 예정. 7번. 윤진아. 낙찰: SS급 특별 손님. 다음 주 목요일.]",
+      "image": "img/story/ch17-120.webp"
      },
      {
       "speaker": "이영하",
@@ -1117,7 +1131,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "문이 열렸다. 하얀 셔츠, 단정한 코트. 담배 연기와 함께 소민섭이 들어왔다."
+      "text": "문이 열렸다. 하얀 셔츠, 단정한 코트. 담배 연기와 함께 소민섭이 들어왔다.",
+      "image": "img/story/ch17-122.webp"
      },
      {
       "speaker": "소민섭",
@@ -1274,7 +1289,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "영하는 대답하지 않았다. 철창 앞에 무릎을 꿇고, 사진을 내밀었다."
+     "text": "영하는 대답하지 않았다. 철창 앞에 무릎을 꿇고, 사진을 내밀었다.",
+     "image": "img/story/ch17-138.webp"
     },
     {
      "speaker": "윤진아",
@@ -1297,7 +1313,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "그녀는 사진을 가슴에 끌어안고 울었다. 그리고 울다가, 아주 작게 콧노래를 불렀다. 할머니의 자장가였다."
+     "text": "그녀는 사진을 가슴에 끌어안고 울었다. 그리고 울다가, 아주 작게 콧노래를 불렀다. 할머니의 자장가였다.",
+     "image": "img/story/ch17-143.webp"
     },
     {
      "speaker": "윤진아",
@@ -1338,7 +1355,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "수화기를 내려놓은 민섭은, 장부의 '이영하' 칸에 줄을 그었다."
+      "text": "수화기를 내려놓은 민섭은, 장부의 '이영하' 칸에 줄을 그었다.",
+      "image": "img/story/ch17-149.webp"
      },
      {
       "speaker": "내레이션",
@@ -1444,7 +1462,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "영하는 진아에게 지도 한장과 칼 한자루를 쥐어줬다."
+      "text": "영하는 진아에게 지도 한장과 칼 한자루를 쥐어줬다.",
+      "image": "img/story/ch17-163.webp"
      },
      {
       "speaker": "이영하",
@@ -1470,7 +1489,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "진아는 아무 말도 없이 영하를 꼭 안아줬다."
+      "text": "진아는 아무 말도 없이 영하를 꼭 안아줬다.",
+      "image": "img/story/ch17-169.webp"
      },
      {
       "speaker": "내레이션",
@@ -1621,7 +1641,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "멀리 여성 2~3명의 실루엣이 폭우 속에서 보였다."
+      "text": "멀리 여성 2~3명의 실루엣이 폭우 속에서 보였다.",
+      "image": "img/story/ch17-188.webp"
      },
      {
       "speaker": "소민섭",
@@ -1660,7 +1681,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "소민섭은 얼어붙었다. 소문으로만 들었던 금색 오드아이. 이 소녀는 분명....그녀다."
+      "text": "소민섭은 얼어붙었다. 소문으로만 들었던 금색 오드아이. 이 소녀는 분명....그녀다.",
+      "image": "img/story/ch17-197.webp"
      },
      {
       "speaker": "소민섭",
@@ -1799,7 +1821,8 @@ window.STORY_DATA.chapters.push({
      {
       "speaker": "윤진아",
       "text": "(영하야...살아...있는거니?)",
-      "expr": "슬픔"
+      "expr": "슬픔",
+      "image": "img/story/ch17-217.webp"
      }
     ]
    },
@@ -1827,7 +1850,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "녹슨 컨테이너가 미로처럼 이어진 배척지의 창고 지대. 밤이면 철창 너머에서 울음소리가 새어 나왔다."
+   "text": "녹슨 컨테이너가 미로처럼 이어진 배척지의 창고 지대. 밤이면 철창 너머에서 울음소리가 새어 나왔다.",
+   "image": "img/story/ch17-005.webp"
   },
   {
    "speaker": "이영하",
@@ -1836,7 +1860,8 @@ window.STORY_DATA.chapters.push({
   },
   {
    "speaker": "내레이션",
-   "text": "이영하. 이 집하장에서 태어나 자란 청년. 그리고 그는 아직 몰랐다. 곧 철창 너머에서, 콧노래가 들려오리라는 것을."
+   "text": "이영하. 이 집하장에서 태어나 자란 청년. 그리고 그는 아직 몰랐다. 곧 철창 너머에서, 콧노래가 들려오리라는 것을.",
+   "image": "img/story/ch17-007.webp"
   }
  ],
  "ending": [],

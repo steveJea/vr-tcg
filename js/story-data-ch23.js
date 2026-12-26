@@ -26,7 +26,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "너무도 신속한 대법원의 판결에, 유례없는 징역 30년이 선고되었다."
+      "text": "너무도 신속한 대법원의 판결에, 유례없는 징역 30년이 선고되었다.",
+      "image": "img/story/ch23-009.webp"
      },
      {
       "speaker": "연아 어머니",
@@ -45,7 +46,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "어머니는 아버지의 훌륭한 품성을 알고 있었다. 매일 대법원 앞에서 1인 시위를 했다."
+      "text": "어머니는 아버지의 훌륭한 품성을 알고 있었다. 매일 대법원 앞에서 1인 시위를 했다.",
+      "image": "img/story/ch23-013.webp"
      },
      {
       "speaker": "어린 정연아",
@@ -135,7 +137,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "이 모든 사건은, 1년도 되지 않아 벌어졌다."
+     "text": "이 모든 사건은, 1년도 되지 않아 벌어졌다.",
+     "image": "img/story/ch23-021.webp"
     },
     {
      "speaker": "내레이션",
@@ -194,7 +197,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "평생 어린이집을 운영하며 아기들을 보듬었던 할머니는, 이제 폐지를 주웠다."
+      "text": "평생 어린이집을 운영하며 아기들을 보듬었던 할머니는, 이제 폐지를 주웠다.",
+      "image": "img/story/ch23-026.webp"
      },
      {
       "speaker": "내레이션",
@@ -272,7 +276,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "잠에서 깨어나면, 그 목소리가 귓가에 맴돌았다."
+     "text": "잠에서 깨어나면, 그 목소리가 귓가에 맴돌았다.",
+     "image": "img/story/ch23-038.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -333,7 +338,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "알바를 제안한 친구는 남다윤이었다. 교내에서 가장 예쁜 아이로 통하는 친구였다."
+      "text": "알바를 제안한 친구는 남다윤이었다. 교내에서 가장 예쁜 아이로 통하는 친구였다.",
+      "image": "img/story/ch23-045.webp"
      },
      {
       "speaker": "정연아",
@@ -482,7 +488,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "정연아는 어두운 계단을 올랐다. 형광등이 깜빡거렸다."
+      "text": "정연아는 어두운 계단을 올랐다. 형광등이 깜빡거렸다.",
+      "image": "img/story/ch23-066.webp"
      },
      {
       "speaker": "내레이션",
@@ -605,7 +612,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "주변을 살폈다. 바닥에 술병이 보였다. 그녀는 그 술병을 집어, 남자의 뒷덜미를 향해 내리쳤다."
+     "text": "주변을 살폈다. 바닥에 술병이 보였다. 그녀는 그 술병을 집어, 남자의 뒷덜미를 향해 내리쳤다.",
+     "image": "img/story/ch23-088.webp"
     },
     {
      "speaker": "윤정호",
@@ -661,7 +669,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "방 구석에 웅크리고 앉아, 벌벌 떨었다."
+      "text": "방 구석에 웅크리고 앉아, 벌벌 떨었다.",
+      "image": "img/story/ch23-092.webp"
      },
      {
       "speaker": "정연아",
@@ -815,7 +824,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "그 앞의 광경은, 오래 보이지 않았다. 두 사람은 이미 쓰러져 있었다는 것..외에는 눈에 들어오지 않았다."
+     "text": "그 앞의 광경은, 오래 보이지 않았다. 두 사람은 이미 쓰러져 있었다는 것..외에는 눈에 들어오지 않았다.",
+     "image": "img/story/ch23-103.webp"
     },
     {
      "speaker": "정연아",
@@ -828,7 +838,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "하지만 배척지로 오는 구급차는 없었다."
+     "text": "하지만 배척지로 오는 구급차는 없었다.",
+     "image": "img/story/ch23-106.webp"
     },
     {
      "speaker": "내레이션",
@@ -951,7 +962,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "정연아는 즉시 소년원으로 이송되었다. 불과 1주일 만에."
+     "text": "정연아는 즉시 소년원으로 이송되었다. 불과 1주일 만에.",
+     "image": "img/story/ch23-114.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1001,7 +1013,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "조부모를 살해한 폐륜아라는 소문이 퍼졌고, 매일같이 이어지는 폭행에, 연아는 점점 영혼을 잃어 가고 있었다."
+      "text": "조부모를 살해한 폐륜아라는 소문이 퍼졌고, 매일같이 이어지는 폭행에, 연아는 점점 영혼을 잃어 가고 있었다.",
+      "image": "img/story/ch23-116.webp"
      },
      {
       "speaker": "불량배-M",
@@ -1041,7 +1054,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "하루에 딱 15분 주어지는 운동 시간. 정연아는 구석에 쭈그리고 앉아 멍하니 있었다."
+     "text": "하루에 딱 15분 주어지는 운동 시간. 정연아는 구석에 쭈그리고 앉아 멍하니 있었다.",
+     "image": "img/story/ch23-120.webp"
     },
     {
      "speaker": "내레이션",
@@ -1131,7 +1145,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "송지아는 껄껄 웃으며 반갑게 연아의 머리를 쓰다듬었고, 송지은은 조금 멀리서 팔짱을 끼고 둘을 바라보고 있었다."
+      "text": "송지아는 껄껄 웃으며 반갑게 연아의 머리를 쓰다듬었고, 송지은은 조금 멀리서 팔짱을 끼고 둘을 바라보고 있었다.",
+      "image": "img/story/ch23-131.webp"
      },
      {
       "speaker": "송지아",
@@ -1265,7 +1280,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "송지아가 살짝 손을 휘두르자, 주변의 땅이 조금 파였다."
+      "text": "송지아가 살짝 손을 휘두르자, 주변의 땅이 조금 파였다.",
+      "image": "img/story/ch23-145.webp"
      },
      {
       "speaker": "정연아",
@@ -1355,7 +1371,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "다음 날, 정연아는 자매에게 말했다."
+     "text": "다음 날, 정연아는 자매에게 말했다.",
+     "image": "img/story/ch23-158.webp"
     },
     {
      "speaker": "정연아",
@@ -1432,7 +1449,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "정연아는 두 사람의 뒤를 따라 소년원의 뒷담을 넘었다."
+      "text": "정연아는 두 사람의 뒤를 따라 소년원의 뒷담을 넘었다.",
+      "image": "img/story/ch23-166.webp"
      },
      {
       "speaker": "내레이션",
@@ -1474,7 +1492,8 @@ window.STORY_DATA.chapters.push({
    "after": [
     {
      "speaker": "내레이션",
-     "text": "세 사람은 어둠 속을 달렸다. 배척지 외곽의 폐공장 지대를 지나, 송지아가 미리 준비해 둔 오토바이에 올랐다."
+     "text": "세 사람은 어둠 속을 달렸다. 배척지 외곽의 폐공장 지대를 지나, 송지아가 미리 준비해 둔 오토바이에 올랐다.",
+     "image": "img/story/ch23-169.webp"
     },
     {
      "speaker": "내레이션",
@@ -1629,7 +1648,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "정연아의 손이 떨렸다. 그동안 겪은 모든 불행이, 한 사람의 장난이었다니. 할머니와 할아버지의 죽음까지도."
+     "text": "정연아의 손이 떨렸다. 그동안 겪은 모든 불행이, 한 사람의 장난이었다니. 할머니와 할아버지의 죽음까지도.",
+     "image": "img/story/ch23-182.webp"
     },
     {
      "speaker": "정연아",
@@ -1737,7 +1757,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "그리고 그날 밤, 정연아는 남다윤과 마주했다."
+     "text": "그리고 그날 밤, 정연아는 남다윤과 마주했다.",
+     "image": "img/story/ch23-194.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -1849,7 +1870,8 @@ window.STORY_DATA.chapters.push({
      },
      {
       "speaker": "내레이션",
-      "text": "정연아는 천천히 뒤를 돌았다. 그곳에는 송지아와 송지은이 서 있었다."
+      "text": "정연아는 천천히 뒤를 돌았다. 그곳에는 송지아와 송지은이 서 있었다.",
+      "image": "img/story/ch23-202.webp"
      },
      {
       "speaker": "내레이션",
@@ -1958,7 +1980,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "바닥에 무너진 정연아의 눈에, 마지막으로 세 사람의 모습이 겹쳤다. 서로를 향해 손뼉을 마주치는 모습만, 멀게 남았다."
+     "text": "바닥에 무너진 정연아의 눈에, 마지막으로 세 사람의 모습이 겹쳤다. 서로를 향해 손뼉을 마주치는 모습만, 멀게 남았다.",
+     "image": "img/story/ch23-220.webp"
     },
     {
      "speaker": "남다윤",
@@ -2107,7 +2130,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "한 소녀의 시신이 폐건물에서 발견 됐다는...그리고 그 소녀는 소년원에서 탈옥한 소녀라는 소식이었다."
+     "text": "한 소녀의 시신이 폐건물에서 발견 됐다는...그리고 그 소녀는 소년원에서 탈옥한 소녀라는 소식이었다.",
+     "image": "img/story/ch23-234.webp"
     },
     {
      "speaker": "김준기",
@@ -2130,7 +2154,8 @@ window.STORY_DATA.chapters.push({
     },
     {
      "speaker": "내레이션",
-     "text": "이 세명의 악녀는...풀지 말아야 할 봉인을 스스로 풀어버렸다."
+     "text": "이 세명의 악녀는...풀지 말아야 할 봉인을 스스로 풀어버렸다.",
+     "image": "img/story/ch23-239.webp"
     }
    ],
    "afterTitle": "전투 후",
@@ -2145,7 +2170,8 @@ window.STORY_DATA.chapters.push({
  "start": [
   {
    "speaker": "내레이션",
-   "text": "통일정부가 들어선 후, 정연아 아버지의 사업이 급격히 기울기 시작했다."
+   "text": "통일정부가 들어선 후, 정연아 아버지의 사업이 급격히 기울기 시작했다.",
+   "image": "img/story/ch23-002.webp"
   },
   {
    "speaker": "내레이션",

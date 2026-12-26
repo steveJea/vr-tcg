@@ -133,12 +133,15 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
   function bindGrow(m, kind, id, again) {
     m.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', async () => {
       b.disabled = true; const r = await rpc('sigil_levelup', { p_kind: kind, p_id: id, p_n: +b.dataset.lv });
-      if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); m.remove(); deckNote(); again(); } else b.disabled = false; }));
+      if (r) { if (r.wallet) window.VRPlayer?.setWallet?.(r.wallet); window.VRAnnouncer?.play?.('sigil_up'); m.remove(); deckNote(); again(); } else b.disabled = false; }));
   }
   function sigilPop(cardId) {
     if (window.VRUnlocks && !window.VRUnlocks.guard('sigil')) return;
     cardId = String(cardId);
     const sg = sigils[cardId], v2 = V2()[cardId];
+    // 디버그 92-2: 범용 증표를 착용 중이면 (전용 증표 유무와 상관없이) 그 범용 증표 상세를 바로 엶
+    const worn = (st?.gsigils || []).find(x => x.equipped_card === cardId && x.plus != null && GEN()[x.gid]);
+    if (worn) return genPop(worn.gid, cardId);
     if (!sg || !v2) return genList(cardId);   // 전용 증표가 없는 카드 → 범용 증표
     return GR() ? sigilPopNew(cardId) : sigilPopOld(cardId);
   }
@@ -212,7 +215,8 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
     const draw = () => {
       m.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', b.dataset.r === cur));
       m.querySelector('.gear-drops').innerHTML = Object.entries(G).filter(([, d]) => d.rarity === cur).map(([id, d]) => { const o = mineG(id);
-        return `<button class="gear-drop" data-g="${id}">${img(d.icon, 'sigil', o?.plus != null ? '' : 'dim')}<span>${esc(d.name)}${o?.plus != null ? (GR() ? ` ${'★'.repeat(o.plus + 1)}` : ` LV${o.plus + 1}`) : ''}${o?.equipped_card === cardId ? ' ✔' : ''}</span></button>`; }).join('');
+        const canCraft = (o?.frags || 0) >= craftNeed(d.rarity, o?.plus == null ? 0 : o.plus + 1) && !(o?.plus === 5);
+        return `<button class="gear-drop${o?.equipped_card === cardId ? ' gl-worn' : ''}" data-g="${id}">${canCraft ? '<b class="gl-craft">[합성가능]</b>' : ''}${img(d.icon, 'sigil', o?.plus != null ? '' : 'dim')}<span>${esc(d.name)}${o?.plus != null ? (GR() ? ` ${'★'.repeat(o.plus + 1)}` : ` LV${o.plus + 1}`) : ''}</span></button>`; }).join('');
       m.querySelector('.gl-scroll').scrollTop = 0;
       m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { m.remove(); genPop(b.dataset.g, cardId); });
     };
@@ -237,8 +241,9 @@ window.VRGenIcons = window.VRGenIcons || (src => { if (!src) return src; if (!sr
       ${stepsHTML(d, cur)}${gp.info}${gp.btns}
       <div class="sig-bar"><i style="width:${Math.min(100, fr / (need || 1) * 100)}%"></i><span>조각 ${fr} / ${need}</span></div>
       <div class="sig-acts"><button class="gear-btn main" data-s="craft" ${fr >= need ? '' : 'disabled'}>🔨 완제<small>조각 ${need}</small></button><button class="gear-btn main" data-s="star" ${cur != null && !max && dups ? '' : 'disabled'}>${stars((cur ?? 0) + 2)}<small>완제 ${dups} / 1</small></button></div>
-      <div class="sig-acts sm"><button class="gear-btn${here ? ' main' : ''}" data-s="eq" ${cur != null && cardId && !exOn ? '' : 'disabled'}>${here ? '해제' : '장착'}</button><button class="gear-btn" data-s="ex">🔄 교환</button><button class="gear-btn" data-s="gacha">뽑기</button></div>`, 'item sig');
+      <div class="sig-acts sm"><button class="gear-btn${here ? ' main' : ''}" data-s="eq" ${cur != null && cardId && !exOn ? '' : 'disabled'}>${here ? '해제' : '장착'}</button><button class="gear-btn" data-s="swap">교체</button><button class="gear-btn" data-s="ex">🔄 교환</button><button class="gear-btn" data-s="gacha">뽑기</button></div>`, 'item sig');
     bindTabs(m);
+    m.querySelector('[data-s="swap"]').onclick = () => { m.remove(); genList(cardId, d.rarity); };   // 디버그 92-3: 교체 → 범용 증표 목록 (조각 교환 '교환'은 그대로)
     m.querySelector('[data-s="craft"]').onclick = async e => { const b = e.currentTarget;
       if (!await ask(`<div class="gear-big">${img(d.icon, 'sigil')}</div><div>조각 ${need} → <b>${esc(d.name)}</b></div>`)) return;
       b.disabled = true; const r = await rpc('gsigil_craft', { p_gid: id }); if (r) { m.remove(); toast(`🔨 ${d.name}${r.dup ? ' +1' : ''}`); genPop(id, cardId); } else b.disabled = false; };

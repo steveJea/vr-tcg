@@ -5639,6 +5639,302 @@ var skills_default = {
       fx: "",
       note: ""
     }
+  ],
+  "10599": [
+    {
+      card: "\uD558\uC9C0\uD61C(\uACFC\uAC70)",
+      name: "\uC800\uB294 \uACE0\uD1B5\uC5D0 \uC775\uC219\uD574\uC694. \uADF8\uB798\uB3C4 \uC544\uD504\uB124\uC694.",
+      type: "\uB3C4\uBC1C",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "2\uD134 \uAC04 \uBAA8\uB4E0 \uACF5\uACA9\uC740 \uC790\uC2E0\uC5D0\uAC8C \uC9D1\uC911\uB418\uBA70, 1\uD134 \uAC04 \uC790\uC2E0\uC758 \uBC29\uC5B4\uB825\uC774 40% \uC0C1\uC2B9\uD55C\uB2E4. 2\uD134 \uC885\uB8CC \uC2DC \uCCB4\uB825 15% \uD68C\uBCF5.",
+      value: "",
+      duration: 2,
+      mp: 30,
+      cooldown: 3,
+      unlock: 2,
+      fx: "10599_1.webp",
+      note: ""
+    },
+    {
+      card: "\uD558\uC9C0\uD61C(\uACFC\uAC70)",
+      name: "\uC81C\uBC1C \uD3C9\uC628\uD558\uAE38 \uBC14\uB77C\uACE0 \uC788\uC5B4\uC694.",
+      type: "\uBC84\uD504",
+      mode: "active",
+      target: "\uC544\uAD70 \uC804\uCCB4",
+      desc: "2\uD134 \uAC04 \uC544\uAD70\uC758 \uACF5\uACA9\uB825\uACFC \uBC29\uC5B4\uB825\uC774 15% \uC0C1\uC2B9\uD558\uBA70, \uB9E4 \uD134 \uCCB4\uB825\uC774 10% \uD68C\uBCF5\uB41C\uB2E4.",
+      value: "",
+      duration: 2,
+      mp: 40,
+      cooldown: 4,
+      unlock: 5,
+      fx: "10599_2.webp",
+      note: ""
+    },
+    {
+      card: "\uD558\uC9C0\uD61C(\uACFC\uAC70)",
+      name: "\uC800\uB294 \uC8FD\uACE0 \uC2F6\uC9C0 \uC54A\uC544\uC694...\uC81C\uBC1C",
+      type: "\uD68C\uBCF5",
+      mode: "active",
+      target: "\uC544\uAD70 \uC804\uCCB4",
+      desc: "\uC544\uAD70\uC774 1\uD134 \uAC04 \uBD88\uC0AC \uC0C1\uD0DC\uAC00 \uB418\uBA70, 1\uD134 \uC885\uB8CC \uC2DC \uCCB4\uB825\uC774 5% \uD68C\uBCF5\uD55C\uB2E4.",
+      value: "",
+      duration: 1,
+      mp: 50,
+      cooldown: 5,
+      unlock: 7,
+      fx: "10599_3.webp",
+      note: ""
+    }
+  ],
+  "10600": [
+    {
+      card: "\uBD09\uC778\uB41C \uBA54\uD53C\uC2A4\uD1A0",
+      name: "\uC6B0\uB9AC...\uAC19\uC774 \uB180\uC544\uBCFC\uB7AD?",
+      type: "\uBC84\uD504",
+      mode: "active",
+      target: "\uC790\uC2E0",
+      desc: "2\uD134 \uAC04 \uC790\uC2E0\uC758 \uBC29\uC5B4\uB825\uC774 10% \uC0C1\uC2B9\uD55C\uB2E4.",
+      value: "",
+      duration: 2,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10600_1.webp",
+      note: ""
+    }
+  ],
+  "10601": [
+    {
+      card: "\uBA54\uD53C\uC2A4\uD1A0",
+      name: "\uC778\uAC04...\uB108\uBB34 \uB098\uC57D\uD558\uAD70\uC694.",
+      type: "\uACF5\uACA9",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "\uC801 \uC804\uCCB4\uB97C \uACF5\uACA9\uB825 10%\uB85C 4\uD68C \uD0C0\uACA9\uD55C\uB2E4. 100% \uD655\uB960\uB85C 1\uD134 \uAC04 \uCD9C\uD608.",
+      value: "",
+      duration: 1,
+      mp: 30,
+      cooldown: 3,
+      unlock: 2,
+      fx: "10601_1.webp",
+      note: ""
+    },
+    {
+      card: "\uBA54\uD53C\uC2A4\uD1A0",
+      name: "\uC778\uAC04...\uBC8C\uB808\uC640 \uCC28\uC774\uC810\uC774 \uBB50\uC8E0?",
+      type: "\uB514\uBC84\uD504",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "\uC801 \uC804\uCCB4\uB97C 20% \uD655\uB960\uB85C \uB9C8\uBE44 \uC2DC\uD0A8\uB2E4. 1\uBA85\uC774\uB77C\uB3C4 \uB9C8\uBE44\uB420 \uACBD\uC6B0 \uAE30\uC220\uC744 \uC989\uC2DC \uD55C \uBC88 \uB354 \uC2DC\uC804\uD55C\uB2E4.(\uCD5C\uB300 2\uD68C \uC2DC\uC804)",
+      value: "",
+      duration: 1,
+      mp: 40,
+      cooldown: 4,
+      unlock: 5,
+      fx: "10601_2.webp",
+      note: ""
+    },
+    {
+      card: "\uBA54\uD53C\uC2A4\uD1A0",
+      name: "\uC778\uAC04...\uBC8C\uC368 \uC8FD\uC5B4\uBC84\uB838\uB098\uC694?",
+      type: "\uB514\uBC84\uD504",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "\uC801 \uC804\uCCB4\uB97C 2\uD134 \uAC04 \uC911\uB3C5 \uC2DC\uD0A8\uB2E4. \uC911\uB3C5\uC73C\uB85C \uC0C1\uB300\uBC29\uC774 \uC0AC\uB9DD\uD560 \uACBD\uC6B0 \uC790\uC2E0\uC758 \uCCB4\uB825\uC774 \uC804\uCCB4 \uCCB4\uB825\uC758 5%\uAC00 \uD68C\uBCF5\uD55C\uB2E4.(\uC0AC\uB9DD\uC790 \uC218\uC5D0 \uBE44\uB840\uD558\uC5EC \uAC01\uAC01 5% \uD68C\uBCF5)",
+      value: "",
+      duration: 2,
+      mp: 50,
+      cooldown: 5,
+      unlock: 7,
+      fx: "10601_3.webp",
+      note: ""
+    }
+  ],
+  "10602": [
+    {
+      card: "\uBA54\uD53C\uC2A4\uD1A0\uC758 \uD575",
+      name: "\uB354 \uC774\uC0C1 \uBD09\uC778\uB420 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+      type: "\uBC84\uD504",
+      mode: "active",
+      target: "\uC790\uC2E0",
+      desc: "2\uD134 \uAC04 \uC790\uC2E0\uC758 \uBC29\uC5B4\uB825\uC774 10% \uC0C1\uC2B9\uD55C\uB2E4.(\uBCF8\uC9C4\uC758 \uBC29\uC5B4\uB825\uB3C4 \uB3D9\uBC18 \uC0C1\uC2B9\uD55C\uB2E4.)",
+      value: "",
+      duration: 2,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10602_1.webp",
+      note: ""
+    },
+    {
+      card: "\uBA54\uD53C\uC2A4\uD1A0\uC758 \uD575",
+      name: "\uB354 \uC774\uC0C1 \uAC04\uACFC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
+      type: "\uD68C\uBCF5",
+      mode: "active",
+      target: "\uC790\uC2E0",
+      desc: "\uBCF8\uC9C4\uC758 HP\uB97C 10% \uD68C\uBCF5\uD55C\uB2E4.",
+      value: "",
+      duration: 0,
+      mp: 40,
+      cooldown: 4,
+      unlock: 5,
+      fx: "10602_2.webp",
+      note: ""
+    }
+  ],
+  "10609": [
+    {
+      card: "\uBC30\uCC99\uC9C0 \uC57D\uD0C8\uC790 G",
+      name: "\uC804\uBD80 \uBD80\uC11C\uBC84\uB9AC\uACA0\uB2E4!!",
+      type: "\uACF5\uACA9",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "\uC801 \uC804\uCCB4\uB97C \uACF5\uACA9\uB825 15%\uB85C 2\uD68C \uD0C0\uACA9\uD55C\uB2E4.",
+      value: "",
+      duration: 0,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10609_1.webp",
+      note: ""
+    }
+  ],
+  "10610": [
+    {
+      card: "\uB9DD\uB839 A",
+      name: "\uC81C \uC874\uC7AC\uC758 \uC99D\uBA85\uC740...\uC774\uB807\uAC8C \uD569\uB2C8\uB2E4!",
+      type: "\uACF5\uACA9",
+      mode: "active",
+      target: "\uC801 \uB2E8\uC77C",
+      desc: "\uAC00\uC7A5 \uBC29\uC5B4\uB825\uC774 \uB192\uC740 \uC801\uC758 \uBC29\uC5B4\uB825\uC744 5% \uB0AE\uCD94\uACE0, \uC790\uC2E0\uC758 \uACF5\uACA9\uB825 120%\uB85C 1\uD68C \uD0C0\uACA9\uD55C\uB2E4. 50% \uD655\uB960\uB85C \uCD9C\uD608.",
+      value: "",
+      duration: 1,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10610_1.webp",
+      note: ""
+    }
+  ],
+  "10611": [
+    {
+      card: "\uB9DD\uB839 B",
+      name: "\uC5D0\uD5E4~ \uB2E4\uB4E4 \uB108\uBB34 \uC57D\uD574\uBCF4\uC5EC\uC11C \uC88B\uC544~",
+      type: "\uACF5\uACA9",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "\uC801 \uC804\uCCB4\uB97C \uACF5\uACA9\uB825 20%\uB85C 2\uD68C \uD0C0\uACA9\uD55C\uB2E4. 50% \uD655\uB960\uB85C \uCD9C\uD608.",
+      value: "",
+      duration: 1,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10611_1.webp",
+      note: ""
+    }
+  ],
+  "10612": [
+    {
+      card: "\uB9DD\uB839 C",
+      name: "\uD5C8\uACF5\uC744 \uAC00\uB974\uB294 \uAE30\uBD84\uC774\uC8E0?",
+      type: "\uB3C4\uBC1C",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "1\uD134 \uAC04 \uBAA8\uB4E0 \uACF5\uACA9\uC740 \uC790\uC2E0\uC5D0\uAC8C \uC9D1\uC911\uB418\uBA70, 1\uD134 \uC885\uB8CC \uC2DC \uCCB4\uB825 15% \uD68C\uBCF5.",
+      value: "",
+      duration: 1,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10612_1.webp",
+      note: ""
+    }
+  ],
+  "10613": [
+    {
+      card: "\uB9DD\uB839 D",
+      name: "\uC5B4\uB460\uC758 \uADF8\uB9BC\uC790\uB294 \uC6B0\uB9AC\uC758 \uC790\uC591\uBD84\uC774\uC5D0\uC694",
+      type: "\uD68C\uBCF5",
+      mode: "active",
+      target: "\uC544\uAD70 \uC804\uCCB4",
+      desc: "2\uD134 \uAC04 \uC544\uAD70 \uC804\uCCB4\uC758 \uCCB4\uB825\uC774 \uB9E4 \uD134 10%\uC529 \uD68C\uBCF5\uB41C\uB2E4.",
+      value: "",
+      duration: 2,
+      mp: 40,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10613_1.webp",
+      note: ""
+    }
+  ],
+  "10614": [
+    {
+      card: "\uB9DD\uB839 E",
+      name: "\uBBF8\uB798\uB97C...\uC54C\uACE0 \uC2F6\uC73C\uC2E0\uAC00\uC694? \uC815\uB9D0?",
+      type: "\uB514\uBC84\uD504",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "\uC801 \uC804\uCCB4\uB97C 30% \uD655\uB960\uB85C \uD63C\uB780\uC5D0 \uBE60\uB728\uB9AC\uBA70, \uC131\uACF5 \uC2DC \uCFE8\uD0C0\uC784\uC774 1 \uAC10\uC18C\uD55C\uB2E4.",
+      value: "",
+      duration: 1,
+      mp: 45,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10614_1.webp",
+      note: ""
+    }
+  ],
+  "10615": [
+    {
+      card: "\uC815\uCC30\uBCD1 A",
+      name: "\uACF5\uACA9...\uB4E4\uC5B4\uAC11\uB2C8\uB2E4!",
+      type: "\uACF5\uACA9",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "\uC801 \uC804\uCCB4\uB97C \uACF5\uACA9\uB825 20%\uB85C 2\uD68C \uD0C0\uACA9\uD55C\uB2E4.",
+      value: "",
+      duration: 0,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10615_1.webp",
+      note: ""
+    }
+  ],
+  "10616": [
+    {
+      card: "\uC815\uCC30\uBCD1 B",
+      name: "\uBC29\uC5B4...\uD558\uACA0\uC2B5\uB2C8\uB2E4!",
+      type: "\uBC84\uD504",
+      mode: "active",
+      target: "\uC544\uAD70 \uC804\uCCB4",
+      desc: "\uC544\uAD70 \uC804\uCCB4\uC758 \uBC29\uC5B4\uB825\uC744 2\uD134 \uAC04 10% \uC0C1\uC2B9\uC2DC\uD0A8\uB2E4.",
+      value: "",
+      duration: 0,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10616_1.webp",
+      note: ""
+    }
+  ],
+  "10617": [
+    {
+      card: "ESPP \uB300\uC6D0 A",
+      name: "\uC81C \uACF5\uACA9\uC744 \uBC1B\uC544\uBCF4\uC138\uC694!",
+      type: "\uACF5\uACA9",
+      mode: "active",
+      target: "\uC801 \uC804\uCCB4",
+      desc: "\uC801 \uC804\uCCB4\uB97C \uACF5\uACA9\uB825 25%\uB85C 2\uD68C \uD0C0\uACA9\uD55C\uB2E4.",
+      value: "",
+      duration: 0,
+      mp: 30,
+      cooldown: 3,
+      unlock: 3,
+      fx: "10617_1.webp",
+      note: ""
+    }
   ]
 };
 var arcade_skills_default = {
@@ -10092,7 +10388,80 @@ var ACTIVE = {
       n += k;
     }
     emit({ type: "log", text: `${u.card.name}: \uC801 \uB514\uBC84\uD504 ${n}\uAC1C \uC9C0\uC18D +1\uD134` });
-  }
+  },
+  // ===== 오픈 이벤트(파우스트) 신규 NPC 10599~10617 (2026-12-24) =====
+  // 하지혜(과거) 10599
+  "\uC800\uB294 \uACE0\uD1B5\uC5D0 \uC775\uC219\uD574\uC694. \uADF8\uB798\uB3C4 \uC544\uD504\uB124\uC694.": (u) => {
+    addStatus(u, "taunt", 2, {}, "taunt");
+    addStatus(u, "\uC800\uB294 \uACE0\uD1B5\uC5D0 \uC775\uC219\uD574\uC694. \uADF8\uB798\uB3C4 \uC544\uD504\uB124\uC694.(\uBC29\uC5B4)", 1, { def: 0.4, label: "DEF +40% (1\uD134)" }, "mod");
+    addStatus(u, "\uC800\uB294 \uACE0\uD1B5\uC5D0 \uC775\uC219\uD574\uC694. \uADF8\uB798\uB3C4 \uC544\uD504\uB124\uC694.", 2, { endHeal: 0.15, label: "2\uD134 \uC885\uB8CC \uC2DC HP 15% \uD68C\uBCF5" }, "mod");
+  },
+  "\uC81C\uBC1C \uD3C9\uC628\uD558\uAE38 \uBC14\uB77C\uACE0 \uC788\uC5B4\uC694.": (u, p) => live(p).forEach((a) => {
+    addStatus(a, "\uC81C\uBC1C \uD3C9\uC628\uD558\uAE38 \uBC14\uB77C\uACE0 \uC788\uC5B4\uC694.", 2, { atk: 0.15, def: 0.15, label: "ATK\xB7DEF +15%" }, "mod");
+    addStatus(a, "regen", 2, { pct: 0.1 }, "regen");
+  }),
+  "\uC800\uB294 \uC8FD\uACE0 \uC2F6\uC9C0 \uC54A\uC544\uC694...\uC81C\uBC1C": (u, p) => live(p).forEach((a) => addStatus(a, "endure", 1, { endHeal: 0.05, label: "\uC800\uB294 \uC8FD\uACE0 \uC2F6\uC9C0 \uC54A\uC544\uC694...\uC81C\uBC1C: \uBD88\uC0AC 1\uD134, \uB05D\uB098\uBA74 HP 5% \uD68C\uBCF5" }, "endure")),
+  // 봉인된 메피스토 10600
+  "\uC6B0\uB9AC...\uAC19\uC774 \uB180\uC544\uBCFC\uB7AD?": (u) => addStatus(u, "\uC6B0\uB9AC...\uAC19\uC774 \uB180\uC544\uBCFC\uB7AD?", 2, { def: 0.1, label: "DEF +10%" }, "mod"),
+  // 메피스토 10601
+  "\uC778\uAC04...\uB108\uBB34 \uB098\uC57D\uD558\uAD70\uC694.": (u, p, f) => {
+    const o = hitSet(u, f, live(f), 4, 0.1);
+    o.ts.forEach((t) => {
+      if (f.field.includes(t) && t.hp > 0) bleedOn(t, u, 1);
+    });
+  },
+  "\uC778\uAC04...\uBC8C\uB808\uC640 \uCC28\uC774\uC810\uC774 \uBB50\uC8E0?": (u, p, f) => {
+    const cast = () => {
+      let ok = false;
+      for (const t of live(f)) {
+        if (sChance(0.2)) {
+          if (paraOn(t)) ok = true;
+        } else emit({ type: "miss", unit: t, text: "\uD655\uB960 \uC2E4\uD328" });
+      }
+      return ok;
+    };
+    if (cast()) cast();
+  },
+  "\uC778\uAC04...\uBC8C\uC368 \uC8FD\uC5B4\uBC84\uB838\uB098\uC694?": (u, p, f) => live(f).forEach((t) => addStatus(t, "poison", 2, { pct: 0.15, caster: u, killHeal: 0.05 }, "poison")),
+  // 메피스토의 핵 10602
+  "\uB354 \uC774\uC0C1 \uBD09\uC778\uB420 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.": (u, p) => {
+    addStatus(u, "\uB354 \uC774\uC0C1 \uBD09\uC778\uB420 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.", 2, { def: 0.1, label: "DEF +10%" }, "mod");
+    if (!p.noBase) p.st.heroShield = { t: 2 + (TURN.p === p ? 1 : 0), def: 0.1 };
+  },
+  "\uB354 \uC774\uC0C1 \uAC04\uACFC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.": (u, p) => {
+    if (!p.noBase) healHero(p, (p.maxHp || RULES.HERO_HP) * 0.1);
+  },
+  // 배척지 약탈자 G 10609
+  "\uC804\uBD80 \uBD80\uC11C\uBC84\uB9AC\uACA0\uB2E4!!": (u, p, f) => hitAll(u, f, 2, 0.15),
+  // 망령 A~E 10610~10614
+  "\uC81C \uC874\uC7AC\uC758 \uC99D\uBA85\uC740...\uC774\uB807\uAC8C \uD569\uB2C8\uB2E4!": (u, p, f) => {
+    const t = by(live(f), (x) => x.card.DEF, -1);
+    if (!t) return;
+    addStatus(t, "\uC81C \uC874\uC7AC\uC758 \uC99D\uBA85\uC740...\uC774\uB807\uAC8C \uD569\uB2C8\uB2E4!", 1, { def: -0.05, label: "DEF -5%" }, "mod");
+    refreshAll(f);
+    multiHit(u, t, 1, 1.2);
+    if (f.field.includes(t) && t.hp > 0 && sChance(0.5)) bleedOn(t, u, 1);
+  },
+  "\uC5D0\uD5E4~ \uB2E4\uB4E4 \uB108\uBB34 \uC57D\uD574\uBCF4\uC5EC\uC11C \uC88B\uC544~": (u, p, f) => {
+    const o = hitSet(u, f, live(f), 2, 0.2);
+    ccEach(f, o.ts, 0.5, (t) => bleedOn(t, u, 1));
+  },
+  "\uD5C8\uACF5\uC744 \uAC00\uB974\uB294 \uAE30\uBD84\uC774\uC8E0?": (u) => tauntSelf(u, "\uD5C8\uACF5\uC744 \uAC00\uB974\uB294 \uAE30\uBD84\uC774\uC8E0?", 1, 0, 0.15),
+  "\uC5B4\uB460\uC758 \uADF8\uB9BC\uC790\uB294 \uC6B0\uB9AC\uC758 \uC790\uC591\uBD84\uC774\uC5D0\uC694": (u, p) => live(p).forEach((a) => addStatus(a, "regen", 2, { pct: 0.1 }, "regen")),
+  "\uBBF8\uB798\uB97C...\uC54C\uACE0 \uC2F6\uC73C\uC2E0\uAC00\uC694? \uC815\uB9D0?": (u, p, f, s) => {
+    let ok = false;
+    ccEach(f, live(f), 0.3, (t) => {
+      if (confOn(t)) ok = true;
+    });
+    if (ok && u.cd[s.name] > 0) {
+      u.cd[s.name]--;
+      fxEv(u, "cdDown");
+    }
+  },
+  // 정찰병 A·B 10615~10616 · ESPP 대원 A 10617
+  "\uACF5\uACA9...\uB4E4\uC5B4\uAC11\uB2C8\uB2E4!": (u, p, f) => hitAll(u, f, 2, 0.2),
+  "\uBC29\uC5B4...\uD558\uACA0\uC2B5\uB2C8\uB2E4!": (u, p) => live(p).forEach((a) => addStatus(a, "\uBC29\uC5B4...\uD558\uACA0\uC2B5\uB2C8\uB2E4!", 2, { def: 0.1, label: "DEF +10%" }, "mod")),
+  "\uC81C \uACF5\uACA9\uC744 \uBC1B\uC544\uBCF4\uC138\uC694!": (u, p, f) => hitAll(u, f, 2, 0.25)
 };
 var CHANGWON_ID = "10053";
 var WISH_YUNA_ID = "10490";
@@ -10468,7 +10837,7 @@ function turnStart(p) {
       } finally {
         TICK = null;
       }
-      checkDeath(u, ps.caster || null);
+      if (checkDeath(u, ps.caster || null) && ps.killHeal && ps.caster?.owner?.field.includes(ps.caster) && ps.caster.hp > 0) heal(ps.caster, ps.caster.maxHp * ps.killHeal, "\uC911\uB3C5 \uCC98\uCE58");
     }
   }
   {
@@ -11085,6 +11454,35 @@ function aiSkillScores(u, { noSave = false } = {}) {
       case "\uC774\uAC8C \uB9D0\uC774 \uB418\uB294 \uAC81\uB2C8\uAE4C?":
       case "\uC774\uAC74 \uC218\uC9C0\uD0C0\uC0B0\uC774 \uC548 \uB9DE\uB294\uB370\uC694?":
         sc = n && !isRaid(f) ? 80 + n * 4 : 0;
+        break;
+      // 오픈 이벤트(파우스트) NPC 10599~10616: 버프·회복·도발 스킬은 기본 분기(공격·디버프만)에 점수가 없어 적 AI가 한 번도 쓰지 않던 문제 (2026-12-25)
+      case "\uC800\uB294 \uACE0\uD1B5\uC5D0 \uC775\uC219\uD574\uC694. \uADF8\uB798\uB3C4 \uC544\uD504\uB124\uC694.":
+      case "\uD5C8\uACF5\uC744 \uAC00\uB974\uB294 \uAE30\uBD84\uC774\uC8E0?":
+        sc = n && !u.st.taunt && (p.field.length >= 2 || u.hp < u.maxHp * 0.8) ? 76 + n * 2 : 0;
+        break;
+      // 도발
+      case "\uC81C\uBC1C \uD3C9\uC628\uD558\uAE38 \uBC14\uB77C\uACE0 \uC788\uC5B4\uC694.":
+        sc = p.field.length >= 2 && !p.field.some((a) => a.st["\uC81C\uBC1C \uD3C9\uC628\uD558\uAE38 \uBC14\uB77C\uACE0 \uC788\uC5B4\uC694."]) ? 82 + p.field.length * 3 : 0;
+        break;
+      case "\uC800\uB294 \uC8FD\uACE0 \uC2F6\uC9C0 \uC54A\uC544\uC694...\uC81C\uBC1C":
+        sc = lowHp >= 1 && !p.field.some((a) => a.st.endure) ? 86 + lowHp * 4 : 0;
+        break;
+      case "\uC6B0\uB9AC...\uAC19\uC774 \uB180\uC544\uBCFC\uB7AD?":
+      case "\uB354 \uC774\uC0C1 \uBD09\uC778\uB420 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.":
+        sc = n && !u.st[s.name] ? 74 + n * 2 : 0;
+        break;
+      case "\uB354 \uC774\uC0C1 \uAC04\uACFC\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.":
+        sc = !p.noBase && p.hp < (p.maxHp || RULES.HERO_HP) * 0.9 ? 88 : 0;
+        break;
+      case "\uC5B4\uB460\uC758 \uADF8\uB9BC\uC790\uB294 \uC6B0\uB9AC\uC758 \uC790\uC591\uBD84\uC774\uC5D0\uC694":
+        sc = p.field.some((a) => a.hp < a.maxHp * 0.85) && !p.field.some((a) => a.st.regen) ? 82 + lowHp * 4 : 0;
+        break;
+      case "\uBC29\uC5B4...\uD558\uACA0\uC2B5\uB2C8\uB2E4!":
+        sc = n && !p.field.some((a) => a.st["\uBC29\uC5B4...\uD558\uACA0\uC2B5\uB2C8\uB2E4!"]) ? 78 + p.field.length * 2 : 0;
+        break;
+      // 망령 E 10614 전체 혼란: 기본 디버프 분기는 상대 카드 3장 이상이고 기본 공격으로 처치할 카드가 없을 때만 골라서, 상대 필드가 1~2장이면 스킬이 가능한데도 쓰지 않던 문제 (2026-12-25)
+      case "\uBBF8\uB798\uB97C...\uC54C\uACE0 \uC2F6\uC73C\uC2E0\uAC00\uC694? \uC815\uB9D0?":
+        sc = n ? 84 + n * 3 : 0;
         break;
       default:
         if (aiType(s) === "\uB514\uBC84\uD504") sc = n >= 3 && !canKill ? 80 + n * 3 : 0;
@@ -11809,7 +12207,7 @@ function checkArcadeAction(a) {
 var PRICE = { "HIGH RARE": 1.2, "SUPER RARE": 1.5, "ULTRA RARE": 1.8 };
 var mercPrice = (c) => Math.ceil(c.cost * PRICE[c.grade]);
 var arcadePool = (pool2) => pool2.filter((c) => !/^(1|true|npc|y)$/i.test(String(c.npc || "").trim()));
-function createArcade(seed, opts, pool2) {
+function createArcade(seed, opts, pool2, hiddenForce = null) {
   pool2 = arcadePool(pool2);
   if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw Error("invalid arcade seed");
   opts = arcadeOptions(opts);
@@ -11855,6 +12253,13 @@ function createArcade(seed, opts, pool2) {
       }
       const rest = eligible.filter((c) => c.grade in PRICE && !s.mercOffer.includes(c));
       while (s.mercOffer.length < 3 && rest.length) s.mercOffer.push(rest.splice(Math.floor(r() * rest.length), 1)[0]);
+    }
+    {
+      const hid = hiddenArcadeCard(seed, hiddenForce);
+      if (hid) {
+        s.me.hand.push(hid);
+        s.hidden = String(hid.id);
+      }
     }
     initPlayers(s.me, s.ai, s[first]);
     nextWho = first;
@@ -12091,6 +12496,22 @@ function createArcade(seed, opts, pool2) {
   }, get nextWho() {
     return nextWho;
   }, drain };
+}
+var ARCADE_HIDDEN_CARDS = Object.freeze({
+  "10334": Object.freeze({ id: "10334", name: "\uC7A5\uC11C\uC544", gender: "FEMALE", age: 18, region: "\uC131\uBD81\uAD6C", grade: "LEGENDARY RARE", class: "VOID", attribute: "UNLIMITED", power: 1883130, HP: 7850, ATK: 855, DEF: 855, PHY: 100, MEN: 100, MOR: 100, cost: 185, npc: "1", base_id: "" }),
+  "10335": Object.freeze({ id: "10335", name: "\uC7A5\uC11C\uD604", gender: "FEMALE", age: 18, region: "\uC131\uBD81\uAD6C", grade: "MYTHIC RARE", class: "ABYSS", attribute: "BALANCE", power: 641231, HP: 2850, ATK: 485, DEF: 485, PHY: 99, MEN: 99, MOR: 99, cost: 100, npc: "1", base_id: "" })
+});
+var ARCADE_HIDDEN_COST = Object.freeze({ "10334": 100, "10335": 80 });
+var ARCADE_HIDDEN_RATE = Object.freeze({ seoah: 5e-4, seohyun: 15e-4 });
+function hiddenArcadeCard(seed, force = null) {
+  let id = null;
+  if (force != null && ARCADE_HIDDEN_CARDS[String(force)]) id = String(force);
+  else {
+    const x = rngOf(seed >>> 0 ^ 1540483477)();
+    id = x < ARCADE_HIDDEN_RATE.seoah ? "10334" : x < ARCADE_HIDDEN_RATE.seohyun ? "10335" : null;
+  }
+  if (!id) return null;
+  return { ...ARCADE_HIDDEN_CARDS[id], cost: ARCADE_HIDDEN_COST[id] };
 }
 function replayArcade(seed, options, actions, pool2) {
   if (!Array.isArray(actions) || actions.length > 2e4) throw Error("invalid arcade transcript");
