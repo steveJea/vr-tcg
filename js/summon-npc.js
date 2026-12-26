@@ -285,8 +285,55 @@
     const npc = getEl(stageOrNpc);
     if (!npc) return;
     clearCastTimer(npc);
+    const HL = npc.__vrNpcLayers;
+    if (HL?.holdFinish) HL.holdFinish(true);
     npc.classList.remove('is-hidden');
     playMotion(npc, 'idle');
+  }
+
+  /** 결과 카드를 보여 주기 전에 시전 모션을 최소 holdMs 동안 보여 준다.
+      대기 중 화면을 한 번 탭/클릭하면 즉시 끝난다. NPC 가 없거나 움직임 줄이기면 대기 없음. */
+  function holdCast(stageOrNpc, holdMs = 1300) {
+    const npc = getEl(stageOrNpc);
+    const L = npc?.__vrNpcLayers;
+    if (!npc || !L || !npc.isConnected || npc.classList.contains('is-hidden') || isReducedMotion() || !(holdMs > 0)) return Promise.resolve(false);
+    if (L.holdFinish) L.holdFinish(false);
+    return new Promise(resolve => {
+      let done = false;
+      const doc = npc.ownerDocument || document;
+      const finish = skipped => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        doc.removeEventListener('pointerup', onTap, true);
+        doc.removeEventListener('click', onTap, true);
+        if (L.holdFinish === finish) L.holdFinish = null;
+        resolve(!!skipped);
+      };
+      const onTap = e => {
+        finish(true);
+        // pointerup 으로 스킵하면 곧 결과 카드가 뜨므로, 같은 탭의 click 이 결과 카드를 누르지 않게 한 번만 막는다
+        if (e && e.type === 'pointerup') {
+          const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); doc.removeEventListener('click', swallow, true); };
+          doc.addEventListener('click', swallow, true);
+          setTimeout(() => doc.removeEventListener('click', swallow, true), 700);
+        }
+      };
+      const timer = setTimeout(() => finish(false), holdMs);
+      L.holdFinish = finish;
+      // 소환 버튼을 누른 그 입력(pointerup/click)은 스킵으로 치지 않도록 다음 차례에 붙인다
+      setTimeout(() => {
+        if (done) return;
+        doc.addEventListener('pointerup', onTap, true);
+        doc.addEventListener('click', onTap, true);
+      }, 0);
+    });
+  }
+
+  function cancelHold(stageOrNpc) {
+    const npc = getEl(stageOrNpc);
+    const L = npc?.__vrNpcLayers;
+    if (L?.holdFinish) L.holdFinish(true);
   }
 
   function playCast(stageOrNpc, opts = {}) {
@@ -295,6 +342,7 @@
     if (!npc || !L || npc.classList.contains('is-hidden')) return Promise.resolve();
     clearCastTimer(npc);
     playMotion(npc, 'cast');
+    if (opts.hold) return holdCast(npc, opts.holdMs != null ? opts.holdMs : 1300);
     const castMs = opts.minMs != null ? opts.minMs : (L.entry?.castMs || 1000);
     const returnMs = Math.max(castMs, L.entry?.castMs || 1000, 1400);
     if (opts.autoReturn !== false) {
@@ -341,6 +389,8 @@
     mount,
     playIdle,
     playCast,
+    holdCast,
+    cancelHold,
     setHidden,
     pauseAll,
   };
