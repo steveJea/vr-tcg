@@ -1115,6 +1115,8 @@ body.story-media-on .story-dlg-skip { left: 4px; right: auto; top: calc(4px + en
 .gr-ur-zoom-card{position:relative;width:min(86vw,calc(70dvh * 3 / 4));max-height:70dvh;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#111;border:3px solid #facc15;box-shadow:0 0 36px #facc15cc,0 16px 40px rgba(0,0,0,.6)}
 .gr-ur-zoom-card img{width:100%;height:100%;object-fit:cover;display:block}
 .gr-ur-zoom-card .story-rar{position:absolute;top:8px;left:8px}
+/* SR 크게 보기: 기본 테두리·오러가 UR 금색이라 SR 은 등급색(보라)으로 덮어씀 */
+.gr-ur-zoom-card.g-sr{border-color:#c084fc;box-shadow:0 0 36px #c084fccc,0 16px 40px rgba(0,0,0,.6)}
 .gr-ur-zoom-card.g-mr{border-color:#ef4444;box-shadow:0 0 36px #f87171,0 16px 40px rgba(0,0,0,.6)}
 .gr-ur-zoom-card.g-lr{border-color:#e879f9;box-shadow:0 0 36px #e879f9,0 16px 40px rgba(0,0,0,.6)}
 .gr-ur-zoom-meta{text-align:center;color:#fff;font-weight:900;font-size:18px;text-shadow:0 1px 4px #000;max-width:86vw}
@@ -1557,12 +1559,12 @@ body.story-media-on .story-dlg-exit { top: calc(40px + env(safe-area-inset-top))
   overflow: visible;
 }
 .gr-tarot-mode .gr-kind { margin: 0 auto 4px; }
-.gr-tarot-mode .gr-bn-wrap .gr-banners { padding: 2px 0 4px; }
-.gr-tarot-mode .gr-bn-wrap .gr-bn { height: 88px; border-radius: 14px; }
-.gr-tarot-mode .gr-bn-wrap .gr-bn b { font-size: clamp(24px, 6.6vw, 30px); }
-.gr-tarot-mode .gr-bn-wrap .gr-rates { top: 8px; min-height: 32px; padding: 4px 10px; }
-.gr-tarot-mode .gr-bn-arrow { height: 38px; }
-.gr-tarot-mode .gr-bn-wrap .gr-bn { padding-left: 46px; padding-right: 46px; }
+/* 슬림 배너: 일반·프리미엄·스페셜 카드 소환 + 증표 소환(프리미엄·스페셜) 공통 */
+.story-shop.gr-ui .gr-bn-wrap .gr-banners { padding: 2px 0 4px; }
+.story-shop.gr-ui .gr-bn-wrap .gr-bn { height: 88px; border-radius: 14px; padding-left: 46px; padding-right: 46px; }
+.story-shop.gr-ui .gr-bn-wrap .gr-bn b { font-size: clamp(24px, 6.6vw, 30px); }
+.story-shop.gr-ui .gr-bn-wrap .gr-rates { top: 8px; min-height: 32px; padding: 4px 10px; }
+.story-shop.gr-ui .gr-bn-arrow { height: 38px; }
 
 /* 캐릭터: 상반신이 크게, 아래쪽은 타로 테이블 뒤로 */
 .gr-tarot-mode .gr-stage {
@@ -1583,8 +1585,12 @@ body.story-media-on .story-dlg-exit { top: calc(40px + env(safe-area-inset-top))
   height: auto;
   max-height: none;
   max-width: none;
-  width: min(116%, 450px);
+  width: auto;
   aspect-ratio: 2 / 3;
+  /* 스테이지 높이(= 배너 아래 ~ 테이블 뒤)에 맞춰 크기를 정해, 짧은 폰에서도
+     머리·어깨·상반신·타로카드를 쥔 손(그림 위쪽 ~37%)이 1회/10회 버튼 위에 들어오게 한다. */
+  height: calc((100% - 46px) * 2.65);
+  max-width: min(116%, 450px);
   margin: 0;
 }
 .gr-tarot-mode .gr-npc-layer { object-position: center top; }
@@ -1731,5 +1737,5 @@ body.gnb-on .gr-tarot-mode .gr-actions { padding-bottom: 0; }
 .gr-tarot-mode > #gacha-msg { display: none; }
 @media (max-height: 700px) {
   #story-screen .gr-ui.gr-tarot-mode { --tarot-h: 210px; }
-  .gr-tarot-mode .gr-bn-wrap .gr-bn { height: 76px; }
+  .story-shop.gr-ui .gr-bn-wrap .gr-bn { height: 76px; }
 }
