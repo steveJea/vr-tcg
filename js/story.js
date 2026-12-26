@@ -2607,15 +2607,37 @@
     root().querySelector('[data-ss-free]')?.addEventListener('click', async () => { busy(true); const r = await SS.free(); if (!r?.ok) { $('gacha-msg').textContent = r?.msg || ''; busy(false); return; } await showRes(r); });
     if (SS && !S) SS.refresh().then(() => { if (summonKind === 'sigil' && root().querySelector('.gr-sig') && !$('tk-result')?.children.length) renderSigilShop(); });
   }
-  /** 타로 테이블 구도: NPC(움직이는 2D 캐릭터)가 등록된 소환 탭이면 결과 카드를 아래 타로 테이블로 옮기고 gr-tarot-mode 를 켠다.
-      결과 카드가 테이블 위에 깔리므로 캐릭터는 테이블 뒤에서 계속 보인다. NPC 가 없는 탭은 기존 배치 그대로. */
+  /** 소환 전용 구도: NPC(움직이는 2D 캐릭터)가 등록된 소환 탭이면 layout('tarot' | 'side')에 맞게 배치한다.
+      - tarot: 캐릭터 뒤 + 아래 타로 테이블 (프리미엄·일반)
+      - side: 왼쪽 카드 배치판·버튼 + 오른쪽 전신 캐릭터 (스페셜 픽업) */
   function applyTarotLayout() {
     const shop = root().querySelector('.story-shop.gr-ui'); if (!shop || shop.classList.contains('gr-sig')) return;
     const stage = shop.querySelector('.gr-stage'), npc = stage?.querySelector('.gr-npc');
-    shop.classList.toggle('gr-tarot-mode', !!npc);
+    const layout = npc ? (npc.getAttribute('data-npc-layout') || 'tarot') : null;
+    const room = root().querySelector('#gr-room');
+    shop.classList.toggle('gr-tarot-mode', layout === 'tarot');
     const npcTheme = npc ? window.VRSummonNpc?.CONFIG?.[npc.getAttribute('data-npc-tab')]?.theme : null;
-    shop.classList.toggle('gr-trade-mode', !!npc && npcTheme === 'trade');   // 일반 소환: 다크 우드·브론즈 거래 테이블
+    shop.classList.toggle('gr-trade-mode', layout === 'tarot' && npcTheme === 'trade');   // 일반 소환: 다크 우드·브론즈 거래 테이블
+    shop.classList.toggle('gr-side-mode', layout === 'side');
+    if (room) room.classList.toggle('gr-room-side', layout === 'side');
     if (!npc) return;
+    if (layout === 'side') {
+      let body = shop.querySelector(':scope > .gr-side-body');
+      if (!body) {
+        body = document.createElement('div'); body.className = 'gr-side-body';
+        body.innerHTML = '<div class="gr-side-left"><div class="gr-side-board"></div></div><div class="gr-side-right"></div>';
+        shop.appendChild(body);
+      }
+      const left = body.querySelector('.gr-side-left');
+      const board = body.querySelector('.gr-side-board');
+      const right = body.querySelector('.gr-side-right');
+      const own = shop.querySelector('.gr-own'); if (own) board.appendChild(own);
+      const res = stage.querySelector('#tk-result'); if (res) board.appendChild(res);
+      const msg = shop.querySelector(':scope > #gacha-msg'); if (msg) board.appendChild(msg);
+      const acts = shop.querySelector(':scope > .gr-actions'); if (acts) left.appendChild(acts);
+      right.appendChild(stage);
+      return;
+    }
     let table = shop.querySelector(':scope > .gr-tarot-table');
     if (!table) {
       table = document.createElement('div'); table.className = 'gr-tarot-table';
@@ -2653,7 +2675,7 @@
         : `<button class="gr-go" data-draw="1" ${(tickets | 0) >= 1 ? '' : 'disabled'}>1회 <small>${ICN('ticket', '🎟️')}1</small></button><button class="gr-go gr-go10" data-draw="10" ${(tickets | 0) >= 10 ? '' : 'disabled'} title="HR 이상 1장 보장">10회 <small>${ICN('ticket', '🎟️')}10</small></button>${urTickets ? `<button class="gr-go gr-go-ur" data-draw="1" data-ur="1" title="고급 소환 UR 11장 중 1장 확정">UR 확정 <small>🎫1</small></button>` : ''}`}</div>
       ${daily || pickup ? '' : `<div class="gr-gem" id="gr-gem">${gemRow()}</div>`}</div>`, 'gacha');
     gateLayout(); preloadRarityReveal(); syncGachaBgVideo($('gr-room'));
-    window.VRSummonNpc?.mount?.(root().querySelector('.gr-stage'), shopTab, { bannerId: pickup ? window.VRSpecial?.banner?.()?.id : null });
+    window.VRSummonNpc?.mount?.(root().querySelector('.gr-stage'), shopTab, { bannerId: pickup ? (window.VRSpecial?.banner?.()?.banner_id || window.VRSpecial?.banner?.()?.id) : null });
     applyTarotLayout();
     if (forcedPullOn) root().querySelector('.story-shop')?.classList.add('gr-forced');   // 강제 영입: 나가기·탭·1회·젬 숨김
     bind(); resultOn = false; bindResultTap();
@@ -2694,8 +2716,8 @@
         }
         root().querySelectorAll('[data-draw]').forEach(x => x.disabled = true); $('gacha-msg').textContent = ''; $('tk-result').innerHTML = ''; resultOn = false;
         const npcStage = root().querySelector('.gr-stage');
-        const tarotOn = !!root().querySelector('.story-shop.gr-tarot-mode');
-        const castWait = window.VRSummonNpc?.playCast?.(npcStage, { hold: true, holdMs: tarotOn ? 800 : 1300, autoReturn: false }) || Promise.resolve();
+        const keepNpc = !!root().querySelector('.story-shop.gr-tarot-mode, .story-shop.gr-side-mode');
+        const castWait = window.VRSummonNpc?.playCast?.(npcStage, { hold: true, holdMs: keepNpc ? 800 : 1300, autoReturn: false }) || Promise.resolve();
         const before = new Set(save.owned.map(o => o.uid));
         const r = await drawTickets(+b.dataset.draw, !!b.dataset.ur, !!b.dataset.sp);
         const spSync = () => { const S = window.VRSpecial; if (!pickup || !S) return; const n = $('sp-own-n'), p = $('sp-pity'); if (n) n.textContent = S.tickets | 0; if (p) p.textContent = `${S.misses}/${S.banner().pity}`; { const k = $('sp-pick'); if (k) k.innerHTML = spPick(); } root().querySelectorAll('.sp-ticket b').forEach(x => x.textContent = S.tickets | 0); };
@@ -2706,7 +2728,7 @@
         if (!r.ok && forcedPullOn) root().querySelector('.story-shop')?.classList.remove('gr-forced');   // 다른 오류: 나가기 허용 (다음 접속 때 다시 안내)
         if (!r.ok) { window.VRSummonNpc?.playIdle?.(npcStage); $('gacha-msg').textContent = r.reason === 'tickets' ? '프리미엄 소환권이 부족해요.' : r.reason === 'ur_tickets' ? 'UR 확정권이 없어요.' : r.reason === 'special_tickets' ? '스페셜 소환권이 부족해요.' : r.reason === 'preparing' ? '스페셜 소환은 준비 중이에요.' : r.reason === 'closed' ? '스페셜 소환 기간이 아니에요.' : `뽑기에 실패했어요: ${r.msg || ''}`; root().querySelectorAll('[data-draw]').forEach(drawLabel); return; }
         await castWait;
-        if (!tarotOn) window.VRSummonNpc?.setHidden?.(npcStage, true);   // 타로 테이블 구도: 결과가 아래 테이블에 깔리므로 캐릭터는 계속 보임
+        if (!keepNpc) window.VRSummonNpc?.setHidden?.(npcStage, true);   // 타로·좌우 전용 구도: 결과가 분리된 영역에 깔리므로 캐릭터는 계속 보임
         const bestG = r.cards.reduce((a, c) => GORDER.indexOf(c.grade) > GORDER.indexOf(a) ? c.grade : a, 'NORMAL');
         root().querySelectorAll('.story-ticket b').forEach(x => x.textContent = tickets);
         const vid = await playSummonFx(bestG);

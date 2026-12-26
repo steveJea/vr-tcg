@@ -1817,3 +1817,219 @@ body.gnb-on .gr-tarot-mode .gr-actions { padding-bottom: 0; }
 @media (max-height: 700px) {
   .gr-trade-mode .gr-npc { height: calc((100% - 46px) * 2.2); }
 }
+
+/* ===== 스페셜 소환 좌우 2단 구도 (layout: 'side' NPC 탭에만 .gr-side-mode) ===== */
+.gr-room.gr-room-side .gr-bg-pick { display: none; }
+#story-screen .gr-ui.gr-side-mode {
+  position: relative;
+  min-height: 0;
+  height: calc(100vh - var(--ss-used) - 12px - var(--wrap-pb) - 42px);
+  height: calc(100dvh - var(--ss-used) - 12px - var(--wrap-pb) - 42px);
+  max-height: calc(100vh - var(--ss-used) - 12px - var(--wrap-pb) - 42px);
+  max-height: calc(100dvh - var(--ss-used) - 12px - var(--wrap-pb) - 42px);
+  padding-bottom: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.gr-side-mode .gr-kind { margin: 0 auto 4px; }
+.gr-side-body {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px 2px 4px;
+  box-sizing: border-box;
+}
+.gr-side-left {
+  flex: 0 0 56%;
+  width: 56%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 3;
+}
+.gr-side-board {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 6px 20px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(16, 10, 28, .66), rgba(8, 5, 16, .76));
+  border: 1px solid rgba(192, 132, 252, .28);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 208, 254, .12),
+    inset 0 0 24px rgba(88, 28, 135, .18),
+    0 6px 18px rgba(0, 0, 0, .45);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+}
+.gr-side-board .gr-own {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  text-align: center;
+  color: #f3e8ff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85);
+}
+.gr-side-board .gr-own small {
+  display: inline-block;
+  font-size: 11.5px;
+  color: #e9d5ff;
+}
+.gr-side-board:has(#tk-result:not(:empty)) .gr-own { display: none; }
+.gr-side-board .story-tk-result {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  backdrop-filter: none;
+  border-radius: 0;
+}
+.gr-side-board .story-tk-result:empty { display: none; }
+.gr-side-board .story-tk-result.n1 {
+  grid-template-columns: minmax(0, 128px);
+  justify-content: center;
+}
+.gr-side-board .story-tk-result.n1 .story-tk-card {
+  width: 100%;
+}
+/* 10회 소환: 3·3·3·1 배열 (3:4 포트레이트 비율 유지, 스크롤 없음) */
+.gr-side-board .story-tk-result.n10 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px 4px;
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  align-content: center;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card {
+  font-size: 9px;
+  border-radius: 6px;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card div {
+  padding: 1px 2px;
+  line-height: 1.25;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card:nth-child(10) {
+  grid-column: 2;
+}
+.gr-side-board #gacha-msg {
+  position: absolute;
+  left: 0; right: 0; bottom: 3px;
+  min-height: 0;
+  margin: 0;
+  font-size: 11.5px;
+  text-align: center;
+  pointer-events: none;
+}
+.gr-side-board #gacha-msg:empty { display: none; }
+.gr-side-mode > #gacha-msg { display: none; }
+
+/* 왼쪽 하단 1회 / 10회 버튼 */
+.gr-side-left .gr-actions {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+body.gnb-on .gr-side-left .gr-actions { padding-bottom: 0; }
+.gr-side-left .gr-actions .gr-go {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 4px;
+  font-size: 13px;
+  line-height: 1.15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000, 0 0 8px #000;
+}
+.gr-side-left .gr-actions .gr-go small {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.gr-side-left .gr-actions .gr-go .ui-ic {
+  width: 13px;
+  height: 13px;
+}
+
+/* 오른쪽 전신 캐릭터 영역 (소환 전·후 항상 표시) */
+.gr-side-right {
+  flex: 1 1 44%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+  z-index: 2;
+}
+.gr-side-right .gr-stage {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+}
+.gr-side-mode .gr-npc {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  height: 106%;
+  max-height: calc(100vw * 1.24);
+  width: auto;
+  aspect-ratio: 2 / 3;
+  max-width: none;
+  transform: translateX(-53%);
+  align-items: flex-end;
+  justify-content: center;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .72));
+}
+.gr-side-mode .gr-npc-figure {
+  width: 100%;
+  height: 100%;
+}
+.gr-side-mode .gr-npc-layer {
+  object-fit: contain;
+  object-position: center bottom;
+}
+.gr-side-mode .gr-npc.is-hidden { display: none; }
+.gr-side-mode .gr-stage:has(#tk-result:not(:empty)) .gr-npc { display: flex; }
+
+@media (max-height: 700px) {
+  .gr-side-body { padding-top: 4px; gap: 4px; }
+  .gr-side-left { gap: 6px; }
+  .gr-side-board { padding: 4px 4px 14px; }
+  .gr-side-board .story-tk-result.n10 { gap: 3px 3px; max-width: 156px; }
+  .gr-side-board .story-tk-result.n10 .story-tk-card { font-size: 8.5px; border-width: 1.5px; }
+  .gr-side-left .gr-actions .gr-go { padding: 7px 3px; font-size: 12px; }
+  .gr-side-left .gr-actions .gr-go small { font-size: 10.5px; }
+}
