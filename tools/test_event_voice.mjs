@@ -6,11 +6,11 @@ import vm from 'node:vm';
 const g = await readFile('js/game.js', 'utf8');
 const ev = JSON.parse(await readFile('data/events.json', 'utf8'));
 
-// 1) 데이터: 92개 조우 영상 파일 존재 · 정지 이미지/대사/음성 제거 · 고아 파일 없음
+// 1) 데이터: 99개 조우 영상 파일 존재 · 정지 이미지/대사/음성 제거 · 고아 파일 없음
 const files = (await readdir('data/event')).filter(f => !f.startsWith('.'));
 const mp4Set = new Set(files.filter(f => f.endsWith('.mp4')).map(f => `data/event/${f}`));
 assert.equal(files.length, mp4Set.size, 'data/event에는 mp4 조우 영상만 존재해야 함');
-assert.equal(ev.events.length, 92, '조우 영상 이벤트 92종');
+assert.equal(ev.events.length, 99, '조우 영상 이벤트 99종');
 const used = new Set();
 for (const e of ev.events) {
   assert.equal(e.type, 'encounter');

@@ -1803,6 +1803,104 @@
       ],
       "title": "[각성] 고세연 × 임규리",
       "video": "data/event/m0092.mp4"
+    },
+    {
+      "id": "m0093",
+      "type": "encounter",
+      "sides": [
+        [
+          "10051"
+        ],
+        [
+          "10567"
+        ]
+      ],
+      "title": "김기림 × 임철영",
+      "video": "data/event/m0093.mp4"
+    },
+    {
+      "id": "m0094",
+      "type": "encounter",
+      "sides": [
+        [
+          "10331"
+        ],
+        [
+          "10325"
+        ]
+      ],
+      "title": "임혜리 × 임유리",
+      "video": "data/event/m0094.mp4"
+    },
+    {
+      "id": "m0095",
+      "type": "encounter",
+      "sides": [
+        [
+          "10291"
+        ],
+        [
+          "10200"
+        ]
+      ],
+      "title": "[각성] 윤진아 × 소민섭",
+      "video": "data/event/m0095.mp4"
+    },
+    {
+      "id": "m0096",
+      "type": "encounter",
+      "sides": [
+        [
+          "10528"
+        ],
+        [
+          "10051"
+        ]
+      ],
+      "title": "김진호 × 김기림",
+      "video": "data/event/m0096.mp4"
+    },
+    {
+      "id": "m0097",
+      "type": "encounter",
+      "sides": [
+        [
+          "10323"
+        ],
+        [
+          "10322"
+        ]
+      ],
+      "title": "임나리 × 임규리",
+      "video": "data/event/m0097.mp4"
+    },
+    {
+      "id": "m0098",
+      "type": "encounter",
+      "sides": [
+        [
+          "10087"
+        ],
+        [
+          "10132"
+        ]
+      ],
+      "title": "남고은 × 배나빛",
+      "video": "data/event/m0098.mp4"
+    },
+    {
+      "id": "m0099",
+      "type": "encounter",
+      "sides": [
+        [
+          "10097"
+        ],
+        [
+          "10200"
+        ]
+      ],
+      "title": "동지선 × 소민섭",
+      "video": "data/event/m0099.mp4"
     }
   ]
 }
