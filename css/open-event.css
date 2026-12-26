@@ -293,3 +293,11 @@
   radial-gradient(120% 70% at 50% 30%, rgba(20,3,6,.05) 0%, rgba(14,2,5,.38) 62%, rgba(8,1,3,.82) 100%),
   linear-gradient(180deg, rgba(8,1,3,.35), rgba(8,1,3,.08) 32%, rgba(8,1,3,.62) 100%); }
 #vr-page.oe-page > .oe-bg.oe-bg-hub .oe-bg-media img, #vr-page.oe-page > .oe-bg.oe-bg-hub .oe-bg-media video { filter: saturate(1.05) brightness(.95); }
+/* 스페셜 스테이지 성급 · 2성 이상 소탕 */
+.oe-stars.node{font-size:13px;gap:0;margin-top:-1px;padding:1px 6px;border-radius:999px;background:rgba(10,2,4,.7)}
+.oe-nd.boss .oe-stars.node{margin-top:14px}
+.oe-sheet-stars{display:flex;justify-content:center;margin:2px 0 6px;font-size:20px}
+.oe-star-res{display:flex;justify-content:center;margin:4px 0 8px}
+.oe-sweep.locked{opacity:.55;filter:grayscale(.6);cursor:not-allowed}
+.oe-sweep-need{margin-top:6px;text-align:center;font-size:12px;font-weight:800;color:#fcd34d}
+.oe-sheet-acts2{margin-top:8px}.oe-sheet-acts2:empty{display:none;margin:0}

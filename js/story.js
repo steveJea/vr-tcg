@@ -757,8 +757,9 @@
     // 페이즈 누르면 팝업: 안 깬 페이즈 = [도전하기], 깬 페이즈 = [도전하기][소탕하기]
     root().querySelectorAll('[data-phase]').forEach(b => b.onclick = () => {
       const ph = ch.phases.find(p => p.no === +b.dataset.phase), cleared = done.includes(ph.no), canSw = swOn && cleared;
+      const swStars = canSw && starsOf(ch.id, ph.no) < SWEEP_STARS;   // 2성 이상 클리어해야 소탕 (최고 성급 기준)
       const pp = popup(`<div class="story-phpop"><div class="story-phpop-t">${esc(ch.title)} · Phase.${ph.no}</div>${ph.title ? `<div class="story-phpop-s">${esc(ph.title)}</div>` : ''}
-        <div class="story-phpop-a"><button class="story-btn" data-ph-go>⚔️ 도전하기</button>${canSw ? `<button class="story-btn story-btn-sw" data-ph-sw>${SW()} 소탕하기</button>` : ''}</div></div>`);
+        <div class="story-phpop-a"><button class="story-btn" data-ph-go>⚔️ 도전하기</button>${canSw ? `<button class="story-btn story-btn-sw ${swStars ? 'locked' : ''}" data-ph-sw ${swStars ? 'disabled aria-disabled="true"' : ''}>${swStars ? '🔒 ' : SW() + ' '}소탕하기</button>` : ''}</div>${swStars ? `<div class="story-sweep-need">★★ 이상 소탕 가능</div>` : ''}</div>`);
       pp.el.querySelector('[data-ph-go]').onclick = () => { pp.close(true); startPhase(ch, ph); };
       pp.el.querySelector('[data-ph-sw]')?.addEventListener('click', () => {
         const P = window.VRPlayer?.now?.(), need = P?.unlocks?.sweep ?? SWEEP_LV;
@@ -774,8 +775,10 @@
   }
 
   // ----- 소탕 (phaseE_5.sql story_sweep): 클리어한 페이즈를 1/5/10회 자동 정산. 플레이어 Lv5+, 1회 행동력 6 -----
-  const SWEEP_LV = 5, SWEEP_RUNS = [1, 5, 10];
+  const SWEEP_LV = 5, SWEEP_RUNS = [1, 5, 10], SWEEP_STARS = 2;
+  const sweepStarsOk = (ch, ph) => starsOf(ch.id, ph.no) >= SWEEP_STARS;
   function sweepPop(ch, ph) {
+    if (!sweepStarsOk(ch, ph)) return toast('★★ 이상 소탕 가능');
     const P = window.VRPlayer?.now?.(), cost = window.VRPlayer?.cost ?? 6, st = P?.stamina ?? 0;
     popPage('story-psweep', '소탕');
     const p = popup(`<div class="text-lg font-black">${SW()} 소탕 · ${esc(ch.title)} Phase.${ph.no}</div>
@@ -797,9 +800,10 @@
     return parts.length ? `<div class="text-[11px] text-zinc-400 text-center mt-2">보너스: ${parts.join(' / ')}</div>` : '';
   }
   async function doSweep(ch, ph, n, pop) {
+    if (!sweepStarsOk(ch, ph)) { pop.close(true); return toast('★★ 이상 소탕 가능'); }
     const { data: r, error } = await cloud().sb.rpc('story_sweep', { p_chapter: ch.id, p_phase: ph.no, p_runs: n });
     pop.close(true);
-    if (error) { const m = error.message || ''; toast(/bag full/.test(m) ? '🎒 장비 가방이 꽉 찼어요. 정리하거나 칸을 늘린 뒤 소탕해 주세요' : /stamina/.test(m) ? '🔋 행동력이 부족해요' : /locked/.test(m) ? `${SW()} 소탕은 플레이어 Lv.${SWEEP_LV}부터` : /not cleared/.test(m) ? '클리어한 페이즈만 소탕할 수 있어요' : `⚠️ 소탕 실패: ${m}`); window.VRPlayer?.status(true).then(() => window.VRPlayer.paint()); return; }
+    if (error) { const m = error.message || ''; toast(/bag full/.test(m) ? '🎒 장비 가방이 꽉 찼어요. 정리하거나 칸을 늘린 뒤 소탕해 주세요' : /stamina/.test(m) ? '🔋 행동력이 부족해요' : /locked/.test(m) ? `${SW()} 소탕은 플레이어 Lv.${SWEEP_LV}부터` : /not cleared/.test(m) ? '클리어한 페이즈만 소탕할 수 있어요' : /needs 2 stars/.test(m) ? '★★ 이상 소탕 가능' : `⚠️ 소탕 실패: ${m}`); window.VRPlayer?.status(true).then(() => window.VRPlayer.paint()); return; }
     if (r.player) window.VRPlayer?.set(r.player); window.VRPlayer?.setWallet(r.wallet);
     try { window.dispatchEvent(new CustomEvent('vr:daily', { detail: { k: 'battle', win: true, mode: 'story', n: r.runs | 0 || n, sweep: true } })); } catch {}   // 소탕도 스토리 클리어 미션에 포함
     const againCost = n * (window.VRPlayer?.cost ?? 6), againSt = window.VRPlayer?.now?.()?.stamina, againOk = againSt == null || againSt >= againCost;
