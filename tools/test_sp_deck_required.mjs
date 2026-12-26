@@ -63,7 +63,7 @@ ok(/rules: \{ mustLiveAll: \(ph\.req \|\| \[\]\)\.map\(String\)[,}]/.test(oe), '
 ok(/chooseParty\(ch, p, ph, picked => runBattle/.test(oe), '도전 → 출전 고르기 → 전투 순서');
 ok(/const me = picked \? partyFromPick\(ph, picked\) : myParty\(ph\)/.test(oe), '고른 카드가 있으면 그 카드로, 없으면(추가 편성 금지) 기존 편성');
 ok(/api\.pickDeck\(enemies, list => done\(list \|\| \[\]\)/.test(oe) && /mode: 'special'/.test(oe), '스토리 출전 고르기 창(보유 카드 전체·마이 덱 불러오기) 사용');
-ok(/if \(ph\.ban === '추가 편성 금지' \|\| !api\?\.pickDeck\) return done\(null\)/.test(oe), '추가 편성 금지 페이즈는 고르기 창 없이 필수 카드만');
+ok(/if \(banSolo\(ph\.ban\) \|\| !api\?\.pickDeck\) return done\(null\)/.test(oe), '추가 편성 금지 페이즈는 고르기 창 없이 필수 카드만');
 ok(/party\.minGrade/.test(story) && /GO\.indexOf\(c\.grade\) >= gmin/.test(story), 'story.js 출전 고르기에 최소 등급(minGrade) 조건 추가');
 
 const helpers = cut(oe, '  // 출전금지(ban)는 일반 스토리', '\n  function runBattle(');
@@ -84,8 +84,10 @@ ok(party.map(c => c.id).join() === '10439,10599,n1,m1', 'SP1 P1(출전금지 없
 ok(party[2].storyLv === 10 && party[3].storyLv === 50, '고른 카드 레벨: 내 레벨, 스테이지 레벨보다 낮으면 스테이지 레벨');
 party = OE.partyFromPick(phOf('SP3', 2), [{ id: 'n1' }, { id: 'r1' }, { id: 'h1' }, { id: 's1' }]);
 ok(party.map(c => c.id).join() === '10127,10367,h1,s1', 'SP3 P2(R 이하 출전 금지): R 이하 제외, HR 이상만 ' + party.map(c => c.id));
-party = OE.partyFromPick(phOf('SP3', 9), [{ id: 'n1' }, { id: 'h1' }, { id: 's1' }, { id: 'u1' }, { id: 'm1' }]);
-ok(party.map(c => c.id).join() === '10058,n1,h1', 'SP3 P9(SR이상 출전 금지): SR 이상 제외, HR 이하만 ' + party.map(c => c.id));
+party = OE.partyFromPick({ ...phOf('SP3', 9), ban: 'SR이상' }, [{ id: 'n1' }, { id: 'h1' }, { id: 's1' }, { id: 'u1' }, { id: 'm1' }]);
+ok(party.map(c => c.id).join() === '10058,n1,h1', 'SR이상 출전 금지: SR 이상 제외, HR 이하만 ' + party.map(c => c.id));
+party = OE.partyFromPick(phOf('SP3', 11), [{ id: 'n1' }, { id: 'h1' }, { id: 's1' }, { id: 'u1' }, { id: 'm1' }]);
+ok(party.map(c => c.id).join() === '10058,u1,m1', 'SP3 P11(sr이하 출전 금지): SR 이하 제외, UR 이상만 ' + party.map(c => c.id));
 party = OE.partyFromPick(phOf('SP1', 6), Array.from({ length: 12 }, (_, i) => ({ id: 'x' + i })));
 ok(party.length <= 10, '최대 10장');
 
@@ -103,8 +105,12 @@ ok(c.call && c.call[4] && JSON.stringify(c.call[4].forced) === JSON.stringify(['
 ok(c.call?.[5]?.pickMax === 10 && c.call?.[5]?.mode === 'special', 'SP1 P1: 최대 10장, 스페셜 전용 마지막 선택 저장');
 c = await choose('SP3', 2);
 ok(c.call?.[4]?.minGrade === 'HIGH RARE' && !c.call?.[4]?.maxGrade, 'SP3 P2(R 이하 출전 금지): minGrade HIGH RARE');
+c = await choose('SP3', 11);
+ok(c.call?.[4]?.minGrade === 'ULTRA RARE' && !c.call?.[4]?.maxGrade, 'SP3 P11(sr이하 출전 금지): minGrade ULTRA RARE ' + JSON.stringify(c.call?.[4]));
 c = await choose('SP3', 9);
-ok(c.call?.[4]?.maxGrade === 'HIGH RARE' && !c.call?.[4]?.minGrade, 'SP3 P9(SR이상 출전 금지): maxGrade HIGH RARE');
+ok(!c.call && c.doneArg === null, 'SP3 P9(추가 편성 금지): 고르기 창 없이 바로 전투');
+c = await choose('SP3', 15);
+ok(c.call?.[4] && !c.call[4].maxGrade && !c.call[4].minGrade && !c.call[4].solo, 'SP3 P15(없음): 등급 제한 없음 ' + JSON.stringify(c.call?.[4]));
 c = await choose('SP2', 4);
 ok(!c.call && c.doneArg === null, 'SP2 P4(추가 편성 금지): 고르기 창 없이 바로 전투');
 
@@ -118,6 +124,7 @@ for (const p of phases) {
   if (JSON.stringify(rule.forced) !== JSON.stringify((p.req || []).map(String))) bad.push(p.ch + p.no + ' forced');
   if (p.ban === 'R 이하' && (rule.minGrade !== 'HIGH RARE' || rule.maxGrade)) bad.push(p.ch + p.no);
   if (p.ban === 'SR이상' && (rule.maxGrade !== 'HIGH RARE' || rule.minGrade)) bad.push(p.ch + p.no);
+  if (String(p.ban).toLowerCase() === 'sr이하' && (rule.minGrade !== 'ULTRA RARE' || rule.maxGrade)) bad.push(p.ch + p.no);
   if (p.ban === '없음' && (rule.maxGrade || rule.minGrade || rule.solo)) bad.push(p.ch + p.no + ' unexpected rule');
 }
 ok(!bad.length, '45페이즈 전부 출전 조건대로 고르기 창/바로 전투 ' + bad.join(','));

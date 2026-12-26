@@ -91,7 +91,11 @@
   }
   const pending = () => toast('오픈 이벤트 준비 중이에요');
   const piece = (cls = '') => `<img class="oe-piece ${cls}" src="img/ui/cur_mephisto_shard.webp" alt="" aria-hidden="true" draggable="false">`;
-  const chapterOpen = ch => isTester() || state.day > ch.openDay;
+  // 챕터 개방: 오픈 일정(테스터는 일정 무시) + 이전 챕터 전체(Phase 15까지) 클리어. SP1 은 이전 챕터 없음
+  const prevChapter = ch => { const i = CHAPTERS.findIndex(c => c.id === ch.id); return i > 0 ? CHAPTERS[i - 1] : null; };
+  const prevCleared = ch => { const pv = prevChapter(ch); return !pv || clearedOf(pv.id).length >= PHASES; };
+  const chapterOpen = ch => (isTester() || state.day > ch.openDay) && prevCleared(ch);
+  const lockLabel = ch => { const pv = prevChapter(ch); return pv && !prevCleared(ch) ? `${pv.id} 클리어 후 개방` : openLabel(ch); };
   const clearedOf = id => Array.isArray(state.cleared?.[id]) ? state.cleared[id] : [];
 
   // ===== stevejean77 테섭 테스트 플레이 (2026-12-24 형님 요청) =====
@@ -240,11 +244,18 @@
   const GRADE_RANK = { 'NORMAL': 0, 'RARE': 1, 'HIGH RARE': 2, 'SUPER RARE': 3, 'ULTRA RARE': 4, 'LEGENDARY RARE': 5, 'MYTHIC RARE': 6 };
   // 출전금지(ban)는 일반 스토리 시트 '출전금지' 열과 같은 뜻: 적힌 등급은 '못 나가는' 등급
   //  'R 이하' = R 이하 출전 금지 → HR 이상만 · 'SR이상' = SR 이상 출전 금지 → HR 이하만 · '추가 편성 금지' = 필수 카드만
-  const banAllows = (ban, grade) => { const g = GRADE_RANK[grade]; if (ban === 'R 이하') return g != null && g >= GRADE_RANK['HIGH RARE']; if (ban === 'SR이상') return g != null && g <= GRADE_RANK['HIGH RARE']; return true; };
+  //  'sr이하'('SR 이하') = SR 이하 출전 금지 → UR 이상만 (2026-12-26 시트 SP3-11~14). 띄어쓰기·대소문자 차이는 무시
+  const banKey = ban => String(ban ?? '').replace(/\s+/g, '').toUpperCase();
+  const banSolo = ban => banKey(ban) === '추가편성금지';
+  const banAllows = (ban, grade) => { const g = GRADE_RANK[grade], k = banKey(ban);
+    if (k === 'R이하') return g != null && g >= GRADE_RANK['HIGH RARE'];
+    if (k === 'SR이상') return g != null && g <= GRADE_RANK['HIGH RARE'];
+    if (k === 'SR이하') return g != null && g >= GRADE_RANK['ULTRA RARE'];
+    return true; };
   function myParty(ph) {
     const req = (ph.req || []).map(id => cardOf(id)).filter(Boolean).map((c, k) => ({ ...scaled(c, Math.max(ph.lv, 30)), uid: 'oe-req:' + c.id + ':' + k }));
     const party = [...req];
-    if (ph.ban !== '추가 편성 금지') {
+    if (!banSolo(ph.ban)) {
       const owned = window.VRStory?.save?.owned || [];
       const used = new Set(req.map(c => String(c.id)));
       const cands = owned.map(o => ({ o, c: cardOf(o.id) })).filter(x => x.c && !used.has(String(x.c.id)) && !(window.TCG?.isNpc?.(x.c)))
@@ -259,14 +270,16 @@
   const SP_PICK = 10;
   function partyRule(ph) {
     const party = { forced: (ph.req || []).map(String) };
-    if (ph.ban === 'R 이하') party.minGrade = 'HIGH RARE';
-    else if (ph.ban === 'SR이상') party.maxGrade = 'HIGH RARE';
-    else if (ph.ban === '추가 편성 금지') party.solo = true;
+    const k = banKey(ph.ban);
+    if (k === 'R이하') party.minGrade = 'HIGH RARE';
+    else if (k === 'SR이상') party.maxGrade = 'HIGH RARE';
+    else if (k === 'SR이하') party.minGrade = 'ULTRA RARE';
+    else if (k === '추가편성금지') party.solo = true;
     return party;
   }
   async function chooseParty(ch, p, ph, done) {
     const api = window.VRStory?.api;
-    if (ph.ban === '추가 편성 금지' || !api?.pickDeck) return done(null);
+    if (banSolo(ph.ban) || !api?.pickDeck) return done(null);
     try { if (!api.save) await api.load?.(); } catch {}
     if (!api.save) return done(null);
     const enemies = (ph.foes || []).map(id => cardOf(id)).filter(Boolean);
@@ -340,26 +353,39 @@
     tsSave(); return gained;
   }
 
+  // 재도전 스토리 생략 (일반 스토리 js/story.js phaseSeen 과 같은 기준): 그 페이즈를 이미 깼거나, 전투 전 스토리를 끝까지 본 적이 있으면
+  // 재도전 때 챕터 시작·전투 전 스토리를 건너뛰고 바로 출전 고르기/전투로. 전투 후 스토리는 일반 스토리처럼 첫 클리어 때만.
+  // 다시 보려면 페이즈 창의 '스토리 보기'(testStoryOnly) 사용.
+  const phaseSeen = (ch, p) => { if (tCleared(ch.id).includes(p)) return true; const a = ts().seen?.[ch.id]; return Array.isArray(a) && a.includes(p); };
+  function markSeen(ch, p) { const t = ts(); t.seen ||= {}; const a = Array.isArray(t.seen[ch.id]) ? t.seen[ch.id] : []; if (!a.includes(p)) { t.seen[ch.id] = [...a, p].sort((x, y) => x - y); tsSave(); } }
+
   // 도전: (Phase 1 이면 챕터 시작 스토리 먼저) → 전투 전 스토리 → 전투 → 승리 시 전투 후 스토리 → 결과
   function testChallenge(ch, p) {
     const d = SPD()[ch.id], ph = d?.phases?.[p - 1];
     closeSheet();
     if (!ph) { toast('스토리 데이터를 불러오지 못했어요'); return; }
+    if (!chapterOpen(ch)) { toast(lockLabel(ch)); return; }   // 이전 챕터 미클리어·오픈 전 챕터는 도전 불가
     const t = ts();
+    const battle = () => chooseParty(ch, p, ph, picked => runBattle(ch, p, ph, (win) => {
+      if (!win) return resultPop(ch, p, false, 0, () => testChallenge(ch, p));
+      const firstClear = !tCleared(ch.id).includes(p);
+      const gained = markClear(ch, p);
+      const endVid = firstClear && p === PHASES && !!endingIdOf(ch.id);
+      if (!firstClear) return resultPop(ch, p, true, gained, null, false);   // 재클리어: 전투 후 스토리 생략
+      playStory(ph.post || [], seen => resultPop(ch, p, true, gained, null, !!(seen && endVid)));
+    }, picked));
+    if (phaseSeen(ch, p)) return battle();
     const intro = p === 1 && !t.intro[ch.id] ? (d.intro || []) : [];
     playStory([...intro, ...(ph.pre || [])], seen => {
       if (intro.length) { t.intro[ch.id] = 1; tsSave(); }
       if (!seen) { dropHeldStory(); dropCover(); return; }   // 나가기로 끝냄 → 챕터 맵 그대로
-      chooseParty(ch, p, ph, picked => runBattle(ch, p, ph, (win) => {
-        if (!win) return resultPop(ch, p, false, 0, () => testChallenge(ch, p));
-        const firstClear = !tCleared(ch.id).includes(p);
-        const gained = markClear(ch, p);
-        playStory(ph.post || [], seen => resultPop(ch, p, true, gained, null, !!(seen && firstClear && p === PHASES && endingIdOf(ch.id))));
-      }, picked));
+      markSeen(ch, p);
+      battle();
     }, ch.id, true);
   }
   function testStoryOnly(ch, p) {
     const d = SPD()[ch.id], ph = d?.phases?.[p - 1]; closeSheet();
+    if (!chapterOpen(ch)) { toast(lockLabel(ch)); return; }
     if (!ph) { toast('스토리 데이터를 불러오지 못했어요'); return; }
     playStory([...(p === 1 ? d.intro || [] : []), ...(ph.pre || []), ...(ph.post || [])], seen => { if (seen && p === PHASES && endingIdOf(ch.id)) playEnding(ch.id).then(() => redraw()); else redraw(); });
   }
@@ -379,7 +405,7 @@
     const act = b.dataset.oeAct, ch = CHAPTERS.find(c => c.id === (b.dataset.ch || state.chapter)), p = +b.dataset.p;
     if (act === 'challenge' && ch) return testChallenge(ch, p);
     if (act === 'story' && ch) return testStoryOnly(ch, p);
-    if (act === 'sweep' && ch) return testSweep(ch, p);
+    if (act === 'sweep' && ch) { if (!chapterOpen(ch)) { toast(lockLabel(ch)); return; } return testSweep(ch, p); }
     if (act === 'buy') return testBuy(b.dataset.id);
     pending();
   }
@@ -577,7 +603,7 @@
       const inner = boss ? `<img class="oe-nd-boss" src="${ch.boss}" alt=""><img class="oe-nd-crown" src="img/ui/crown_yellow.webp" alt="">` : clr ? '✔' : st === 'lock' ? '🔒' : p;
       return `<button type="button" class="oe-nd ${st} ${boss ? 'boss' : ''}" data-oe-node="${p}" style="left:${pt.x}%;top:${pt.y}px" aria-label="Phase ${p}${boss ? ' 보스' : ''}">
         <span class="oe-nd-dot">${inner}</span><span class="oe-nd-lb">${boss ? 'BOSS' : `P${p}`}</span>${boss ? '<em class="oe-nd-bb">BOSS</em>' : ''}</button>`; }).join('');
-    return `<div class="oe-map-top"><button type="button" class="oe-btn oe-back" data-oe-back>← 챕터 목록</button><b>${ch.id}. ${esc(ch.title)}</b>${chapterDone(ch.id) && endingIdOf(ch.id) ? `<button type="button" class="oe-btn oe-endvid" data-oe-endvid="${ch.id}" title="엔딩 영상 다시 보기">🎬 엔딩</button>` : ''}${open ? '' : `<small>🔒 ${openLabel(ch)}</small>`}</div>
+    return `<div class="oe-map-top"><button type="button" class="oe-btn oe-back" data-oe-back>← 챕터 목록</button><b>${ch.id}. ${esc(ch.title)}</b>${chapterDone(ch.id) && endingIdOf(ch.id) ? `<button type="button" class="oe-btn oe-endvid" data-oe-endvid="${ch.id}" title="엔딩 영상 다시 보기">🎬 엔딩</button>` : ''}${open ? '' : `<small>🔒 ${lockLabel(ch)}</small>`}</div>
       <div class="oe-map" style="height:${H}px">
         <svg class="oe-map-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="oe-map-road"/><path d="${path}" class="oe-map-line"/></svg>
         ${nodes}
@@ -591,15 +617,16 @@
     const page = document.getElementById('vr-page'); if (!page) return;
     const open = chapterOpen(ch), done = clearedOf(ch.id), clr = done.includes(p), boss = p === PHASES;
     const tester = isTester();
-    const can = open && (tester || p === 1 || done.includes(p - 1));
+    const can = open && (tester || p === 1 || done.includes(p - 1) || clr);   // 테스터는 챕터 안에서 Phase 순서 무시(기존 테스트 편의) · 이전 챕터 클리어 잠금은 테스터도 적용
     const s = document.createElement('div'); s.className = 'oe-sheet-bg';
     s.innerHTML = `<div class="oe-sheet" role="dialog" aria-label="${ch.id} Phase ${p}">
       <button type="button" class="oe-sheet-x" data-oe-sheet-x aria-label="닫기">✕</button>
       <div class="oe-sheet-h">${boss ? `<img class="oe-sheet-boss" src="${ch.boss}" alt="">` : `<span class="oe-sheet-no">${p}</span>`}<div><small>${ch.id}. ${esc(ch.title)}</small><b>Phase ${p}${boss ? ' · BOSS' : ''}${clr ? ' ✔' : ''}</b></div></div>
       <div class="oe-sheet-rw"><span><img src="${IC.gold}" alt="">골드 ${n(GOLD)}</span><span>${piece()}메피스토 조각 ${shardOf(ch, p)}</span></div>
       <div class="oe-sheet-acts">
-        <button type="button" class="oe-btn oe-go" data-oe-act="challenge" data-ch="${ch.id}" data-p="${p}" ${can ? '' : 'disabled'}>${can ? '⚔ 도전' : open ? '🔒' : `🔒 ${openLabel(ch)}`}</button>
-        ${clr ? `<button type="button" class="oe-btn oe-sweep" data-oe-act="sweep" data-ch="${ch.id}" data-p="${p}"><img src="img/ui/sweep.webp" alt="">소탕</button>` : ''}
+        <button type="button" class="oe-btn oe-go" data-oe-act="challenge" data-ch="${ch.id}" data-p="${p}" ${can ? '' : 'disabled'}>${can ? '⚔ 도전' : open ? '🔒 이전 Phase 클리어 후' : `🔒 ${lockLabel(ch)}`}</button>
+        ${clr && open ? `<button type="button" class="oe-btn oe-sweep" data-oe-act="sweep" data-ch="${ch.id}" data-p="${p}"><img src="img/ui/sweep.webp" alt="">소탕</button>` : ''}
+        ${tester && open && (clr || phaseSeen(ch, p)) ? `<button type="button" class="oe-btn oe-story" data-oe-act="story" data-ch="${ch.id}" data-p="${p}">📖 스토리 보기</button>` : ''}
       </div></div>`;
     s.addEventListener('click', e => {
       if (e.target === s || e.target.closest('[data-oe-sheet-x]')) return closeSheet();
@@ -665,6 +692,7 @@
   function render(body, params = {}) {
     if (params && TABS.some(([k]) => k === params.tab)) state.tab = params.tab;
     if (params && 'chapter' in params) state.chapter = params.chapter;
+    { const c = CHAPTERS.find(x => x.id === state.chapter); if (state.chapter && (!c || !chapterOpen(c))) state.chapter = null; }
     syncTester();
     ui.host = body; closeSheet(); mountBg();
     const inner = state.tab === 'shop' ? shopHtml() : state.tab === 'attend' ? attendHtml() : state.tab === 'mission' ? missionHtml() : storyHtml();
@@ -675,7 +703,7 @@
 
   function bind(body) {
     body.querySelectorAll('[data-oe-tab]').forEach(b => b.onclick = () => { state.tab = b.dataset.oeTab; if (state.tab === 'story') state.chapter = null; render(body); body.scrollTop = 0; });
-    body.querySelectorAll('[data-oe-ch]').forEach(b => b.onclick = () => { state.chapter = b.dataset.oeCh; render(body); body.scrollTop = 0; });
+    body.querySelectorAll('[data-oe-ch]').forEach(b => b.onclick = () => { const c = CHAPTERS.find(x => x.id === b.dataset.oeCh); if (c && !chapterOpen(c)) { toast(`🔒 ${lockLabel(c)}`); return; } state.chapter = b.dataset.oeCh; render(body); body.scrollTop = 0; });
     body.querySelectorAll('[data-oe-back]').forEach(b => b.onclick = () => { state.chapter = null; render(body); body.scrollTop = 0; });
     body.querySelectorAll('[data-oe-endvid]').forEach(b => b.onclick = () => playEnding(b.dataset.oeEndvid));
     body.querySelectorAll('[data-oe-node]').forEach(b => b.onclick = () => { const ch = CHAPTERS.find(c => c.id === state.chapter); if (ch) openSheet(ch, +b.dataset.oeNode); });
