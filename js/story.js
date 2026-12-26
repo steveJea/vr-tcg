@@ -432,9 +432,16 @@
     root().querySelectorAll('[data-go]').forEach(b => b.onclick = () => ({ home, hub: renderHub, map: renderMap, cards: renderCards, decks: renderDecks, gacha: renderShop, bonds: renderBonds, ...extra })[b.dataset.go]?.());
   }
   // 장비·증표 (gear.js 가 불러 둔 내 장비 → gear-core.js applyGear). 서버에 장비가 없거나 아직 못 불렀으면 그대로
-  const gearOn = (c, mode) => (c?.id && window.VRGearCore && window.VRGear?.ready && serverMode) ? window.VRGearCore.applyGear(c, window.VRGear.forCard(c.id), mode) : c;
-  // 화면 표시용: 장비 들어간 스탯 (스토리 기준 100%). 전투용 카드는 boosted → gearOn(모드) 그대로
-  const shown = o => { const b = boosted(o); return b ? gearOn(b, 'story') : b; };
+  // 게스트 카드(guest:...)는 서버(battle_session_start_v2)가 내 장비·증표를 씌우지 않으므로 제외 (챕터 0-3 고정 Lv1 임유리 등)
+  // 서버 스냅샷(snapGear)이 있으면 서버와 똑같은 장비·증표를 적용 (조직 대여 카드 원주인 장비 포함)
+  const gearOn = (c, mode, snapGear = null) => {
+    if (!c?.id || !window.VRGearCore || !serverMode) return c;
+    if (snapGear) return window.VRGearCore.applyGear(c, snapGear, mode);
+    if (c.guest || String(c.uid || '').startsWith('guest:')) return c;
+    return window.VRGear?.ready ? window.VRGearCore.applyGear(c, window.VRGear.forCard(c.id), mode) : c;
+  };
+  // 화면 표시용: 장비 들어간 스탯 (스토리 기준 100%). 게스트는 내 장비 미적용
+  const shown = o => { const b = boosted(o); return b ? (o?.guest || String(o?.uid || '').startsWith('guest:') ? b : gearOn(b, 'story')) : b; };
   // 전투 전 장비 불러오기 (로그인 직후·새로고침 뒤 장비 화면을 안 거쳐도 전투에 장비 반영)
   const gearReady = () => (serverMode && window.VRGear && !window.VRGear.ready && !window.VRGear.off) ? window.VRGear.load().catch(() => null) : null;
   let gearPrev = null;   // 장비 바꾼 직전 스탯 → 상세 화면 다시 그릴 때 +N/-N 표시
@@ -1186,9 +1193,17 @@
     // party.statMul: { 카드id: { HP: 2, DEF: 2 } } → 이 페이즈에서만 해당 카드 스탯 배율 (최종 스탯 × 배율, 반올림)
     const SM = ph.party?.statMul || {}, mul = c => { const m = SM[String(c.id)]; if (!m) return c; const o = { ...c }; for (const k of Object.keys(m)) if (o[k] != null) o[k] = Math.round(o[k] * m[k]); return o; };
     // 서버 스냅샷 레벨로 맞춤: 서버가 이 레벨로 전투를 다시 계산함. 게스트(플레이어 레벨)·시트 레벨 바닥 등이 화면 값과 달라도 실제 전투는 서버 값으로 (2-8 '서버가 다시 계산한 결과는 패배')
-    const snapLv = new Map((serverMode && Array.isArray(storySession?.snapshot?.cards) ? storySession.snapshot.cards : []).filter(c => c && c.uid != null && Number.isFinite(+c.level) && +c.level >= 1).map(c => [String(c.uid), Math.min(100, +c.level | 0)]));
+    const snapCards = serverMode && Array.isArray(storySession?.snapshot?.cards) ? storySession.snapshot.cards : [];
+    const snapByUid = new Map(snapCards.filter(c => c && c.uid != null).map(c => [String(c.uid), c]));
+    const snapLv = new Map(snapCards.filter(c => c && c.uid != null && Number.isFinite(+c.level) && +c.level >= 1).map(c => [String(c.uid), Math.min(100, +c.level | 0)]));
+    const snapGearOf = uid => {
+      const sc = snapByUid.get(String(uid)); if (!sc) return null;
+      const src = sc.loan && typeof sc.loan === 'object' ? sc.loan : sc;
+      return { gear: src.gear || [], sigil: src.sigil ?? null, sigLv: src.sigLv ?? null, gsig: src.gsig ?? null };
+    };
     const atSnap = o => { const lv = snapLv.get(String(o.uid)); return lv && lv !== (o.level | 0) ? { ...o, level: lv } : o; };
-    const me = (picked || deckInstances()).slice(0, pickMax(ch, ph)).map(atSnap).map(o => gearOn(mul({ ...boosted(o), uid: o.uid }), 'story')).filter(x => x.id);
+    // 서버(direct-battle-core)와 같은 순서: 스냅샷 장비·증표 적용(게스트는 미적용) → 페이즈 statMul
+    const me = (picked || deckInstances()).slice(0, pickMax(ch, ph)).map(atSnap).map(o => mul(gearOn({ ...boosted(o), uid: o.uid, guest: !!o.guest }, 'story', snapGearOf(o.uid)))).filter(x => x.id);
     { const BL = ph.rules?.blind; if (BL) me.forEach(c => { if (BL[String(c.id)]) c.blindP = +BL[String(c.id)]; }); }   // rules.blind: 내 카드 고정 명중 저하 (CH12 P20)
     deckUid = Object.fromEntries(me.map(c => [String(c.id), c.uid]));
     const bc = boss ? bossOf(ph, enemies) : null;
