@@ -333,12 +333,12 @@
       rules: { mustLiveAll: (ph.req || []).map(String), maxTurns: 40 },   // 패배조건 '필수캐 전원 사망': 필수 카드가 모두 쓰러지면 패배 · '20턴 over': 전체 40턴(내 20턴)
       first: 'me',   // 시트 선공: 아군
       mustSummon: (ph.req || []).map(String), mustSummonBy: ph.summonBy || 3,   // 패배조건 'N턴 내 필수캐 미출전': 필수 카드를 N턴(기본 3, SP2 P4·P5 는 2) 안에 소환하지 않으면 패배
-      onEnd: (win, reason) => {
+      onEnd: (win, reason, st) => {   // st: 전투 결과 { myTurns, mana, maxMana … } — 성급 계산에 그대로 넘김 (예전엔 버려서 늘 1성)
         inBattle = false;
         game?.classList.add('hidden'); page?.classList.remove('oe-under');
         if (lobbyWasOn) lobby.classList.remove('hidden');
         syncBgm();   // 전투 끝 → 챕터 맵(스토리 전개) 배경음으로
-        done(!!win, reason);
+        done(!!win, reason, st);
       },
     });
     // 전투 화면이 보이면 붙잡아 둔 전투 전 스토리 오버레이를 치우고, 그다음 이벤트 페이지를 전투 뒤로 숨김
@@ -397,7 +397,10 @@
     const d = SPD()[ch.id], ph = d?.phases?.[p - 1]; closeSheet();
     if (!chapterOpen(ch)) { toast(lockLabel(ch)); return; }
     if (!ph) { toast('스토리 데이터를 불러오지 못했어요'); return; }
-    playStory([...(p === 1 ? d.intro || [] : []), ...(ph.pre || []), ...(ph.post || [])], seen => { if (seen && p === PHASES && endingIdOf(ch.id)) playEnding(ch.id).then(() => redraw()); else redraw(); });
+    // 아직 클리어하지 않은 페이즈(전투 전 스토리만 본 상태)는 전투 전 스토리(P1 은 챕터 시작 포함)만 다시 봄.
+    // 클리어한 페이즈만 전투 전 + 전투 후 스토리, 마지막 페이즈면 엔딩 영상까지.
+    const cleared = tCleared(ch.id).includes(p);
+    playStory([...(p === 1 ? d.intro || [] : []), ...(ph.pre || []), ...(cleared ? ph.post || [] : [])], seen => { if (seen && cleared && p === PHASES && endingIdOf(ch.id)) playEnding(ch.id).then(() => redraw()); else redraw(); });
   }
   function testSweep(ch, p) {
     const t = ts(); if (!tCleared(ch.id).includes(p)) return;
