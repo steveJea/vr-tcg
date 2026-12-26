@@ -9,7 +9,8 @@
     special: {
       cardId: '10592',
       name: '김희원',
-      layout: 'tarot',
+      layout: 'side',
+      framing: 'bust',
       idle: {
         webm: 'summon_heewon_idle_512.webm',
         anim: 'summon_heewon_idle_animated.webp',
@@ -26,7 +27,8 @@
     daily: {
       cardId: '10317',
       name: '이혜경',
-      theme: 'trade',
+      layout: 'side',
+      framing: 'bust',
       idle: {
         webm: 'summon_hyekyung_idle_512.webm',
         anim: 'summon_hyekyung_idle_animated.webp',
@@ -236,6 +238,8 @@
     npc.setAttribute('data-npc-tab', String(tabKey));
     npc.setAttribute('data-npc-id', String(entry.cardId || ''));
     npc.setAttribute('data-npc-layout', String(entry.layout || 'tarot'));
+    if (entry.framing) npc.setAttribute('data-npc-framing', String(entry.framing));
+    else npc.removeAttribute('data-npc-framing');
     npc.setAttribute('data-mode', 'poster');
     npc.setAttribute('data-motion', 'idle');
 

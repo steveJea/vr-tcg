@@ -2608,8 +2608,8 @@
     if (SS && !S) SS.refresh().then(() => { if (summonKind === 'sigil' && root().querySelector('.gr-sig') && !$('tk-result')?.children.length) renderSigilShop(); });
   }
   /** 소환 전용 구도: NPC(움직이는 2D 캐릭터)가 등록된 소환 탭이면 layout('tarot' | 'side')에 맞게 배치한다.
-      - tarot: 캐릭터 뒤 + 아래 타로 테이블 (프리미엄·일반)
-      - side: 왼쪽 카드 배치판·버튼 + 오른쪽 전신 캐릭터 (스페셜 픽업) */
+      - tarot: 캐릭터 뒤 + 아래 타로 테이블
+      - side: 왼쪽 카드 배치판·버튼 + 오른쪽 캐릭터 (일반·프리미엄·스페셜 픽업, framing 'bust'는 상반신) */
   function applyTarotLayout() {
     const shop = root().querySelector('.story-shop.gr-ui'); if (!shop || shop.classList.contains('gr-sig')) return;
     const stage = shop.querySelector('.gr-stage'), npc = stage?.querySelector('.gr-npc');
@@ -2632,7 +2632,7 @@
       const board = body.querySelector('.gr-side-board');
       const right = body.querySelector('.gr-side-right');
       const own = shop.querySelector('.gr-own'); if (own) board.appendChild(own);
-      const res = stage.querySelector('#tk-result'); if (res) board.appendChild(res);
+      const res = stage.querySelector('#tk-result') || stage.querySelector('#gacha-stage'); if (res) board.appendChild(res);   // 일반 소환은 결과 카드(#gacha-stage) 1장
       const msg = shop.querySelector(':scope > #gacha-msg'); if (msg) board.appendChild(msg);
       const acts = shop.querySelector(':scope > .gr-actions'); if (acts) left.appendChild(acts);
       right.appendChild(stage);
@@ -2780,7 +2780,7 @@
     go.onclick = async () => {
       go.disabled = true; resultOn = false;
       const npcStage = root().querySelector('.gr-stage');
-      const tradeOn = !!root().querySelector('.story-shop.gr-tarot-mode .gr-npc');
+      const tradeOn = !!root().querySelector('.story-shop.gr-tarot-mode .gr-npc, .story-shop.gr-side-mode .gr-npc');
       const castWait = tradeOn ? (window.VRSummonNpc?.playCast?.(npcStage, { hold: true, holdMs: 800, autoReturn: false }) || Promise.resolve()) : Promise.resolve();
       const before = new Set(save.owned.map(o => o.uid));
       const r = await drawOnce();
