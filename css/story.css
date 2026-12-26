@@ -2034,3 +2034,38 @@ body.gnb-on .gr-side-left .gr-actions { padding-bottom: 0; }
   .gr-side-left .gr-actions .gr-go { padding: 7px 3px; font-size: 12px; }
   .gr-side-left .gr-actions .gr-go small { font-size: 10.5px; }
 }
+
+/* ===== 좌우 2단 구도 · 상반신 캐릭터 (김희원 고급 · 이혜경 일반, framing: 'bust') =====
+   상반신 그림은 캔버스 가로를 거의 꽉 채우므로, 오른쪽 칸 너비에 맞춰 키우고 칸 아래쪽에 붙인다.
+   얼굴·눈매·카드를 쥔 손이 큼직하게, 좌우 잘림 없이 보이도록 한다. */
+.gr-side-mode .gr-npc[data-npc-framing="bust"] {
+  left: 50%;
+  bottom: 0;
+  width: auto;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: 2 / 3;
+  transform: translateX(-50%);
+}
+.gr-side-right:has(.gr-npc[data-npc-framing="bust"]) {
+  overflow: hidden;
+}
+/* 일반 소환 결과 카드 1장: 왼쪽 배치판 가운데 (뽑기 전에는 숨김) */
+.gr-side-board #gacha-stage {
+  position: relative;
+  width: auto !important;
+  height: min(62%, 260px) !important;
+  aspect-ratio: 3 / 4;
+  margin: 0 !important;
+  animation: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .6));
+}
+.gr-side-board #gacha-stage:not(:has(.gacha-card.flip)) { visibility: hidden; }
+.gr-side-board #gacha-stage .gacha-card { animation: none; }
+.gr-side-board:has(#gacha-stage .gacha-card.flip) .gr-own { display: none; }
+.gr-side-mode .gr-side-left .gr-actions .gr-next { display: none; }
+/* 짧은 화면(높이 700px 이하): 프리미엄은 심연석 상점 버튼만큼 배치판이 낮아져 10회 결과 첫 줄이 잘리므로 카드를 줄여 전부 보이게 한다 */
+@media (max-height: 700px) {
+  .gr-side-board:has(.story-tk-result.n10) { padding-bottom: 4px; }
+  .gr-side-board .story-tk-result.n10 { max-width: 150px; gap: 3px 3px; transform: scale(.8); transform-origin: center center; }
+}
