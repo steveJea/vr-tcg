@@ -21,7 +21,25 @@
       },
       castMs: 1000,
     },
+    // 일반 소환(하루 1회 무료) 탭: 이혜경(10317, '소녀의 거래') · 거래 테이블 테마(gr-trade-mode)
+    daily: {
+      cardId: '10317',
+      name: '이혜경',
+      theme: 'trade',
+      idle: {
+        webm: 'summon_hyekyung_idle_512.webm',
+        anim: 'summon_hyekyung_idle_animated.webp',
+        poster: 'summon_hyekyung_idle_poster_512.webp',
+      },
+      cast: {
+        webm: 'summon_hyekyung_cast_512.webm',
+        anim: 'summon_hyekyung_cast_animated.webp',
+        poster: 'summon_hyekyung_cast_poster_512.webp',
+      },
+      castMs: 1000,
+    },
   };
+  SUMMON_NPC_CONFIG.normal = SUMMON_NPC_CONFIG.daily;   // 'normal' 별칭
 
   function isReducedMotion() {
     try {

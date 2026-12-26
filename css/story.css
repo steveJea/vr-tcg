@@ -1739,3 +1739,81 @@ body.gnb-on .gr-tarot-mode .gr-actions { padding-bottom: 0; }
   #story-screen .gr-ui.gr-tarot-mode { --tarot-h: 210px; }
   .story-shop.gr-ui .gr-bn-wrap .gr-bn { height: 76px; }
 }
+
+/* ===== 일반 소환 거래 테이블 구도 (이혜경) — 프리미엄 타로(보라·금빛 마법진)와 구분되는 다크 우드·브론즈·에메랄드 톤 ===== */
+.gr-trade-mode .gr-tarot-rim {
+  background:
+    linear-gradient(180deg, rgba(214, 170, 110, .5), rgba(214, 170, 110, 0) 30%),
+    linear-gradient(180deg, #5a3a22 0%, #3b2414 55%, #24150b 100%);
+  box-shadow: inset 0 1px 0 rgba(214, 170, 110, .85);
+}
+.gr-trade-mode .gr-tarot-rim::after {
+  background: linear-gradient(90deg, rgba(196, 146, 84, .25), rgba(222, 178, 112, .9) 50%, rgba(196, 146, 84, .25));
+}
+.gr-trade-mode .gr-tarot-top {
+  border-color: rgba(190, 142, 84, .8);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(28, 92, 70, .38), transparent 62%),
+    radial-gradient(140% 120% at 50% 110%, rgba(0, 0, 0, .55), transparent 60%),
+    repeating-linear-gradient(92deg, rgba(255, 214, 160, .035) 0 1px, transparent 1px 7px, rgba(0, 0, 0, .10) 7px 9px, transparent 9px 16px),
+    linear-gradient(180deg, #3a2416 0%, #2a190f 45%, #180e08 100%);
+  box-shadow:
+    inset 0 0 0 4px rgba(14, 8, 4, .6),
+    inset 0 0 0 5px rgba(196, 146, 84, .32),
+    inset 0 10px 22px rgba(0, 0, 0, .45),
+    0 6px 18px rgba(0, 0, 0, .6);
+}
+/* 마법진 대신 거래 테이블 무늬: 브론즈 마름모 테두리 + 가운데 카드 윤곽 */
+.gr-trade-mode .gr-tarot-sigil { display: none; }
+.gr-trade-mode .gr-tarot-top::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: min(70%, 270px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1.2px solid rgba(206, 158, 96, .30);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 7px rgba(206, 158, 96, .0), inset 0 0 0 8px rgba(64, 160, 122, .20);
+  pointer-events: none;
+}
+.gr-trade-mode .gr-tarot-top::after {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 62px; height: 86px;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  border: 1.2px solid rgba(206, 158, 96, .26);
+  border-radius: 6px;
+  box-shadow: 8px 4px 0 -1px rgba(24, 14, 8, .0), 10px 5px 0 -0.5px rgba(64, 160, 122, .0);
+  pointer-events: none;
+}
+.gr-trade-mode .gr-tarot-slot:has(.gacha-card.flip)::before,
+.gr-trade-mode .gr-tarot-top:has(.gacha-card.flip)::after,
+.gr-trade-mode .gr-tarot-top:has(.gacha-card.flip)::before,
+.gr-trade-mode .gr-tarot-top:has(.story-tk-result:not(:empty))::before,
+.gr-trade-mode .gr-tarot-top:has(.story-tk-result:not(:empty))::after { opacity: 0; }
+.gr-trade-mode .gr-own small, .gr-trade-mode .gr-own b { color: #f1d3a2; }
+.gr-trade-mode .gr-own { background: rgba(16, 9, 4, .66); }
+
+/* 일반 소환 결과 카드: 테이블 가운데 1장 (뽑기 전에는 숨김) */
+.gr-trade-mode .gr-tarot-slot #gacha-stage {
+  position: relative;
+  width: auto !important;
+  height: calc(var(--tarot-h) - 64px) !important;
+  aspect-ratio: 3 / 4;
+  margin: 0 !important;
+  animation: none;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .6));
+}
+.gr-trade-mode .gr-tarot-slot #gacha-stage:not(:has(.gacha-card.flip)) { visibility: hidden; }
+.gr-trade-mode .gr-tarot-slot #gacha-stage .gacha-card { animation: none; }
+/* 결과 여러 장(미리보기용 n10 배치)도 같은 5×2 규칙 */
+.gr-trade-mode .gr-actions .gr-next { position: absolute; left: 0; right: 0; top: 100%; text-align: center; font-size: 12px; pointer-events: none; }
+.gr-trade-mode .gr-actions { min-height: 40px; }
+/* 일반 소환: 결과 뒤 카운트다운은 배너 오른쪽 아래 표시로 옮김 (테이블 카드 위 겹침 방지) */
+.gr-trade-mode .gr-actions .gr-next { display: none; }
+/* 짧은 폰: 이혜경의 카드를 쥔 손이 뽑기 버튼 위로 오도록 조금 작게 */
+@media (max-height: 700px) {
+  .gr-trade-mode .gr-npc { height: calc((100% - 46px) * 2.2); }
+}
