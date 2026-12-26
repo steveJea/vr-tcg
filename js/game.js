@@ -1136,7 +1136,7 @@ async function attack(who, unit, target, fromBatch = false) {
     if (who === 'me' && S.view.ask && (target || !S.ai.noBase)) S.view.ask({ k: 'atk', i: S.view.A0.indexOf(unit), t: target ? S.view.B0.indexOf(target) : -1 }); return; }   // target 없음 = 진영 공격 (보스리그)
   const o = opp(who), p = S[who];
   if (!unit.canAttack || S.over) return;
-  if (!fromBatch && who === 'me' && S.busy) return;
+  if (!fromBatch && who === 'me' && (S.busy || S.turn !== 'me')) return;
   if (who === 'me') S.undo = null;
   if (!canTarget(p, o, target, unit)) { if (who === 'me') { const r = attackTargets(p, o, unit).reason; log(r, 'text-red-400'); floatText(r, 'text-red-400 text-sm', 'ai'); if (!target) TUT('hero_blocked'); } return; }
   if (unit.hp <= 0) return;
