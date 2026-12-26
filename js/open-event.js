@@ -238,6 +238,9 @@
   const LV_RATE = { 'NORMAL': 0.01, 'RARE': 0.02, 'HIGH RARE': 0.03, 'SUPER RARE': 0.04, 'ULTRA RARE': 0.05, 'MYTHIC RARE': 0.06, 'LEGENDARY RARE': 0.05 };
   const scaled = (c, lv) => { const m = 1 + (LV_RATE[c.grade] || 0.01) * (Math.max(1, lv) - 1); const o = { ...c, HP: Math.round(c.HP * m), ATK: Math.round(c.ATK * m), DEF: Math.round(c.DEF * m), storyLv: lv }; try { if (window.TCG?.calcPower) o.power = window.TCG.calcPower(o); } catch {} return o; };
   const GRADE_RANK = { 'NORMAL': 0, 'RARE': 1, 'HIGH RARE': 2, 'SUPER RARE': 3, 'ULTRA RARE': 4, 'LEGENDARY RARE': 5, 'MYTHIC RARE': 6 };
+  // 출전금지(ban)는 일반 스토리 시트 '출전금지' 열과 같은 뜻: 적힌 등급은 '못 나가는' 등급
+  //  'R 이하' = R 이하 출전 금지 → HR 이상만 · 'SR이상' = SR 이상 출전 금지 → HR 이하만 · '추가 편성 금지' = 필수 카드만
+  const banAllows = (ban, grade) => { const g = GRADE_RANK[grade]; if (ban === 'R 이하') return g != null && g >= GRADE_RANK['HIGH RARE']; if (ban === 'SR이상') return g != null && g <= GRADE_RANK['HIGH RARE']; return true; };
   function myParty(ph) {
     const req = (ph.req || []).map(id => cardOf(id)).filter(Boolean).map((c, k) => ({ ...scaled(c, Math.max(ph.lv, 30)), uid: 'oe-req:' + c.id + ':' + k }));
     const party = [...req];
@@ -245,7 +248,7 @@
       const owned = window.VRStory?.save?.owned || [];
       const used = new Set(req.map(c => String(c.id)));
       const cands = owned.map(o => ({ o, c: cardOf(o.id) })).filter(x => x.c && !used.has(String(x.c.id)) && !(window.TCG?.isNpc?.(x.c)))
-        .filter(x => ph.ban === 'R 이하' ? (GRADE_RANK[x.c.grade] ?? 9) <= 1 : ph.ban === 'SR이상' ? (GRADE_RANK[x.c.grade] ?? 0) >= 3 : true)
+        .filter(x => banAllows(ph.ban, x.c.grade))
         .sort((a, b) => (window.TCG?.calcPower?.(b.c) || 0) - (window.TCG?.calcPower?.(a.c) || 0));
       for (const { o, c } of cands) { if (party.length >= 5) break; if (used.has(String(c.id))) continue; used.add(String(c.id)); party.push({ ...scaled(c, Math.max(o.level | 0, ph.lv)), uid: o.uid }); }
     }
@@ -256,8 +259,8 @@
   const SP_PICK = 10;
   function partyRule(ph) {
     const party = { forced: (ph.req || []).map(String) };
-    if (ph.ban === 'R 이하') party.maxGrade = 'RARE';
-    else if (ph.ban === 'SR이상') party.minGrade = 'SUPER RARE';
+    if (ph.ban === 'R 이하') party.minGrade = 'HIGH RARE';
+    else if (ph.ban === 'SR이상') party.maxGrade = 'HIGH RARE';
     else if (ph.ban === '추가 편성 금지') party.solo = true;
     return party;
   }
