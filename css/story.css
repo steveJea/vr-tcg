@@ -1503,3 +1503,46 @@ body.story-media-on .story-dlg-exit { top: calc(40px + env(safe-area-inset-top))
 
 .story-btn-sw.locked{opacity:.55;filter:grayscale(.6);cursor:not-allowed}
 .story-sweep-need{margin-top:8px;text-align:center;font-size:12px;font-weight:800;color:#fcd34d}
+
+/* 카드 소환 움직이는 2D 대표 캐릭터 (js/summon-npc.js) */
+.gr-stage { position: relative; }
+.gr-npc {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: clamp(220px, 44dvh, 410px);
+  max-height: 100%;
+  aspect-ratio: 2 / 3;
+  max-width: 82%;
+  margin: 0 auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .68)) drop-shadow(0 0 18px rgba(168, 85, 247, .26));
+  transition: opacity .2s ease;
+}
+.gr-npc.is-hidden,
+.gr-stage:has(#tk-result:not(:empty)) .gr-npc {
+  display: none;
+}
+.gr-npc-figure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.gr-npc-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  display: block;
+}
+.gr-npc-layer.hidden { display: none !important; }
+@media (max-height: 700px) {
+  .gr-npc { height: clamp(180px, 38dvh, 300px); }
+}
