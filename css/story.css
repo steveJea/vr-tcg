@@ -1500,3 +1500,6 @@ body.story-media-on .story-dlg-exit { top: calc(40px + env(safe-area-inset-top))
   .story-vmap .story-node-dot { width: 52px; height: 52px; }
   .story-vmap .story-node.boss .story-node-dot { width: 84px; height: 84px; }
 }
+
+.story-btn-sw.locked{opacity:.55;filter:grayscale(.6);cursor:not-allowed}
+.story-sweep-need{margin-top:8px;text-align:center;font-size:12px;font-weight:800;color:#fcd34d}

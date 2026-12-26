@@ -120,6 +120,14 @@
   }
   function tsSave() { try { localStorage.setItem(tsKey, JSON.stringify(TS)); } catch {} }
   const tCleared = id => { const a = ts().cleared[id]; return Array.isArray(a) ? a : []; };
+  // 성급 (일반 스토리 js/story.js 와 같은 기준): ★1 클리어 · +★ 내 턴 10턴 이내 · +★ 남은 마나 30% 이상. 페이즈별 최고 성급을 ts().stars = { SP1: { 1: 1~3 } } 에 저장.
+  // 예전에 클리어만 기록되고 성급이 없는 진행은 1성으로 봄.
+  const SP_STAR_TURNS = 10, SP_STAR_MANA = 0.3, SP_SWEEP_STARS = 2;
+  const spStarsCalc = st => { if (st?.mana == null || !st.maxMana) return 1; return 1 + ((st.myTurns | 0) <= SP_STAR_TURNS ? 1 : 0) + (st.mana >= Math.ceil(st.maxMana * SP_STAR_MANA) ? 1 : 0); };
+  const spStarsOf = (id, p) => { const n = +(ts().stars?.[id]?.[p] || 0); return n > 0 ? Math.min(3, n) : tCleared(id).includes(p) ? 1 : 0; };
+  function spSaveStars(ch, p, n) { if (!n || n <= spStarsOf(ch.id, p)) return; const t = ts(); t.stars ||= {}; t.stars[ch.id] = { ...(t.stars[ch.id] || {}), [p]: Math.min(3, n) }; tsSave(); }
+  const spSweepOk = (ch, p) => tCleared(ch.id).includes(p) && spStarsOf(ch.id, p) >= SP_SWEEP_STARS;
+  const spStarHtml = (n, cls = '') => { if (!n) return ''; const ic = window.VRIcon?.icon; return `<span class="story-stars oe-stars ${cls}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${ic ? ic(i <= n ? 'story_star_on' : 'story_star_off', { alt: '' }) : (i <= n ? '★' : '☆')}</i>`).join('')}</span>`; };
   const SPD = () => window.VROpenEventData || {};
 
   // --- 초상화 ---
@@ -338,9 +346,10 @@
   }
 
   // --- 결과 창 ---
-  function resultPop(ch, p, win, gained, replay, endVid) {
+  function resultPop(ch, p, win, gained, replay, endVid, stars = 0) {
     const s = document.createElement('div'); s.className = 'oe-sheet-bg oe-result-bg';
     s.innerHTML = '<div class="oe-sheet oe-result" role="dialog"><div class="oe-res-big ' + (win ? 'win' : 'lose') + '">' + (win ? 'VICTORY' : 'DEFEAT') + '</div><div class="oe-sheet-h"><div><small>' + ch.id + '. ' + esc(ch.title) + '</small><b>Phase ' + p + (p === PHASES ? ' · BOSS' : '') + '</b></div></div>'
+      + (win && stars ? '<div class="oe-star-res">' + spStarHtml(stars, 'big') + '</div>' : '')
       + (win && gained ? '<div class="oe-sheet-rw"><span>' + piece() + '메피스토 조각 +' + gained + '</span></div>' : '')
       + '<div class="oe-sheet-acts">' + (win ? '' : '<button type="button" class="oe-btn oe-go" data-r="retry">⚔ 다시 도전</button>') + (endVid ? '<button type="button" class="oe-btn oe-go oe-endvid" data-r="endvid">🎬 엔딩 보기</button>' : '') + '<button type="button" class="oe-btn" data-r="map">확인</button></div></div>';
     s.onclick = e => { const b = e.target.closest('[data-r]'); if (!b && e.target !== s) return; if (b?.dataset.r === 'endvid') { playEnding(ch.id); return; } s.remove(); if (b?.dataset.r === 'retry') replay(); else { redraw(); } };
@@ -366,13 +375,14 @@
     if (!ph) { toast('스토리 데이터를 불러오지 못했어요'); return; }
     if (!chapterOpen(ch)) { toast(lockLabel(ch)); return; }   // 이전 챕터 미클리어·오픈 전 챕터는 도전 불가
     const t = ts();
-    const battle = () => chooseParty(ch, p, ph, picked => runBattle(ch, p, ph, (win) => {
+    const battle = () => chooseParty(ch, p, ph, picked => runBattle(ch, p, ph, (win, reason, st) => {
       if (!win) return resultPop(ch, p, false, 0, () => testChallenge(ch, p));
       const firstClear = !tCleared(ch.id).includes(p);
       const gained = markClear(ch, p);
+      const stars = spStarsCalc(st); spSaveStars(ch, p, stars);
       const endVid = firstClear && p === PHASES && !!endingIdOf(ch.id);
-      if (!firstClear) return resultPop(ch, p, true, gained, null, false);   // 재클리어: 전투 후 스토리 생략
-      playStory(ph.post || [], seen => resultPop(ch, p, true, gained, null, !!(seen && endVid)));
+      if (!firstClear) return resultPop(ch, p, true, gained, null, false, stars);   // 재클리어: 전투 후 스토리 생략
+      playStory(ph.post || [], seen => resultPop(ch, p, true, gained, null, !!(seen && endVid), stars));
     }, picked));
     if (phaseSeen(ch, p)) return battle();
     const intro = p === 1 && !t.intro[ch.id] ? (d.intro || []) : [];
@@ -391,6 +401,7 @@
   }
   function testSweep(ch, p) {
     const t = ts(); if (!tCleared(ch.id).includes(p)) return;
+    if (!spSweepOk(ch, p)) { toast('★★ 이상 소탕 가능'); return; }
     const g = shardOf(ch, p); t.shards += g; tsSave(); closeSheet();
     toast('메피스토 조각 +' + g); redraw();
   }
@@ -602,7 +613,7 @@
       const st = !open ? 'lock' : clr ? 'done' : (p === nextNo || isTester()) ? 'next' : 'lock';
       const inner = boss ? `<img class="oe-nd-boss" src="${ch.boss}" alt=""><img class="oe-nd-crown" src="img/ui/crown_yellow.webp" alt="">` : clr ? '✔' : st === 'lock' ? '🔒' : p;
       return `<button type="button" class="oe-nd ${st} ${boss ? 'boss' : ''}" data-oe-node="${p}" style="left:${pt.x}%;top:${pt.y}px" aria-label="Phase ${p}${boss ? ' 보스' : ''}">
-        <span class="oe-nd-dot">${inner}</span><span class="oe-nd-lb">${boss ? 'BOSS' : `P${p}`}</span>${boss ? '<em class="oe-nd-bb">BOSS</em>' : ''}</button>`; }).join('');
+        <span class="oe-nd-dot">${inner}</span><span class="oe-nd-lb">${boss ? 'BOSS' : `P${p}`}</span>${boss ? '<em class="oe-nd-bb">BOSS</em>' : ''}${clr ? spStarHtml(spStarsOf(ch.id, p), 'node') : ''}</button>`; }).join('');
     return `<div class="oe-map-top"><button type="button" class="oe-btn oe-back" data-oe-back>← 챕터 목록</button><b>${ch.id}. ${esc(ch.title)}</b>${chapterDone(ch.id) && endingIdOf(ch.id) ? `<button type="button" class="oe-btn oe-endvid" data-oe-endvid="${ch.id}" title="엔딩 영상 다시 보기">🎬 엔딩</button>` : ''}${open ? '' : `<small>🔒 ${lockLabel(ch)}</small>`}</div>
       <div class="oe-map" style="height:${H}px">
         <svg class="oe-map-svg" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" class="oe-map-road"/><path d="${path}" class="oe-map-line"/></svg>
@@ -622,10 +633,14 @@
     s.innerHTML = `<div class="oe-sheet" role="dialog" aria-label="${ch.id} Phase ${p}">
       <button type="button" class="oe-sheet-x" data-oe-sheet-x aria-label="닫기">✕</button>
       <div class="oe-sheet-h">${boss ? `<img class="oe-sheet-boss" src="${ch.boss}" alt="">` : `<span class="oe-sheet-no">${p}</span>`}<div><small>${ch.id}. ${esc(ch.title)}</small><b>Phase ${p}${boss ? ' · BOSS' : ''}${clr ? ' ✔' : ''}</b></div></div>
+      ${clr ? `<div class="oe-sheet-stars">${spStarHtml(spStarsOf(ch.id, p))}</div>` : ''}
       <div class="oe-sheet-rw"><span><img src="${IC.gold}" alt="">골드 ${n(GOLD)}</span><span>${piece()}메피스토 조각 ${shardOf(ch, p)}</span></div>
       <div class="oe-sheet-acts">
         <button type="button" class="oe-btn oe-go" data-oe-act="challenge" data-ch="${ch.id}" data-p="${p}" ${can ? '' : 'disabled'}>${can ? '⚔ 도전' : open ? '🔒 이전 Phase 클리어 후' : `🔒 ${lockLabel(ch)}`}</button>
-        ${clr && open ? `<button type="button" class="oe-btn oe-sweep" data-oe-act="sweep" data-ch="${ch.id}" data-p="${p}"><img src="img/ui/sweep.webp" alt="">소탕</button>` : ''}
+        ${clr && open ? (spSweepOk(ch, p) ? `<button type="button" class="oe-btn oe-sweep" data-oe-act="sweep" data-ch="${ch.id}" data-p="${p}"><img src="img/ui/sweep.webp" alt="">소탕</button>` : `<button type="button" class="oe-btn oe-sweep locked" disabled aria-disabled="true">🔒 소탕</button>`) : ''}
+      </div>
+      ${clr && open && !spSweepOk(ch, p) ? `<div class="oe-sweep-need">★★ 이상 소탕 가능</div>` : ''}
+      <div class="oe-sheet-acts oe-sheet-acts2">
         ${tester && open && (clr || phaseSeen(ch, p)) ? `<button type="button" class="oe-btn oe-story" data-oe-act="story" data-ch="${ch.id}" data-p="${p}">📖 스토리 보기</button>` : ''}
       </div></div>`;
     s.addEventListener('click', e => {
