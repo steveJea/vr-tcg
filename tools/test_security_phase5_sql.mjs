@@ -120,6 +120,16 @@ try {
  await as(me,()=>assert.rejects(q(`select weekly_claim('all')`),/reward verification pending/));
  assert.deepEqual((await q(`select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prosecdef and left(p.proname,1)='_' and pg_get_function_result(p.oid)<>'trigger' and (has_function_privilege('anon',p.oid,'execute') or has_function_privilege('authenticated',p.oid,'execute'))`)),[]);
  const calls=restCalls;assert.equal((await http(start,'bad')).status,401);assert.equal(restCalls,calls);
- assert.equal((await http(start,'fixture-me',factory({...env,SUPABASE_URL:'https://htarwisgkkphutxxnuak.supabase.co'},fetcher))).status,503);
+ // Production project is served by the same verifier; Auth/REST must go to the production URL.
+ {
+  const prod='https://htarwisgkkphutxxnuak.supabase.co', seen=[];
+  const prodFetch=async(url,opts)=>{ seen.push(url); assert(url.startsWith(prod+'/')); return fetcher(env.SUPABASE_URL+url.slice(prod.length),opts); };
+  assert.notEqual((await http({op:'status',id:'1'},'fixture-me',factory({...env,SUPABASE_URL:prod},prodFetch))).status,503);
+  assert(seen.includes(prod+'/auth/v1/user'),'production auth call uses production URL');
+  assert(seen.some(u=>u.startsWith(prod+'/rest/v1/rpc/')),'production RPC uses production URL');
+ }
+ // Unknown projects are still refused before any Auth/REST call.
+ assert.equal((await http(start,'fixture-me',factory({...env,SUPABASE_URL:'https://unknown.supabase.co'},()=>{throw Error('must not fetch');}))).status,503);
+ assert.equal((await http(start,'fixture-me',factory({...env,SUPABASE_URL:undefined},()=>{throw Error('must not fetch');}))).status,503);
  console.log('phase5 SQL + '+(process.argv.includes('--dashboard')?'Dashboard':'modular')+' handler: ACL, legacy exclusion, strict replay, ownership, retries/conflicts, missions/all, kill switch OK');
 }finally{await db.close();}
