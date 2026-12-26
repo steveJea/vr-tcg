@@ -23,6 +23,8 @@ const intended = {
   'R 이하': g => RANK[g] >= 2,
   'SR이상': g => RANK[g] <= 2,
   '추가 편성 금지': () => false,
+  'sr이하': g => RANK[g] >= 4,   // 2026-12-26 시트 SP3-11~14: SR 이하 출전 금지 → UR 이상만
+  'SR 이하': g => RANK[g] >= 4,
 };
 const cut = (src, a, b) => { const i = src.indexOf(a); if (i < 0) throw new Error('missing ' + a); const j = src.indexOf(b, i); return src.slice(i, j); };
 // open-event 함수
@@ -83,6 +85,9 @@ for (const [ch, v] of Object.entries(SPD)) for (const ph of v.phases) {
   summary.push(`${ch}-${ph.no}\t${ph.ban}\t허용: ${ph.ban === '추가 편성 금지' ? '필수 카드만' : allowed.join(',') || '-'}\t불가: ${ph.ban === '추가 편성 금지' ? '추가 카드 전부' : denied.join(',') || '-'}\t필수: ${reqIds.map(id => (cards[id]?.name || id) + '(' + SHORT[cards[id]?.grade] + ')').join(', ')}\t표시: ${P.notes.join(' / ') || '-'}`);
 }
 ok(phases === 45, '페이즈 수 ' + phases);
+// 2026-12-26 시트 '전투' 출전금지 최신값
+const sheetBan = { 'SP1-15': '추가 편성 금지', 'SP2-15': '추가 편성 금지', 'SP3-9': '추가 편성 금지', 'SP3-10': '추가 편성 금지', 'SP3-11': 'sr이하', 'SP3-12': 'sr이하', 'SP3-13': 'sr이하', 'SP3-14': 'sr이하', 'SP3-15': '없음' };
+for (const [k, b] of Object.entries(sheetBan)) { const [ch, no] = k.split('-'); const ph = SPD[ch]?.phases?.[+no - 1]; checks++; ok(ph?.ban === b, `${k} 출전금지 시트값 ${b} (데이터 ${ph?.ban})`); }
 console.log(summary.join('\n'));
 console.log(`phases=${phases} checks=${checks} fails=${fails}`);
 process.exit(fails ? 1 : 0);
