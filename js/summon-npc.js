@@ -9,6 +9,7 @@
     special: {
       cardId: '10592',
       name: '김희원',
+      layout: 'tarot',
       idle: {
         webm: 'summon_heewon_idle_512.webm',
         anim: 'summon_heewon_idle_animated.webp',
@@ -37,6 +38,22 @@
         poster: 'summon_hyekyung_cast_poster_512.webp',
       },
       castMs: 1000,
+    },
+    pickup: {
+      cardId: '10440',
+      name: '하지혜',
+      layout: 'side',
+      idle: {
+        webm: 'summon_jihye_idle_512.webm',
+        anim: 'summon_jihye_idle_animated.webp',
+        poster: 'summon_jihye_idle_poster_512.webp',
+      },
+      cast: {
+        webm: 'summon_jihye_cast_512.webm',
+        anim: 'summon_jihye_cast_animated.webp',
+        poster: 'summon_jihye_cast_poster_512.webp',
+      },
+      castMs: 2200,
     },
   };
   SUMMON_NPC_CONFIG.normal = SUMMON_NPC_CONFIG.daily;   // 'normal' 별칭
@@ -78,6 +95,11 @@
   function register(key, entry) {
     if (!key || !entry) return;
     SUMMON_NPC_CONFIG[String(key)] = entry;
+  }
+
+  function layoutOf(tabKey, bannerId) {
+    const entry = resolve(tabKey, bannerId);
+    return entry ? (entry.layout || 'tarot') : null;
   }
 
   function pathsOf(entry, motion) {
@@ -213,6 +235,7 @@
     npc.className = 'gr-npc';
     npc.setAttribute('data-npc-tab', String(tabKey));
     npc.setAttribute('data-npc-id', String(entry.cardId || ''));
+    npc.setAttribute('data-npc-layout', String(entry.layout || 'tarot'));
     npc.setAttribute('data-mode', 'poster');
     npc.setAttribute('data-motion', 'idle');
 
@@ -401,6 +424,7 @@
     CONFIG: SUMMON_NPC_CONFIG,
     resolve,
     register,
+    layoutOf,
     pathsOf,
     supportsVp9Alpha,
     isReducedMotion,
