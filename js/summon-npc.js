@@ -306,12 +306,6 @@
       }
     });
 
-    npc.addEventListener('click', e => {
-      if (npc.classList.contains('is-hidden')) return;
-      e.stopPropagation();
-      playCast(npc, { minMs: 0, autoReturn: true });
-    });
-
     // #tk-result 앞에 배치해 결과 표시 시 자연스럽게 대체
     const first = stageEl.firstChild;
     if (first) stageEl.insertBefore(npc, first);

@@ -1518,7 +1518,8 @@ body.story-media-on .story-dlg-exit { top: calc(40px + env(safe-area-inset-top))
   aspect-ratio: 2 / 3;
   max-width: 82%;
   margin: 0 auto;
-  cursor: pointer;
+  cursor: default;
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
