@@ -2635,6 +2635,7 @@
       const res = stage.querySelector('#tk-result') || stage.querySelector('#gacha-stage'); if (res) board.appendChild(res);   // 일반 소환은 결과 카드(#gacha-stage) 1장
       const msg = shop.querySelector(':scope > #gacha-msg'); if (msg) board.appendChild(msg);
       const acts = shop.querySelector(':scope > .gr-actions'); if (acts) left.appendChild(acts);
+      const gem = shop.querySelector(':scope > .gr-gem'); if (gem && acts) acts.appendChild(gem);   // 프리미엄: 심연석 상점 버튼은 하단 1회·10회 버튼 오른쪽
       right.appendChild(stage);
       return;
     }

@@ -2069,3 +2069,116 @@ body.gnb-on .gr-side-left .gr-actions { padding-bottom: 0; }
   .gr-side-board:has(.story-tk-result.n10) { padding-bottom: 4px; }
   .gr-side-board .story-tk-result.n10 { max-width: 150px; gap: 3px 3px; transform: scale(.8); transform-origin: center center; }
 }
+
+/* ===== 좌우 2단 구도 보정: 심연석 상점을 하단 버튼 줄 오른쪽으로 · 10회 결과는 배치판 높이에 맞춰 항상 4줄 + 요약 문구까지 보이게 ===== */
+/* 프리미엄 심연석 상점: 배너 아래가 아니라 하단 [1회][10회] 오른쪽 */
+.gr-side-left .gr-actions {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 5px;
+}
+.gr-side-left .gr-actions .gr-go { flex: 1 1 0; width: auto; }
+.gr-side-left .gr-actions > .gr-gem {
+  flex: 1.35 1 0;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+}
+.gr-side-left .gr-actions > .gr-gem .gem-buy {
+  width: 100%;
+  min-width: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 3px;
+  gap: 2px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.gr-side-left .gr-actions > .gr-gem .gem-buy-get {
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+  line-height: 1.1;
+}
+.gr-side-left .gr-actions > .gr-gem .gem-buy-get b { font-size: 11px; font-weight: 800; }
+.gr-side-left .gr-actions:has(> .gr-gem) .gr-go { padding-left: 2px; padding-right: 2px; font-size: 12px; }
+.gr-side-left .gr-actions:has(> .gr-gem) .gr-go small { font-size: 10.5px; }
+
+/* 10회 결과: 배치판을 크기 컨테이너로 삼아, 4줄 카드 + 아래 요약 문구가 판 안에 들어가도록 카드 크기를 판 높이·너비에서 계산 */
+.gr-side-board:has(.story-tk-result.n10) {
+  container-type: size;
+  padding: 6px 5px 22px;
+}
+.gr-side-board .story-tk-result.n10 {
+  --n10-gap: clamp(2px, 1.2cqh, 5px);
+  --n10-name: 13px;
+  --n10-row: calc((100cqh - 3 * var(--n10-gap)) / 4);
+  --n10-col: calc((100cqw - 2 * var(--n10-gap)) / 3);
+  --n10-portrait: calc((var(--n10-row) - var(--n10-name)) * 3 / 4 + 4px);
+  /* 판이 낮아 세로 비율대로면 카드가 너무 작아질 때는 칸 너비까지 넓혀 그림을 조금 잘라서라도 크게 보여 준다 */
+  --n10-w: min(var(--n10-col), max(var(--n10-portrait), min(var(--n10-col), 58px)));
+  grid-template-columns: repeat(3, var(--n10-w));
+  grid-template-rows: repeat(4, minmax(0, var(--n10-row)));
+  justify-content: center;
+  align-content: center;
+  gap: var(--n10-gap);
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  transform: none;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card .tk-in,
+.gr-side-board .story-tk-result.n10 .story-tk-card .tk-front {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card .tk-front,
+.gr-side-board .story-tk-result.n10 .story-tk-card:not(.tk-flip) {
+  display: flex;
+  flex-direction: column;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card img,
+.gr-side-board .story-tk-result.n10 .story-tk-card .tk-front img {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: center top;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card div,
+.gr-side-board .story-tk-result.n10 .story-tk-card .tk-front div {
+  flex: 0 0 auto;
+}
+/* 짧은 화면 규칙의 고정 축소(scale)는 판 높이 계산으로 대체 */
+@media (max-height: 700px) {
+  .gr-side-board:has(.story-tk-result.n10) { padding: 4px 4px 20px; }
+  .gr-side-board .story-tk-result.n10 { max-width: none; transform: none; }
+  .gr-side-left .gr-actions:has(> .gr-gem) .gr-go { padding-top: 6px; padding-bottom: 6px; }
+}
+/* 10회 결과 카드 안쪽 여백 제거: .story-tk-card div 의 padding 이 .tk-in/.tk-front 에도 걸려 그림·이름이 좁아지던 것 */
+.gr-side-board .story-tk-result.n10 .story-tk-card .tk-in,
+.gr-side-board .story-tk-result.n10 .story-tk-card .tk-front {
+  padding: 0;
+}
+.gr-side-board .story-tk-result.n10 .story-tk-card .tk-front > div,
+.gr-side-board .story-tk-result.n10 .story-tk-card:not(.tk-flip) > div {
+  padding: 1px 1px;
+  font-size: 8.5px;
+  letter-spacing: -0.2px;
+}
