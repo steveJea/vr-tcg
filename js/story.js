@@ -2498,6 +2498,7 @@
   }
   // ----- 소환 종류: 카드 소환 / 증표 소환 (증표 소환 = js/sigil-summon.js · 서버 ssum_*) -----
   let summonKind = 'card', sigTab = 'prem';
+  let sigBusy = false;   // 증표 소환 진행·연출 중에는 배너 드래그 전환 막음
   const SIG_BANNERS = [{ key: 'prem', label: '프리미엄' }, { key: 'spec', label: '스페셜' }];
   const kindBar = () => `<div class="gr-kind" role="tablist">${[['card', '카드 소환'], ['sigil', '증표 소환']].map(([k, t]) => `<button type="button" role="tab" data-kind="${k}" class="${summonKind === k ? 'on' : ''}" aria-selected="${summonKind === k}">${t}</button>`).join('')}</div>`;
   const gemIc = () => window.VRIcon?.cur?.('gem') || window.VRGem?.ICON || '🔮';
@@ -2532,6 +2533,7 @@
     const bg = `<picture class="gr-bg"><source media="(orientation: portrait), (max-aspect-ratio: 4/5)" srcset="${GDIR}bg_portrait_720.webp 720w, ${GDIR}bg_portrait.webp 1080w" sizes="100vw"><img src="${GDIR}bg_landscape.webp" srcset="${GDIR}bg_landscape_1280.webp 1280w, ${GDIR}bg_landscape.webp 1920w" sizes="100vw" alt=""></picture>`;
     const btn = n => { const have = SS?.tickets(b) | 0, gem = have < n, cost = (SS?.price() || SWAP_GEM) * (n - have);
       return `<button class="gr-go${n === 10 ? ' gr-go10' : ''}" data-ss="${n}" data-mode="${gem ? 'gem' : 'ticket'}" ${!S || closed ? 'disabled' : ''}>${n}회 <small>${gem ? `${gemIc()}${cost.toLocaleString('ko-KR')}` : `${SS.tkIcon(b)}${n}`}</small></button>`; };
+    sigBusy = false;
     show(`<div class="gr-room" id="gr-room">${bg}</div>${topBar(`${ICN('gacha', '🎴')} 증표 소환`, 'hub', false)}<div class="story-shop gr-ui gr-sig">
       ${kindBar()}<div class="gr-bn-wrap"><button type="button" class="gr-bn-arrow gr-bn-l" data-bn-move="-1" aria-label="이전 배너" ${cur <= 0 ? 'disabled' : ''}>‹</button><div class="gr-banners"><div class="gr-bn-track" role="tablist" style="transform:translateX(-${cur * 100}%)">${SIG_BANNERS.map(k => { const on = k.key === b;
         return `<button class="gr-bn gr-bn-sig gr-bn-${k.key} ${on ? 'on' : ''}" data-stab="${k.key}" role="tab" aria-selected="${on}"><img src="img/ui/gacha/banner_special.webp" alt="" onerror="this.remove()">${k.key === 'spec' && tgt ? `<img class="gr-bn-pick gr-bn-sigil" src="${esc(SS.info(tgt).icon)}" alt="" onerror="this.remove()">` : ''}<b>${k.label}</b><small>증표</small></button>`; }).join('')}</div></div><button type="button" class="gr-bn-arrow gr-bn-r" data-bn-move="1" aria-label="다음 배너" ${cur >= keys.length - 1 ? 'disabled' : ''}>›</button>
@@ -2543,9 +2545,26 @@
     gateLayout(); preloadRarityReveal(); syncGachaBgVideo($('gr-room'), 'sigil');   // 증표 소환 배경 영상 (video/summon/sigil_bg_*.mp4 · 없으면 카드 소환 영상)
     root().querySelectorAll('[data-kind]').forEach(x => x.onclick = () => { summonKind = x.dataset.kind; renderShop(); });
     root().querySelectorAll('[data-stab]').forEach(x => x.onclick = () => renderSigilShop(x.dataset.stab));
-    root().querySelectorAll('[data-bn-move]').forEach(x => x.onclick = () => { const i = cur + +x.dataset.bnMove; if (i >= 0 && i < keys.length) renderSigilShop(keys[i]); });
+    { // 배너(증표 소환): 카드 소환과 같은 방식 — 한 번에 1개 (줄 전체), 화살표·밀기로 한 칸씩 · 0.3초 밀리는 효과 (움직임 줄이기 설정이면 바로)
+      const vp = root().querySelector('.gr-banners'), tr = vp?.querySelector('.gr-bn-track'), keys = SIG_BANNERS.map(k => k.key), cur = Math.max(0, keys.indexOf(sigTab));
+      const l = root().querySelector('.gr-bn-l'), r = root().querySelector('.gr-bn-r'); if (l) l.disabled = cur <= 0; if (r) r.disabled = cur >= keys.length - 1;
+      const popOpen = () => [...document.querySelectorAll('#gr-ur-zoom, #ss-rates-pop, [aria-modal="true"]')].some(el => !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden');   // 연출·확률·확인 창 등 떠 있는 창이 있으면 전환 안 함 (숨어 있는 창은 제외)
+      let moving = false;
+      const go = d => { if (sigBusy || popOpen()) d = 0; const i = cur + d; if (moving || !d || i < 0 || i >= keys.length) { if (tr) { tr.classList.add('anim'); tr.style.transform = `translateX(-${cur * 100}%)`; } return; }
+        moving = true; const done = () => renderSigilShop(keys[i]);
+        if (!tr || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+        tr.classList.add('anim'); tr.style.transform = `translateX(-${i * 100}%)`; let fired = false; const fin = () => { if (!fired) { fired = true; done(); } };
+        tr.addEventListener('transitionend', fin, { once: true }); setTimeout(fin, 420); };
+      root().querySelectorAll('[data-bn-move]').forEach(b => b.onclick = () => go(+b.dataset.bnMove));
+      if (vp && tr) { let x0 = null, y0 = 0, dx = 0, drag = false;
+        vp.addEventListener('pointerdown', e => { if (moving || sigBusy || popOpen()) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = false; }, { passive: true });
+        vp.addEventListener('pointermove', e => { if (x0 == null) return; dx = e.clientX - x0; if (!drag && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - y0)) { drag = true; tr.classList.remove('anim'); }
+          if (drag) tr.style.transform = `translateX(calc(-${cur * 100}% + ${dx}px))`; }, { passive: true });
+        const end = () => { if (x0 == null) return; x0 = null; if (!drag) return; const w = vp.clientWidth || 1; go(Math.abs(dx) > Math.min(60, w * .18) ? (dx < 0 ? 1 : -1) : 0); };
+        vp.addEventListener('pointerup', end); vp.addEventListener('pointercancel', end); vp.addEventListener('pointerleave', end);
+        vp.addEventListener('click', e => { if (drag) { e.stopPropagation(); e.preventDefault(); drag = false; } }, true); } }
     $('gacha-rates').onclick = () => SS?.showRates();
-    const busy = on => root().querySelectorAll('[data-ss], [data-ss-free]').forEach(x => x.disabled = on);
+    const busy = on => { sigBusy = on; root().querySelectorAll('[data-ss], [data-ss-free]').forEach(x => x.disabled = on); };
     // 증표 결과: 카드 소환 10회와 같은 순서 공개 (낮은 등급부터 한 장씩 · SR 이상 차례엔 크게 먼저 · 탭하면 그 칸이 열림)
     const SG_ORDER = ['N', 'R', 'HR', 'SR', 'UR'];
     const rarOf = x => x.rarity || SS.info(x.id).rarity;
